@@ -160,7 +160,7 @@ jobs:
               variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
               sys_msg = (
-                  "Return ONLY valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc.\n"
+                  "Return ONLY valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. Do NOT write 'SYDNEY, AUSTRALIA,' leads or label Martin Strayd as Australian; frame him as an international artist (~30 years of experience) and always open the press release with 'FOR IMMEDIATE RELEASE' and the release date.\n"
                   "Follow every rule, persona, show name, rights rule, and link in the provided bible files.\n"
                   "Never output dates in social media posts (x, tiktok, instagram, facebook, ytTitle, ytDesc).\n"
                   "Never output em-dashes or en-dashes (no U+2014 or U+2013), never output backticks or repeated symbol runs, and keep the single title intact.\n\n"
