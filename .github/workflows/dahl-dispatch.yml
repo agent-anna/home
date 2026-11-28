@@ -107,49 +107,116 @@ jobs:
                   cut = cut[:sp]
               return re.sub(r"\s+https?://\S*$", "", cut).strip()
 
-          def is_meta_or_ui_line(line_txt):
-              low = str(line_txt or "").lower().strip()
-              if not low:
-                  return True
-              bad_tokens = [
-                  "bible/", "bible\\", ".md", "05-mission-manifesto",
-                  "thin-os", "modular-app", "command center", "mission clock",
-                  "operational status", "channel rail", "utm builder", "payment rail",
-                  "click generate fresh", "next non-repeating", "ok to post", "stage json",
-                  "press release goes on top", "social posts stay below", "zero dates",
-                  "song-first titles", "platform tailored", "platform-tailored",
-                  "tight pattern-interrupt", "story-driven community", "verified knowledge",
-                  "the leaves", "heavy server-side", "github actions run", "repository secrets",
-                  "keep heavy automation", "snapshot archiving", "female english voice",
-                  "code/markdown stripped", "fam awareness", "lena exists",
-                  "operational rules", "platform limits", "voice laws", "persona rules",
-                  "single-a-day radio rules", "max 63,206", "max 5 hashtags"
-              ]
-              return any(bt in low for bt in bad_tokens)
+          def clean_str(val):
+              s = str(val or "")
+              s = re.sub(r"<think>[\s\S]*?</think>", "", s, flags=re.I)
+              s = re.sub(r"```(?:json)?|```", "", s, flags=re.I)
+              s = s.replace("\u2014", " - ").replace("\u2013", " - ")
+              return re.sub(r"[ \t]+", " ", s).strip()
+
+          _blocked = re.compile(
+              r"\bbible[/\\]|\.md\b|05-mission-manifesto|last-dahl-dispatch|\bthin-os\b|\bmodular-app\b|"
+              r"command center|mission clock|operational status|channel rail|utm builder|payment rail|"
+              r"click generate|next non-repeating|ok to post|stage json|press release goes on top|"
+              r"social posts stay below|zero dates|song-first titles|platform[\s-]tailored|"
+              r"pattern-interrupt|story-driven community|verified knowledge|\bthe leaves\b|"
+              r"heavy server-side|github actions run|repository secrets|keep heavy automation|"
+              r"snapshot archiving|female english voice|code/markdown stripped|fam awareness|"
+              r"lena exists|operational rules|platform limits|voice laws|persona rules|"
+              r"single-a-day radio rules|max 63,206|max 5 hashtags|daily single and angle:|"
+              r"direct ownership and links|daily single media, radio, soundtrack",
+              re.I
+          )
+
+          def is_clean_line(line):
+              c = clean_str(line)
+              if not c or c.startswith("---"):
+                  return False
+              return not bool(_blocked.search(c))
 
           def load_bible_corpus():
-              bible_root = pathlib.Path("bible")
-              if not bible_root.exists():
+              root = pathlib.Path("bible")
+              if not root.exists():
                   return "", []
-              parts = []
-              lines = []
-              for p in sorted(bible_root.rglob("*.md")):
-                  txt = p.read_text(encoding="utf-8", errors="ignore")
-                  safe_lines = []
-                  for raw_line in txt.splitlines():
-                      cleaned = re.sub(r"^\s*#+\s*|^\s*[-*]\s*", "", raw_line).strip()
-                      if not cleaned or cleaned.startswith("---"):
-                          continue
-                      if is_meta_or_ui_line(cleaned):
-                          continue
-                      safe_lines.append(cleaned)
-                      lines.append(cleaned)
-                  if safe_lines:
-                      parts.append("\n".join(safe_lines))
-              corpus = "\n\n".join(parts)
-              if len(corpus) > 12000:
-                  corpus = corpus[:12000]
-              return corpus, lines
+              items = []
+              for p in sorted(root.rglob("*.md")):
+                  for raw_ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                      ln = re.sub(r"^\s*#+\s*|^\s*[-*]\s*", "", raw_ln).strip()
+                      if is_clean_line(ln) and 20 <= len(ln) <= 240:
+                          items.append(clean_str(ln))
+              uniq = list(dict.fromkeys(items))[:80]
+              return "\n".join(uniq)[:8000], uniq
+
+          def parse_json_fields(raw_val):
+              txt = clean_str(raw_val)
+              try:
+                  obj = json.loads(txt, strict=False)
+                  if isinstance(obj, dict):
+                      return {str(k).strip(): str(v) for k, v in obj.items() if isinstance(v, (str, int, float))}
+              except Exception:
+                  pass
+              keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
+              hits = []
+              for k in keys:
+                  m = re.search(r'"' + re.escape(k) + r'"\s*:\s*"', txt, flags=re.I)
+                  if m:
+                      hits.append((m.start(), m.end(), k))
+              hits.sort()
+              res = {}
+              for idx, (_, start_p, k) in enumerate(hits):
+                  end_p = hits[idx + 1][0] if idx + 1 < len(hits) else len(txt)
+                  seg = txt[start_p:end_p].strip()
+                  seg = re.sub(r'",\s*$', "", seg)
+                  seg = re.sub(r'"\s*\}\s*$', "", seg)
+                  seg = seg.replace('\\"', '"').replace("\\n", "\n")
+                  res[k] = seg
+              return res
+
+          def polish_field(val, max_len=None, paragraphs=False):
+              s = clean_str(val)
+              if not s:
+                  return ""
+              kept = [ln.strip() for ln in s.splitlines() if is_clean_line(ln.strip())]
+              out = "\n\n".join(kept) if paragraphs else " ".join(kept)
+              out = re.sub(r"[ \t]+", " ", out).strip()
+              if max_len and len(out) > max_len:
+                  cut = out[:max_len].rsplit(" ", 1)[0].strip()
+                  out = cut if cut else out[:max_len].strip()
+              return out
+
+          _src_txt = raw_txt if "raw_txt" in locals() else (fenced if "fenced" in locals() else "")
+          _raw_map = parse_json_fields(_src_txt)
+          _norm = {}
+          for k, v in _raw_map.items():
+              kl = k.lower().replace("_", "").replace("-", "")
+              if kl in ("djintro", "intro"):
+                  _norm["djIntro"] = v
+              elif kl in ("press", "release"):
+                  _norm["press"] = v
+              elif kl in ("x", "twitter"):
+                  _norm["x"] = v
+              elif kl in ("tiktok", "tt"):
+                  _norm["tiktok"] = v
+              elif kl in ("instagram", "ig"):
+                  _norm["instagram"] = v
+              elif kl in ("facebook", "fb"):
+                  _norm["facebook"] = v
+              elif kl in ("yttitle", "title"):
+                  _norm["ytTitle"] = v
+              elif kl in ("ytdesc", "description", "desc"):
+                  _norm["ytDesc"] = v
+
+          _seed = _norm.get("tiktok") or _norm.get("instagram") or _norm.get("x") or _norm.get("djIntro") or ""
+          final_d = {
+              "djIntro": polish_field(_norm.get("djIntro"), 900, False),
+              "press": polish_field(_norm.get("press"), None, True),
+              "x": polish_field(_norm.get("x"), 275, False),
+              "tiktok": polish_field(_norm.get("tiktok"), 2000, True),
+              "instagram": polish_field(_norm.get("instagram") or _seed, 2000, True),
+              "facebook": polish_field(_norm.get("facebook") or _seed, 4000, True),
+              "ytTitle": polish_field(re.sub(r"#[A-Za-z0-9_]+", "", _norm.get("ytTitle") or f"{title} - {artist}"), 95, False),
+              "ytDesc": polish_field(_norm.get("ytDesc") or _seed, 4500, True),
+          }
           out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
           existing = {}
           if out_path.exists():
