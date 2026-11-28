@@ -662,17 +662,17 @@ function sanitizePublicCopy(txt, isPress) {
 }
 
 function writeDispatchView(d) {
-  document.getElementById("djIntroText").value = sanitizePublicCopy(d.djIntro || "", false);
-  document.getElementById("pressText").value = sanitizePublicCopy(d.press || "", true);
-  document.getElementById("xText").value = capText(sanitizePublicCopy(d.x || "", false), 275);
-  document.getElementById("tiktokText").value = capText(sanitizePublicCopy(d.tiktok || "", false), 2200);
-  document.getElementById("igText").value = capText(sanitizePublicCopy(d.instagram || "", false), 2200);
-  document.getElementById("fbText").value = capText(sanitizePublicCopy(d.facebook || "", false), 63206);
-  document.getElementById("ytTitleText").value = capText(sanitizePublicCopy(d.ytTitle || "", false), 95);
-  document.getElementById("ytDescText").value = capText(sanitizePublicCopy(d.ytDesc || "", false), 5000);
+  const data = d || {};
+  document.getElementById("djIntroText").value = sanitizePublicCopy(data.djIntro || "", false);
+  document.getElementById("pressText").value = capText(sanitizePublicCopy(data.press || "", true), 12000);
+  document.getElementById("xText").value = capText(sanitizePublicCopy(data.x || "", false), 275);
+  document.getElementById("tiktokText").value = capText(sanitizePublicCopy(data.tiktok || "", false), 2200);
+  document.getElementById("igText").value = capText(sanitizePublicCopy(data.instagram || "", false), 2200);
+  document.getElementById("fbText").value = capText(sanitizePublicCopy(data.facebook || "", false), 63206);
+  document.getElementById("ytTitleText").value = capText(sanitizePublicCopy(data.ytTitle || "", false), 95);
+  document.getElementById("ytDescText").value = capText(sanitizePublicCopy(data.ytDesc || "", false), 5000);
   runValidatorAndSyncHandshake();
 }
-
 function assembleFromGitHubBible(cur, seedNum) {
   const words = String(cur.title || "").match(/[A-Za-z0-9']+/g) || [];
   const focusTerms = words.filter(w => w.length > 2).slice(0, 4).join(", ") || cur.title;
