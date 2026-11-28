@@ -208,47 +208,76 @@ jobs:
                   except Exception:
                       parsed = {}
 
-              # Normalize keys if model returned aliases or nested objects
-              norm_parsed = {}
-              if isinstance(parsed, dict):
-                  for k, v in parsed.items():
-                      kl = str(k).strip().lower().replace("_", "").replace("-", "")
-                      if kl in ("djintro", "intro", "radiointro"):
-                          norm_parsed["djIntro"] = v
-                      elif kl in ("press", "pressrelease", "release"):
-                          norm_parsed["press"] = v
-                      elif kl in ("x", "twitter"):
-                          norm_parsed["x"] = v
-                      elif kl in ("tiktok", "tt"):
-                          norm_parsed["tiktok"] = v
-                      elif kl in ("instagram", "ig"):
-                          norm_parsed["instagram"] = v
-                      elif kl in ("facebook", "fb"):
-                          norm_parsed["facebook"] = v
-                      elif kl in ("yttitle", "youtubetitle", "title"):
-                          norm_parsed["ytTitle"] = v
-                      elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
-                          norm_parsed["ytDesc"] = v
+              def extract_json_fields(src_txt):
+                  t = re.sub(r"<think>[\s\S]*?</think>", "", str(src_txt or ""), flags=re.I).strip()
+                  t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t, flags=re.I).strip()
+                  try:
+                      obj = json.loads(t, strict=False)
+                      if isinstance(obj, dict):
+                          return {k: v for k, v in obj.items() if isinstance(v, str)}
+                  except Exception:
+                      pass
+                  found = {}
+                  keys_pat = r"(djIntro|press|x|tiktok|instagram|facebook|ytTitle|ytDesc)"
+                  # Match "key": "value" including escaped quotes/newlines
+                  for m in re.finditer(r'"' + keys_pat + r'"\s*:\s*"((?:\\.|[^"\\])*)"', t, flags=re.I):
+                      k_raw, v_raw = m.group(1), m.group(2)
+                      try:
+                          v_dec = json.loads('"' + v_raw + '"', strict=False)
+                      except Exception:
+                          v_dec = v_raw.replace("\\n", "\n").replace('\\"', '"')
+                      found[k_raw] = v_dec
+                  return found
 
-              raw_clean = scrub(fenced)
+              raw_extracted = extract_json_fields(raw_txt)
+              norm_parsed = {}
+              for k, v in raw_extracted.items():
+                  kl = str(k).strip().lower().replace("_", "").replace("-", "")
+                  if kl in ("djintro", "intro", "radiointro"):
+                      norm_parsed["djIntro"] = v
+                  elif kl in ("press", "pressrelease", "release"):
+                      norm_parsed["press"] = v
+                  elif kl in ("x", "twitter"):
+                      norm_parsed["x"] = v
+                  elif kl in ("tiktok", "tt"):
+                      norm_parsed["tiktok"] = v
+                  elif kl in ("instagram", "ig"):
+                      norm_parsed["instagram"] = v
+                  elif kl in ("facebook", "fb"):
+                      norm_parsed["facebook"] = v
+                  elif kl in ("yttitle", "youtubetitle", "title"):
+                      norm_parsed["ytTitle"] = v
+                  elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
+                      norm_parsed["ytDesc"] = v
+
+              # If model returned unescaped newlines inside JSON string values, slice between known keys
+              if len(norm_parsed) < 6 and ("\"press\"" in raw_txt or "\"x\"" in raw_txt):
+                  key_order = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
+                  positions = []
+                  for kn in key_order:
+                      km = re.search(r'"' + re.escape(kn) + r'"\s*:\s*"', raw_txt, flags=re.I)
+                      if km:
+                          positions.append((km.start(), km.end(), kn))
+                  positions.sort()
+                  for i, (_, val_start, kn) in enumerate(positions):
+                      val_end = positions[i + 1][0] if i + 1 < len(positions) else len(raw_txt)
+                      seg = raw_txt[val_start:val_end].rstrip()
+                      seg = re.sub(r'",\s*$', "", seg)
+                      seg = re.sub(r'"\s*\}\s*$', "", seg)
+                      if seg and kn not in norm_parsed:
+                          norm_parsed[kn] = seg.replace('\\"', '"')
+
               final_d = {
-                  "djIntro": smart_trim(norm_parsed.get("djIntro") or "", 900),
+                  "djIntro": smart_trim(scrub(norm_parsed.get("djIntro") or ""), 900),
                   "press": scrub(norm_parsed.get("press") or ""),
-                  "x": smart_trim(cap_tags(norm_parsed.get("x") or "", 2), 275),
-                  "tiktok": smart_trim(cap_tags(norm_parsed.get("tiktok") or "", 5), 2200),
-                  "instagram": smart_trim(cap_tags(norm_parsed.get("instagram") or "", 5), 2200),
-                  "facebook": smart_trim(cap_tags(norm_parsed.get("facebook") or "", 5), 63206),
+                  "x": smart_trim(scrub(cap_tags(norm_parsed.get("x") or "", 2)), 275),
+                  "tiktok": smart_trim(scrub(cap_tags(norm_parsed.get("tiktok") or "", 5)), 2200),
+                  "instagram": smart_trim(scrub(cap_tags(norm_parsed.get("instagram") or "", 5)), 2200),
+                  "facebook": smart_trim(scrub(cap_tags(norm_parsed.get("facebook") or "", 5)), 63206),
                   "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", norm_parsed.get("ytTitle") or "")), 95),
-                  "ytDesc": smart_trim(cap_tags(norm_parsed.get("ytDesc") or "", 5), 5000),
+                  "ytDesc": smart_trim(scrub(cap_tags(norm_parsed.get("ytDesc") or "", 5)), 5000),
               }
-              print("PARSED_KEYS:", list(norm_parsed.keys()), "RAW_LEN:", len(raw_clean), "API_STATUS:", api_status)
-              if not any(final_d.values()) and raw_clean:
-                  final_d["press"] = raw_clean
-                  final_d["x"] = smart_trim(raw_clean, 275)
-                  final_d["tiktok"] = smart_trim(raw_clean, 2200)
-                  final_d["instagram"] = smart_trim(raw_clean, 2200)
-                  final_d["facebook"] = smart_trim(raw_clean, 63206)
-                  final_d["ytDesc"] = smart_trim(raw_clean, 5000)
+              print("PARSED_KEYS:", list(norm_parsed.keys()), "API_STATUS:", api_status)
               payload = {
                   "date": today,
                   "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
