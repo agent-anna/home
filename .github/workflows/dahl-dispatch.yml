@@ -168,7 +168,7 @@ jobs:
                           headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
                           method="POST"
                       )
-                      with urllib.request.urlopen(req, timeout=45) as resp:
+                      with urllib.request.urlopen(req, timeout=75) as resp:
                           body = json.loads(resp.read().decode("utf-8"))
                           choices = body.get("choices") or []
                           if choices:
@@ -196,7 +196,7 @@ jobs:
 
               final_d = {
                   "djIntro": smart_trim(parsed.get("djIntro") or scrub(" ".join(x for x in [track_line, bible_lines[1] if len(bible_lines) > 1 else ""] if x)), 900),
-                  "press": scrub(parsed.get("press") or "\n\n".join(x for x in [today, track_line, "\n".join(bible_lines[:10]), links_line] if x)),
+                  "press": scrub(parsed.get("press") or "\n\n".join(x for x in [today, track_line, topic, links_line] if x)),
                   "x": smart_trim(cap_tags(parsed.get("x") or scrub(" ".join(x for x in [track_line, bible_urls[1] if len(bible_urls) > 1 else (bible_urls[0] if bible_urls else "")] if x)), 2), 275),
                   "tiktok": smart_trim(cap_tags(parsed.get("tiktok") or base_line, 5), 2200),
                   "instagram": smart_trim(cap_tags(parsed.get("instagram") or base_line, 5), 2200),
@@ -206,6 +206,7 @@ jobs:
               }
               payload = {
                   "date": today,
+                  "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                   "track": title,
                   "artist": artist,
                   "topic": topic,
