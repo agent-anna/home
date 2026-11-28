@@ -228,12 +228,12 @@ jobs:
               final_d = {
                   "djIntro": smart_trim(parsed.get("djIntro") or scrub(f"DJ ANNA on The Daily Very Show presents {track_line}. {hook_line}"), 900),
                   "press": scrub(parsed.get("press") or "\n\n".join(x for x in [
-        f"FOR IMMEDIATE RELEASE - {today}",
-        f"{track_line} on the Daily Very Show",
-        f"International songwriter and composer Martin Strayd - bringing roughly three decades of music craft and backstage guitar-tech history alongside Steve Jones and Doug Fieger - presents {track_line} as a featured daily single.",
-        "Tracks from Martin Strayd's catalog continue reaching international radio audiences across countries while building a direct artist-to-listener catalog experience.",
-        f"Listeners, media, and agents can explore the catalog and get the MP3 and cover artwork bundle - owned outright with permission to share freely with friends for non-commercial listening (no commercial resale) - via {links_line or 'https://strayd.com https://tinyurl.com/martinstrayd'}"
-    ] if x)),
+                      f"FOR IMMEDIATE RELEASE - {today}",
+                      f"{track_line} on the Daily Very Show",
+                      f"International songwriter and composer Martin Strayd - bringing roughly three decades of music craft and backstage guitar-tech history alongside Steve Jones and Doug Fieger - presents {track_line} as a featured daily single.",
+                      "Tracks from Martin Strayd's catalog continue reaching international radio audiences across countries while building a direct artist-to-listener catalog experience.",
+                      f"Listeners, media, and agents can explore the catalog and get the MP3 and cover artwork bundle - owned outright with permission to share freely with friends for non-commercial listening (no commercial resale) - via {links_line or 'https://strayd.com https://tinyurl.com/martinstrayd'}"
+                  ] if x)),
                   "x": smart_trim(cap_tags(parsed.get("x") or scrub(" ".join(x for x in [track_line, hook_line, (filtered_urls[0] if filtered_urls else "")] if x)), 2), 275),
                   "tiktok": smart_trim(cap_tags(parsed.get("tiktok") or social_base, 5), 2200),
                   "instagram": smart_trim(cap_tags(parsed.get("instagram") or social_base, 5), 2200),
