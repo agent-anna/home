@@ -63,11 +63,11 @@ jobs:
                   tts_voice = f"{loc_m.group(1)}-{name_m.group(1)}Neural"
               else:
                   zh_map = {"云希": "zh-CN-YunxiNeural", "晓晓": "zh-CN-XiaoxiaoNeural", "云扬": "zh-CN-YunyangNeural"}
-    matched_zh = next((v for k, v in zh_map.items() if k in raw_voice), None)
-    if matched_zh:
-        tts_voice = matched_zh
-    else:
-        tts_voice = "en-US-LunaNeural"
+                  matched_zh = next((v for k, v in zh_map.items() if k in raw_voice), None)
+                  if matched_zh:
+                      tts_voice = matched_zh
+                  else:
+                      tts_voice = "en-US-LunaNeural"
           run_mode = (os.environ.get("RUN_MODE") or "full").strip().lower()
           today = datetime.date.today().strftime("%B %d, %Y")
 
