@@ -702,7 +702,7 @@ async function refreshDispatch(cur, triggerWorkflow) {
             inputs: {
               song_index: String(cur.idx),
               angle: cur.angle || "",
-              voice: selVoiceOpt.edgeVoiceName || "en-US-LunaNeural",
+              voice: selVoiceOpt.edgeVoiceName || selVoiceOpt.rawVoice || "en-US-LunaNeural",
               mode: "full",
             }
           })
@@ -805,9 +805,14 @@ function getSelectedVoiceProfile() {
     const targetName = selVal.slice(4);
     const voice = sysVoices.find(v => v.name === targetName) || null;
     const isMale = detectMaleVoice(targetName);
+    const locMatch = targetName.match(/\(([a-z]{2,3}-[A-Z]{2})\)/);
+    const catalogMatch = locMatch
+      ? EDGE_VOICE_CATALOG.find(([id]) => id.startsWith(locMatch[1] + "-"))
+      : null;
     return {
       voice,
-      edgeVoiceName: "",
+      rawVoice: targetName,
+      edgeVoiceName: catalogMatch ? catalogMatch[0] : "",
       lang: (voice && voice.lang) || "en-US",
       pitch: isMale ? 0.88 : 1.06,
       rate: isMale ? 0.96 : 1.0,
@@ -1111,7 +1116,7 @@ function wireSocialCards() {
       if (act === "speak") {
         speakText(ta.value);
       } else if (act === "dlAudio") {
-        downloadMp3File(ta.value, "daily-very-show-" + platform.toLowerCase().replace(/[^a-z0-9]+/g, "-"), platform);
+        const pKey = String(platform || "").toLowerCase().replace(/[^a-z0-9]/g, ""); downloadMp3File(ta.value, "daily-very-show-" + pKey, pKey);
       } else if (act === "edit") {
         ta.readOnly = false;
         ta.focus();
