@@ -219,7 +219,6 @@ jobs:
                       pass
                   found = {}
                   keys_pat = r"(djIntro|press|x|tiktok|instagram|facebook|ytTitle|ytDesc)"
-                  # Match "key": "value" including escaped quotes/newlines
                   for m in re.finditer(r'"' + keys_pat + r'"\s*:\s*"((?:\\.|[^"\\])*)"', t, flags=re.I):
                       k_raw, v_raw = m.group(1), m.group(2)
                       try:
@@ -250,22 +249,33 @@ jobs:
                   elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
                       norm_parsed["ytDesc"] = v
 
-              # If model returned unescaped newlines inside JSON string values, slice between known keys
-              if len(norm_parsed) < 6 and ("\"press\"" in raw_txt or "\"x\"" in raw_txt):
-                  key_order = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
-                  positions = []
-                  for kn in key_order:
-                      km = re.search(r'"' + re.escape(kn) + r'"\s*:\s*"', raw_txt, flags=re.I)
-                      if km:
-                          positions.append((km.start(), km.end(), kn))
-                  positions.sort()
-                  for i, (_, val_start, kn) in enumerate(positions):
-                      val_end = positions[i + 1][0] if i + 1 < len(positions) else len(raw_txt)
-                      seg = raw_txt[val_start:val_end].rstrip()
-                      seg = re.sub(r'",\s*$', "", seg)
-                      seg = re.sub(r'"\s*\}\s*$', "", seg)
-                      if seg and kn not in norm_parsed:
-                          norm_parsed[kn] = seg.replace('\\"', '"')
+              # Slice cleanly between known JSON keys whenever unescaped newlines or truncated JSON occur
+              key_order = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
+              positions = []
+              for kn in key_order:
+                  km = re.search(r'"' + re.escape(kn) + r'"\s*:\s*"', raw_txt, flags=re.I)
+                  if km:
+                      positions.append((km.start(), km.end(), kn))
+              positions.sort()
+              for i, (_, val_start, kn) in enumerate(positions):
+                  val_end = positions[i + 1][0] if i + 1 < len(positions) else len(raw_txt)
+                  seg = raw_txt[val_start:val_end].rstrip()
+                  seg = re.sub(r'",\s*$', "", seg)
+                  seg = re.sub(r'"\s*\}\s*$', "", seg)
+                  existing_val = norm_parsed.get(kn) or ""
+                  if len(seg) > len(existing_val):
+                      norm_parsed[kn] = seg.replace('\\"', '"')
+
+              # If max_tokens cut off before ytTitle/ytDesc or instagram/facebook, synthesize cleanly from parsed fields
+              base_post = norm_parsed.get("tiktok") or norm_parsed.get("instagram") or norm_parsed.get("x") or norm_parsed.get("djIntro") or ""
+              if not norm_parsed.get("instagram") and base_post:
+                  norm_parsed["instagram"] = base_post
+              if not norm_parsed.get("facebook") and base_post:
+                  norm_parsed["facebook"] = base_post
+              if not norm_parsed.get("ytTitle") and title:
+                  norm_parsed["ytTitle"] = f"{title} - {artist}" if artist else title
+              if not norm_parsed.get("ytDesc") and base_post:
+                  norm_parsed["ytDesc"] = base_post
 
               final_d = {
                   "djIntro": smart_trim(scrub(norm_parsed.get("djIntro") or ""), 900),
