@@ -661,14 +661,13 @@ function assembleFromGitHubBible(cur, seedNum) {
     pIntro.join(" ")
   ].filter(Boolean).join(" ");
 
-  const press = [
-    META.date + " | the Daily Very Show | DJ ANNA | " + cur.artist + " Single: " + cur.title,
-    "Daily single and angle: " + cur.title + " by " + cur.artist + ", spotlighting " + angleNote + " (" + focusTerms + "). " + (pPress[0] || ""),
-    pPress[1] || "",
-    pPress[2] || "",
-    pPress[3] || "",
-    pPress[4] || "",
-    linksText ? ("Links: " + linksText) : ""
+  const customSavedPress = localStorage.getItem("dahl_custom_press_v1");
+  const press = (customSavedPress && customSavedPress.trim()) ? customSavedPress.trim() : [
+    "FOR IMMEDIATE RELEASE — " + (META.date || "November 28, 2026"),
+    cur.artist + " Releases New Daily Single \"" + cur.title + "\" on the Daily Very Show",
+    "International songwriter and composer " + cur.artist + " — bringing roughly three decades of music craft and backstage guitar-tech history alongside Steve Jones and Doug Fieger — launches \"" + cur.title + "\" (" + angleNote + ") on the Daily Very Show.",
+    "Tracks from " + cur.artist + "'s catalog continue reaching international radio audiences across multiple countries while building a direct artist-to-listener catalog experience.",
+    "Listeners can explore the catalog and get the MP3 and cover artwork bundle — owned outright with permission to share freely with friends for non-commercial enjoyment (no commercial resale) — via " + (linksText || "https://strayd.com https://tinyurl.com/martinstrayd")
   ].filter(Boolean).join("\n\n");
 
   const x = [cur.title + " (" + cur.artist + ") on the Daily Very Show, " + angleNote + ":", pX[0] || "", linksText].filter(Boolean).join(" ");
@@ -1196,6 +1195,31 @@ function wireUI() {
   document.getElementById("dlPressBtn").addEventListener("click", () => downloadMp3File(document.getElementById("pressText").value, "daily-very-show-daily-release", "press"));
   document.getElementById("copyIntroBtn").addEventListener("click", () => copyVal("djIntroText", "DJ ANNA Intro"));
   document.getElementById("copyPressBtn").addEventListener("click", () => copyVal("pressText", "Daily Release"));
+  const pressTa = document.getElementById("pressText");
+  const editPressBtn = document.getElementById("editPressBtn");
+  const savePressBtn = document.getElementById("savePressBtn");
+  if (pressTa) {
+    const savedPress = localStorage.getItem("dahl_custom_press_v1");
+    if (savedPress && !pressTa.value.trim()) pressTa.value = savedPress;
+    pressTa.readOnly = true;
+  }
+  if (editPressBtn && pressTa) {
+    editPressBtn.addEventListener("click", () => {
+      pressTa.readOnly = false;
+      pressTa.focus();
+      setStatus("Editing Press Release — click Save when ready.");
+    });
+  }
+  if (savePressBtn && pressTa) {
+    savePressBtn.addEventListener("click", () => {
+      pressTa.readOnly = true;
+      localStorage.setItem("dahl_custom_press_v1", pressTa.value);
+      if (LAST_DISPATCH && LAST_DISPATCH.dispatch) {
+        LAST_DISPATCH.dispatch.press = pressTa.value;
+      }
+      setStatus("Saved Press Release.");
+    });
+  }
 
   document.querySelectorAll("textarea[data-agent-output]").forEach(ta => {
     if (ta.id !== "agentHandshakeView") {
