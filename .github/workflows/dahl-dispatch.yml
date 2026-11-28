@@ -208,39 +208,47 @@ jobs:
                   except Exception:
                       parsed = {}
 
-              clean_bible_lines = []
-              for ln in bible_lines:
-                  s = re.sub(r"[`*_#]+", " ", ln)
-                  s = scrub(re.sub(r"https?://\S+", "", s))
-                  low = s.lower()
-                  if any(bad in low for bad in ["bible architecture", "single source of truth", "authoritative bible", "knowledge/", "bible/", "operational rules", "platform limits", "voice laws", "persona rules", "host identity", "workflow order", "spoken radio filler", "single-a-day radio rules", "rotating radio call signs", "wire-grade press release"]):
-                      continue
-                  if len(s) >= 20:
-                      clean_bible_lines.append(s)
+              # Normalize keys if model returned aliases or nested objects
+              norm_parsed = {}
+              if isinstance(parsed, dict):
+                  for k, v in parsed.items():
+                      kl = str(k).strip().lower().replace("_", "").replace("-", "")
+                      if kl in ("djintro", "intro", "radiointro"):
+                          norm_parsed["djIntro"] = v
+                      elif kl in ("press", "pressrelease", "release"):
+                          norm_parsed["press"] = v
+                      elif kl in ("x", "twitter"):
+                          norm_parsed["x"] = v
+                      elif kl in ("tiktok", "tt"):
+                          norm_parsed["tiktok"] = v
+                      elif kl in ("instagram", "ig"):
+                          norm_parsed["instagram"] = v
+                      elif kl in ("facebook", "fb"):
+                          norm_parsed["facebook"] = v
+                      elif kl in ("yttitle", "youtubetitle", "title"):
+                          norm_parsed["ytTitle"] = v
+                      elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
+                          norm_parsed["ytDesc"] = v
 
-              filtered_urls = [u for u in bible_urls if "music.apple.com" not in u.lower()]
-              links_line = " ".join((filtered_urls or bible_urls)[:3])
-              track_line = scrub(" ".join(x for x in [title, f"by {artist}" if artist else ""] if x)).strip()
-              hook_line = scrub(angle or topic or f"featured single on the Daily Very Show with {artist or 'Martin Strayd'}")
-              social_base = scrub(" ".join(x for x in [track_line, hook_line, links_line] if x))
-              press_body = " ".join(clean_bible_lines[:3]) if clean_bible_lines else hook_line
-
+              raw_clean = scrub(fenced)
               final_d = {
-                  "djIntro": smart_trim(parsed.get("djIntro") or scrub(f"DJ ANNA on The Daily Very Show presents {track_line}. {hook_line}"), 900),
-                  "press": scrub(parsed.get("press") or "\n\n".join(x for x in [
-                      f"FOR IMMEDIATE RELEASE - {today}",
-                      f"{track_line} on the Daily Very Show",
-                      f"International songwriter and composer Martin Strayd - bringing roughly three decades of music craft and backstage guitar-tech history alongside Steve Jones and Doug Fieger - presents {track_line} as a featured daily single.",
-                      "Tracks from Martin Strayd's catalog continue reaching international radio audiences across countries while building a direct artist-to-listener catalog experience.",
-                      f"Listeners, media, and agents can explore the catalog and get the MP3 and cover artwork bundle - owned outright with permission to share freely with friends for non-commercial listening (no commercial resale) - via {links_line or 'https://strayd.com https://tinyurl.com/martinstrayd'}"
-                  ] if x)),
-                  "x": smart_trim(cap_tags(parsed.get("x") or scrub(" ".join(x for x in [track_line, hook_line, (filtered_urls[0] if filtered_urls else "")] if x)), 2), 275),
-                  "tiktok": smart_trim(cap_tags(parsed.get("tiktok") or social_base, 5), 2200),
-                  "instagram": smart_trim(cap_tags(parsed.get("instagram") or social_base, 5), 2200),
-                  "facebook": smart_trim(cap_tags(parsed.get("facebook") or social_base, 5), 63206),
-                  "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", parsed.get("ytTitle") or " - ".join(x for x in [title, artist] if x))), 95),
-                  "ytDesc": smart_trim(cap_tags(parsed.get("ytDesc") or social_base, 5), 5000),
+                  "djIntro": smart_trim(norm_parsed.get("djIntro") or "", 900),
+                  "press": scrub(norm_parsed.get("press") or ""),
+                  "x": smart_trim(cap_tags(norm_parsed.get("x") or "", 2), 275),
+                  "tiktok": smart_trim(cap_tags(norm_parsed.get("tiktok") or "", 5), 2200),
+                  "instagram": smart_trim(cap_tags(norm_parsed.get("instagram") or "", 5), 2200),
+                  "facebook": smart_trim(cap_tags(norm_parsed.get("facebook") or "", 5), 63206),
+                  "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", norm_parsed.get("ytTitle") or "")), 95),
+                  "ytDesc": smart_trim(cap_tags(norm_parsed.get("ytDesc") or "", 5), 5000),
               }
+              print("PARSED_KEYS:", list(norm_parsed.keys()), "RAW_LEN:", len(raw_clean), "API_STATUS:", api_status)
+              if not any(final_d.values()) and raw_clean:
+                  final_d["press"] = raw_clean
+                  final_d["x"] = smart_trim(raw_clean, 275)
+                  final_d["tiktok"] = smart_trim(raw_clean, 2200)
+                  final_d["instagram"] = smart_trim(raw_clean, 2200)
+                  final_d["facebook"] = smart_trim(raw_clean, 63206)
+                  final_d["ytDesc"] = smart_trim(raw_clean, 5000)
               payload = {
                   "date": today,
                   "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
