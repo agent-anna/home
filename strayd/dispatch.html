@@ -630,9 +630,40 @@ function syncSong() {
   return cur;
 }
 
+function sanitizePublicCopy(txt, isPress) {
+  const raw = scrubDashAndNoise(txt || "");
+  const badPhrases = [
+    "all operational rules",
+    "platform limits",
+    "voice laws",
+    "persona rules",
+    "single-a-day radio rules",
+    "host identity is strictly",
+    "workflow order",
+    "spoken radio filler",
+    "live in bible/",
+    "bible architecture",
+    "single source of truth",
+    "authoritative bible"
+  ];
+  const cleanedLines = raw
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => {
+      if (!l) return false;
+      const low = l.toLowerCase();
+      return !badPhrases.some(p => low.includes(p));
+    });
+  let out = cleanedLines.join("\n\n").trim();
+  if (isPress && out && !/^for immediate release/i.test(out)) {
+    out = "FOR IMMEDIATE RELEASE - " + (META.date || "November 28, 2026") + "\n\n" + out;
+  }
+  return out;
+}
+
 function writeDispatchView(d) {
-  document.getElementById("djIntroText").value = scrubDashAndNoise(d.djIntro || "");
-  document.getElementById("pressText").value = scrubDashAndNoise(d.press || "");
+  document.getElementById("djIntroText").value = sanitizePublicCopy(d.djIntro || "", false);
+  document.getElementById("pressText").value = sanitizePublicCopy(d.press || "", true);
   document.getElementById("xText").value = capText(d.x || "", 275);
   document.getElementById("tiktokText").value = capText(d.tiktok || "", 2200);
   document.getElementById("igText").value = capText(d.instagram || "", 2200);
