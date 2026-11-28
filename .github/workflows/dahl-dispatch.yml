@@ -107,6 +107,26 @@ jobs:
                   cut = cut[:sp]
               return re.sub(r"\s+https?://\S*$", "", cut).strip()
 
+          def is_meta_or_ui_line(line_txt):
+              low = str(line_txt or "").lower().strip()
+              if not low:
+                  return True
+              bad_tokens = [
+                  "bible/", "bible\\", ".md", "05-mission-manifesto",
+                  "thin-os", "modular-app", "command center", "mission clock",
+                  "operational status", "channel rail", "utm builder", "payment rail",
+                  "click generate fresh", "next non-repeating", "ok to post", "stage json",
+                  "press release goes on top", "social posts stay below", "zero dates",
+                  "song-first titles", "platform tailored", "platform-tailored",
+                  "tight pattern-interrupt", "story-driven community", "verified knowledge",
+                  "the leaves", "heavy server-side", "github actions run", "repository secrets",
+                  "keep heavy automation", "snapshot archiving", "female english voice",
+                  "code/markdown stripped", "fam awareness", "lena exists",
+                  "operational rules", "platform limits", "voice laws", "persona rules",
+                  "single-a-day radio rules", "max 63,206", "max 5 hashtags"
+              ]
+              return any(bt in low for bt in bad_tokens)
+
           def load_bible_corpus():
               bible_root = pathlib.Path("bible")
               if not bible_root.exists():
@@ -115,16 +135,21 @@ jobs:
               lines = []
               for p in sorted(bible_root.rglob("*.md")):
                   txt = p.read_text(encoding="utf-8", errors="ignore")
-                  parts.append(f"--- {p.as_posix()} ---\n{txt}")
+                  safe_lines = []
                   for raw_line in txt.splitlines():
                       cleaned = re.sub(r"^\s*#+\s*|^\s*[-*]\s*", "", raw_line).strip()
-                      if cleaned and not cleaned.startswith("---"):
-                          lines.append(cleaned)
+                      if not cleaned or cleaned.startswith("---"):
+                          continue
+                      if is_meta_or_ui_line(cleaned):
+                          continue
+                      safe_lines.append(cleaned)
+                      lines.append(cleaned)
+                  if safe_lines:
+                      parts.append("\n".join(safe_lines))
               corpus = "\n\n".join(parts)
-              if len(corpus) > 18000:
-                  corpus = corpus[:18000]
+              if len(corpus) > 12000:
+                  corpus = corpus[:12000]
               return corpus, lines
-
           out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
           existing = {}
           if out_path.exists():
@@ -228,26 +253,12 @@ jobs:
                       found[k_raw] = v_dec
                   return found
 
-              def is_leaked_meta(line_txt):
-                  low = str(line_txt or "").lower()
-                  bad_terms = [
-                      "bible/", "bible\\", "05-mission-manifesto", "thin-os", "modular-app",
-                      "heavy server-side", "github actions run", "repository secrets",
-                      "max 63,206 chars", "max 5 hashtags", "max_tags", "tight pattern-interrupt hook",
-                      "story-driven community post", "verified knowledge & logs", "the leaves",
-                      "keep heavy automation", "snapshot archiving", "operational rules",
-                      "platform limits", "voice laws", "persona rules", "single-a-day radio rules"
-                  ]
-                  return any(bt in low for bt in bad_terms)
-
               def sanitize_field_text(val_txt):
                   cleaned = scrub(val_txt or "")
                   kept_lines = []
                   for ln in cleaned.splitlines():
                       s_ln = ln.strip()
-                      if not s_ln:
-                          continue
-                      if is_leaked_meta(s_ln):
+                      if not s_ln or is_meta_or_ui_line(s_ln):
                           continue
                       kept_lines.append(s_ln)
                   out_txt = "\n\n".join(kept_lines) if "\n" in cleaned else " ".join(kept_lines)
