@@ -228,6 +228,31 @@ jobs:
                       found[k_raw] = v_dec
                   return found
 
+              def is_leaked_meta(line_txt):
+                  low = str(line_txt or "").lower()
+                  bad_terms = [
+                      "bible/", "bible\\", "05-mission-manifesto", "thin-os", "modular-app",
+                      "heavy server-side", "github actions run", "repository secrets",
+                      "max 63,206 chars", "max 5 hashtags", "max_tags", "tight pattern-interrupt hook",
+                      "story-driven community post", "verified knowledge & logs", "the leaves",
+                      "keep heavy automation", "snapshot archiving", "operational rules",
+                      "platform limits", "voice laws", "persona rules", "single-a-day radio rules"
+                  ]
+                  return any(bt in low for bt in bad_terms)
+
+              def sanitize_field_text(val_txt):
+                  cleaned = scrub(val_txt or "")
+                  kept_lines = []
+                  for ln in cleaned.splitlines():
+                      s_ln = ln.strip()
+                      if not s_ln:
+                          continue
+                      if is_leaked_meta(s_ln):
+                          continue
+                      kept_lines.append(s_ln)
+                  out_txt = "\n\n".join(kept_lines) if "\n" in cleaned else " ".join(kept_lines)
+                  return scrub(out_txt)
+
               raw_extracted = extract_json_fields(raw_txt)
               norm_parsed = {}
               for k, v in raw_extracted.items():
@@ -249,7 +274,6 @@ jobs:
                   elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
                       norm_parsed["ytDesc"] = v
 
-              # Slice cleanly between known JSON keys whenever unescaped newlines or truncated JSON occur
               key_order = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
               positions = []
               for kn in key_order:
@@ -266,26 +290,27 @@ jobs:
                   if len(seg) > len(existing_val):
                       norm_parsed[kn] = seg.replace('\\"', '"')
 
-              # If max_tokens cut off before ytTitle/ytDesc or instagram/facebook, synthesize cleanly from parsed fields
-              base_post = norm_parsed.get("tiktok") or norm_parsed.get("instagram") or norm_parsed.get("x") or norm_parsed.get("djIntro") or ""
-              if not norm_parsed.get("instagram") and base_post:
+              base_post = sanitize_field_text(
+                  norm_parsed.get("tiktok") or norm_parsed.get("instagram") or norm_parsed.get("x") or norm_parsed.get("djIntro") or ""
+              )
+              if not sanitize_field_text(norm_parsed.get("instagram") or "") and base_post:
                   norm_parsed["instagram"] = base_post
-              if not norm_parsed.get("facebook") and base_post:
+              if not sanitize_field_text(norm_parsed.get("facebook") or "") and base_post:
                   norm_parsed["facebook"] = base_post
-              if not norm_parsed.get("ytTitle") and title:
+              if not sanitize_field_text(norm_parsed.get("ytTitle") or "") and title:
                   norm_parsed["ytTitle"] = f"{title} - {artist}" if artist else title
-              if not norm_parsed.get("ytDesc") and base_post:
+              if not sanitize_field_text(norm_parsed.get("ytDesc") or "") and base_post:
                   norm_parsed["ytDesc"] = base_post
 
               final_d = {
-                  "djIntro": smart_trim(scrub(norm_parsed.get("djIntro") or ""), 900),
-                  "press": scrub(norm_parsed.get("press") or ""),
-                  "x": smart_trim(scrub(cap_tags(norm_parsed.get("x") or "", 2)), 275),
-                  "tiktok": smart_trim(scrub(cap_tags(norm_parsed.get("tiktok") or "", 5)), 2200),
-                  "instagram": smart_trim(scrub(cap_tags(norm_parsed.get("instagram") or "", 5)), 2200),
-                  "facebook": smart_trim(scrub(cap_tags(norm_parsed.get("facebook") or "", 5)), 63206),
-                  "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", norm_parsed.get("ytTitle") or "")), 95),
-                  "ytDesc": smart_trim(scrub(cap_tags(norm_parsed.get("ytDesc") or "", 5)), 5000),
+                  "djIntro": smart_trim(sanitize_field_text(norm_parsed.get("djIntro") or ""), 900),
+                  "press": sanitize_field_text(norm_parsed.get("press") or ""),
+                  "x": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("x") or ""), 2), 275),
+                  "tiktok": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("tiktok") or ""), 5), 2200),
+                  "instagram": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("instagram") or ""), 5), 2200),
+                  "facebook": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("facebook") or ""), 5), 63206),
+                  "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", sanitize_field_text(norm_parsed.get("ytTitle") or ""))), 95),
+                  "ytDesc": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("ytDesc") or ""), 5), 5000),
               }
               print("PARSED_KEYS:", list(norm_parsed.keys()), "API_STATUS:", api_status)
               payload = {
