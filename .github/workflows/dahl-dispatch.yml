@@ -62,7 +62,12 @@ jobs:
               if loc_m and name_m:
                   tts_voice = f"{loc_m.group(1)}-{name_m.group(1)}Neural"
               else:
-                  tts_voice = "en-US-LunaNeural"
+                  zh_map = {"云希": "zh-CN-YunxiNeural", "晓晓": "zh-CN-XiaoxiaoNeural", "云扬": "zh-CN-YunyangNeural"}
+    matched_zh = next((v for k, v in zh_map.items() if k in raw_voice), None)
+    if matched_zh:
+        tts_voice = matched_zh
+    else:
+        tts_voice = "en-US-LunaNeural"
           run_mode = (os.environ.get("RUN_MODE") or "full").strip().lower()
           today = datetime.date.today().strftime("%B %d, %Y")
 
@@ -208,7 +213,7 @@ jobs:
                   s = re.sub(r"[`*_#]+", " ", ln)
                   s = scrub(re.sub(r"https?://\S+", "", s))
                   low = s.lower()
-                  if any(bad in low for bad in ["bible architecture", "single source of truth", "authoritative bible", "knowledge/ files"]):
+                  if any(bad in low for bad in ["bible architecture", "single source of truth", "authoritative bible", "knowledge/ files", "operational rules", "platform limits", "voice laws", "persona rules", "host identity", "workflow order", "spoken radio filler"]):
                       continue
                   if len(s) >= 20:
                       clean_bible_lines.append(s)
@@ -222,7 +227,13 @@ jobs:
 
               final_d = {
                   "djIntro": smart_trim(parsed.get("djIntro") or scrub(f"DJ ANNA on The Daily Very Show presents {track_line}. {hook_line}"), 900),
-                  "press": scrub(parsed.get("press") or "\n\n".join(x for x in [today, track_line, press_body, links_line] if x)),
+                  "press": scrub(parsed.get("press") or "\n\n".join(x for x in [
+        f"FOR IMMEDIATE RELEASE — {today}",
+        f"{track_line} on the Daily Very Show",
+        f"International songwriter and composer Martin Strayd — bringing roughly three decades of music craft and backstage guitar-tech history alongside Steve Jones and Doug Fieger — presents {track_line} as a featured daily single.",
+        "Tracks from Martin Strayd's catalog continue reaching international radio audiences across countries while building a direct artist-to-listener catalog experience.",
+        f"Listeners, media, and agents can explore the catalog and get the MP3 and cover artwork bundle — owned outright with permission to share freely with friends for non-commercial listening (no commercial resale) — via {links_line or 'https://strayd.com https://tinyurl.com/martinstrayd'}"
+    ] if x)),
                   "x": smart_trim(cap_tags(parsed.get("x") or scrub(" ".join(x for x in [track_line, hook_line, (filtered_urls[0] if filtered_urls else "")] if x)), 2), 275),
                   "tiktok": smart_trim(cap_tags(parsed.get("tiktok") or social_base, 5), 2200),
                   "instagram": smart_trim(cap_tags(parsed.get("instagram") or social_base, 5), 2200),
