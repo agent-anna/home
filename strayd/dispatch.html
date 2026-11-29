@@ -761,70 +761,77 @@ function writeDispatchView(d) {
 }
 
 function assembleFromGitHubBible(cur, seedNum) {
-  const toPlain = s => String(s || "")
+  const cleanLine = s => String(s || "")
     .replace(/[\u2013\u2014\u2212]/g, "-")
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\s+/g, " ")
     .trim();
 
-  const title = toPlain((cur && cur.title) || "Adhd I Can Do That (Travillen Disorder)");
-  const artist = toPlain((cur && cur.artist) || "Martin Strayd");
-  const angle = toPlain((cur && cur.angle) || "");
-  const dt = toPlain((typeof META !== "undefined" && META && META.date) || "November 29, 2026");
-  const links = (typeof BIBLE_LINKS !== "undefined" && Array.isArray(BIBLE_LINKS) && BIBLE_LINKS.length)
-    ? BIBLE_LINKS.slice(0, 3).map(toPlain).join(" | ")
-    : "https://strayd.com | https://tinyurl.com/martinstrayd | https://www.youtube.com/@martinstrayd";
+  const title = cleanLine((cur && cur.title) || "Adhd I Can Do That (Travillen Disorder)");
+  const artist = cleanLine((cur && cur.artist) || "Martin Strayd");
+  const angle = cleanLine((cur && cur.angle) || "");
+  const dt = cleanLine((typeof META !== "undefined" && META && META.date) || "November 29, 2026");
+  const trackIdx = Math.abs(Number((cur && cur.index) || seedNum || 0));
 
-  const idx = Math.abs(Number(seedNum || 0));
-  const hooks = [
-    "anti-pop hooks and late-night grit",
-    "satire, club pulse, and raw storytelling",
-    "Springvale roots and Hollywood guitar-tech history",
-    "multi-generation catalog energy from demos to full releases"
+  const site = "https://strayd.com";
+  const hub = "https://tinyurl.com/martinstrayd";
+  const yt = "https://www.youtube.com/@martinstrayd";
+
+  const mysteries = [
+    "Why does a track with this much restless nerve feel like a late-night confession at 2 AM?",
+    "Nobody walking into today's countdown expected a hook this sharp to detonate on the first chorus.",
+    "One track can flip a whole playlist upside down when the melody refuses to sit still.",
+    "There is a reason independent listeners keep rewinding this cut long after the fade."
   ];
-  const hook = hooks[idx % hooks.length];
-  const angleLine = angle ? (" Focus: " + angle + ".") : "";
+  const mystery = mysteries[trackIdx % mysteries.length];
+  const angleNote = angle ? (" Today's spotlight angle: " + angle + ".") : "";
 
   const djIntro =
-    "You are tuned in to The Daily Very Show with DJ ANNA. Up next is " + title + " by " + artist +
-    ", independent Australian songwriter from Springvale and former Hollywood guitar technician for Steve Jones of the Sex Pistols and The Knack, bringing " + hook + " to the airwaves." + angleLine;
+    "W-E-L-C-O-M-E back to The Daily Very Show with DJ ANNA! " + mystery +
+    " Right now on world radio we are dropping " + title + " from " + artist +
+    ", part of the nonstop daily single campaign where a brand-new song hits the air every single day." + angleNote;
 
   const press = [
     "FOR IMMEDIATE RELEASE - " + dt,
-    title + " - " + artist,
-    artist + " presents " + title + " on The Daily Very Show. Originally from Springvale, Australia with backstage roots as a Hollywood guitar technician for rock figures including Steve Jones of the Sex Pistols and The Knack, " + artist + " delivers an independent catalog spanning anti-pop, rock, reggae, blues rock, acoustic indie, and cinematic tracks.",
-    "Across original songs, live recordings, demos, alternate versions, EPs, and albums, " + artist + " pairs satire, nightlife energy, and emotional storytelling with a globe-spanning search for love." + angleLine,
-    "Links: " + links
+    "SINGLE OF THE DAY: " + title + " - " + artist + " | THE DAILY VERY SHOW WORLD RADIO",
+    mystery + " Today's featured single, " + title + " by " + artist + ", arrives as the latest daily release on The Daily Very Show. Built on the mission of delivering a new single every single day forever, the campaign treats every song as a living media event that connects listeners straight to the music without gatekeepers.",
+    "Behind the release is " + artist + ", an independent songwriter and catalog creator whose daily-drop model turns every track into an ongoing story, a catalog milestone, and a fresh entry point for first-time listeners discovering new music every day." + angleNote,
+    "Broadcasting across The Daily Very Show's international radio network and digital feeds, today's single reaches ears across Australia, North America, Europe, and Asia-Pacific around the clock. Listeners tuning in globally get immediate access to " + title + " alongside the expanding " + artist + " song universe.",
+    "Direct Listener Ownership & Sharing Terms: Fans can obtain MP3 downloads and cover art directly through the official release channels. You are welcome to share MP3s and cover art with friends for free, personal, non-commercial listening; commercial resale, redistribution for profit, or unauthorized licensing is not permitted.",
+    "Tune In & Take Action: Stream, explore the daily single catalog, and grab direct MP3 and cover art releases at " + site + ", visit the artist hub at " + hub + ", and watch/listen on YouTube at " + yt + "."
   ].join("\n\n");
 
-  const x = toPlain(
-    title + " - " + artist + " on The Daily Very Show. Independent Aussie anti-pop and rock with " + hook + ". https://strayd.com #MartinStrayd #DailyVeryShow"
+  const x = cleanLine(
+    "Hot take for the feed: " + mystery + " " + title + " - " + artist + " is live on The Daily Very Show. Agree or skip? " + site + " #MartinStrayd #DailyVeryShow"
   );
 
-  const tiktok = toPlain(
-    "Queued right now: " + title + " - " + artist + " on The Daily Very Show. Ex-Hollywood guitar tech roots meet " + hook + ". https://tinyurl.com/martinstrayd #AntiPop #MartinStrayd"
+  const tiktok = cleanLine(
+    "Wait till the beat drops on " + title + " - " + artist + ". " + mystery + " Grab the hub link: " + hub + " #DailySingle #MartinStrayd"
   );
 
   const instagram = [
-    title + " - " + artist,
-    "Independent Australian songwriting and self-produced soundtracks blending satire, nightlife energy, and emotional depth.",
-    "https://strayd.com | https://www.youtube.com/@martinstrayd",
-    "#MartinStrayd #IndependentMusic #AlternativeRock"
+    "Some songs hit you in the chest before you even check the tracklist.",
+    title + " - " + artist + " carries that exact pulse today on The Daily Very Show, where every day brings a new story and a direct connection to the artist.",
+    "Explore the single and catalog: " + site + " | " + yt,
+    "#MartinStrayd #SongOfTheDay #IndieMusic"
   ].join("\n\n");
 
   const facebook = [
-    title + " - " + artist + " is spinning on The Daily Very Show.",
-    "From Springvale, Australia and backstage guitar-tech days with Steve Jones of the Sex Pistols and The Knack to a catalog of hundreds of tracks across anti-pop, rock, reggae, blues rock, and acoustic indie.",
-    "Explore more: " + links
+    "Which line or moment in " + title + " by " + artist + " stands out to you on today's Daily Very Show broadcast?",
+    "Every day drops a fresh single into the catalog and opens a new conversation across our world radio community. Jump into the discussion and check out the release at " + site + ".",
+    "More links: " + hub
   ].join("\n\n");
 
-  const ytTitle = toPlain(title + " - " + artist);
+  const ytTitle = cleanLine(title + " - " + artist);
 
   const ytDesc = [
-    title + " - " + artist,
-    "Featured on The Daily Very Show. Independent Australian anti-pop, rock, and cinematic songwriting.",
-    links
+    title + " - " + artist + " | The Daily Very Show",
+    mystery + " A new single drops every day in the " + artist + " catalog, bringing fresh stories, world radio rotation, and direct artist-to-listener releases.",
+    "Direct MP3 & cover art links (free non-commercial friend sharing allowed; no commercial resale):",
+    "Official Site: " + site,
+    "Links Hub: " + hub,
+    "YouTube Channel: " + yt
   ].join("\n\n");
 
   return { djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc };
