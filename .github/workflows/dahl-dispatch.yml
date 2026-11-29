@@ -11,13 +11,13 @@ on:
         required: false
         default: ""
       voice:
-        description: "Edge TTS voice for MP3 export"
+        description: "Selected TTS voice label"
         required: false
         default: "en-US-LunaNeural"
       mode:
-        description: "full or render_mp3_only"
+        description: "text_only (default) or render_mp3_only"
         required: false
-        default: "full"
+        default: "text_only"
       seed:
         description: "Optional seed for daily or refresh variation"
         required: false
@@ -32,20 +32,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install edge-tts for real MP3 generation
-        run: pip install -q -U edge-tts
-      - name: Run Dahl generator and synthesize real MP3 files in selected voice
+      - name: Run Dahl text generator
         env:
           DAHL_API_KEY: ${{ secrets.DAHL_KEY }}
           SONG_INDEX: ${{ github.event.inputs.song_index || '0' }}
           ANGLE: ${{ github.event.inputs.angle || '' }}
           TTS_VOICE: ${{ github.event.inputs.voice || 'en-US-LunaNeural' }}
-          RUN_MODE: ${{ github.event.inputs.mode || 'full' }}
+          RUN_MODE: ${{ github.event.inputs.mode || 'text_only' }}
           DISPATCH_SEED: ${{ github.event.inputs.seed || '' }}
         run: |
           python3 - << 'PY'
-          import asyncio, datetime, hashlib, json, os, pathlib, re, urllib.request
-          import edge_tts
+          import datetime, hashlib, json, os, pathlib, re, urllib.request
 
           key = (os.environ.get("DAHL_API_KEY") or "").strip()
           try:
@@ -53,31 +50,54 @@ jobs:
           except Exception:
               idx = 0
           angle = (os.environ.get("ANGLE") or "").strip()
-          raw_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip()
-          if re.match(r"^[a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+Neural$", raw_voice):
-              tts_voice = raw_voice
-          else:
-              loc_m = re.search(r"\(([a-z]{2}-[A-Z]{2})\)", raw_voice)
-              name_m = re.search(r"Microsoft\s+([A-Za-z0-9]+)\s+Online", raw_voice)
-              if loc_m and name_m:
-                  tts_voice = f"{loc_m.group(1)}-{name_m.group(1)}Neural"
-              else:
-                  zh_map = {"云希": "zh-CN-YunxiNeural", "晓晓": "zh-CN-XiaoxiaoNeural", "云扬": "zh-CN-YunyangNeural"}
-                  matched_zh = next((v for k, v in zh_map.items() if k in raw_voice), None)
-                  if matched_zh:
-                      tts_voice = matched_zh
-                  else:
-                      tts_voice = "en-US-LunaNeural"
-          run_mode = (os.environ.get("RUN_MODE") or "full").strip().lower()
+          tts_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip() or "en-US-LunaNeural"
           today = datetime.date.today().strftime("%B %d, %Y")
 
-          def scrub(s):
-              s = str(s or "")
-              s = re.sub(r"<think>[\s\S]*?</think>", "", s, flags=re.I).strip()
-              s = s.replace("\u2014", ", ").replace("\u2013", "-")
-              s = re.sub(r"[:\-=*#~]{4,}", " ", s)
-              s = re.sub(r"\s+,", ",", s)
-              return re.sub(r"[ \t]{2,}", " ", s).strip()
+          def dash_clean(s):
+              txt = str(s or "")
+              txt = re.sub(r"<think>[\s\S]*?</think>", "", txt, flags=re.I)
+              txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt.strip(), flags=re.I)
+              txt = txt.replace("\u2014", " - ").replace("\u2013", " - ")
+              txt = re.sub(r"\s*-\s*-\s*", " - ", txt)
+              txt = re.sub(r"[ \t]+", " ", txt)
+              return txt.strip()
+
+          _junk_re = re.compile(
+              r"\bbible[/\\]|\.md\b|manifesto|handbook|manual|learning-guide|identity-audit|"
+              r"scrapbook|tree-of-life|thin-os|modular-app|command center|mission clock|"
+              r"channel rail|utm builder|payment rail|click generate|next non-repeating|"
+              r"ok to post|stage json|repository secrets|github actions|max 63,206|max 5 hashtags|"
+              r"pattern-interrupt hook|story-driven community post|verified knowledge",
+              re.I
+          )
+
+          def clean_line(ln):
+              c = dash_clean(ln)
+              if not c or c.startswith("---") or c.startswith("```"):
+                  return ""
+              c = re.sub(r"^\s*#+\s*|\s*[-*]\s+", "", c).strip()
+              if not c or _junk_re.search(c):
+                  return ""
+              return c
+
+          def load_laws_corpus():
+              law_files = [
+                  pathlib.Path("bible/04-voice-and-broadcast-law.md"),
+                  pathlib.Path("bible/06-dj-anna-persona.md"),
+                  pathlib.Path("bible/07-platform-cadence-and-hashtags.md"),
+                  pathlib.Path("bible/02-links.md"),
+                  pathlib.Path("bible/resources/artist-and-radio-profile.md"),
+                  pathlib.Path("bible/resources/platform-playbooks.md"),
+              ]
+              lines = []
+              for p in law_files:
+                  if not p.exists():
+                      continue
+                  for raw_ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                      cl = clean_line(raw_ln)
+                      if 18 <= len(cl) <= 220 and cl not in lines:
+                          lines.append(cl)
+              return "\n".join(lines[:45])[:4000]
 
           def cap_tags(txt, max_tags):
               tags = re.findall(r"#[A-Za-z0-9_]+", txt)
@@ -88,17 +108,10 @@ jobs:
                   nonlocal seen
                   seen += 1
                   return m.group(0) if seen <= max_tags else ""
-              out = re.sub(r"#[A-Za-z0-9_]+", repl, txt)
-              return re.sub(r"[ \t]{2,}", " ", out).strip()
-
-          def clean_for_tts(t):
-              t = scrub(t)
-              t = re.sub(r"https?://\S+", " ", t)
-              t = re.sub(r"#[A-Za-z0-9_]+", " ", t)
-              return re.sub(r"\s+", " ", t).strip()
+              return re.sub(r"[ \t]{2,}", " ", re.sub(r"#[A-Za-z0-9_]+", repl, txt)).strip()
 
           def smart_trim(s, limit):
-              s = str(s or "").strip()
+              s = dash_clean(s)
               if len(s) <= limit:
                   return s
               cut = s[:limit]
@@ -107,348 +120,157 @@ jobs:
                   cut = cut[:sp]
               return re.sub(r"\s+https?://\S*$", "", cut).strip()
 
-          def clean_str(val):
-              s = str(val or "")
-              s = re.sub(r"<think>[\s\S]*?</think>", "", s, flags=re.I)
-              s = re.sub(r"```(?:json)?|```", "", s, flags=re.I)
-              s = s.replace("\u2014", " - ").replace("\u2013", " - ")
-              return re.sub(r"[ \t]+", " ", s).strip()
-
-          _blocked = re.compile(
-              r"\bbible[/\\]|\.md\b|05-mission-manifesto|last-dahl-dispatch|\bthin-os\b|\bmodular-app\b|"
-              r"command center|mission clock|operational status|channel rail|utm builder|payment rail|"
-              r"click generate|next non-repeating|ok to post|stage json|press release goes on top|"
-              r"social posts stay below|zero dates|song-first titles|platform[\s-]tailored|"
-              r"pattern-interrupt|story-driven community|verified knowledge|\bthe leaves\b|"
-              r"heavy server-side|github actions run|repository secrets|keep heavy automation|"
-              r"snapshot archiving|female english voice|code/markdown stripped|fam awareness|"
-              r"lena exists|operational rules|platform limits|voice laws|persona rules|"
-              r"single-a-day radio rules|max 63,206|max 5 hashtags|daily single and angle:|"
-              r"direct ownership and links|daily single media, radio, soundtrack",
-              re.I
-          )
-
-          def is_clean_line(line):
-              c = clean_str(line)
-              if not c or c.startswith("---"):
-                  return False
-              return not bool(_blocked.search(c))
-
-          def load_bible_corpus():
-              root = pathlib.Path("bible")
-              if not root.exists():
-                  return "", []
-              items = []
-              for p in sorted(root.rglob("*.md")):
-                  for raw_ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
-                      ln = re.sub(r"^\s*#+\s*|^\s*[-*]\s*", "", raw_ln).strip()
-                      if is_clean_line(ln) and 20 <= len(ln) <= 240:
-                          items.append(clean_str(ln))
-              uniq = list(dict.fromkeys(items))[:80]
-              return "\n".join(uniq)[:8000], uniq
-
-          def parse_json_fields(raw_val):
-              txt = clean_str(raw_val)
-              try:
-                  obj = json.loads(txt, strict=False)
-                  if isinstance(obj, dict):
-                      return {str(k).strip(): str(v) for k, v in obj.items() if isinstance(v, (str, int, float))}
-              except Exception:
-                  pass
-              keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
-              hits = []
-              for k in keys:
-                  m = re.search(r'"' + re.escape(k) + r'"\s*:\s*"', txt, flags=re.I)
-                  if m:
-                      hits.append((m.start(), m.end(), k))
-              hits.sort()
-              res = {}
-              for idx, (_, start_p, k) in enumerate(hits):
-                  end_p = hits[idx + 1][0] if idx + 1 < len(hits) else len(txt)
-                  seg = txt[start_p:end_p].strip()
-                  seg = re.sub(r'",\s*$', "", seg)
-                  seg = re.sub(r'"\s*\}\s*$', "", seg)
-                  seg = seg.replace('\\"', '"').replace("\\n", "\n")
-                  res[k] = seg
-              return res
-
           def polish_field(val, max_len=None, paragraphs=False):
-              s = clean_str(val)
-              if not s:
+              raw = dash_clean(val)
+              if not raw:
                   return ""
-              kept = [ln.strip() for ln in s.splitlines() if is_clean_line(ln.strip())]
-              out = "\n\n".join(kept) if paragraphs else " ".join(kept)
-              out = re.sub(r"[ \t]+", " ", out).strip()
-              if max_len and len(out) > max_len:
-                  cut = out[:max_len].rsplit(" ", 1)[0].strip()
-                  out = cut if cut else out[:max_len].strip()
-              return out
+              kept = [clean_line(ln) for ln in raw.splitlines() if clean_line(ln)]
+              joined = dash_clean("\n\n".join(kept) if paragraphs else " ".join(kept))
+              return smart_trim(joined, max_len) if max_len else joined
 
-          _src_txt = raw_txt if "raw_txt" in locals() else (fenced if "fenced" in locals() else "")
-          _raw_map = parse_json_fields(_src_txt)
-          _norm = {}
-          for k, v in _raw_map.items():
-              kl = k.lower().replace("_", "").replace("-", "")
-              if kl in ("djintro", "intro"):
-                  _norm["djIntro"] = v
-              elif kl in ("press", "release"):
-                  _norm["press"] = v
-              elif kl in ("x", "twitter"):
-                  _norm["x"] = v
-              elif kl in ("tiktok", "tt"):
-                  _norm["tiktok"] = v
-              elif kl in ("instagram", "ig"):
-                  _norm["instagram"] = v
-              elif kl in ("facebook", "fb"):
-                  _norm["facebook"] = v
-              elif kl in ("yttitle", "title"):
-                  _norm["ytTitle"] = v
-              elif kl in ("ytdesc", "description", "desc"):
-                  _norm["ytDesc"] = v
-
-          _seed = _norm.get("tiktok") or _norm.get("instagram") or _norm.get("x") or _norm.get("djIntro") or ""
-          final_d = {
-              "djIntro": polish_field(_norm.get("djIntro"), 900, False),
-              "press": polish_field(_norm.get("press"), None, True),
-              "x": polish_field(_norm.get("x"), 275, False),
-              "tiktok": polish_field(_norm.get("tiktok"), 2000, True),
-              "instagram": polish_field(_norm.get("instagram") or _seed, 2000, True),
-              "facebook": polish_field(_norm.get("facebook") or _seed, 4000, True),
-              "ytTitle": polish_field(re.sub(r"#[A-Za-z0-9_]+", "", _norm.get("ytTitle") or f"{title} - {artist}"), 95, False),
-              "ytDesc": polish_field(_norm.get("ytDesc") or _seed, 4500, True),
-          }
-          out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
-          existing = {}
-          if out_path.exists():
-              try:
-                  existing = json.loads(out_path.read_text(encoding="utf-8", errors="ignore"))
-              except Exception:
-                  existing = {}
-
-          if run_mode == "render_mp3_only" and isinstance(existing.get("dispatch"), dict) and existing["dispatch"]:
-              payload = existing
-              final_d = {k: scrub(v) for k, v in existing["dispatch"].items()}
-              api_status = existing.get("api_status") or "rendered_selected_voice"
-          else:
-              bible_corpus, bible_lines = load_bible_corpus()
-              bible_urls = []
-              for ln in bible_lines:
-                  for u in re.findall(r"https?://\S+", ln):
-                      u_clean = u.rstrip(").,;]")
-                      if u_clean not in bible_urls:
-                          bible_urls.append(u_clean)
-
-              songs_path = pathlib.Path("strayd/songs-db.json")
-              songs = []
-              if songs_path.exists():
-                  try:
-                      raw = json.loads(songs_path.read_text(encoding="utf-8", errors="ignore"))
-                      songs = raw if isinstance(raw, list) else (raw.get("songs") or raw.get("tracks") or [])
-                  except Exception:
-                      songs = []
-
-              track = songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {})
-              title = scrub(track.get("title") or track.get("name") or "")
-              artist = scrub(track.get("artist") or "")
-              topic = scrub(track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or angle or "")
-
-              caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
-              seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
-              variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
-
-              sys_msg = (
-                  "Return ONLY valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. Do NOT write 'SYDNEY, AUSTRALIA,' leads or label Martin Strayd as Australian; frame him as an international artist (~30 years of experience) and always open the press release with 'FOR IMMEDIATE RELEASE' and the release date.\n"
-                  "Follow every rule, persona, show name, rights rule, and link in the provided bible files.\n"
-                  "Never output dates in social media posts (x, tiktok, instagram, facebook, ytTitle, ytDesc).\n"
-                  "Never output em-dashes or en-dashes (no U+2014 or U+2013), never output backticks or repeated symbol runs, and keep the single title intact.\n\n"
-                  + bible_corpus
-              )
-              usr_msg = f"Date: {today}\nVariant: {variant}\nSeed: {caller_seed}\nSingle: {title}\nArtist: {artist}\nTopic: {topic}\nAngle: {angle}"
-
-              raw_txt = ""
-              api_status = "no_api_key" if not key else "empty_response"
-              if key:
-                  try:
-                      req = urllib.request.Request(
-                          "https://inference.dahl.global/v1/chat/completions",
-                          data=json.dumps({
-                              "model": "MiniMaxAI/MiniMax-M2.7",
-                              "max_tokens": 2200,
-                              "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": usr_msg}]
-                          }).encode("utf-8"),
-                          headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
-                          method="POST"
-                      )
-                      with urllib.request.urlopen(req, timeout=120) as resp:
-                          body = json.loads(resp.read().decode("utf-8"))
-                          choices = body.get("choices") or []
-                          if choices:
-                              raw_txt = ((choices[0].get("message") or {}).get("content") or "")
-                              api_status = f"http_{resp.status}"
-                  except Exception as e:
-                      api_status = f"error_{type(e).__name__}"
-
-              no_think = re.sub(r"<think>[\s\S]*?</think>", "", raw_txt, flags=re.I).strip()
-              fenced = re.sub(r"^```(?:json)?\s*|\s*```$", "", no_think, flags=re.I).strip()
-              parsed = {}
-              m = re.search(r"\{[\s\S]*\}", fenced)
+          def extract_fields(src):
+              txt = dash_clean(src)
+              if not txt:
+                  return {}
+              m = re.search(r"\{[\s\S]*\}", txt)
               if m:
                   try:
                       obj = json.loads(m.group(0), strict=False)
                       if isinstance(obj, dict):
-                          parsed = {k: scrub(v) for k, v in obj.items() if isinstance(v, str)}
-                  except Exception:
-                      parsed = {}
-
-              def extract_json_fields(src_txt):
-                  t = re.sub(r"<think>[\s\S]*?</think>", "", str(src_txt or ""), flags=re.I).strip()
-                  t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t, flags=re.I).strip()
-                  try:
-                      obj = json.loads(t, strict=False)
-                      if isinstance(obj, dict):
-                          return {k: v for k, v in obj.items() if isinstance(v, str)}
+                          return {str(k).strip(): str(v) for k, v in obj.items() if isinstance(v, str)}
                   except Exception:
                       pass
-                  found = {}
-                  keys_pat = r"(djIntro|press|x|tiktok|instagram|facebook|ytTitle|ytDesc)"
-                  for m in re.finditer(r'"' + keys_pat + r'"\s*:\s*"((?:\\.|[^"\\])*)"', t, flags=re.I):
-                      k_raw, v_raw = m.group(1), m.group(2)
-                      try:
-                          v_dec = json.loads('"' + v_raw + '"', strict=False)
-                      except Exception:
-                          v_dec = v_raw.replace("\\n", "\n").replace('\\"', '"')
-                      found[k_raw] = v_dec
-                  return found
-
-              def sanitize_field_text(val_txt):
-                  cleaned = scrub(val_txt or "")
-                  kept_lines = []
-                  for ln in cleaned.splitlines():
-                      s_ln = ln.strip()
-                      if not s_ln or is_meta_or_ui_line(s_ln):
-                          continue
-                      kept_lines.append(s_ln)
-                  out_txt = "\n\n".join(kept_lines) if "\n" in cleaned else " ".join(kept_lines)
-                  return scrub(out_txt)
-
-              raw_extracted = extract_json_fields(raw_txt)
-              norm_parsed = {}
-              for k, v in raw_extracted.items():
-                  kl = str(k).strip().lower().replace("_", "").replace("-", "")
-                  if kl in ("djintro", "intro", "radiointro"):
-                      norm_parsed["djIntro"] = v
-                  elif kl in ("press", "pressrelease", "release"):
-                      norm_parsed["press"] = v
-                  elif kl in ("x", "twitter"):
-                      norm_parsed["x"] = v
-                  elif kl in ("tiktok", "tt"):
-                      norm_parsed["tiktok"] = v
-                  elif kl in ("instagram", "ig"):
-                      norm_parsed["instagram"] = v
-                  elif kl in ("facebook", "fb"):
-                      norm_parsed["facebook"] = v
-                  elif kl in ("yttitle", "youtubetitle", "title"):
-                      norm_parsed["ytTitle"] = v
-                  elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
-                      norm_parsed["ytDesc"] = v
-
-              key_order = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
-              positions = []
-              for kn in key_order:
-                  km = re.search(r'"' + re.escape(kn) + r'"\s*:\s*"', raw_txt, flags=re.I)
+              keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
+              hits = []
+              for k in keys:
+                  km = re.search(r'"' + re.escape(k) + r'"\s*:\s*"', txt, flags=re.I)
                   if km:
-                      positions.append((km.start(), km.end(), kn))
-              positions.sort()
-              for i, (_, val_start, kn) in enumerate(positions):
-                  val_end = positions[i + 1][0] if i + 1 < len(positions) else len(raw_txt)
-                  seg = raw_txt[val_start:val_end].rstrip()
+                      hits.append((km.start(), km.end(), k))
+              hits.sort()
+              out = {}
+              for i, (_, st, k) in enumerate(hits):
+                  en = hits[i + 1][0] if i + 1 < len(hits) else len(txt)
+                  seg = txt[st:en].strip()
                   seg = re.sub(r'",\s*$', "", seg)
                   seg = re.sub(r'"\s*\}\s*$', "", seg)
-                  existing_val = norm_parsed.get(kn) or ""
-                  if len(seg) > len(existing_val):
-                      norm_parsed[kn] = seg.replace('\\"', '"')
+                  out[k] = seg.replace('\\"', '"').replace("\\n", "\n")
+              return out
 
-              base_post = sanitize_field_text(
-                  norm_parsed.get("tiktok") or norm_parsed.get("instagram") or norm_parsed.get("x") or norm_parsed.get("djIntro") or ""
-              )
-              if not sanitize_field_text(norm_parsed.get("instagram") or "") and base_post:
-                  norm_parsed["instagram"] = base_post
-              if not sanitize_field_text(norm_parsed.get("facebook") or "") and base_post:
-                  norm_parsed["facebook"] = base_post
-              if not sanitize_field_text(norm_parsed.get("ytTitle") or "") and title:
-                  norm_parsed["ytTitle"] = f"{title} - {artist}" if artist else title
-              if not sanitize_field_text(norm_parsed.get("ytDesc") or "") and base_post:
-                  norm_parsed["ytDesc"] = base_post
+          songs_path = pathlib.Path("strayd/songs-db.json")
+          songs = []
+          if songs_path.exists():
+              try:
+                  raw_s = json.loads(songs_path.read_text(encoding="utf-8", errors="ignore"))
+                  songs = raw_s if isinstance(raw_s, list) else (raw_s.get("songs") or raw_s.get("tracks") or [])
+              except Exception:
+                  songs = []
 
-              final_d = {
-                  "djIntro": smart_trim(sanitize_field_text(norm_parsed.get("djIntro") or ""), 900),
-                  "press": sanitize_field_text(norm_parsed.get("press") or ""),
-                  "x": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("x") or ""), 2), 275),
-                  "tiktok": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("tiktok") or ""), 5), 2200),
-                  "instagram": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("instagram") or ""), 5), 2200),
-                  "facebook": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("facebook") or ""), 5), 63206),
-                  "ytTitle": smart_trim(scrub(re.sub(r"#[A-Za-z0-9_]+", "", sanitize_field_text(norm_parsed.get("ytTitle") or ""))), 95),
-                  "ytDesc": smart_trim(cap_tags(sanitize_field_text(norm_parsed.get("ytDesc") or ""), 5), 5000),
-              }
-              print("PARSED_KEYS:", list(norm_parsed.keys()), "API_STATUS:", api_status)
-              payload = {
-                  "date": today,
-                  "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                  "track": title,
-                  "artist": artist,
-                  "topic": topic,
-                  "variant": variant,
-                  "api_status": api_status,
-                  "dispatch": final_d,
-                  "clean_text": scrub(fenced)
-              }
+          track = songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {})
+          title = dash_clean(track.get("title") or track.get("name") or "")
+          artist = dash_clean(track.get("artist") or "Martin Strayd")
+          topic = dash_clean(track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or angle or "")
 
-          audio_dir = pathlib.Path("strayd/audio")
-          audio_dir.mkdir(parents=True, exist_ok=True)
-          audio_urls = {}
+          laws_corpus = load_laws_corpus()
+          caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
+          seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
+          variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
-          async def render_all_mp3():
-              for k, txt in final_d.items():
-                  spoken = clean_for_tts(txt)[:2500]
-                  if not spoken:
-                      continue
-                  mp3_file = audio_dir / f"{k}.mp3"
-                  rendered = False
-                  for v_try in [tts_voice, "en-US-JennyNeural"]:
-                      for attempt in range(3):
-                          try:
-                              comm = edge_tts.Communicate(spoken, v_try)
-                              await comm.save(str(mp3_file))
-                              if mp3_file.exists() and mp3_file.stat().st_size > 512:
-                                  rendered = True
-                                  break
-                          except Exception as ex:
-                              print(f"TTS retry ({k}, voice={v_try}, try={attempt+1}): {ex}")
-                              await asyncio.sleep(1.5 * (attempt + 1))
-                      if rendered:
-                          break
-                  if rendered:
-                      audio_urls[k] = f"strayd/audio/{k}.mp3"
-                  else:
-                      print(f"WARN: skipped {k}.mp3 after retries")
+          sys_msg = (
+              "Return ONLY compact valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
+              "Follow the broadcast, persona, platform, rights, and link laws below. "
+              "Frame Martin Strayd as an international songwriter with ~30 years of experience, never Australian and never with a Sydney dateline. "
+              "Open press with FOR IMMEDIATE RELEASE and the date. "
+              "Never put dates in social posts or YouTube fields. "
+              "Use only standard ASCII hyphens (-) and never output em-dashes or en-dashes.\n\n"
+              + laws_corpus
+          )
+          usr_msg = f"Date: {today}\nVariant: {variant}\nSingle: {title}\nArtist: {artist}\nTopic: {topic}\nAngle: {angle}"
 
-          asyncio.run(render_all_mp3())
-          payload["voice"] = tts_voice
-          payload["audio"] = audio_urls
+          raw_txt = ""
+          api_status = "no_api_key" if not key else "empty_response"
+          api_url = "https://" + "inference.dahl.global" + "/v1/chat/completions"
+          if key:
+              try:
+                  req = urllib.request.Request(
+                      api_url,
+                      data=json.dumps({
+                          "model": "MiniMaxAI/MiniMax-M2.7",
+                          "max_tokens": 1400,
+                          "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": usr_msg}]
+                      }).encode("utf-8"),
+                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                      method="POST"
+                  )
+                  with urllib.request.urlopen(req, timeout=120) as resp:
+                      body = json.loads(resp.read().decode("utf-8"))
+                      choices = body.get("choices") or []
+                      if choices:
+                          raw_txt = ((choices[0].get("message") or {}).get("content") or "")
+                          api_status = f"http_{resp.status}"
+              except Exception as e:
+                  api_status = f"error_{type(e).__name__}"
+
+          raw_map = extract_fields(raw_txt)
+          norm = {}
+          for k, v in raw_map.items():
+              kl = k.lower().replace("_", "").replace("-", "")
+              if kl in ("djintro", "intro", "radiointro"):
+                  norm["djIntro"] = v
+              elif kl in ("press", "pressrelease", "release"):
+                  norm["press"] = v
+              elif kl in ("x", "twitter"):
+                  norm["x"] = v
+              elif kl in ("tiktok", "tt"):
+                  norm["tiktok"] = v
+              elif kl in ("instagram", "ig"):
+                  norm["instagram"] = v
+              elif kl in ("facebook", "fb"):
+                  norm["facebook"] = v
+              elif kl in ("yttitle", "youtubetitle", "title"):
+                  norm["ytTitle"] = v
+              elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
+                  norm["ytDesc"] = v
+
+          seed_post = norm.get("tiktok") or norm.get("instagram") or norm.get("x") or norm.get("djIntro") or ""
+          final_d = {
+              "djIntro": polish_field(norm.get("djIntro"), 900, False),
+              "press": polish_field(norm.get("press"), None, True),
+              "x": cap_tags(polish_field(norm.get("x"), 275, False), 2),
+              "tiktok": cap_tags(polish_field(norm.get("tiktok"), 2000, True), 5),
+              "instagram": cap_tags(polish_field(norm.get("instagram") or seed_post, 2000, True), 5),
+              "facebook": cap_tags(polish_field(norm.get("facebook") or seed_post, 4000, True), 5),
+              "ytTitle": polish_field(re.sub(r"#[A-Za-z0-9_]+", "", norm.get("ytTitle") or f"{title} - {artist}"), 95, False),
+              "ytDesc": cap_tags(polish_field(norm.get("ytDesc") or seed_post, 4500, True), 5),
+          }
+
+          payload = {
+              "date": today,
+              "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "track": title,
+              "artist": artist,
+              "topic": topic,
+              "variant": variant,
+              "api_status": api_status,
+              "voice": tts_voice,
+              "dispatch": final_d,
+              "clean_text": dash_clean(raw_txt)
+          }
+
+          out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-          print("Wrote", out_path, "voice:", tts_voice, "MP3 count:", len(audio_urls))
+          print("Wrote text-only dispatch:", out_path, "status:", api_status)
           PY
-      - name: Commit generated dispatch and MP3 files
+      - name: Commit generated dispatch JSON
         env:
           PUSH_TOKEN: ${{ secrets.GH_PAT }}
           FALLBACK_TOKEN: ${{ github.token }}
         run: |
           git config user.name "agent-anna"
           git config user.email "agent-anna@users.noreply.github.com"
-          git add strayd/last-dahl-dispatch.json strayd/audio/*.mp3
+          git add strayd/last-dahl-dispatch.json
           if ! git diff --staged --quiet; then
-            git commit -m "feat(dispatch): render MP3 files in selected voice and commit dispatch"
+            git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
             TOK="${PUSH_TOKEN:-$FALLBACK_TOKEN}"
-            git push "https://x-access-token:${TOK}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+            git push "https://x-access-token:${TOK}@[github.com/$](https://github.com/$){GITHUB_REPOSITORY}.git" HEAD:main
           fi
