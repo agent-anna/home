@@ -631,9 +631,15 @@ function syncSong() {
 }
 
 function sanitizePublicCopy(txt, isPress) {
-  const raw = scrubDashAndNoise(txt || "");
-  const badPhrases = [
-    "all operational rules",
+  const raw = scrubDashAndNoise(txt || "")
+    .replace(/\b(STRAYD-\d+|bible\/[A-Za-z0-9_./-]+|\.md\b|Source Draft:|Example DJ cue:|Headline Pedigree:)/gi, "")
+    .replace(/\*\*/g, "")
+    .replace(/\s+-\s+-\s+/g, " - ");
+
+  const blocked = [
+    "access rule",
+    "never loaded automatically",
+    "operational rules",
     "platform limits",
     "voice laws",
     "persona rules",
@@ -644,26 +650,35 @@ function sanitizePublicCopy(txt, isPress) {
     "live in bible/",
     "bible architecture",
     "single source of truth",
-    "authoritative bible"
+    "authoritative bible",
+    "daily single log",
+    "entry schema",
+    "press release goes on top",
+    "social posts stay below",
+    "first 125 chars critical",
+    "max 5 hashtags",
+    "never guess, estimate"
   ];
-  const cleanedLines = raw
+
+  const lines = raw
     .split(/\r?\n/)
-    .map(l => l.trim())
+    .map(l => l.replace(/^[-*•\d.)\s]+/, "").trim())
     .filter(l => {
       if (!l) return false;
       const low = l.toLowerCase();
-      return !badPhrases.some(p => low.includes(p));
+      return !blocked.some(b => low.includes(b));
     });
-  let out = cleanedLines.join("\n\n").trim();
+
+  let out = lines.join("\n\n").trim();
   if (isPress && out && !/^for immediate release/i.test(out)) {
-    out = "FOR IMMEDIATE RELEASE - " + (META.date || "November 28, 2026") + "\n\n" + out;
+    out = "FOR IMMEDIATE RELEASE - " + (META.date || "") + "\n\n" + out;
   }
   return out;
 }
 
 function writeDispatchView(d) {
   const data = d || {};
-  document.getElementById("djIntroText").value = sanitizePublicCopy(data.djIntro || "", false);
+  document.getElementById("djIntroText").value = capText(sanitizePublicCopy(data.djIntro || "", false), 900);
   document.getElementById("pressText").value = capText(sanitizePublicCopy(data.press || "", true), 12000);
   document.getElementById("xText").value = capText(sanitizePublicCopy(data.x || "", false), 275);
   document.getElementById("tiktokText").value = capText(sanitizePublicCopy(data.tiktok || "", false), 2200);
@@ -673,41 +688,71 @@ function writeDispatchView(d) {
   document.getElementById("ytDescText").value = capText(sanitizePublicCopy(data.ytDesc || "", false), 5000);
   runValidatorAndSyncHandshake();
 }
-function assembleFromGitHubBible(cur, seedNum) {
-  const words = String(cur.title || "").match(/[A-Za-z0-9']+/g) || [];
-  const focusTerms = words.filter(w => w.length > 2).slice(0, 4).join(", ") || cur.title;
-  const angleNote = cur.angle || focusTerms;
-  const linksText = BIBLE_LINKS.slice(0, 4).join(" ");
 
-  const pIntro = seededSlice(BIBLE_LINES, 2, seedNum + 1);
-  const pPress = seededSlice(BIBLE_LINES, 5, seedNum + 17);
-  const pX = seededSlice(BIBLE_LINES, 1, seedNum + 31);
-  const pTt = seededSlice(BIBLE_LINES, 2, seedNum + 47);
-  const pIg = seededSlice(BIBLE_LINES, 2, seedNum + 61);
-  const pFb = seededSlice(BIBLE_LINES, 2, seedNum + 79);
-  const pYt = seededSlice(BIBLE_LINES, 2, seedNum + 97);
+function buildReleaseFromBible(cur, seedNum) {
+  const title = scrubDashAndNoise(cur.title || "Untitled Single");
+  const artist = scrubDashAndNoise(cur.artist || "Martin Strayd");
+  const angle = scrubDashAndNoise(cur.angle || "independent release spotlight");
+  const primaryLink = (BIBLE_LINKS && BIBLE_LINKS[0]) || "https://strayd.com";
+  const allLinks = (BIBLE_LINKS && BIBLE_LINKS.length) ? BIBLE_LINKS.slice(0, 3).join(" | ") : primaryLink;
 
-  const djIntro = [
-    "DJ ANNA on the Daily Very Show with signal " + cur.artist + ": " + cur.title + ", focusing on " + angleNote + " (" + focusTerms + ").",
-    pIntro.join(" ")
-  ].filter(Boolean).join(" ");
+  const cleanLawNotes = (BIBLE_LINES || []).filter(ln => {
+    const low = String(ln || "").toLowerCase();
+    return low.length >= 25 &&
+      !low.includes("bible/") &&
+      !low.includes(".md") &&
+      !low.includes("ledger") &&
+      !low.includes("handbook") &&
+      !low.includes("manifesto") &&
+      !low.includes("access rule") &&
+      !low.includes("hashtag") &&
+      !low.includes("chars");
+  });
+
+  const picked = seededSlice(cleanLawNotes, 3, seedNum);
+  const noteA = picked[0] || "Independent direct-to-listener release on the Daily Very Show.";
+  const noteB = picked[1] || "Hosted by DJ ANNA with artist-owned distribution.";
+  const noteC = picked[2] || "Engineered for clear broadcast and listener connection.";
+
+  const djIntro = capText(
+    "DJ ANNA on the Daily Very Show presents " + title + " by " + artist + " - focusing on " + angle + ". " + noteA,
+    900
+  );
 
   const press = [
-    META.date + " | the Daily Very Show | DJ ANNA | " + cur.artist + " Single: " + cur.title,
-    "Daily single and angle: " + cur.title + " by " + cur.artist + ", spotlighting " + angleNote + " (" + focusTerms + "). " + (pPress[0] || ""),
-    pPress[1] || "",
-    pPress[2] || "",
-    pPress[3] || "",
-    pPress[4] || "",
-    linksText ? ("Links: " + linksText) : ""
-  ].filter(Boolean).join("\n\n");
+    "FOR IMMEDIATE RELEASE - " + (META.date || ""),
+    title + " by " + artist + " - Featured on the Daily Very Show with DJ ANNA",
+    artist + " releases " + title + ", spotlighting " + angle + ". " + noteA,
+    noteB + " " + noteC,
+    "Listen and follow: " + allLinks
+  ].join("\n\n");
 
-  const x = [cur.title + " (" + cur.artist + ") on the Daily Very Show, " + angleNote + ":", pX[0] || "", linksText].filter(Boolean).join(" ");
-  const tiktok = [cur.title + " by " + cur.artist + " (" + focusTerms + ", " + angleNote + ") with DJ ANNA.", pTt.join(" "), linksText].filter(Boolean).join(" ");
-  const instagram = [cur.title + ", " + cur.artist + " (" + angleNote + ")", pIg.join("\n"), linksText].filter(Boolean).join("\n\n");
-  const facebook = [cur.title + " by " + cur.artist + " on the Daily Very Show (" + angleNote + ")", pFb.join("\n\n"), linksText].filter(Boolean).join("\n\n");
-  const ytTitle = cur.title + ", " + cur.artist + " (" + angleNote + ")";
-  const ytDesc = [cur.title + " by " + cur.artist + " (" + angleNote + ")", pYt.join("\n"), linksText].filter(Boolean).join("\n\n");
+  const x = capText(
+    title + " by " + artist + " - " + angle + " on the Daily Very Show with DJ ANNA. " + primaryLink + " #MartinStrayd #DailyVeryShow",
+    275
+  );
+
+  const tiktok = capText(
+    title + " by " + artist + " - " + angle + ".\n\nDJ ANNA breaks down " + title + " on the Daily Very Show. " + noteA + "\n\n" + primaryLink + " #MartinStrayd #DailyVeryShow #IndieMusic",
+    2200
+  );
+
+  const instagram = capText(
+    title + " by " + artist + " - " + angle + ".\n\nFeatured today on the Daily Very Show with DJ ANNA. " + noteA + " " + noteB + "\n\nMore at " + primaryLink + " #MartinStrayd #DailyVeryShow #NewMusic",
+    2200
+  );
+
+  const facebook = capText(
+    title + " by " + artist + " - " + angle + "\n\nTune in to the Daily Very Show with DJ ANNA for " + title + " by " + artist + ". " + noteA + " " + noteB + "\n\nLinks: " + allLinks + " #MartinStrayd #DailyVeryShow",
+    63206
+  );
+
+  const ytTitle = capText(title + " - " + artist + " (the Daily Very Show)", 95);
+
+  const ytDesc = capText(
+    title + " by " + artist + " - " + angle + "\n\nPresented on the Daily Very Show with DJ ANNA. " + noteA + " " + noteB + "\n\nLinks: " + allLinks,
+    5000
+  );
 
   return { djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc };
 }
@@ -734,7 +779,8 @@ async function refreshDispatch(cur, triggerWorkflow) {
               song_index: String(cur.idx),
               angle: cur.angle || "",
               voice: selVoiceOpt.edgeVoiceName || "en-US-LunaNeural",
-              mode: "full",
+              mode: "text_only",
+              seed: String(seedNum)
             }
           })
         });
@@ -747,23 +793,24 @@ async function refreshDispatch(cur, triggerWorkflow) {
     try { LAST_DISPATCH = JSON.parse(latestJsonTxt.replace(/^\uFEFF/, "")); } catch (_) {}
   }
 
-  const baseObj = assembleFromGitHubBible(cur, seedNum);
-  const remoteD = (LAST_DISPATCH && typeof LAST_DISPATCH.dispatch === "object")
-    ? LAST_DISPATCH.dispatch
-    : {};
+  const fallbackObj = buildReleaseFromBible(cur, seedNum);
+  const remoteMatchesTrack =
+    LAST_DISPATCH &&
+    typeof LAST_DISPATCH.dispatch === "object" &&
+    String(LAST_DISPATCH.track || "").trim().toLowerCase() === String(cur.title || "").trim().toLowerCase();
+  const remoteD = remoteMatchesTrack ? LAST_DISPATCH.dispatch : {};
 
   writeDispatchView({
-    djIntro: remoteD.djIntro || baseObj.djIntro,
-    press: remoteD.press || baseObj.press,
-    x: remoteD.x || baseObj.x,
-    tiktok: remoteD.tiktok || baseObj.tiktok,
-    instagram: remoteD.instagram || baseObj.instagram,
-    facebook: remoteD.facebook || baseObj.facebook,
-    ytTitle: remoteD.ytTitle || baseObj.ytTitle,
-    ytDesc: remoteD.ytDesc || baseObj.ytDesc
+    djIntro: remoteD.djIntro || fallbackObj.djIntro,
+    press: remoteD.press || fallbackObj.press,
+    x: remoteD.x || fallbackObj.x,
+    tiktok: remoteD.tiktok || fallbackObj.tiktok,
+    instagram: remoteD.instagram || fallbackObj.instagram,
+    facebook: remoteD.facebook || fallbackObj.facebook,
+    ytTitle: remoteD.ytTitle || fallbackObj.ytTitle,
+    ytDesc: remoteD.ytDesc || fallbackObj.ytDesc
   });
 }
-
 function cleanVoiceDisplayLabel(rawLabel) {
   return scrubDashAndNoise(String(rawLabel || "").replace(/\s*\[[^\]]+\]\s*$/g, "").replace(/^(?:sys|edge):/i, ""));
 }
