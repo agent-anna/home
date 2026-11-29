@@ -630,6 +630,75 @@ function syncSong() {
   return cur;
 }
 
+function extractBiblePlatformLimits(corpusLines) {
+  const limits = {
+    hashtags: {},
+    chars: {}
+  };
+  const lines = Array.isArray(corpusLines) ? corpusLines : [];
+
+  for (const rawLn of lines) {
+    const ln = String(rawLn || "");
+    const low = ln.toLowerCase();
+    const labelMatch = ln.match(/^\s*([A-Za-z][A-Za-z0-9 /&()+-]{0,40}?)\s*:/);
+    const key = labelMatch ? labelMatch[1].trim().toLowerCase() : "";
+
+    const tagMatch = ln.match(/(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d+)\s*hashtags?/i)
+      || ln.match(/(\d+)\s*hashtags?\s*(?:max|maximum|cap|limit)/i);
+    if (tagMatch && key) {
+      const n = parseInt(tagMatch[1], 10);
+      if (!isNaN(n) && n >= 0) limits.hashtags[key] = n;
+    }
+
+    const charMatch = ln.match(/(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d[\d,]*)\s*(?:chars?|characters?)/i)
+      || ln.match(/(\d[\d,]*)\s*(?:chars?|characters?)\s*(?:max|maximum|cap|limit)/i);
+    if (charMatch && key) {
+      const c = parseInt(String(charMatch[1]).replace(/,/g, ""), 10);
+      if (!isNaN(c) && c > 0) limits.chars[key] = c;
+    }
+
+    if (!key && low.includes("hashtag")) {
+      const anyTag = ln.match(/(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d+)\s*hashtags?/i)
+        || ln.match(/(\d+)\s*hashtags?\s*(?:max|maximum|cap|limit)/i);
+      if (anyTag) {
+        const n = parseInt(anyTag[1], 10);
+        if (!isNaN(n) && n >= 0) limits.hashtags._default = n;
+      }
+    }
+  }
+  return limits;
+}
+
+function applyBibleHashtagLimit(txt, platformKeys, limitsObj) {
+  const s = String(txt || "");
+  const map = (limitsObj && limitsObj.hashtags) || {};
+  const keys = Array.isArray(platformKeys) ? platformKeys : [platformKeys];
+  let maxTags;
+
+  for (const k of keys) {
+    if (!k) continue;
+    const lk = String(k).toLowerCase();
+    if (lk in map) { maxTags = map[lk]; break; }
+    for (const entryKey of Object.keys(map)) {
+      if (entryKey.includes(lk) || lk.includes(entryKey)) { maxTags = map[entryKey]; break; }
+    }
+    if (maxTags !== undefined) break;
+  }
+  if (maxTags === undefined && ("_default" in map)) maxTags = map._default;
+  if (maxTags === undefined || maxTags === null) return s;
+
+  if (maxTags <= 0) {
+    return s.replace(/#[A-Za-z0-9_]+/g, "").replace(/[ \t]{2,}/g, " ").trim();
+  }
+  let seen = 0;
+  return s
+    .replace(/#[A-Za-z0-9_]+/g, tag => {
+      seen += 1;
+      return seen <= maxTags ? tag : "";
+    })
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
 function sanitizePublicCopy(txt, isPress) {
   const raw = scrubDashAndNoise(txt || "")
     .replace(/\b(STRAYD-\d+|bible\/[A-Za-z0-9_./-]+|\.md\b|Source Draft:|Example DJ cue:|Headline Pedigree:)/gi, "")
