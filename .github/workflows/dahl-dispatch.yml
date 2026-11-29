@@ -201,7 +201,7 @@ jobs:
               "Return ONLY compact valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
               "Follow the broadcast, persona, platform, rights, and link laws below. "
               "Open press with FOR IMMEDIATE RELEASE and the date. "
-              "Never put dates in social posts or YouTube fields. Format ytTitle as Track - Martin Strayd. Never use bracketed placeholders like [artist website]; use https://strayd.com, https://tinyurl.com/martinstrayd, and https://www.youtube.com/@martinstrayd and state that MP3 and cover art may be shared freely with friends for non-commercial listening with no commercial resale. "
+              "Strictly forbid dates or years in x, tiktok, instagram, facebook, ytTitle, or ytDesc (only press may include the date). Ensure spaces around URLs and hashtags. Format ytTitle as Track - Martin Strayd. Never use bracketed placeholders like [artist website]; use https://strayd.com, https://tinyurl.com/martinstrayd, and https://www.youtube.com/@martinstrayd and state that MP3 and cover art may be shared freely with friends for non-commercial listening with no commercial resale. "
               "Use only standard ASCII hyphens (-) and never output em-dashes or en-dashes.\n\n"
               + laws_corpus
           )
