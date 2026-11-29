@@ -42,7 +42,7 @@ jobs:
           DISPATCH_SEED: ${{ github.event.inputs.seed || '' }}
         run: |
           python3 - << 'PY'
-          import datetime, hashlib, json, os, pathlib, re, urllib.request
+          import datetime, hashlib, json, os, pathlib, re, urllib.error, urllib.request
 
           key = (os.environ.get("DAHL_API_KEY") or "").strip()
           try:
@@ -217,7 +217,7 @@ jobs:
                       req = urllib.request.Request(
                           api_url,
                           data=json.dumps({
-                              "model": os.environ.get("DAHL_MODEL") or "auto",
+                              "model": os.environ.get("DAHL_MODEL") or "MiniMaxAI/MiniMax-M2.7",
                               "messages": [
                                   {"role": "system", "content": sys_msg},
                                   {"role": "user", "content": usr_msg}
