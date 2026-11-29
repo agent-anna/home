@@ -305,5 +305,5 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
             TOK="${PUSH_TOKEN:-$FALLBACK_TOKEN}"
-            git push "https://x-access-token:${TOK}@[github.com/$](https://github.com/$){GITHUB_REPOSITORY}.git" HEAD:main
+            git pull --rebase origin main --autostash || true && git push "https://x-access-token:${TOK}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           fi
