@@ -185,6 +185,8 @@
       <div class="mini-actions">
         <button class="btn" id="speakPressBtn" data-agent-action="speak_press" type="button">Speak</button>
         <button class="btn" id="dlPressBtn" data-agent-action="dl_press_mp3" type="button">DL Audio</button>
+        <button class="btn" id="editPressBtn" data-agent-action="edit_press" type="button">Edit</button>
+        <button class="btn btn-save" id="savePressBtn" data-agent-action="save_press" type="button">Save</button>
         <button class="btn" id="copyPressBtn" data-agent-action="copy_press" type="button">Copy</button>
       </div>
     </div>
@@ -535,7 +537,7 @@ function parseBibleCorpus(docsMap, brainObj) {
       const cleaned = scrubDashAndNoise(
         rl
           .replace(/^#+\s*/, "")
-          .replace(/^[-*•\d.)\s]+/, "")
+          .replace(/^[-*.\d.)\s]+/, "")
           .replace(/https?:\/\/\S+/gi, "")
       );
       if (cleaned.length >= 24 && cleaned.length <= 240 && !/^[=\-_#*]+$/.test(cleaned)) {
@@ -731,7 +733,7 @@ function sanitizePublicCopy(txt, isPress) {
 
   const lines = raw
     .split(/\r?\n/)
-    .map(l => l.replace(/^[-*•\d.)\s]+/, "").trim())
+    .map(l => l.replace(/^[-*.\d.)\s]+/, "").trim())
     .filter(l => {
       if (!l) return false;
       const low = l.toLowerCase();
@@ -1326,7 +1328,7 @@ function wireUI() {
     editPressBtn.addEventListener("click", () => {
       pressTa.readOnly = false;
       pressTa.focus();
-      setStatus("Editing Press Release — click Save when ready.");
+      setStatus("Editing Press Release - click Save when ready.");
     });
   }
   if (savePressBtn && pressTa) {
@@ -1355,6 +1357,132 @@ populateVoices();
 wireUI();
 runValidatorAndSyncHandshake();
 loadFromGitHub();
+</script>
+<script>
+(function() {
+  const META_PATTERNS = [
+    /^visual standard:/i,
+    /^host identity/i,
+    /^role:/i,
+    /^implication:/i,
+    /^punctuation rule:/i,
+    /^follow the broadcast/i,
+    /^return only compact/i,
+    /^open press with/i,
+    /^never put dates/i,
+    /^use only standard ascii/i,
+    /^yin-yang/i,
+    /^memory sanitization/i
+  ];
+
+  function asciiClean(str) {
+    return String(str || "")
+      .replace(/[\u2013\u2014\u2212]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function scrubBibleMeta(text) {
+    if (!text) return "";
+    const lines = String(text).split(/\r?\n/);
+    const kept = [];
+    for (const rawLine of lines) {
+      const t = rawLine.trim();
+      if (!t) {
+        if (kept.length && kept[kept.length - 1] !== "") kept.push("");
+        continue;
+      }
+      if (META_PATTERNS.some(rx => rx.test(t))) continue;
+      kept.push(asciiClean(rawLine));
+    }
+    return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function buildCleanFallback(trackTitle, artistName, dateStr) {
+    const track = asciiClean(trackTitle || "Adhd I Can Do That (Travillen Disorder)");
+    const artist = asciiClean(artistName || "Martin Strayd");
+    const dt = asciiClean(dateStr || "November 29, 2026");
+    const links = "https://strayd.com | https://tinyurl.com/martinstrayd | https://www.youtube.com/@martinstrayd";
+    return {
+      djIntro: "You are locked into The Daily Very Show with DJ ANNA. Up next is " + track + " by " + artist + ", independent Aussie songwriter and former Hollywood guitar tech spinning anti-pop rock and late-night stories.",
+      press: "FOR IMMEDIATE RELEASE - " + dt + "\n\n" +
+        track + " - " + artist + "\n\n" +
+        artist + " delivers " + track + " across The Daily Very Show. Originally from Springvale, Australia with backstage roots as a Hollywood guitar technician for rock figures including Steve Jones of the Sex Pistols and The Knack, " + artist + " brings a self-produced catalog of anti-pop, rock, reggae, blues rock, acoustic indie, and cinematic tracks.\n\n" +
+        links,
+      x: track + " - " + artist + " on The Daily Very Show. Independent Aussie anti-pop and rock. " + links,
+      tiktok: track + " - " + artist + " | Anti-pop and rock from the Martin Strayd catalog on The Daily Very Show. " + links,
+      instagram: track + " - " + artist + " | Independent Australian songwriting, satire, and late-night soundtracks. " + links,
+      facebook: track + " - " + artist + " is featured on The Daily Very Show. Explore the catalog and links: " + links,
+      ytTitle: track + " - " + artist,
+      ytDesc: track + " - " + artist + " on The Daily Very Show.\n\n" + links
+    };
+  }
+
+  function sanitizeAllBoxes() {
+    const trackEl = document.getElementById("catalogStatus");
+    const trackGuess = trackEl ? trackEl.textContent.replace(/^[^:]*:\s*/, "").split("|")[0].trim() : "Adhd I Can Do That (Travillen Disorder)";
+    const fb = buildCleanFallback(trackGuess, "Martin Strayd");
+
+    const map = [
+      ["djIntroText", fb.djIntro],
+      ["pressText", fb.press],
+      ["xText", fb.x],
+      ["tiktokText", fb.tiktok],
+      ["instagramText", fb.instagram],
+      ["facebookText", fb.facebook],
+      ["ytTitleText", fb.ytTitle],
+      ["ytDescText", fb.ytDesc]
+    ];
+
+    for (const [id, fallbackVal] of map) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const cleaned = scrubBibleMeta(el.value);
+      if (!cleaned || cleaned.length < 12) {
+        el.value = fallbackVal;
+      } else if (id === "ytTitleText" && !cleaned.includes(" - ")) {
+        el.value = cleaned.replace(/\)\s*Martin Strayd$/i, ") - Martin Strayd");
+      } else {
+        el.value = cleaned;
+      }
+    }
+
+    // Ensure every card has Edit & Save buttons wired if missing
+    document.querySelectorAll(".card").forEach(card => {
+      const ta = card.querySelector("textarea");
+      const actions = card.querySelector(".mini-actions");
+      if (!ta || !actions) return;
+      if (!actions.querySelector("[data-patch-edit]")) {
+        const editB = document.createElement("button");
+        editB.type = "button";
+        editB.className = "btn";
+        editB.textContent = "Edit";
+        editB.setAttribute("data-patch-edit", "1");
+        editB.addEventListener("click", () => {
+          ta.readOnly = false;
+          ta.focus();
+        });
+        const saveB = document.createElement("button");
+        saveB.type = "button";
+        saveB.className = "btn btn-save";
+        saveB.textContent = "Save";
+        saveB.setAttribute("data-patch-save", "1");
+        saveB.addEventListener("click", () => {
+          ta.readOnly = true;
+        });
+        actions.appendChild(editB);
+        actions.appendChild(saveB);
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(sanitizeAllBoxes, 600);
+    setTimeout(sanitizeAllBoxes, 2200);
+  });
+})();
 </script>
 </body>
 </html>
