@@ -192,7 +192,7 @@ jobs:
           artist = dash_clean(track.get("artist") or "Martin Strayd")
           topic = dash_clean(track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or angle or "")
 
-          laws_corpus = load_laws_corpus()
+          laws_corpus = load_laws_corpus()[:3800]
           caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
@@ -212,7 +212,7 @@ jobs:
           api_url = "https://" + "inference.dahl.global" + "/v1/chat/completions"
           if key:
               api_error = ""
-              for _attempt in (1, 2):
+              for _attempt in (1,):
                   try:
                       req = urllib.request.Request(
                           api_url,
@@ -222,12 +222,13 @@ jobs:
                                   {"role": "system", "content": sys_msg},
                                   {"role": "user", "content": usr_msg}
                               ],
-                              "temperature": 0.7
+                              "temperature": 0.7,
+                                  "max_tokens": 1400
                           }).encode("utf-8"),
                           headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
                           method="POST"
                       )
-                      with urllib.request.urlopen(req, timeout=75) as resp:
+                      with urllib.request.urlopen(req, timeout=110) as resp:
                           body = json.loads(resp.read().decode("utf-8"))
                           choices = body.get("choices") or []
                           if choices:
