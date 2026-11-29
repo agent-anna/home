@@ -1,11 +1,11 @@
 {
   "date": "November 29, 2026",
-  "generated_at": "2026-11-29T03:59:02Z",
+  "generated_at": "2026-11-29T05:32:44Z",
   "track": "Adhd I Can Do That (Travillen Disorder)",
   "artist": "Martin Strayd",
   "topic": "",
-  "variant": 3,
-  "api_status": "error_TimeoutError",
+  "variant": 0,
+  "api_status": "error_HTTPError",
   "voice": "en-US-LunaNeural",
   "dispatch": {
     "djIntro": "",
