@@ -211,25 +211,33 @@ jobs:
           api_status = "no_api_key" if not key else "empty_response"
           api_url = "https://" + "inference.dahl.global" + "/v1/chat/completions"
           if key:
-              try:
-                  req = urllib.request.Request(
-                      api_url,
-                      data=json.dumps({
-                          "model": "MiniMaxAI/MiniMax-M2.7",
-                          "max_tokens": 1400,
-                          "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": usr_msg}]
-                      }).encode("utf-8"),
-                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
-                      method="POST"
-                  )
-                  with urllib.request.urlopen(req, timeout=120) as resp:
-                      body = json.loads(resp.read().decode("utf-8"))
-                      choices = body.get("choices") or []
-                      if choices:
-                          raw_txt = ((choices[0].get("message") or {}).get("content") or "")
-                          api_status = f"http_{resp.status}"
-              except Exception as e:
-                  api_status = f"error_{type(e).__name__}"
+              api_error = ""
+              for _attempt in (1, 2):
+                  try:
+                      req = urllib.request.Request(
+                          api_url,
+                          data=json.dumps({
+                              "model": os.environ.get("DAHL_MODEL") or "auto",
+                              "messages": [
+                                  {"role": "system", "content": sys_msg},
+                                  {"role": "user", "content": usr_msg}
+                              ],
+                              "temperature": 0.7
+                          }).encode("utf-8"),
+                          headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                          method="POST"
+                      )
+                      with urllib.request.urlopen(req, timeout=75) as resp:
+                          body = json.loads(resp.read().decode("utf-8"))
+                          choices = body.get("choices") or []
+                          if choices:
+                              raw_txt = ((choices[0].get("message") or {}).get("content") or "")
+                              api_status = f"http_{resp.status}"
+                              api_error = ""
+                              break
+                  except Exception as e:
+                      api_status = f"error_{type(e).__name__}"
+                      api_error = str(e)[:240]
 
           raw_map = extract_fields(raw_txt)
           norm = {}
