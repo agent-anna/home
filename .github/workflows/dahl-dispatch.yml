@@ -81,24 +81,46 @@ jobs:
               return c
 
           def load_laws_corpus():
-              law_files = [
-                  pathlib.Path("bible/04-voice-and-broadcast-law.md"),
-                  pathlib.Path("bible/06-dj-anna-persona.md"),
-                  pathlib.Path("bible/07-platform-cadence-and-hashtags.md"),
-                  pathlib.Path("bible/02-links.md"),
-                  pathlib.Path("bible/resources/artist-and-radio-profile.md"),
-                  pathlib.Path("bible/resources/platform-playbooks.md"),
-              ]
+              bible_dir = pathlib.Path("bible")
+              ordered = []
+              primary = bible_dir / "000-bible.md"
+              if primary.exists():
+                  ordered.append(primary)
+              if bible_dir.exists():
+                  for p in sorted(bible_dir.rglob("*.md")):
+                      if p != primary and p not in ordered:
+                          ordered.append(p)
               lines = []
-              for p in law_files:
-                  if not p.exists():
-                      continue
+              for p in ordered:
                   for raw_ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
                       cl = clean_line(raw_ln)
-                      if 18 <= len(cl) <= 220 and cl not in lines:
+                      if cl and cl not in lines:
                           lines.append(cl)
-              return "\n".join(lines[:45])[:4000]
+              return "\n".join(lines[:80])[:5000]
 
+          def extract_bible_limits(corpus_text):
+              char_caps = {}
+              tag_caps = {}
+              for ln in (corpus_text or "").splitlines():
+                  m_lbl = re.match(r"^\s*([A-Za-z][A-Za-z0-9 /&()+-]{0,40}?)\s*:", ln)
+                  key = m_lbl.group(1).strip().lower() if m_lbl else ""
+                  m_char = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d[\d,]*)\s*(?:chars?|characters?)", ln, flags=re.I)
+                  if m_char and key:
+                      char_caps[key] = int(m_char.group(1).replace(",", ""))
+                  m_tag = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d+)\s*hashtags?", ln, flags=re.I)
+                  if m_tag and key:
+                      tag_caps[key] = int(m_tag.group(1))
+              return char_caps, tag_caps
+
+          def lookup_cap(cap_map, keys):
+              for k in keys:
+                  lk = k.lower()
+                  if lk in cap_map:
+                      return cap_map[lk]
+                  for ek, ev in cap_map.items():
+                      if lk in ek or ek in lk:
+                          return ev
+              return None
           def cap_tags(txt, max_tags):
               tags = re.findall(r"#[A-Za-z0-9_]+", txt)
               if len(tags) <= max_tags:
@@ -178,7 +200,6 @@ jobs:
           sys_msg = (
               "Return ONLY compact valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
               "Follow the broadcast, persona, platform, rights, and link laws below. "
-              "Frame Martin Strayd as an international songwriter with ~30 years of experience, never Australian and never with a Sydney dateline. "
               "Open press with FOR IMMEDIATE RELEASE and the date. "
               "Never put dates in social posts or YouTube fields. "
               "Use only standard ASCII hyphens (-) and never output em-dashes or en-dashes.\n\n"
@@ -231,16 +252,28 @@ jobs:
               elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
                   norm["ytDesc"] = v
 
+          bible_chars, bible_tags = extract_bible_limits(laws_corpus)
           seed_post = norm.get("tiktok") or norm.get("instagram") or norm.get("x") or norm.get("djIntro") or ""
+
+          def apply_field(raw_val, p_keys, is_press=False, strip_all_tags=False):
+              c_lim = lookup_cap(bible_chars, p_keys)
+              t_lim = 0 if strip_all_tags else lookup_cap(bible_tags, p_keys)
+              txt = polish_field(raw_val, c_lim, is_press)
+              if strip_all_tags:
+                  txt = re.sub(r"\s{2,}", " ", re.sub(r"#[A-Za-z0-9_]+", "", txt)).strip()
+              elif isinstance(t_lim, int) and t_lim >= 0:
+                  txt = cap_tags(txt, t_lim)
+              return txt
+
           final_d = {
-              "djIntro": polish_field(norm.get("djIntro"), 900, False),
-              "press": polish_field(norm.get("press"), None, True),
-              "x": cap_tags(polish_field(norm.get("x"), 275, False), 2),
-              "tiktok": cap_tags(polish_field(norm.get("tiktok"), 2000, True), 5),
-              "instagram": cap_tags(polish_field(norm.get("instagram") or seed_post, 2000, True), 5),
-              "facebook": cap_tags(polish_field(norm.get("facebook") or seed_post, 4000, True), 5),
-              "ytTitle": polish_field(re.sub(r"#[A-Za-z0-9_]+", "", norm.get("ytTitle") or f"{title} - {artist}"), 95, False),
-              "ytDesc": cap_tags(polish_field(norm.get("ytDesc") or seed_post, 4500, True), 5),
+              "djIntro": apply_field(norm.get("djIntro"), ["dj intro", "djintro"], False, False),
+              "press": apply_field(norm.get("press"), ["press release", "press"], True, False),
+              "x": apply_field(norm.get("x"), ["x", "twitter"], False, False),
+              "tiktok": apply_field(norm.get("tiktok"), ["tiktok"], True, False),
+              "instagram": apply_field(norm.get("instagram") or seed_post, ["instagram"], True, False),
+              "facebook": apply_field(norm.get("facebook") or seed_post, ["facebook"], True, False),
+              "ytTitle": apply_field(norm.get("ytTitle") or (f"{title} - {artist}" if title else artist), ["youtube title", "yt title", "youtube"], False, True),
+              "ytDesc": apply_field(norm.get("ytDesc") or seed_post, ["youtube description", "yt desc", "youtube"], True, False),
           }
 
           payload = {
