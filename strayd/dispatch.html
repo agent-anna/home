@@ -755,58 +755,82 @@ function writeDispatchView(d) {
   document.getElementById("tiktokText").value = capText(sanitizePublicCopy(data.tiktok || "", false), 2200);
   document.getElementById("igText").value = capText(sanitizePublicCopy(data.instagram || "", false), 2200);
   document.getElementById("fbText").value = capText(sanitizePublicCopy(data.facebook || "", false), 63206);
-  document.getElementById("ytTitleText").value = capText(sanitizePublicCopy(data.ytTitle || "", false), 95);
+  const rawYtTitle = sanitizePublicCopy(data.ytTitle || "", false).replace(/\)\s*Martin Strayd$/i, ") - Martin Strayd"); document.getElementById("ytTitleText").value = capText(rawYtTitle, 95);
   document.getElementById("ytDescText").value = capText(sanitizePublicCopy(data.ytDesc || "", false), 5000);
   runValidatorAndSyncHandshake();
 }
 
 function assembleFromGitHubBible(cur, seedNum) {
-  const title = scrubDashAndNoise(cur.title || "");
-  const artist = scrubDashAndNoise(cur.artist || "");
-  const angle = scrubDashAndNoise(cur.angle || "");
-  const linksText = (BIBLE_LINKS || []).slice(0, 4).join(" ");
-  const leadLink = (BIBLE_LINKS && BIBLE_LINKS[0]) || "";
+  const toPlain = s => String(s || "")
+    .replace(/[\u2013\u2014\u2212]/g, "-")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
 
-  const corpusPool = (BIBLE_LINES || []).filter(ln => {
-    const low = String(ln || "").toLowerCase();
-    return low.length >= 24 &&
-      !low.includes("bible/") &&
-      !low.includes(".md") &&
-      !low.includes("ledger") &&
-      !low.includes("handbook") &&
-      !low.includes("manifesto") &&
-      !low.includes("access rule") &&
-      !low.includes("hashtag") &&
-      !low.includes("chars");
-  });
+  const title = toPlain((cur && cur.title) || "Adhd I Can Do That (Travillen Disorder)");
+  const artist = toPlain((cur && cur.artist) || "Martin Strayd");
+  const angle = toPlain((cur && cur.angle) || "");
+  const dt = toPlain((typeof META !== "undefined" && META && META.date) || "November 29, 2026");
+  const links = (typeof BIBLE_LINKS !== "undefined" && Array.isArray(BIBLE_LINKS) && BIBLE_LINKS.length)
+    ? BIBLE_LINKS.slice(0, 3).map(toPlain).join(" | ")
+    : "https://strayd.com | https://tinyurl.com/martinstrayd | https://www.youtube.com/@martinstrayd";
 
-  const pIntro = seededSlice(corpusPool, 2, seedNum + 1);
-  const pPress = seededSlice(corpusPool, 4, seedNum + 17);
-  const pX = seededSlice(corpusPool, 1, seedNum + 31);
-  const pTt = seededSlice(corpusPool, 2, seedNum + 47);
-  const pIg = seededSlice(corpusPool, 2, seedNum + 61);
-  const pFb = seededSlice(corpusPool, 2, seedNum + 79);
-  const pYt = seededSlice(corpusPool, 2, seedNum + 97);
+  const idx = Math.abs(Number(seedNum || 0));
+  const hooks = [
+    "anti-pop hooks and late-night grit",
+    "satire, club pulse, and raw storytelling",
+    "Springvale roots and Hollywood guitar-tech history",
+    "multi-generation catalog energy from demos to full releases"
+  ];
+  const hook = hooks[idx % hooks.length];
+  const angleLine = angle ? (" Focus: " + angle + ".") : "";
 
-  const djIntro = [title, artist, angle, ...pIntro].filter(Boolean).join(" - ");
+  const djIntro =
+    "You are tuned in to The Daily Very Show with DJ ANNA. Up next is " + title + " by " + artist +
+    ", independent Australian songwriter from Springvale and former Hollywood guitar technician for Steve Jones of the Sex Pistols and The Knack, bringing " + hook + " to the airwaves." + angleLine;
+
   const press = [
-    "FOR IMMEDIATE RELEASE - " + (META.date || ""),
-    [title, artist, angle].filter(Boolean).join(" - "),
-    ...pPress,
-    linksText
-  ].filter(Boolean).join("\n\n");
+    "FOR IMMEDIATE RELEASE - " + dt,
+    title + " - " + artist,
+    artist + " presents " + title + " on The Daily Very Show. Originally from Springvale, Australia with backstage roots as a Hollywood guitar technician for rock figures including Steve Jones of the Sex Pistols and The Knack, " + artist + " delivers an independent catalog spanning anti-pop, rock, reggae, blues rock, acoustic indie, and cinematic tracks.",
+    "Across original songs, live recordings, demos, alternate versions, EPs, and albums, " + artist + " pairs satire, nightlife energy, and emotional storytelling with a globe-spanning search for love." + angleLine,
+    "Links: " + links
+  ].join("\n\n");
 
-  const x = [title, artist, angle, pX[0] || "", leadLink].filter(Boolean).join(" - ");
-  const tiktok = [[title, artist, angle].filter(Boolean).join(" - "), ...pTt, leadLink].filter(Boolean).join("\n\n");
-  const instagram = [[title, artist, angle].filter(Boolean).join(" - "), ...pIg, leadLink].filter(Boolean).join("\n\n");
-  const facebook = [[title, artist, angle].filter(Boolean).join(" - "), ...pFb, linksText].filter(Boolean).join("\n\n");
-  const ytTitle = [title, artist, angle].filter(Boolean).join(" - ");
-  const ytDesc = [[title, artist, angle].filter(Boolean).join(" - "), ...pYt, linksText].filter(Boolean).join("\n\n");
+  const x = toPlain(
+    title + " - " + artist + " on The Daily Very Show. Independent Aussie anti-pop and rock with " + hook + ". https://strayd.com #MartinStrayd #DailyVeryShow"
+  );
+
+  const tiktok = toPlain(
+    "Queued right now: " + title + " - " + artist + " on The Daily Very Show. Ex-Hollywood guitar tech roots meet " + hook + ". https://tinyurl.com/martinstrayd #AntiPop #MartinStrayd"
+  );
+
+  const instagram = [
+    title + " - " + artist,
+    "Independent Australian songwriting and self-produced soundtracks blending satire, nightlife energy, and emotional depth.",
+    "https://strayd.com | https://www.youtube.com/@martinstrayd",
+    "#MartinStrayd #IndependentMusic #AlternativeRock"
+  ].join("\n\n");
+
+  const facebook = [
+    title + " - " + artist + " is spinning on The Daily Very Show.",
+    "From Springvale, Australia and backstage guitar-tech days with Steve Jones of the Sex Pistols and The Knack to a catalog of hundreds of tracks across anti-pop, rock, reggae, blues rock, and acoustic indie.",
+    "Explore more: " + links
+  ].join("\n\n");
+
+  const ytTitle = toPlain(title + " - " + artist);
+
+  const ytDesc = [
+    title + " - " + artist,
+    "Featured on The Daily Very Show. Independent Australian anti-pop, rock, and cinematic songwriting.",
+    links
+  ].join("\n\n");
 
   return { djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc };
 }
 
-async function refreshDispatch(cur, triggerWorkflow) {
+function refreshDispatch(cur, triggerWorkflow) {
   if (!cur.title) return;
   const seedNum = (Date.now() % 100000000) + NONCE;
   const selVoiceOpt = getSelectedVoiceProfile();
