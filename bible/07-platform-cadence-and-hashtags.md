@@ -14,3 +14,14 @@
 - Instagram: Up to 2,200 chars caption. Max 5 hashtags per post (Instagram cap); rich story + keyword + artist/catalog context for search and AI crawlers.
 - Facebook: Up to 5 hashtags + full narrative & community conversation hook.
 - YouTube: Title up to 100 chars; Description up to 5,000 chars. Max 5 hashtags (well below the >60 tag penalty where YouTube ignores all hashtags); primary keywords in lines 1-2.
+## DISPATCH ENGINE RULE CONTRACT (SOURCE OF TRUTH)
+- Host identity: ANNA or Veg Anna only (never DJ Bananna or DJ Veg Anna).
+- Punctuation rule: ASCII hyphen (-) only; zero em-dashes or en-dashes.
+- Press release: top placement, dated.
+- Social posts and YouTube fields: below press release, zero dates.
+- X: max 280 chars, max 2 hashtags.
+- TikTok: max 2200 chars, max 5 hashtags.
+- Instagram: max 2200 chars, max 5 hashtags.
+- Facebook: max 63206 chars, max 5 hashtags.
+- YouTube Title: max 100 chars, max 0 hashtags.
+- YouTube Description: max 5000 chars, max 5 hashtags.
