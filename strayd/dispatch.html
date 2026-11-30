@@ -619,31 +619,31 @@ function getSelectedSong() {
 function syncSong() {
   const cur = getSelectedSong();
   const img = document.getElementById("coverImg");
-  const ph = document.getElementById("coverPlaceholder");
+  const coverPh = document.getElementById("coverPlaceholder");
   if (img) {
     if (cur.cover) {
       img.referrerPolicy = "no-referrer";
       img.onload = function () {
         img.style.display = "block";
-        if (ph) ph.style.display = "none";
+        if (coverPh) ph.style.display = "none";
       };
       img.onerror = function () {
         img.style.display = "none";
-        if (ph) ph.style.display = "block";
+        if (coverPh) ph.style.display = "block";
       };
       if (img.src !== cur.cover) {
         img.src = cur.cover;
       } else if (img.complete && img.naturalWidth > 0) {
         img.style.display = "block";
-        if (ph) ph.style.display = "none";
+        if (coverPh) ph.style.display = "none";
       }
     } else {
       img.removeAttribute("src");
       img.style.display = "none";
-      if (ph) ph.style.display = "block";
+      if (coverPh) ph.style.display = "block";
     }
   }
-  const ph = document.getElementById("coverPlaceholder");
+  const coverPh = document.getElementById("coverPlaceholder");
   if (cur.cover) {
     img.src = cur.cover;
     img.style.display = "block";
