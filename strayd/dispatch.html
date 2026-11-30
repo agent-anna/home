@@ -623,34 +623,28 @@ function syncSong() {
   if (img) {
     if (cur.cover) {
       img.referrerPolicy = "no-referrer";
+      img.style.display = "none";
+      if (coverPh) coverPh.style.display = "flex";
       img.onload = function () {
         img.style.display = "block";
-        if (coverPh) ph.style.display = "none";
+        if (coverPh) coverPh.style.display = "none";
       };
       img.onerror = function () {
+        img.removeAttribute("src");
         img.style.display = "none";
-        if (coverPh) ph.style.display = "block";
+        if (coverPh) coverPh.style.display = "flex";
       };
       if (img.src !== cur.cover) {
         img.src = cur.cover;
       } else if (img.complete && img.naturalWidth > 0) {
         img.style.display = "block";
-        if (coverPh) ph.style.display = "none";
+        if (coverPh) coverPh.style.display = "none";
       }
     } else {
       img.removeAttribute("src");
       img.style.display = "none";
-      if (coverPh) ph.style.display = "block";
+      if (coverPh) coverPh.style.display = "flex";
     }
-  }
-  if (cur.cover) {
-    img.src = cur.cover;
-    img.style.display = "block";
-    ph.style.display = "none";
-  } else {
-    img.removeAttribute("src");
-    img.style.display = "none";
-    ph.style.display = "flex";
   }
   return cur;
 }
