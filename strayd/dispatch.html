@@ -854,7 +854,7 @@ function assembleFromGitHubBible(cur, seedNum) {
   return { djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc };
 }
 
-function refreshDispatch(cur, triggerWorkflow) {
+async function refreshDispatch(cur, triggerWorkflow) {
   if (!cur.title) return;
   const seedNum = (Date.now() % 100000000) + NONCE;
   const selVoiceOpt = getSelectedVoiceProfile();
@@ -1244,7 +1244,7 @@ function postSocialCard(platform, id) {
       setStatus("Copied " + platform + " post");
     });
   } else {
-    navigator.clipboard.writeText(text).catch(() => {});
+    navigator.clipboard.writeText(text).catchasync (() => {});
     setStatus("Copied " + platform + " post");
   }
 }
@@ -1264,7 +1264,7 @@ async function loadFromGitHub() {
   const sel = document.getElementById("songSel");
   sel.innerHTML = "";
   if (SONGS.length > 0) {
-    SONGS.forEach((s, i) => {
+    SONGS.forEachasync ((s, i) => {
       const opt = document.createElement("option");
       opt.value = String(i);
       opt.textContent = (i + 1) + ". " + scrubDashAndNoise(s.title || s.name || ("Track " + (i + 1)));
@@ -1314,7 +1314,7 @@ function wireSocialCards() {
   });
 }
 
-function wireUI() {
+async function wireUI() {
   const patEl = document.getElementById("patInput");
   patEl.value = localStorage.getItem("antipop_gh_pat_v1") || "";
   patEl.addEventListener("change", () => localStorage.setItem("antipop_gh_pat_v1", patEl.value.trim()));
@@ -1322,12 +1322,12 @@ function wireUI() {
   const voiceEl = document.getElementById("voiceSel");
   voiceEl.addEventListener("change", () => persistSelectedVoice(true));
 
-  document.getElementById("songSel").addEventListener("change", async () => {
+  document.getElementById("songSel").addEventListenerasync ("change", async () => {
     NONCE++;
     const cur = syncSong();
     await refreshDispatch(cur, false);
   });
-  document.getElementById("topicInput").addEventListener("input", async () => {
+  document.getElementById("topicInput").addEventListenerasync ("input", async () => {
     NONCE++;
     const cur = syncSong();
     await refreshDispatch(cur, false);
@@ -1342,7 +1342,7 @@ function wireUI() {
     runValidatorAndSyncHandshake();
     setStatus("Saved voice & settings");
   });
-  document.getElementById("renderBtn").addEventListener("click", async () => {
+  document.getElementById("renderBtn").addEventListenerasync ("click", async () => {
     NONCE++;
     setStatus("Triggering GitHub dispatch & pulling bible/*...");
     await loadGitHubState();
