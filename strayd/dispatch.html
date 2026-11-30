@@ -559,12 +559,13 @@ async function loadGitHubState() {
     if (v && v.trim().length > 2) BIBLE_DOCS[k] = v.trim();
   }
 
-  const brainTxt = await fetchFromGitHub("strayd/record-brain.json");
+  const [brainTxt, dispatchTxt] = await Promise.all([
+    fetchFromGitHub("strayd/record-brain.json"),
+    fetchFromGitHub("strayd/last-dahl-dispatch.json?t=" + Date.now())
+  ]);
   if (brainTxt) {
     try { RECORD_BRAIN = JSON.parse(brainTxt.replace(/^\uFEFF/, "")); } catch (_) {}
   }
-
-  const dispatchTxt = await fetchFromGitHub("strayd/last-dahl-dispatch.json");
   if (dispatchTxt) {
     try { LAST_DISPATCH = JSON.parse(dispatchTxt.replace(/^\uFEFF/, "")); } catch (_) {}
   }
@@ -868,17 +869,26 @@ function refreshDispatch(cur, triggerWorkflow) {
     }
   }
 
-  const latestJsonTxt = await fetchFromGitHub("strayd/last-dahl-dispatch.json");
-  if (latestJsonTxt) {
-    try { LAST_DISPATCH = JSON.parse(latestJsonTxt.replace(/^\uFEFF/, "")); } catch (_) {}
+  if (!LAST_DISPATCH) {
+    const latestJsonTxt = await fetchFromGitHub("strayd/last-dahl-dispatch.json?t=" + Date.now());
+    if (latestJsonTxt) {
+      try { LAST_DISPATCH = JSON.parse(latestJsonTxt.replace(/^\uFEFF/, "")); } catch (_) {}
+    }
   }
 
   const baseObj = assembleFromGitHubBible(cur, seedNum);
+  let parsedClean = null;
+  if (LAST_DISPATCH && typeof LAST_DISPATCH.clean_text === "string" && LAST_DISPATCH.clean_text.trim().startsWith("{")) {
+    try { parsedClean = JSON.parse(LAST_DISPATCH.clean_text); } catch (_) {}
+  }
+  const candidateD = (parsedClean && typeof parsedClean === "object") ? parsedClean : (LAST_DISPATCH && LAST_DISPATCH.dispatch ? LAST_DISPATCH.dispatch : null);
+  const curClean = String(cur.title || "").trim().toLowerCase();
+  const remoteTrack = String((LAST_DISPATCH && LAST_DISPATCH.track) || "").trim().toLowerCase();
   const remoteMatchesTrack =
-    LAST_DISPATCH &&
-    typeof LAST_DISPATCH.dispatch === "object" &&
-    String(LAST_DISPATCH.track || "").trim().toLowerCase() === String(cur.title || "").trim().toLowerCase();
-  const remoteD = remoteMatchesTrack ? LAST_DISPATCH.dispatch : {};
+    candidateD &&
+    typeof candidateD === "object" &&
+    (!curClean || /loading catalog/i.test(curClean) || remoteTrack === curClean);
+  const remoteD = remoteMatchesTrack ? candidateD : {};
 
   writeDispatchView({
     djIntro: remoteD.djIntro || baseObj.djIntro,

@@ -240,7 +240,7 @@ jobs:
                       api_status = f"error_{type(e).__name__}"
                       api_error = str(e)[:240]
 
-          raw_map = extract_fields(raw_txt)
+          raw_map = extract_fields(dash_clean(raw_txt))
           norm = {}
           for k, v in raw_map.items():
               kl = k.lower().replace("_", "").replace("-", "")
