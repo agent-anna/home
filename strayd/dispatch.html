@@ -1264,7 +1264,7 @@ async function loadFromGitHub() {
   const sel = document.getElementById("songSel");
   sel.innerHTML = "";
   if (SONGS.length > 0) {
-    SONGS.forEachasync ((s, i) => {
+    SONGS.forEach ((s, i) => {
       const opt = document.createElement("option");
       opt.value = String(i);
       opt.textContent = (i + 1) + ". " + scrubDashAndNoise(s.title || s.name || ("Track " + (i + 1)));
@@ -1322,12 +1322,12 @@ async function wireUI() {
   const voiceEl = document.getElementById("voiceSel");
   voiceEl.addEventListener("change", () => persistSelectedVoice(true));
 
-  document.getElementById("songSel").addEventListenerasync ("change", async () => {
+  document.getElementById("songSel").addEventListener ("change", async () => {
     NONCE++;
     const cur = syncSong();
     await refreshDispatch(cur, false);
   });
-  document.getElementById("topicInput").addEventListenerasync ("input", async () => {
+  document.getElementById("topicInput").addEventListener ("input", async () => {
     NONCE++;
     const cur = syncSong();
     await refreshDispatch(cur, false);
@@ -1342,7 +1342,7 @@ async function wireUI() {
     runValidatorAndSyncHandshake();
     setStatus("Saved voice & settings");
   });
-  document.getElementById("renderBtn").addEventListenerasync ("click", async () => {
+  document.getElementById("renderBtn").addEventListener ("click", async () => {
     NONCE++;
     setStatus("Triggering GitHub dispatch & pulling bible/*...");
     await loadGitHubState();
