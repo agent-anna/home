@@ -1,5 +1,5 @@
 # ANNA Living Tree of Life System Map
-_Auto-generated on push to `bible/` at `2026-12-02T07:04:39.544327+00:00`_
+_Auto-generated on push to `bible/` at `2026-12-02T12:41:29.791751+00:00`_
 
 ## The Roots (Core Config & Memory)
 - `memory/brain.json`
@@ -26,10 +26,14 @@ _Auto-generated on push to `bible/` at `2026-12-02T07:04:39.544327+00:00`_
 - `index.html`
 - `press/2026-12-02-dhd-an-o-hat-ravillen-isorder.html`
 - `press/2026-12-02-e-st-ad-ontact-o-nvasion.html`
+- `press/2026-12-02-lick-ait-ove-tory-nti-op-lb.html`
+- `press/2026-12-02-mile-high-club-guest-pass.html`
+- `press/2026-12-02-threesome-secrets-menage-a-trois-mix.html`
 - `press/index.html`
 - `promo-gate/build-daily-promo.js`
 - `promo-gate/latest-review.html`
 - `promo-gate/promo-gate-bot.js`
+- `social/edge-tts-worker.js`
 - `social/index.html`
 - `social/tts-worker.js`
 - `strayd/catalog-filter.html`
@@ -48,7 +52,7 @@ _Auto-generated on push to `bible/` at `2026-12-02T07:04:39.544327+00:00`_
 - **AA01 Live Intel Feed** (`.github/workflows/aa01-intel-feed.yml`)
 - **Agent Anna V3 Autonomous Audit** (`.github/workflows/anna-autonomous-audit.yml`)
 - **ANNA Book-Triggered Tree of Life Sync** (`.github/workflows/book-tree-sync.yml`)
-- **Agent Anna Dahl Dispatch** (`.github/workflows/dahl-dispatch.yml`)
+- **Agent Anna Groq Campaign Writer** (`.github/workflows/dahl-dispatch.yml`)
 - **Anna - Marketing - New Song Promo Gate** (`.github/workflows/daily-song-promo.yml`)
 - **STRAYD Free International Voice MP3** (`.github/workflows/strayd-edge-tts.yml`)
 
