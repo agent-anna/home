@@ -156,12 +156,10 @@ jobs:
           def repair_joined_words(value):
               """Repair common missing word boundaries from generated copy without rewriting its meaning."""
               txt = str(value or "")
-              txt = re.sub(
-                  r"([’'”\")])(?=(?:Martin|Strayd|the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|save|discover|when|where|who|what)\\b)",
-                  r"\\1 ",
-                  txt,
-                  flags=re.I
-              )
+              # Keep quote handling simple and separately compiled to avoid malformed character classes.
+              after_words = r"(?:Martin|Strayd|the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|save|discover|when|where|who|what)\b"
+              txt = re.sub(r"([’']) (?=" + after_words + r")", r"\1 ", txt, flags=re.I)
+              txt = re.sub(r'(")(?=' + after_words + r")", r"\1 ", txt, flags=re.I)
               left_words = (
                   "drop|tuned|anthem|track|single|song|title|everyone|bitch|tour|road|days|night|"
                   "music|release|artist|vibe|wild|daily|newest|latest|crazy|strayd|strayed|"
@@ -175,12 +173,13 @@ jobs:
                   "drops|arrives|becomes|sounds|says|just|you|your|we|they"
               )
               txt = re.sub(
-                  r"(?i)\\b(" + left_words + r")(?=(" + right_words + r")\\b)",
-                  r"\\1 ",
-                  txt
+                  r"\b(" + left_words + r")(?=(" + right_words + r")\b)",
+                  r"\1 ",
+                  txt,
+                  flags=re.I
               )
-              txt = re.sub(r"(?<=\\))(?=(?:Martin|Strayd|the|a|an|save)\\b)", " ", txt, flags=re.I)
-              return re.sub(r"[ \\t]{2,}", " ", txt).strip()
+              txt = re.sub(r"(?<=\))(?=(?:Martin|Strayd|the|a|an|save)\b)", " ", txt, flags=re.I)
+              return re.sub(r"[ \t]{2,}", " ", txt).strip()
 
           def polish_field(val, max_len=None, paragraphs=False):
               raw = dash_clean(val)
