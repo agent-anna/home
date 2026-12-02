@@ -338,10 +338,12 @@ async function githubTtsJob(inputs){
  const api='https://api.github.com/repos/'+EDGE_REPO;
  const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
  const workflow='.github/workflows/strayd-edge-tts.yml',started=Date.now();
+ const expected=inputs.task==='generate_batch'?(()=>{try{return JSON.parse(inputs.batch_json||'[]').filter(x=>String(x.text||'').trim()).length;}catch{return 0;}})():1;
+ const elapsed=()=>{const sec=Math.floor((Date.now()-started)/1000),m=Math.floor(sec/60),r=sec%60;return m?m+'m '+String(r).padStart(2,'0')+'s':sec+'s';};
  const dispatch=await fetch(api+'/actions/workflows/strayd-edge-tts.yml/dispatches',{method:'POST',headers,body:JSON.stringify({ref:'main',inputs})});
  if(!dispatch.ok){let detail='';try{detail=(await dispatch.text()).slice(0,500);}catch{}throw Error('GitHub rejected the MP3 job ('+dispatch.status+'). Check PAT Actions write permission and workflow access. '+detail);}
- $('ttsStatus').textContent='GitHub accepted the job. Waiting for the matching neural audio run…';
- let run=null;
+ $('ttsStatus').textContent='GitHub accepted the job. Waiting for Actions to register it…';
+ let run=null,lastJobCheck=0,stepLabel='Starting GitHub runner';
  for(let attempt=0;attempt<180;attempt++){
   await new Promise(resolve=>setTimeout(resolve,3000));
   const rr=await fetch(api+'/actions/workflows/strayd-edge-tts.yml/runs?branch=main&event=workflow_dispatch&per_page=50',{headers});
@@ -350,17 +352,31 @@ async function githubTtsJob(inputs){
   const matches=(data.workflow_runs||[]).filter(x=>x.path===workflow&&x.event==='workflow_dispatch'&&x.head_branch==='main'&&new Date(x.created_at).getTime()>=started-15000);
   if(matches.length)run=matches.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at))[0];
   if(run?.status==='completed')break;
-  $('ttsStatus').textContent=run?'GitHub neural MP3 job running… '+Math.round((attempt+1)*3)+' seconds':'Waiting for GitHub to register the audio job… '+Math.round((attempt+1)*3)+' seconds';
+  if(run&&Date.now()-lastJobCheck>9000){
+   lastJobCheck=Date.now();
+   try{
+    const jr=await fetch(api+'/actions/runs/'+run.id+'/jobs',{headers});
+    if(jr.ok){
+     const jd=await jr.json(),job=(jd.jobs||[]).find(x=>x.status==='in_progress')||(jd.jobs||[])[0];
+     const active=(job?.steps||[]).find(x=>x.status==='in_progress');
+     if(active)stepLabel=active.name;
+     else if(job?.status==='in_progress')stepLabel='GitHub runner is working';
+    }
+   }catch{}
+  }
+  $('ttsStatus').textContent=run
+   ?'GitHub Actions · '+elapsed()+' elapsed · '+stepLabel+(inputs.task==='generate_batch'?' · '+expected+' MP3 files, processed one at a time; ZIP follows.':' · creating your MP3.')+' Please leave this page open.'
+   :'Waiting for GitHub Actions to register the job · '+elapsed()+'.';
  }
  if(!run)throw Error('GitHub accepted the request but did not expose the matching STRAYD audio workflow run. Check Actions permissions and the workflow file.');
- if(run.status!=='completed')throw Error('GitHub neural MP3 generation timed out after 9 minutes. Open the STRAYD Free International Voice MP3 workflow in Actions.');
+ if(run.status!=='completed')throw Error('GitHub neural MP3 generation is still running after 9 minutes. Open the STRAYD Free International Voice MP3 workflow in Actions.');
  if(run.conclusion!=='success'){
   const jr=await fetch(api+'/actions/runs/'+run.id+'/jobs',{headers});
   let detail='Workflow conclusion: '+(run.conclusion||'unknown')+'. Open GitHub Actions for the exact error.';
-  if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(s=>s.conclusion==='failure').map(s=>j.name+' / '+s.name));if(failed.length)detail=failed.join('; ');}
+  if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(x=>x.conclusion==='failure').map(x=>j.name+' / '+x.name));if(failed.length)detail=failed.join('; ');}
   throw Error('GitHub neural MP3 job failed: '+detail);
  }
- $('ttsStatus').textContent='GitHub generated the audio. Retrieving its temporary artifact…';
+ $('ttsStatus').textContent='GitHub finished successfully · '+elapsed()+' · retrieving the temporary download now…';
  const ar=await fetch(api+'/actions/runs/'+run.id+'/artifacts',{headers});
  if(!ar.ok)throw Error('GitHub completed generation, but artifact lookup failed ('+ar.status+').');
  const ad=await ar.json(),artifact=(ad.artifacts||[]).find(x=>x.name==='strayd-mp3-output'&&!x.expired);
@@ -540,10 +556,17 @@ function pressSlug(){
  return date+'-'+slug;
 }
 function pressHtmlDocument(){
- const title=songName(),date=new Date().toISOString().slice(0,10),body=$('pressEditor').value.trim();
- const art=artwork(),hub=clean($('hub').value);
- const paragraphs=body.split(/\\n\\s*\\n/).map(p=>p.trim()).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\\n/g,'<br>')+'</p>').join('\\n');
- return '<!doctype html>\\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' - Martin Strayd | Press Release</title><meta name="description" content="'+esc('Martin Strayd - '+title+' | Single of the Day press release')+'"><style>body{margin:0;background:#ece9e2;color:#171717;font:17px/1.75 Georgia,serif}.page{max-width:900px;margin:36px auto;padding:clamp(22px,5vw,58px);background:#fffdf8;box-shadow:0 8px 35px #0002}.top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:3px solid #171717;padding-bottom:12px;font:700 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}.kicker{margin:28px 0 8px;color:#99145c;font:700 11px Arial,sans-serif;letter-spacing:.15em}.hero{display:flex;gap:24px;align-items:flex-start;margin:22px 0}.hero img{width:190px;max-width:35%;height:auto;object-fit:cover}.song{font:700 30px/1.15 Arial,sans-serif}.artist{font:700 12px Arial,sans-serif;letter-spacing:.15em;color:#99145c}.copy p{margin:0 0 17px}.foot{border-top:2px solid #171717;margin-top:30px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#555}a{color:#81104d}@media(max-width:600px){.page{margin:0;padding:24px 18px}.hero{gap:14px}.hero img{width:110px}.song{font-size:22px}}</style></head><body><main class="page"><div class="top"><span>STRAYD / MEDIA RELEASE</span><span>'+esc(date)+'</span></div><div class="kicker">THE DAILY VERY SHOW | DVS RADIO | SINGLE OF THE DAY</div><div class="hero">'+(art?'<img src="'+esc(art)+'" alt="Cover artwork for '+esc(title)+'">':'')+'<div><div class="artist">MARTIN STRAYD</div><div class="song">'+esc(title)+'</div></div></div><article class="copy">'+paragraphs+'</article><footer class="foot"><strong>MARTIN STRAYD / STRAYD</strong><br>Artist hub: <a href="'+esc(hub)+'">'+esc(hub)+'</a><br>© Martin Strayd - All music written and owned by the artist.</footer></main></body></html>';
+ const title=songName(),date=new Date().toISOString().slice(0,10),blocks=($('pressEditor').value||'').trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const meta=blocks[0]||'Media release',headline=blocks[1]||'',deck=blocks[2]||'';
+ const art=artwork(),hub=clean($('hub').value),song=esc(title);
+ const body=blocks.slice(3).filter(x=>!/^© Martin Strayd/i.test(x)).map(block=>{
+  if(/^Listen and explore:/i.test(block)||/^YouTube:/i.test(block))return '<p class="pr-contact">'+esc(block).replace(/(https?:\/\/\S+)/g,'<a class="pr-link" href="$1">$1</a>')+'</p>';
+  return '<p>'+esc(block)+'</p>';
+ }).join('\n');
+ const cover=art?'<img class="pr-art" src="'+esc(art)+'" alt="Cover artwork for '+song+'">':'';
+ return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="'+esc('Martin Strayd - '+title+' | Single of the Day press release')+'"><title>'+song+' - Martin Strayd | Press Release</title><style>'+
+ '*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#111419;color:#171717;font:16px/1.6 Arial,sans-serif;padding:24px}.press-preview{max-width:920px;margin:0 auto;background:#f5f2eb;color:#171717;padding:clamp(22px,4vw,52px);font-family:Georgia,"Times New Roman",serif;box-shadow:0 12px 40px #0008}.pr-topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #151515;padding-bottom:12px;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#343434}.pr-hero{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:clamp(22px,4vw,42px);align-items:center;margin:28px 0 30px;padding:0 0 26px;border-bottom:1px solid #c8c3ba}.pr-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #c9c3ba;box-shadow:0 8px 24px #0002}.pr-songtitle{font:800 clamp(32px,4.6vw,54px)/1.02 Arial,sans-serif;letter-spacing:-.045em;margin:8px 0 13px;color:#111;overflow-wrap:anywhere}.pr-artist{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#8b1555}.pr-release-line{font:700 10px/1.4 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#68615b;margin:0 0 10px}.pr-story-head{font:700 16px/1.35 Arial,sans-serif;color:#292929;margin:0 0 12px;max-width:560px}.pr-deck{font:16px/1.55 Arial,sans-serif;color:#555;margin:0 0 16px;max-width:560px}.pr-body{font:16px/1.72 Georgia,"Times New Roman",serif;color:#242424}.pr-body p{margin:0 0 15px}.pr-contact{font:14px/1.65 Arial,sans-serif;overflow-wrap:anywhere}.pr-link{color:#741044;overflow-wrap:anywhere}.pr-footer{border-top:2px solid #161616;margin-top:28px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#4a4a4a}.pr-meta{color:#9b145d}@media(max-width:620px){body{padding:7px}.press-preview{padding:22px 18px}.pr-hero{grid-template-columns:minmax(112px,36%) 1fr;gap:15px;align-items:start;margin:20px 0 22px}.pr-songtitle{font-size:clamp(25px,7vw,38px)}.pr-story-head,.pr-deck{font-size:14px}}@media print{body{background:white;padding:0}.press-preview{box-shadow:none;max-width:none}}'+
+ '</style></head><body><main class="press-preview"><div class="pr-topline"><span>STRAYD | WORLD MEDIA RELEASE</span><span>'+esc(meta||date)+'</span></div><section class="pr-hero">'+cover+'<div><div class="pr-release-line">SINGLE OF THE DAY · THE DAILY VERY SHOW / DVS RADIO</div><div class="pr-artist">MARTIN STRAYD</div><h1 class="pr-songtitle">'+song+'</h1><p class="pr-story-head">'+esc(headline)+'</p><p class="pr-deck">'+esc(deck)+'</p></div></section><article class="pr-body">'+body+'</article><footer class="pr-footer"><strong>MARTIN STRAYD / STRAYD</strong><br>Artist hub: <a class="pr-link" href="'+esc(hub)+'">'+esc(hub)+'</a><br>© Martin Strayd - All music written and owned by the artist.</footer></main></body></html>';
 }
 function pressArchiveIndex(files){
  const entries=files.filter(x=>x.name&&x.name.toLowerCase().endsWith('.html')&&x.name!=='index.html')
