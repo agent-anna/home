@@ -32,7 +32,7 @@ on:
         default: "[]"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: strayd-edge-tts-${{ github.ref }}
@@ -154,14 +154,18 @@ jobs:
           asyncio.run(main())
           PY
 
-      - name: Commit generated audio and voice catalogue
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add social/generated-audio social/voice-data
-          if git diff --cached --quiet; then
-            echo "No generated files to commit."
-          else
-            git commit -m "Generate STRAYD speech audio and international voice catalogue"
-            git push
-          fi
+      - name: Upload MP3 as a temporary download artifact
+        if: inputs.task == 'generate_mp3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strayd-mp3-output
+          path: social/generated-audio/${{ inputs.filename }}.mp3
+          retention-days: 1
+
+      - name: Upload campaign ZIP as a temporary download artifact
+        if: inputs.task == 'generate_batch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strayd-mp3-output
+          path: social/generated-audio/STRAYD_CAMPAIGN_MP3S.zip
+          retention-days: 1
