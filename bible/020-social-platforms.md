@@ -1,13 +1,14 @@
 # PLATFORM DISPATCH MODULE - EDITORIAL AND PSYCHOLOGY LAWS
 
 - Every platform must receive its own original draft. Never reuse a master caption with only the platform name changed.
-- X: concise pattern interrupt, title, one sharp idea, one direct action, and no more than two high-signal hashtags.
-- TikTok: conversational hook, curiosity gap, song-specific angle, replay or comment invitation, and platform-native discovery tags.
-- Instagram: visual and atmospheric opening, cover-art context, save/share invitation, and a compact hashtag block.
-- Facebook: human radio-host conversation, relatable question, room for comments, and a natural listening destination.
-- Reels: production-minded first-frame / on-screen text / edit cue / hook structure. Write for a video, not a static caption.
-- YouTube Shorts: searchable title context, immediate listening premise, retention cue and concise description.
-- YouTube Video: searchable title, fuller song and artist context, DVS programme introduction, listening links and verified artist biography.
+- TikTok - ATTENTION / AWARENESS. Color psychology: neon orange / stimulation. Human state: "I'm bored." Need: novelty, surprise, emotion. Cognitive mode: reactive. Use a fast pattern interrupt, curiosity gap, reveal, unexpected premise or before/after structure. Trigger language may include secret, unexpected, crazy and nobody knows when truthful. The goal is discovery and replay, not a full explanation.
+- Instagram - IDENTITY. Color psychology: magenta / identity. Human state: "This represents me." Need: tribe, lifestyle, authentic expression and visual mood. Cognitive mode: self-reflection. Build an atmospheric, saveable identity signal with a short story or feeling. The goal is saves, shares and artist-world recognition, not TikTok-style bait.
+- X - IDEAS / RELEVANCE. Color psychology: electric cyan / relevance. Human state: "What's happening?" Need: relevance, opinion and a sharp point of view. Cognitive mode: intellectual. Use one concise observation, contrarian thought or genuine question. The goal is replies and ideas, not a shortened Instagram caption. Maximum two high-signal hashtags.
+- Facebook - COMMUNITY / BELONGING. Color psychology: deep blue / belonging. Human state: "What's happening with my people?" Need: familiarity, memory, relationships and shared experience. Cognitive mode: social. Use a warm radio-host voice, relatable detail and a genuine invitation to tell a story. The goal is conversation and connection, not generic engagement bait.
+- YouTube - UNDERSTANDING. Color psychology: purple / understanding. Human state: "I want to understand." Need: meaning, knowledge and trust. Cognitive mode: deep focus. Use exact song and artist search terms early, then provide verified story, meaning and wider catalogue context. Long-form YouTube descriptions should deepen curiosity and understanding; titles must retain the exact song title and Martin Strayd.
+- Instagram Reels - VISUAL IDENTITY. Use a visual-first micro-story, first-frame/on-screen text, image-to-hook transition and a reason to save or share. It must be distinct from the Instagram feed caption.
+- YouTube Shorts - FAST DISCOVERY. Use the exact song title and Martin Strayd early, a quick premise and a curiosity payoff. It must be distinct from TikTok and from the long YouTube description.
+- Every platform receives a distinct opening, central idea, emotional trigger, sentence structure and audience action. Never copy, lightly paraphrase or reuse one caption across platforms.
 - The song theme and supplied facts must be interpreted differently for each platform's audience and behaviour. Do not paste the same topic sentence into every channel.
 - If no song story or verified detail has been supplied, do not invent one. Use a platform-specific invitation or question instead of generic filler.
 - Avoid repetitive boilerplate, especially "Part of the artist-controlled STRAYD catalogue", "Press play before you decide what this one is about", and interchangeable "discover the music" endings.
