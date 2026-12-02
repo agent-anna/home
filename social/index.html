@@ -166,7 +166,7 @@ async function generateWithGroq(){
   if(run.conclusion!=='success'){
    const jr=await fetch(api+'/actions/runs/'+run.id+'/jobs',{headers});let detail='Workflow conclusion: '+(run.conclusion||'unknown');
    if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(s=>s.conclusion==='failure').map(s=>j.name+' / '+s.name));if(failed.length)detail=failed.join('; ');}
-   throw Error('Groq generation failed: '+detail+'. Check that the GROQ_KEY repository secret is set.');
+   throw Error('Campaign workflow failed at '+detail+'. This does not mean the Groq key is missing. Open the exact run log: https://github.com/agent-anna/home/actions/runs/'+run.id);
   }
   status.textContent='Groq finished. Loading the generated campaign…';
   const file=await githubContents('strayd/last-dahl-dispatch.json',token);
