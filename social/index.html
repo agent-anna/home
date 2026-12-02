@@ -208,36 +208,18 @@ let previewAudio=null,previewAudioUrl=null;
 async function speak(text){
  const status=$('ttsStatus');
  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
- const clean=spokenText(text);
- if(!clean){status.textContent='Nothing to read.';return;}
- if(chosen?.edge){
-  try{
-   if(previewAudio){previewAudio.pause();previewAudio=null;}
-   if(previewAudioUrl){URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;}
-   const blob=await synthesizeEdgeMp3(clean,chosen.id);
-   previewAudioUrl=URL.createObjectURL(blob);
-   previewAudio=new Audio(previewAudioUrl);
-   previewAudio.onended=()=>{status.textContent='International neural voice finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
-   previewAudio.onerror=()=>{status.textContent='Neural audio playback failed.';};
-   await previewAudio.play();
-   status.textContent='Playing selected international neural voice: '+chosen.n;
-   return;
-  }catch(e){
-   status.textContent='Online neural preview unavailable; using installed device voice. '+(e.message||String(e));
-  }
- }
- if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
-  status.textContent='No compatible speech playback is available.';return;
- }
- const synth=window.speechSynthesis,local=browserVoiceForSelection(chosen);
- synth.cancel();
- const utterance=new SpeechSynthesisUtterance(clean);
- if(local)utterance.voice=local;
- const style=styleProsody();utterance.rate=style.rate;utterance.pitch=style.pitch;
- utterance.onstart=()=>{status.textContent='Reading with installed device voice: '+(local?.name||'browser default')+'.';};
- utterance.onend=()=>{status.textContent='Voice playback finished.';};
- utterance.onerror=e=>{status.textContent='Browser voice error: '+(e.error||'Playback failed');};
- synth.speak(utterance);
+ if(!chosen?.edge){status.textContent='Select an INTERNATIONAL EDGE neural voice.';return;}
+ try{
+  if(previewAudio){previewAudio.pause();previewAudio=null;}
+  if(previewAudioUrl){URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;}
+  const blob=await getMp3('VOICE_PREVIEW',text);
+  previewAudioUrl=URL.createObjectURL(blob);
+  previewAudio=new Audio(previewAudioUrl);
+  previewAudio.onended=()=>{status.textContent='International neural voice finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
+  previewAudio.onerror=()=>{status.textContent='Generated MP3 playback failed.';};
+  await previewAudio.play();
+  status.textContent='Playing GitHub-generated international neural voice: '+chosen.n;
+ }catch(e){status.textContent='VOICE ERROR: '+(e.message||String(e));}
 }
 function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -311,28 +293,59 @@ async function edgeTtsModule(){
  if(!edgeTtsModulePromise)edgeTtsModulePromise=import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js').catch(e=>{edgeTtsModulePromise=null;throw Error('Could not load the direct MP3 engine. Check your internet connection and refresh. '+e.message);});
  return edgeTtsModulePromise;
 }
-async function synthesizeEdgeMp3(text,voice){
+async function synthesizeEdgeMp3(text,voice,filename){
  const clean=spokenText(text);
  if(!clean)throw Error('There is no text to speak.');
  if(clean.length>60000)throw Error('This text is too long for one MP3. Split it into shorter pieces.');
- $('ttsStatus').textContent='Connecting to the selected neural voice…';
- const {EdgeTTS}=await edgeTtsModule();
- const style=styleProsody();
- const rate=Math.round((style.rate-1)*100);
- const pitch=Math.round((style.pitch-1)*100);
- const tts=new EdgeTTS(clean,voice,{rate:(rate>=0?'+':'')+rate+'%',pitch:(pitch>=0?'+':'')+pitch+'Hz'});
- $('ttsStatus').textContent='Generating MP3 directly in this browser…';
- const result=await tts.synthesize();
- const bytes=await result.audio.arrayBuffer();
+ const token=$('ghPat')?.value.trim();
+ if(!token)throw Error('Enter your GitHub PAT above. It must have Actions read/write permission for agent-anna/home.');
+ $('ttsStatus').textContent='Sending MP3 job to GitHub Actions…';
+ const api='https://api.github.com/repos/'+EDGE_REPO;
+ const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+ const started=Date.now();
+ const safeName=String(filename||'STRAYD_AUDIO').replace(/\.mp3$/i,'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'STRAYD_AUDIO';
+ const dispatch=await fetch(api+'/actions/workflows/strayd-edge-tts.yml/dispatches',{method:'POST',headers,body:JSON.stringify({ref:'main',inputs:{task:'generate_mp3',voice,text:clean,filename:safeName}})});
+ if(!dispatch.ok)throw Error('GitHub could not start MP3 generation ('+dispatch.status+'): '+(await dispatch.text()).slice(0,350)+'. Check that this PAT has Actions write access.');
+ $('ttsStatus').textContent='GitHub is generating '+safeName+'.mp3 with '+voice+'…';
+ let run=null;
+ for(let attempt=0;attempt<90;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,4000));
+  const rr=await fetch(api+'/actions/workflows/strayd-edge-tts.yml/runs?branch=main&event=workflow_dispatch&per_page=10',{headers});
+  if(!rr.ok)throw Error('Cannot check GitHub MP3 job status ('+rr.status+'). PAT needs Actions read access.');
+  const data=await rr.json();
+  run=(data.workflow_runs||[]).find(x=>new Date(x.created_at).getTime()>=started-15000&&x.event==='workflow_dispatch');
+  if(run?.status==='completed')break;
+  $('ttsStatus').textContent='GitHub MP3 generation running… '+(attempt+1)*4+' seconds';
+ }
+ if(!run)throw Error('GitHub did not report the MP3 job within six minutes. Check Actions in the repository.');
+ if(run.status!=='completed')throw Error('GitHub MP3 job timed out. Open the STRAYD Free International Voice MP3 workflow in GitHub Actions.');
+ if(run.conclusion!=='success'){
+  const jr=await fetch(api+'/actions/runs/'+run.id+'/jobs',{headers});
+  let detail='Workflow failed. Open GitHub Actions for the error.';
+  if(jr.ok){const jd=await jr.json();detail=(jd.jobs||[]).flatMap(j=>j.steps||[]).filter(s=>s.conclusion==='failure').map(s=>s.name).join(', ')||detail;}
+  throw Error('GitHub MP3 generation failed: '+detail);
+ }
+ $('ttsStatus').textContent='MP3 generated on GitHub. Retrieving the temporary audio artifact…';
+ const ar=await fetch(api+'/actions/runs/'+run.id+'/artifacts',{headers});
+ if(!ar.ok)throw Error('MP3 job succeeded, but GitHub artifact listing failed ('+ar.status+').');
+ const ad=await ar.json(),artifact=(ad.artifacts||[]).find(a=>a.name==='strayd-mp3-output'&&!a.expired);
+ if(!artifact)throw Error('GitHub completed but the MP3 download artifact was not found.');
+ const zipResponse=await fetch(api+'/actions/artifacts/'+artifact.id+'/zip',{headers});
+ if(!zipResponse.ok)throw Error('Could not download the GitHub MP3 artifact ('+zipResponse.status+').');
+ if(typeof JSZip==='undefined')throw Error('MP3 was generated on GitHub, but the ZIP reader did not load. Refresh the page and retry; no audio was committed to the repository.');
+ const zip=await JSZip.loadAsync(await zipResponse.arrayBuffer());
+ const entry=Object.values(zip.files).find(x=>!x.dir&&x.name.toLowerCase().endsWith('.mp3'));
+ if(!entry)throw Error('The GitHub artifact did not contain an MP3 file.');
+ const bytes=await entry.async('uint8array');
  const blob=new Blob([bytes],{type:'audio/mpeg'});
- if(blob.size<1000)throw Error('The voice service returned an empty MP3. Try the voice again.');
+ if(blob.size<1000)throw Error('GitHub returned an empty MP3 file.');
  return blob;
 }
 async function getMp3(key,text){
  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
  if(!chosen?.edge)throw Error('Choose an INTERNATIONAL EDGE neural voice to create an MP3.');
  const fp=voiceFingerprint(text);if(mp3Cache.has(fp))return mp3Cache.get(fp);
- const blob=await synthesizeEdgeMp3(text,chosen.id);
+ const blob=await synthesizeEdgeMp3(text,chosen.id,fileName(key,'mp3'));
  mp3Cache.set(fp,blob);return blob;
 }
 async function loadEdgeVoiceCatalogue(){
