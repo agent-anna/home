@@ -22,6 +22,10 @@ on:
         description: "Optional seed for daily or refresh variation"
         required: false
         default: ""
+      campaign_json:
+        description: "Selected catalogue record and verified campaign details from Social Studio"
+        required: false
+        default: "{}"
 permissions:
   contents: write
 jobs:
@@ -40,6 +44,7 @@ jobs:
           TTS_VOICE: ${{ github.event.inputs.voice || 'en-US-LunaNeural' }}
           RUN_MODE: ${{ github.event.inputs.mode || 'text_only' }}
           DISPATCH_SEED: ${{ github.event.inputs.seed || '' }}
+          CAMPAIGN_JSON: ${{ github.event.inputs.campaign_json || '{}' }}
         run: |
           python3 - << 'PY'
           import datetime, hashlib, json, os, pathlib, re, urllib.error, urllib.request
@@ -50,6 +55,12 @@ jobs:
           except Exception:
               idx = 0
           angle = (os.environ.get("ANGLE") or "").strip()
+          try:
+              campaign = json.loads(os.environ.get("CAMPAIGN_JSON") or "{}")
+          except Exception:
+              campaign = {}
+          if not isinstance(campaign, dict):
+              campaign = {}
           tts_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip() or "en-US-LunaNeural"
           today = datetime.date.today().strftime("%B %d, %Y")
 
@@ -178,19 +189,25 @@ jobs:
                   out[k] = seg.replace('\\"', '"').replace("\\n", "\n")
               return out
 
-          songs_path = pathlib.Path("strayd/songs-db.json")
+          songs_path = pathlib.Path("strayd/core-catalog.json")
           songs = []
           if songs_path.exists():
               try:
-                  raw_s = json.loads(songs_path.read_text(encoding="utf-8", errors="ignore"))
+                  raw_s = json.loads(songs_path.read_text(encoding="utf-8-sig", errors="ignore"))
                   songs = raw_s if isinstance(raw_s, list) else (raw_s.get("songs") or raw_s.get("tracks") or [])
               except Exception:
                   songs = []
 
-          track = songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {})
+          track = campaign.get("song") if isinstance(campaign.get("song"), dict) else (songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {}))
           title = dash_clean(track.get("title") or track.get("name") or "")
-          artist = dash_clean(track.get("artist") or "Martin Strayd")
-          topic = dash_clean(track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or angle or "")
+          artist = dash_clean(campaign.get("artist") or track.get("artist") or "Martin Strayd")
+          topic = dash_clean(campaign.get("angle") or angle or track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or "")
+          objective = dash_clean(campaign.get("objective") or "catalogue_discovery")
+          audience = dash_clean(campaign.get("audience") or "Music listeners discovering independent rock and anti-pop songwriting")
+          artist_context = dash_clean(campaign.get("artist_context") or "")
+          confirmed_facts = dash_clean(campaign.get("confirmed_facts") or "")
+          radio_reach = dash_clean(campaign.get("radio_reach") or "")
+          artist_hub = dash_clean(campaign.get("artist_hub") or "https://strayd.com")
 
           laws_corpus = load_laws_corpus()[:3800]
           caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
@@ -198,14 +215,22 @@ jobs:
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
           sys_msg = (
-              "Return ONLY compact valid JSON with keys: djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
-              "Follow the broadcast, persona, platform, rights, and link laws below. "
-              "Open press with FOR IMMEDIATE RELEASE and the date. "
-              "Strictly forbid dates or years in x, tiktok, instagram, facebook, ytTitle, or ytDesc (only press may include the date). Ensure spaces around URLs and hashtags. Format ytTitle as Track - Martin Strayd. Never use bracketed placeholders like [artist website]; use https://strayd.com, https://tinyurl.com/martinstrayd, and https://www.youtube.com/@martinstrayd and state that MP3 and cover art may be shared freely with friends for non-commercial listening with no commercial resale. "
-              "Use only standard ASCII hyphens (-) and never output em-dashes or en-dashes.\n\n"
-              + laws_corpus
+              "You are Dahl, senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
+              "The press value is the master editorial story: line 1 must be 'FOR IMMEDIATE RELEASE | " + today + "'; line 2 a distinctive news headline; line 3 a one-sentence deck; then 5 to 7 substantial readable paragraphs with a specific editorial angle, natural music-journalism voice and a strong close. Do not write a generic template or merely restate the title. "
+              "Create a genuinely different angle for this song using its supplied title, theme, confirmed facts and campaign objective. Do not invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write perceptive editorial copy about the supplied theme without pretending to know lyrics or sound. "
+              "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. Use the supplied artist hub and https://www.youtube.com/@martinstrayd. "
+              "Respect ownership: never call music royalty-free, free to use or commercially reusable. Do not grant commercial, brand, advertising, synchronization or AI-training rights. "
+              "Write separate platform-native versions for x, tiktok, instagram and facebook, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
+              "Keep URLs separated by spaces. No bracketed placeholders.\n\n" + laws_corpus
           )
-          usr_msg = f"Date: {today}\nVariant: {variant}\nSingle: {title}\nArtist: {artist}\nTopic: {topic}\nAngle: {angle}"
+          campaign_brief = {
+              "date": today, "variant": variant, "song": track, "artist": artist,
+              "objective": objective, "audience": audience, "theme_or_angle": topic,
+              "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
+              "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
+              "platform_requirements": campaign.get("platforms") or []
+          }
+          usr_msg = "Write this campaign from the supplied facts only. Return the complete JSON object.\\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           api_status = "no_api_key" if not key else "empty_response"
@@ -240,6 +265,10 @@ jobs:
                       api_status = f"error_{type(e).__name__}"
                       api_error = str(e)[:240]
 
+          if not key:
+              raise RuntimeError("DAHL_KEY repository secret is missing.")
+          if not raw_txt.strip():
+              raise RuntimeError("Dahl returned an empty response: " + api_status + " " + (api_error if "api_error" in locals() else ""))
           raw_map = extract_fields(dash_clean(raw_txt))
           norm = {}
           for k, v in raw_map.items():
@@ -291,6 +320,9 @@ jobs:
               "track": title,
               "artist": artist,
               "topic": topic,
+              "objective": objective,
+              "audience": audience,
+              "catalog_id": track.get("id") or track.get("catalogCode") or "",
               "variant": variant,
               "api_status": api_status,
               "voice": tts_voice,
