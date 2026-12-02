@@ -294,7 +294,7 @@ function saveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
-function spokenText(t){return plainText(t).replace(/\bSTRAYD\b/gi,'Strayed');}
+function spokenText(t){return plainText(t).replace(/S[\\s._-]*T[\\s._-]*R[\\s._-]*A[\\s._-]*Y[\\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed');}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
 function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
 function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
