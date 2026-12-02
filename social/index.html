@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search international neural voices, languages, accents…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Likely female voices</option><option value="Male">Likely male voices</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — INTERNATIONAL NEURAL VOICES</label><select id="ttsVoice"><option>Loading browser voices…</option></select><div class="tiny" id="voiceCount">International neural voices generated through GitHub Actions.</div></div>
 <div class="field"><label for="ttsLanguage">LANGUAGE / ACCENT FILTER</label><select id="ttsLanguage"><option value="all">All languages</option><option value="en">English</option><option value="sv">Swedish</option><option value="th">Thai</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="id">Indonesian</option><option value="ms">Malay</option><option value="vi">Vietnamese</option><option value="hi">Hindi</option></select></div>
 <div class="field"><label for="ttsDelivery">PRESENTATION</label><select id="ttsDelivery"><option value="radio">Radio presenter · upbeat</option><option value="warm">Warm and personal</option><option value="energetic">High-energy music host</option><option value="cinematic">Cinematic announcement</option><option value="straight">Natural / conversational</option></select></div>
-<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Refresh international voice catalogue</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Save campaign MP3s to PC</button><span class="status" id="ttsStatus">Direct Edge neural MP3 engine — local PC download.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — REQUIRED FOR NEURAL MP3</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste GitHub PAT with Actions read/write access"><div class="tiny">Used to start the temporary GitHub MP3 job and retrieve its result. It is not stored by this page. MP3s download to this PC only.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Select an Edge neural voice. Preview and MP3 downloads use the same selected neural voice. Finished MP3 files download to this PC; no audio is committed to the repository.</div></div></div>
+<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Refresh international voice catalogue</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Save campaign MP3s to PC</button><span class="status" id="ttsStatus">Direct Edge neural MP3 engine — local PC download.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — PRESS ARCHIVE + CATALOGUE REFRESH ONLY</label><input id="ghPat" type="password" autocomplete="off" placeholder="Only needed to refresh the catalogue or save releases into the GitHub press archive"><div class="tiny">Used only for the optional voice-catalogue refresh and Press Archive save. Preview and MP3 generation do not use a PAT.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Preview the selected Microsoft neural voice immediately. Generate MP3s only when ready; files download to this PC and are never uploaded to GitHub.</div></div></div>
 </div></section>
 <section class="panel master">
 <div class="section-head"><h2>MASTER RELEASE CARD</h2><span class="pill" id="sourceBadge">SOURCE: core-catalog.json</span></div>
@@ -192,29 +192,25 @@ function openPost(id){
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
 let previewAudio=null,previewAudioUrl=null;
+let previewAudio=null,previewAudioUrl=null;
 async function speak(text){
- const status=$('ttsStatus'),button=$('previewVoice'),oldLabel=button?.textContent;
- if(button){button.disabled=true;button.textContent='Generating preview…';}
+ const status=$('ttsStatus'),button=$('previewVoice'),oldLabel=button.textContent;
+ button.disabled=true;button.textContent='Connecting…';
  try{
-  if(!edgeVoices.length)await loadEdgeVoiceCatalogue();
   const chosen=edgeVoices.find(v=>v.id===$('ttsVoice').value);
-  if(!chosen)throw Error('International neural voices are not ready. Reload the voice list and select a voice.');
-  if(!$('ghPat').value.trim())throw Error('Paste your GitHub PAT first. Preview uses GitHub neural MP3 generation; there is no local voice fallback.');
+  if(!chosen)throw Error('Select an international neural voice first.');
   if(previewAudio){previewAudio.pause();previewAudio=null;}
   if(previewAudioUrl){URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;}
-  const blob=await getMp3('VOICE_PREVIEW',text);
-  if(!(blob instanceof Blob)||blob.size<1000)throw Error('GitHub returned no usable MP3 audio.');
-  previewAudioUrl=URL.createObjectURL(blob);
-  previewAudio=new Audio(previewAudioUrl);
-  previewAudio.onended=()=>{status.textContent='Voice preview finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
-  previewAudio.onerror=()=>{status.textContent='MP3 generated, but browser playback failed. Use Save MP3 to download it.';};
-  await previewAudio.play();
-  status.textContent='Playing GitHub-generated neural voice: '+chosen.n;
+  const blob=await synthesizeEdgeMp3(text,chosen.id);
+  previewAudioUrl=URL.createObjectURL(blob);previewAudio=new Audio(previewAudioUrl);
+  previewAudio.onended=()=>{status.textContent='Neural voice preview finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
+  previewAudio.onerror=()=>{status.textContent='Neural MP3 created, but playback failed. Try Preview voice again.';};
+  await previewAudio.play();status.textContent='Playing Microsoft neural voice: '+chosen.n;
  }catch(e){status.textContent='VOICE PREVIEW ERROR: '+(e.message||String(e));}
- finally{if(button){button.disabled=false;button.textContent=oldLabel||'Preview voice';}}
+ finally{button.disabled=false;button.textContent=oldLabel||'Preview voice';}
 }
 
-function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected international neural voice for the full campaign',provider:'GitHub Actions Edge TTS; authenticated with session PAT',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'temporary GitHub artifact downloaded to the operator PC; never committed to repository'},publishing:{automatic:false,requires_operator_approval:true}}}
+function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected international neural voice for the full campaign',provider:'Microsoft Edge neural TTS; direct preview and local MP3 download; no PAT',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'direct neural MP3 download to operator PC; never uploaded to repository'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
 $('songSelect').addEventListener('change',()=>{selectSong()});$('todayBtn').onclick=()=>{if(catalog.songs.length){$('songSelect').value='0';selectSong();}};$('reloadBtn').onclick=loadSources;$('generateBtn').onclick=()=>{drafts={};generate()};$('modeBtn').onclick=()=>{mode=mode==='command'?'preview':'command';refreshMode()};$('allBtn').onclick=()=>{const all=PLATFORM.every(p=>enabled[p.id]);PLATFORM.forEach(p=>enabled[p.id]=!all);generate();$('allBtn').textContent=all?'Enable all cards':'Disable all cards'};$('payloadBtn').onclick=openPayload;$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='STRAYD_'+(selected?.id||'CAMPAIGN')+'_ANNA_PAYLOAD.json';a.click();URL.revokeObjectURL(a.href)};$('closeDrawer').onclick=()=>$('drawer').classList.remove('open');$('copyPayload').onclick=()=>navigator.clipboard?.writeText(JSON.stringify(payload(),null,2));$('downloadPayload').onclick=$('exportBtn').onclick;$('speakRelease').onclick=()=>{const blocks=($('pressEditor').value||pressRelease()).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);const speech=blocks.slice(1).filter(x=>!/^Listen and explore:|^YouTube:|^© Martin Strayd/i.test(x)).map(x=>x.replace(/^Martin Strayd is/i,'The artist is')).join(' ');speak(speech);};$('stopSpeak').onclick=()=>{if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;}if(previewAudioUrl){URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;}previewAudio=null;$('ttsStatus').textContent='Voice preview stopped.';};$('resetPress').onclick=()=>{$('pressEditor').value=pressRelease();renderPressPreview();markAudioStale()};$('copyPress').onclick=()=>navigator.clipboard?.writeText($('pressEditor').value);$('artistImport').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const songs=Array.isArray(data)?data:(data.songs||data.tracks||data.catalog?.songs);if(!Array.isArray(songs)||!songs.length)throw Error('JSON needs a songs or tracks array');catalog={...data,songs};$('songSelect').innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+esc(x.title||x.name||('Song '+(i+1)))+'</option>').join('');$('songSelect').value='0';selectSong();setStatus('IMPORTED '+songs.length+' TRACKS','good');}catch(err){setStatus('IMPORT ERROR: '+err.message,'warn')}};
 $('artUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localArt)URL.revokeObjectURL(localArt);localArt=URL.createObjectURL(f);$('cover').src=localArt}};$('audioUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localAudio)URL.revokeObjectURL(localAudio);localAudio=URL.createObjectURL(f);$('audioPreview').src=localAudio;$('audioPreview').style.display='block'}};
@@ -354,13 +350,24 @@ async function githubTtsJob(inputs){
  if(inputs.task==='generate_batch'){const zipBytes=await unzipEntry(zipBuffer,name=>name.toLowerCase().endsWith('.zip'));return new Blob([zipBytes],{type:'application/zip'});}
  return unzipFirstMp3(zipBuffer);
 }
-async function synthesizeEdgeMp3(text,voice,filename){
+let edgeTtsModulePromise=null;
+async function edgeTtsModule(){
+ if(!/Edg\\//.test(navigator.userAgent))throw Error('Direct neural preview requires Microsoft Edge. No device voices are used.');
+ if(!edgeTtsModulePromise)edgeTtsModulePromise=import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js');
+ return edgeTtsModulePromise;
+}
+async function synthesizeEdgeMp3(text,voice){
  const clean=spokenText(text);
  if(!clean)throw Error('There is no text to speak.');
  if(clean.length>60000)throw Error('This text is too long for one MP3. Split it into shorter pieces.');
- const safeName=String(filename||'STRAYD_AUDIO').replace(/\.mp3$/i,'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'STRAYD_AUDIO';
- $('ttsStatus').textContent='Sending '+safeName+' to GitHub for neural MP3 generation…';
- return githubTtsJob({task:'generate_mp3',voice,text:clean,filename:safeName});
+ $('ttsStatus').textContent='Connecting to Microsoft neural voice…';
+ const {EdgeTTS}=await edgeTtsModule();
+ const style=styleProsody(),rate=Math.round((style.rate-1)*100),pitch=Math.round((style.pitch-1)*100);
+ const tts=new EdgeTTS(clean,voice,{rate:(rate>=0?'+':'')+rate+'%',pitch:(pitch>=0?'+':'')+pitch+'Hz'});
+ const result=await tts.synthesize(),bytes=await result.audio.arrayBuffer();
+ const blob=new Blob([bytes],{type:'audio/mpeg'});
+ if(blob.size<1000)throw Error('The neural voice service returned an empty MP3. Try again.');
+ return blob;
 }
 async function getMp3(key,text){
  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
@@ -464,21 +471,24 @@ $('archivePressHtml').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
 
 $('savePressMp3').onclick=e=>saveMp3('PRESS_RELEASE',$('pressEditor').value,e.currentTarget);
 $('downloadAllMp3').onclick=async()=>{
- const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
- if(!chosen?.edge){$('ttsStatus').textContent='Select an international neural voice first.';return;}
- const jobs=[{filename:fileName('PRESS_RELEASE','mp3'),text:$('pressEditor').value},...PLATFORM.filter(p=>enabled[p.id]).map(p=>({filename:fileName(p.id.toUpperCase(),'mp3'),text:drafts[p.id].text}))].filter(x=>plainText(x.text));
+ const chosen=edgeVoices.find(v=>v.id===$('ttsVoice').value);
+ if(!chosen){$('ttsStatus').textContent='Select an international neural voice first.';return;}
+ const jobs=[{suffix:'PRESS_RELEASE',text:$('pressEditor').value},...PLATFORM.filter(p=>enabled[p.id]).map(p=>({suffix:p.id.toUpperCase(),text:drafts[p.id].text}))].filter(x=>plainText(x.text));
  if(!jobs.length){$('ttsStatus').textContent='There is no campaign text to generate.';return;}
- if(jobs.length>20){$('ttsStatus').textContent='Campaign batch is limited to 20 MP3 files.';return;}
  if(jobs.some(x=>plainText(x.text).length>60000)){$('ttsStatus').textContent='One campaign item exceeds 60,000 characters. Save that item separately.';return;}
- const button=$('downloadAllMp3');button.disabled=true;
+ const button=$('downloadAllMp3');button.disabled=true;const label=button.textContent;
  try{
-  const batch=jobs.map(x=>({filename:x.filename.replace(/\.mp3$/i,''),text:spokenText(x.text)}));
-  const blob=await githubTtsJob({task:'generate_batch',voice:chosen.id,batch_json:JSON.stringify(batch)});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MARTIN_STRAYD_CAMPAIGN_MP3S.zip';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),120000);
-  $('ttsStatus').textContent='Campaign MP3 ZIP downloaded to this PC. No audio was committed to GitHub.';
+  for(let i=0;i<jobs.length;i++){
+   $('ttsStatus').textContent='Creating neural MP3 '+(i+1)+' of '+jobs.length+'…';
+   const blob=await synthesizeEdgeMp3(jobs[i].text,chosen.id);
+   saveBlob(blob,fileName(jobs[i].suffix,'mp3'));
+   await new Promise(resolve=>setTimeout(resolve,400));
+  }
+  $('ttsStatus').textContent=jobs.length+' MP3 files downloaded to this PC. Nothing was uploaded to GitHub.';
  }catch(e){$('ttsStatus').textContent='CAMPAIGN MP3 ERROR: '+(e.message||String(e));}
- finally{button.disabled=false;}
+ finally{button.disabled=false;button.textContent=label;}
+};
+
 };
 voiceOptions();
 loadEdgeVoiceCatalogue().catch(e=>{$('edgeVoiceStatus').textContent=e.message;});
