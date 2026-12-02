@@ -161,6 +161,36 @@ jobs:
               joined = dash_clean("\n\n".join(kept) if paragraphs else " ".join(kept))
               return smart_trim(joined, max_len) if max_len else joined
 
+          def editorial_press_cleanup(value):
+              """Keep the press release editorial; links and media assets belong in page controls."""
+              paragraphs = re.split(r"\n\s*\n", str(value or "").strip())
+              kept_paragraphs = []
+              asset_terms = re.compile(
+                  r"\b(artwork|cover art|single'?s art|visual companion|music video link|"
+                  r"youtube link|graphic|image file|available at https?://)\b",
+                  re.I
+              )
+              promo_terms = re.compile(
+                  r"\b(fans can stream|stream the track|listen now|watch now|"
+                  r"explore the visual|check out the video|available on all major platforms|"
+                  r"out now on all platforms)\b",
+                  re.I
+              )
+              for paragraph in paragraphs:
+                  sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'])", paragraph.strip())
+                  kept_sentences = []
+                  for sentence in sentences:
+                      if re.search(r"https?://|www\.", sentence, re.I):
+                          continue
+                      if asset_terms.search(sentence) or promo_terms.search(sentence):
+                          continue
+                      kept_sentences.append(sentence.strip())
+                  cleaned = " ".join(kept_sentences).strip()
+                  cleaned = re.sub(r"\s+", " ", cleaned)
+                  if cleaned:
+                      kept_paragraphs.append(cleaned)
+              return "\n\n".join(kept_paragraphs)
+
           def extract_fields(src):
               txt = dash_clean(src)
               if not txt:
@@ -218,7 +248,8 @@ jobs:
               "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
               "The press value is the master editorial story: line 1 must be 'FOR IMMEDIATE RELEASE | " + today + "'; line 2 a distinctive news headline; line 3 a one-sentence deck; then 5 to 7 substantial readable paragraphs with a specific editorial angle, natural music-journalism voice and a strong close. Do not write a generic template or merely restate the title. "
               "Create a genuinely different angle for this song using its supplied title, theme, confirmed facts and campaign objective. Do not invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write perceptive editorial copy about the supplied theme without pretending to know lyrics or sound. "
-              "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. Use the supplied artist hub and https://www.youtube.com/@martinstrayd. "
+              "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. " 
+              "PRESS RELEASE EDITORIAL FIREWALL: the press body is a standalone piece of music journalism, not a marketing landing page. Never include URLs, web addresses, file paths, image filenames, Markdown links, HTML links, or parenthetical link references anywhere in press. Never mention artwork, cover art, graphics, image files, visual companions, YouTube links, streaming links, platform availability, or instructions telling fans where/how to listen or watch. Never use calls to action such as 'Fans can stream', 'listen now', 'explore the visual companion', or 'available on all major platforms'. Do not describe supplied assets or explain what an image captures. Keep all listening, YouTube and artwork destinations out of the press body; the website provides those separately. Write only about the song's verified story, theme, artist, and relevant music context. "
               "Respect ownership: never call music royalty-free, free to use or commercially reusable. Do not grant commercial, brand, advertising, synchronization or AI-training rights. "
               "Write separate platform-native versions for x, tiktok, instagram and facebook, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
               "Keep URLs separated by spaces. No bracketed placeholders.\n\n" + laws_corpus
@@ -315,6 +346,8 @@ jobs:
               "ytTitle": apply_field(norm.get("ytTitle") or (f"{title} - {artist}" if title else artist), ["youtube title", "yt title", "youtube"], False, True),
               "ytDesc": apply_field(norm.get("ytDesc") or seed_post, ["youtube description", "yt desc", "youtube"], True, False),
           }
+
+          final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
 
           payload = {
               "date": today,
