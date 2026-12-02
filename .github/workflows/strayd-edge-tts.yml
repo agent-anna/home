@@ -24,6 +24,11 @@ on:
         required: false
         type: string
         default: "STRAYD_PRESS_RELEASE"
+      batch_json:
+        description: "JSON array of campaign MP3 jobs for one-click batch generation"
+        required: false
+        type: string
+        default: "[]"
 
 permissions:
   contents: write
@@ -101,6 +106,50 @@ jobs:
                   raise SystemExit("MP3 generation did not produce a valid audio file.")
               print(f"Generated {out} ({out.stat().st_size} bytes) using {voice}")
 
+          asyncio.run(main())
+          PY
+
+      - name: Generate campaign MP3 batch and ZIP
+        if: inputs.task == 'generate_batch'
+        env:
+          BATCH_JSON: ${{ inputs.batch_json }}
+          TTS_VOICE: ${{ inputs.voice }}
+        run: |
+          python - <<'PY'
+          import asyncio, json, os, re, zipfile
+          from pathlib import Path
+          import edge_tts
+
+          jobs = json.loads(os.environ.get("BATCH_JSON", "[]"))
+          voice = os.environ.get("TTS_VOICE", "").strip()
+          if not voice or not jobs:
+              raise SystemExit("A voice and at least one campaign item are required.")
+          if len(jobs) > 20:
+              raise SystemExit("Batch is limited to 20 campaign items.")
+          outdir = Path("social/generated-audio")
+          outdir.mkdir(parents=True, exist_ok=True)
+
+          async def main():
+              generated = []
+              for item in jobs:
+                  label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
+                  content = str(item.get("text", "")).strip()
+                  if not content:
+                      continue
+                  if len(content) > 60000:
+                      raise SystemExit(f"{label}: text exceeds 60,000 characters.")
+                  target = outdir / f"{label}.mp3"
+                  await edge_tts.Communicate(content, voice).save(str(target))
+                  if not target.exists() or target.stat().st_size < 1000:
+                      raise SystemExit(f"{label}: MP3 generation failed.")
+                  generated.append(target)
+                  print(f"Generated {target} ({target.stat().st_size} bytes)")
+              if not generated:
+                  raise SystemExit("No non-empty campaign text was supplied.")
+              with zipfile.ZipFile(outdir / "STRAYD_CAMPAIGN_MP3S.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                  for target in generated:
+                      archive.write(target, target.name)
+              print(f"Created ZIP with {len(generated)} MP3 files.")
           asyncio.run(main())
           PY
 
