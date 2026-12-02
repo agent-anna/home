@@ -78,6 +78,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel drawer" id="drawer"><div class="section-head"><h2>ANNA PAYLOAD PREVIEW</h2><button id="closeDrawer">Close</button></div><pre id="payload"></pre><div class="row"><button id="copyPayload">Copy JSON</button><button class="primary" id="downloadPayload">Download JSON</button></div></section>
 <div class="footer">© Martin Strayd — All music written and owned by the artist. · Local drafts only · No automatic publishing.</div>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 'use strict';
 const CATALOG_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json';
@@ -184,36 +185,32 @@ function bindCards(){document.querySelectorAll('.editor').forEach(el=>el.addEven
 function openPost(id){const urls={tiktok:'https://www.tiktok.com/upload',x:'https://x.com/compose/post',facebook:'https://www.facebook.com/',instagram:'https://www.instagram.com/',reels:'https://www.instagram.com/',shorts:'https://studio.youtube.com/',youtube:'https://studio.youtube.com/'};navigator.clipboard?.writeText(drafts[id].text);window.open(urls[id]||'https://www.facebook.com/','_blank','noopener');}
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
+function browserVoiceForSelection(chosen){
+ const voices=('speechSynthesis'in window)?speechSynthesis.getVoices():[];
+ if(chosen?.native&&voices.includes(chosen.native))return chosen.native;
+ if(chosen?.edge){
+  const locale=String(chosen.l||'').toLowerCase(),prefix=locale.split('-')[0],gender=String(chosen.g||'').toLowerCase();
+  const matches=voices.filter(v=>String(v.lang||'').toLowerCase()===locale);
+  const regional=matches.length?matches:voices.filter(v=>String(v.lang||'').toLowerCase().startsWith(prefix+'-'));
+  const genderMatches=regional.filter(v=>gender==='female'?/female|woman|aria|jenny|sonia|natasha|samantha|victoria|zira|hazel|eva|susan|karen|moira|tessa|ava|emma|luna|xiaoxiao|nanami|sunhi/i.test(v.name):/male|man|guy|ryan|david|mark|james|william|brian|andrew|matthew|daniel|george|kevin|tom|nathan|liam/i.test(v.name));
+  return genderMatches[0]||regional[0]||voices.find(v=>v.default)||voices[0]||null;
+ }
+ return chosen?.native||voices.find(v=>v.default)||voices[0]||null;
+}
 async function speak(text){
  const status=$('ttsStatus');
  try{
-  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
-  if(chosen?.edge){
-   status.textContent='Testing selected international voice — generating a short MP3…';
-   const blob=await getMp3('VOICE_TEST',text);
-   const url=URL.createObjectURL(blob),audio=new Audio(url);
-   audio.onended=()=>URL.revokeObjectURL(url);
-   audio.onerror=()=>{URL.revokeObjectURL(url);status.textContent='MP3 created, but the browser could not play it.';};
-   await audio.play();
-   status.textContent='Playing selected Edge voice: '+chosen.n;
-   return;
-  }
-  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
-   throw Error('This browser does not provide speech playback. Open this page in Microsoft Edge or Chrome.');
-  }
-  const synth=window.speechSynthesis;
+  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')throw Error('This browser does not provide speech playback. Open this page in Microsoft Edge or Chrome.');
+  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value),synth=window.speechSynthesis,local=browserVoiceForSelection(chosen);
   synth.cancel();
-  const voices=synth.getVoices();
-  const local=chosen?.native||(voices.find(v=>v.default)||voices[0]||null);
   const utterance=new SpeechSynthesisUtterance(plainText(text));
   if(local)utterance.voice=local;
-  const style=styleProsody();
-  utterance.rate=style.rate;utterance.pitch=style.pitch;
-  utterance.onstart=()=>{status.textContent='Speaking with '+(local?.name||'the browser default voice')+'.';};
-  utterance.onend=()=>{status.textContent='Voice preview finished. Choose another voice and press Preview voice.';};
+  const style=styleProsody();utterance.rate=style.rate;utterance.pitch=style.pitch;
+  utterance.onstart=()=>{status.textContent='Voice preview playing: '+(chosen?.n||local?.name||'browser default')+'. No token required.';};
+  utterance.onend=()=>{status.textContent='Voice preview finished. Select another voice and preview again.';};
   utterance.onerror=e=>{status.textContent='Browser voice error: '+(e.error||'Playback failed')+'. Check that the tab is not muted.';};
   synth.speak(utterance);
-  if(!local)status.textContent='Using browser default speech voice — the voice list has not loaded yet.';
+  if(!local)status.textContent='No matching installed browser voice is available. Install or enable a voice for this language in Windows/Edge.';
  }catch(e){status.textContent=e.message||String(e);}
 }
 function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
@@ -316,14 +313,20 @@ async function runEdgeAction(input,token){
  if(!run||run.status!=='completed')throw Error('MP3 generation timed out. Open GitHub Actions and check the latest STRAYD voice run.');
  if(run.conclusion!=='success')throw Error('MP3 generation failed. Open the latest GitHub Actions run for the exact error.');
  if(input.task==='refresh_voice_catalogue')return null;
- const filename=input.task==='generate_batch'?'STRAYD_CAMPAIGN_MP3S.zip':input.filename+'.mp3';
- const raw='https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/generated-audio/'+encodeURIComponent(filename)+'?'+Date.now();
- for(let i=0;i<40;i++){
-  const r=await fetch(raw,{cache:'no-store'});
-  if(r.ok){const b=await r.blob();if(b.size>1000){$('ttsStatus').textContent='File ready: '+filename;return b;}}
-  await waitMs(2000);
- }
- throw Error('GitHub finished generating, but the file is not available yet. Wait a moment and retry.');
+ if(typeof JSZip==='undefined')throw Error('The download helper did not load. Refresh the page and try again.');
+ const artifacts=await githubApi('https://api.github.com/repos/'+EDGE_REPO+'/actions/runs/'+run.id+'/artifacts',token);
+ const artifact=(artifacts.artifacts||[]).find(a=>a.name==='strayd-mp3-output'&&!a.expired);
+ if(!artifact)throw Error('GitHub completed, but its MP3 download artifact was not found.');
+ const response=await fetch('https://api.github.com/repos/'+EDGE_REPO+'/actions/artifacts/'+artifact.id+'/zip',{headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}});
+ if(!response.ok)throw Error('Could not retrieve the MP3 artifact (GitHub '+response.status+').');
+ const archive=await JSZip.loadAsync(await response.blob());
+ const target=input.task==='generate_batch'?'STRAYD_CAMPAIGN_MP3S.zip':input.filename+'.mp3';
+ const entry=archive.file(target);
+ if(!entry)throw Error('The generated artifact did not contain '+target+'.');
+ const blob=await entry.async('blob');
+ if(blob.size<1000)throw Error('The generated MP3 download is empty.');
+ $('ttsStatus').textContent='Ready to download to this PC: '+target;
+ return blob;
 }
 async function loadEdgeVoiceCatalogue(){
  $('edgeVoiceStatus').textContent='Loading international voice list…';
