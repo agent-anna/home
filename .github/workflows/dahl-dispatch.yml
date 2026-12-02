@@ -157,8 +157,8 @@ jobs:
               raw = dash_clean(val)
               if not raw:
                   return ""
-              kept = [clean_line(ln) for ln in raw.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n") if clean_line(ln)]
-              separator = "\\n\\n" if paragraphs else " "
+              kept = [clean_line(ln) for ln in raw.replace("\r\n", "\n").replace("\r", "\n").split("\n") if clean_line(ln)]
+              separator = "\n\n" if paragraphs else " "
               joined = separator.join(kept).strip()
               return smart_trim(joined, max_len) if max_len else joined
 
@@ -254,7 +254,7 @@ jobs:
               "Respect ownership: never call music royalty-free, free to use or commercially reusable. Do not grant commercial, brand, advertising, synchronization or AI-training rights. "
               "PLATFORM PSYCHOLOGY IS MANDATORY: do not recycle, paraphrase, or lightly edit one caption across platforms. Each output must have a different opening, central idea, emotional trigger, sentence structure and audience action. TikTok = ATTENTION / stimulation / novelty / surprise: create a fast pattern interrupt, curiosity gap or unexpected premise; reveal the song title after the hook where natural. Instagram = IDENTITY / magenta / self-expression / tribe: make the song feel like part of a visual and emotional identity; atmospheric, saveable, shareable, never TikTok-style bait. X = IDEAS / electric cyan / relevance: deliver one sharp observation, contrarian thought or question that makes people think and reply; concise and idea-led. Facebook = COMMUNITY / deep blue / belonging: speak like a familiar host to real people; invite memories, stories or genuine conversation, not generic engagement bait. YouTube = UNDERSTANDING / purple / deep focus: use searchable song and artist terms early, then explain the premise, meaning and wider catalogue context using only verified facts; ytTitle must be SEO-clear and curiosity-building while retaining the exact song title and Martin Strayd. " 
               "Reels = VISUAL IDENTITY: write a distinct visual-first micro-story with an on-screen opening and a save/share reason; do not copy Instagram. YouTube Shorts = FAST DISCOVERY: write a distinct short-form hook plus searchable exact song title and artist; do not copy TikTok or the long YouTube description. " 
-              "Every output must include the exact song title ' + json.dumps(title, ensure_ascii=False) + ' and artist Martin Strayd naturally where it fits the format and search goal. Never use the same opening line on two platforms. Never use a generic shared fallback caption. If information is sparse, create different curiosity angles from the known title and supplied theme without inventing facts. " 
+              "Every output must include the exact song title '" + title + "' and artist " + artist + " naturally where it fits the format and search goal. Never use the same opening line on two platforms. Never use a generic shared fallback caption. If information is sparse, create different curiosity angles from the known title and supplied theme without inventing facts. " 
               "Write separate platform-native versions for x, tiktok, instagram, facebook, reels and shorts, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
               "Keep URLs separated by spaces. No bracketed placeholders.\n\n" + laws_corpus
           )
@@ -358,6 +358,16 @@ jobs:
           }
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
+
+          # Do not silently reuse one platform's text when Groq omits another channel.
+          _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
+          _seen_platform_texts = {}
+          for _channel in _platform_texts:
+              _text = re.sub(r"\s+", " ", final_d.get(_channel, "")).strip().casefold()
+              if _text and _text in _seen_platform_texts:
+                  raise RuntimeError("Groq repeated identical copy for " + _channel + " and " + _seen_platform_texts[_text] + "; refusing duplicate platform dispatch.")
+              if _text:
+                  _seen_platform_texts[_text] = _channel
 
           payload = {
               "date": today,
