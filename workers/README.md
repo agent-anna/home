@@ -32,7 +32,7 @@ Open the Social Studio, enter that URL in the TTS service endpoint field, save i
 - `POST /speak` returns an MP3.
 - `GET /health` checks that the Worker is reachable.
 
-Azure's voice list is resource/region dependent. The live list may be much larger than the starter list and can include standard, neural and multilingual voices. The app's search and gender filters then work over the live results.
+Microsoft documents more than 400 voices across more than 140 languages and variants. The live list is resource/region dependent, so the Worker returns every voice available to the configured Speech resource/region; it can include standard, neural and multilingual voices. The app's search and gender filters then work over the live results. See [Microsoft's current voice list](https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/language-support) and [REST API reference](https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/rest-text-to-speech).
 
 ## 5. Azure prerequisites
 
