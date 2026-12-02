@@ -41,10 +41,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel master" id="voiceMaster" style="border-top:3px solid var(--pink)">
 <div class="section-head"><h2>GLOBAL BROADCAST VOICE — ONE VOICE FOR THE WHOLE CAMPAIGN</h2><span class="pill">ALL PAGES / ALL CHANNELS</span></div>
 <div class="grid">
-<div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search installed voices, languages, accents…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Likely female voices</option><option value="Male">Likely male voices</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — VOICES AVAILABLE ON THIS DEVICE</label><select id="ttsVoice"><option>Loading browser voices…</option></select><div class="tiny" id="voiceCount">Free voices supplied by Edge / Windows and other installed speech voices. No account or service key.</div></div>
+<div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search installed voices, languages, accents…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Likely female voices</option><option value="Male">Likely male voices</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — INTERNATIONAL + DEVICE VOICES</label><select id="ttsVoice"><option>Loading browser voices…</option></select><div class="tiny" id="voiceCount">Free voices supplied by Edge / Windows and other installed speech voices. No account or service key.</div></div>
 <div class="field"><label for="ttsLanguage">LANGUAGE / ACCENT FILTER</label><select id="ttsLanguage"><option value="all">All languages</option><option value="en">English</option><option value="sv">Swedish</option><option value="th">Thai</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="id">Indonesian</option><option value="ms">Malay</option><option value="vi">Vietnamese</option><option value="hi">Hindi</option></select></div>
 <div class="field"><label for="ttsDelivery">PRESENTATION</label><select id="ttsDelivery"><option value="radio">Radio presenter · upbeat</option><option value="warm">Warm and personal</option><option value="energetic">High-energy music host</option><option value="cinematic">Cinematic announcement</option><option value="straight">Natural / conversational</option></select></div>
-<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Load international voices</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Generate campaign MP3s</button><span class="status" id="ttsStatus">Free Edge neural MP3 engine — GitHub Actions.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — SESSION ONLY</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste a GitHub token with Actions read/write permission"><div class="tiny">Used only in this browser session to start and check the GitHub Action. Never saved to the repository, exported, or stored in browser storage.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Edge neural voices are generated as real MP3 files by the free GitHub Action. Device voices remain available for instant local reading.</div></div></div>
+<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Load voice list</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Download ALL MP3s (ZIP)</button><span class="status" id="ttsStatus">Free Edge neural MP3 engine — GitHub Actions.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — SESSION ONLY</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste GitHub token (Actions + Contents read/write)"><div class="tiny">Needed only to generate MP3s. Token stays in this browser session; never paste it into chat.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Select an international Edge neural voice for downloadable MP3s. Device voices are for instant listening only. Individual platform MP3 buttons remain available; ZIP downloads all included items together.</div></div></div>
 </div></section>
 <section class="panel master">
 <div class="section-head"><h2>MASTER RELEASE CARD</h2><span class="pill" id="sourceBadge">SOURCE: core-catalog.json</span></div>
@@ -268,11 +268,12 @@ function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage'
 function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
 function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
 async function getMp3(key,text){
+ const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+ if(!chosen?.edge)throw Error('For downloadable MP3s, choose an INTERNATIONAL EDGE voice. Device voices can be played but cannot be exported as MP3.');
  const fp=voiceFingerprint(text);if(mp3Cache.has(fp))return mp3Cache.get(fp);
- const token=$('ghPat').value.trim();if(!token)throw Error('Paste your GitHub PAT in the voice panel first.');
- const voice=$('ttsVoice').value;if(!voice)throw Error('Select an Edge neural voice first.');
+ const token=$('ghPat').value.trim();if(!token)throw Error('Paste a GitHub token with Actions and Contents read/write access to generate MP3s.');
  const name=fileName(key,'mp3').replace('.mp3','');
- const blob=await runEdgeAction({task:'generate_mp3',voice,text:plainText(text),filename:name},token);
+ const blob=await runEdgeAction({task:'generate_mp3',voice:chosen.id,text:plainText(text),filename:name},token);
  mp3Cache.set(fp,blob);return blob;
 }
 const EDGE_REPO='agent-anna/home';
@@ -284,24 +285,37 @@ async function githubApi(url,token,options={}){
  return r.status===204?null:r.json();
 }
 async function runEdgeAction(input,token){
- $('ttsStatus').textContent='Starting free Edge neural MP3 generation…';
+ $('ttsStatus').textContent='Starting MP3 generation on GitHub…';
  const started=new Date(Date.now()-10000).toISOString();
- await githubApi('https://api.github.com/repos/'+EDGE_REPO+'/actions/workflows/'+EDGE_WORKFLOW+'/dispatches',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{task:input.task,voice:input.voice||'',text:input.text||'',filename:input.filename||'STRAYD_AUDIO'}})});
+ const inputs={task:input.task,voice:input.voice||'',text:input.text||'',filename:input.filename||'STRAYD_AUDIO',batch_json:input.batch_json||'[]'};
+ await githubApi('https://api.github.com/repos/'+EDGE_REPO+'/actions/workflows/'+EDGE_WORKFLOW+'/dispatches',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs})});
  let run=null;
- for(let i=0;i<120;i++){await waitMs(5000);const d=await githubApi('https://api.github.com/repos/'+EDGE_REPO+'/actions/workflows/'+EDGE_WORKFLOW+'/runs?event=workflow_dispatch&per_page=10',token);run=(d.workflow_runs||[]).find(x=>x.created_at>=started);if(run&&run.status==='completed')break;$('ttsStatus').textContent='Generating MP3 on GitHub… '+(i+1)+' / 120';}
- if(!run||run.status!=='completed')throw Error('Speech job timed out. Check GitHub Actions.');
- if(run.conclusion!=='success')throw Error('Speech job failed. Open the STRAYD Edge TTS workflow logs in GitHub Actions.');
+ for(let i=0;i<120;i++){
+  await waitMs(5000);
+  const d=await githubApi('https://api.github.com/repos/'+EDGE_REPO+'/actions/workflows/'+EDGE_WORKFLOW+'/runs?event=workflow_dispatch&per_page=20',token);
+  run=(d.workflow_runs||[]).find(x=>x.created_at>=started&&x.name==='STRAYD Free International Voice MP3');
+  if(run&&run.status==='completed')break;
+  $('ttsStatus').textContent='Generating MP3s… '+Math.round((i+1)*5/60)+' min elapsed';
+ }
+ if(!run||run.status!=='completed')throw Error('MP3 generation timed out. Check GitHub Actions.');
+ if(run.conclusion!=='success')throw Error('MP3 generation failed. Check workflow logs and confirm token has Actions and Contents read/write access.');
  if(input.task==='refresh_voice_catalogue')return null;
- const raw='https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/generated-audio/'+encodeURIComponent(input.filename)+'.mp3?'+Date.now();
- for(let i=0;i<40;i++){const r=await fetch(raw,{cache:'no-store'});if(r.ok){const b=await r.blob();if(b.size>1000){$('ttsStatus').textContent='MP3 ready — '+input.voice;return b;}}await waitMs(3000);}
- throw Error('Action succeeded, but the MP3 file is not visible yet. Try again shortly.');
+ const filename=input.task==='generate_batch'?'STRAYD_CAMPAIGN_MP3S.zip':input.filename+'.mp3';
+ const raw='https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/generated-audio/'+encodeURIComponent(filename)+'?'+Date.now();
+ for(let i=0;i<40;i++){const r=await fetch(raw,{cache:'no-store'});if(r.ok){const b=await r.blob();if(b.size>1000){$('ttsStatus').textContent=input.task==='generate_batch'?'Campaign ZIP ready. Download starting…':'MP3 ready — '+input.voice;return b;}}await waitMs(2000);}
+ throw Error('Generation succeeded, but the output file is not visible yet. Wait briefly and retry.');
 }
 async function loadEdgeVoiceCatalogue(){
- const token=$('ghPat').value.trim();if(!token)throw Error('Paste your GitHub PAT first.');
- await runEdgeAction({task:'refresh_voice_catalogue'},token);
- const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Voice catalogue not found.');
- const data=await r.json();const edge=data.map(v=>({id:v.ShortName,n:(v.DisplayName||v.ShortName)+' · '+(v.LocaleName||v.Locale||''),g:v.Gender||'Unknown',l:v.Locale||'und',native:null,edge:true}));
- edgeVoices=edge;availableVoices=[...edgeVoices,...availableVoices.filter(v=>!v.edge)];currentVoice=(edge.find(v=>v.l==='en-AU'&&v.g==='Female')||edge.find(v=>v.g==='Female')||edge[0]||{}).id||currentVoice;renderVoiceOptions();$('edgeVoiceStatus').textContent=edge.length+' international Edge neural voices loaded. Female Australian English is selected by default.';$('voiceCount').textContent=edge.length+' Edge neural voices plus device voices.';
+ $('edgeVoiceStatus').textContent='Loading international voice list…';
+ const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw Error('International voice list could not be loaded. Check your connection.');
+ const data=await r.json();
+ const edge=data.map(v=>({id:v.ShortName,n:(v.FriendlyName||v.ShortName)+' · '+(v.LocaleName||v.Locale||''),g:v.Gender||'Unknown',l:v.Locale||'und',native:null,edge:true}));
+ edgeVoices=edge;availableVoices=[...edgeVoices,...availableVoices.filter(v=>!v.edge)];
+ currentVoice=(edge.find(v=>v.l==='en-AU'&&v.g==='Female')||edge.find(v=>v.l==='en-GB'&&v.g==='Female')||edge.find(v=>v.l==='en-US'&&v.g==='Female')||edge[0]||{}).id||currentVoice;
+ renderVoiceOptions();$('ttsVoice').value=currentVoice;
+ $('edgeVoiceStatus').textContent=edge.length+' international neural voices loaded — no token needed to browse or select.';
+ $('voiceCount').textContent=edge.length+' international neural voices plus device voices. Select an Edge voice to create downloadable MP3s.';
 }
 function saveText(key,text){saveBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),fileName(key,'txt'));}
 async function saveMp3(key,text){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));}catch(e){$('ttsStatus').textContent=e.message;$('pressAudioState').textContent=e.message;}}
@@ -314,8 +328,19 @@ $('pressEditor').addEventListener('input',renderPressPreview);
 $('previewVoice').onclick=()=>{speak('You are listening to the selected STRAYD campaign voice. Today’s spotlight is '+songName()+'. '+djSpin(songName()));};
 $('savePressTxt').onclick=()=>saveText('PRESS_RELEASE',$('pressEditor').value);
 $('savePressMp3').onclick=()=>saveMp3('PRESS_RELEASE',campaignReadout($('pressEditor').value));
-$('downloadAllMp3').onclick=async()=>{const jobs=[['PRESS_RELEASE',$('pressEditor').value],...PLATFORM.filter(p=>enabled[p.id]).map(p=>[p.id.toUpperCase(),drafts[p.id].text])];if(!$('ghPat').value.trim()){$('ttsStatus').textContent='Paste your GitHub PAT first.';return;}$('downloadAllMp3').disabled=true;try{for(let i=0;i<jobs.length;i++){ $('ttsStatus').textContent='Generating '+(i+1)+' of '+jobs.length+' MP3s…';const b=await getMp3(jobs[i][0],campaignReadout(jobs[i][1]));saveBlob(b,fileName(jobs[i][0],'mp3'));}}catch(e){$('ttsStatus').textContent=e.message;}finally{$('downloadAllMp3').disabled=false;}};
+$('downloadAllMp3').onclick=async()=>{
+ const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+ if(!chosen?.edge){$('ttsStatus').textContent='Choose an INTERNATIONAL EDGE voice first. Device voices cannot be exported as MP3.';return;}
+ const token=$('ghPat').value.trim();if(!token){$('ttsStatus').textContent='Paste GitHub token with Actions + Contents read/write access.';return;}
+ const jobs=[{filename:fileName('PRESS_RELEASE','mp3').replace('.mp3',''),text:campaignReadout($('pressEditor').value)},...PLATFORM.filter(p=>enabled[p.id]).map(p=>({filename:fileName(p.id.toUpperCase(),'mp3').replace('.mp3',''),text:campaignReadout(drafts[p.id].text)}))];
+ if(JSON.stringify(jobs).length>60000){$('ttsStatus').textContent='Campaign text is too large for one batch. Use individual platform MP3 buttons.';return;}
+ $('downloadAllMp3').disabled=true;
+ try{const zip=await runEdgeAction({task:'generate_batch',voice:chosen.id,batch_json:JSON.stringify(jobs)},token);saveBlob(zip,'MARTIN_STRAYD_CAMPAIGN_MP3S.zip');$('ttsStatus').textContent='Downloaded '+jobs.length+' MP3s in one ZIP file.';}
+ catch(e){$('ttsStatus').textContent=e.message;}
+ finally{$('downloadAllMp3').disabled=false;}
+};
 voiceOptions();
+loadEdgeVoiceCatalogue().catch(e=>{$('edgeVoiceStatus').textContent=e.message;});
 
 loadSources().then(()=>{generate();renderPressPreview();});
 </script>
