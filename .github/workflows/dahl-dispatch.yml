@@ -153,13 +153,43 @@ jobs:
                   cut = cut[:sp]
               return re.sub(r"\s+https?://\S*$", "", cut).strip()
 
+          def repair_joined_words(value):
+              """Repair common missing word boundaries from generated copy without rewriting its meaning."""
+              txt = str(value or "")
+              txt = re.sub(
+                  r"([’'”\")])(?=(?:Martin|Strayd|the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|save|discover|when|where|who|what)\\b)",
+                  r"\\1 ",
+                  txt,
+                  flags=re.I
+              )
+              left_words = (
+                  "drop|tuned|anthem|track|single|song|title|everyone|bitch|tour|road|days|night|"
+                  "music|release|artist|vibe|wild|daily|newest|latest|crazy|strayd|strayed|"
+                  "playlist|backstage|party|story|catalog|record|energy|sound|life|world|"
+                  "freedom|memory|guitar|radio|listeners|fans|album|video"
+              )
+              right_words = (
+                  "the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|"
+                  "martin|strayd|strayed|save|discover|when|where|who|what|feels|"
+                  "captures|channels|continues|offers|invites|proves|brings|makes|"
+                  "drops|arrives|becomes|sounds|says|just|you|your|we|they"
+              )
+              txt = re.sub(
+                  r"(?i)\\b(" + left_words + r")(?=(" + right_words + r")\\b)",
+                  r"\\1 ",
+                  txt
+              )
+              txt = re.sub(r"(?<=\\))(?=(?:Martin|Strayd|the|a|an|save)\\b)", " ", txt, flags=re.I)
+              return re.sub(r"[ \\t]{2,}", " ", txt).strip()
+
           def polish_field(val, max_len=None, paragraphs=False):
               raw = dash_clean(val)
               if not raw:
                   return ""
-              kept = [clean_line(ln) for ln in raw.replace("\r\n", "\n").replace("\r", "\n").split("\n") if clean_line(ln)]
-              separator = "\n\n" if paragraphs else " "
+              kept = [clean_line(ln) for ln in raw.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n") if clean_line(ln)]
+              separator = "\\n\\n" if paragraphs else " "
               joined = separator.join(kept).strip()
+              joined = repair_joined_words(joined)
               return smart_trim(joined, max_len) if max_len else joined
 
           def editorial_press_cleanup(value):
@@ -256,7 +286,7 @@ jobs:
               "Reels = VISUAL IDENTITY: write a distinct visual-first micro-story with an on-screen opening and a save/share reason; do not copy Instagram. YouTube Shorts = FAST DISCOVERY: write a distinct short-form hook plus searchable exact song title and artist; do not copy TikTok or the long YouTube description. " 
               "Every output must include the exact song title '" + title + "' and artist " + artist + " naturally where it fits the format and search goal. Never use the same opening line on two platforms. Never use a generic shared fallback caption. If information is sparse, create different curiosity angles from the known title and supplied theme without inventing facts. " 
               "Write separate platform-native versions for x, tiktok, instagram, facebook, reels and shorts, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
-              "Keep URLs separated by spaces. No bracketed placeholders.\n\n" + laws_corpus
+              "Keep URLs separated by spaces. No bracketed placeholders. Ensure ordinary spaces between every word, especially after closing quotation marks, song titles and parentheses; never fuse adjacent words. The press close may use energetic radio language such as 'Stay tuned', daily-drop anticipation and forward momentum. Preserve that promotional close; the system appends the CTA after it.\n\n" + laws_corpus
           )
           campaign_brief = {
               "date": today, "variant": variant, "song": track, "artist": artist,
