@@ -426,34 +426,25 @@ async function savePressToArchive(){
  $('pressAudioState').textContent='Saved: press/'+name+' · Archive dashboard updated alphabetically.';
 }
 
-const mp3DownloadUrls=new Map();
-function offerMp3Download(blob,name,button){
- const old=mp3DownloadUrls.get(name);if(old)URL.revokeObjectURL(old);
- const url=URL.createObjectURL(blob);mp3DownloadUrls.set(name,url);
- const status=button?.closest('.card')?.querySelector('.actionStatus')||$('pressAudioState');
- status.innerHTML='MP3 generated. <a href="'+url+'" download="'+esc(name)+'" style="color:var(--pink);font-weight:700;text-decoration:underline">Click here to download to this PC</a>';
-}
 async function saveMp3(key,text,button){
  const original=button?.textContent;
  if(button){button.disabled=true;button.textContent='Generating…';}
  $('ttsStatus').textContent='Preparing '+key+' MP3 with the selected international neural voice…';
  try{
   let chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
-  if(!chosen?.edge){
-   $('ttsStatus').textContent='Loading international neural voices…';
-   await loadEdgeVoiceCatalogue();
-   chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
-  }
-  if(!chosen?.edge)throw Error('Select an INTERNATIONAL EDGE neural voice from the voice list, then try Save MP3 again.');
+  if(!chosen?.edge){await loadEdgeVoiceCatalogue();chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);}
+  if(!chosen?.edge)throw Error('Select an international neural voice, then try Save MP3 again.');
   const blob=await getMp3(key,text);
-  if(blob.size<1000)throw Error('The MP3 returned empty. Try another voice.');
+  if(blob.size<1000)throw Error('The MP3 returned empty. Try again.');
   const name=fileName(key,'mp3');
-  offerMp3Download(blob,name,button);
-  $('ttsStatus').textContent='MP3 ready. Click the download link shown beside the button.';
+  saveBlob(blob,name);
+  $('ttsStatus').textContent=name+' downloaded to this PC.';
+  const status=button?.closest('.card')?.querySelector('.actionStatus')||$('pressAudioState');
+  status.textContent='MP3 downloaded directly to this PC: '+name;
  }catch(e){
   $('ttsStatus').textContent='MP3 ERROR: '+(e.message||String(e));
   const status=button?.closest('.card')?.querySelector('.actionStatus')||$('pressAudioState');
-  status.textContent='MP3 not created: '+(e.message||String(e));
+  status.textContent='MP3 not downloaded: '+(e.message||String(e));
  }finally{if(button){button.disabled=false;button.textContent=original||'Save MP3';}}
 }
 function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection changed — generate fresh MP3s.';$('pressAudioState').textContent='Audio is out of date. Generate again.';}
