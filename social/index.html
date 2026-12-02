@@ -377,7 +377,7 @@ async function getMp3(key,text){
  const chosen=edgeVoices.find(v=>v.id===$('ttsVoice').value);
  if(!chosen?.edge)throw Error('Choose an international Microsoft Neural voice first.');
  const fp=voiceFingerprint(text);if(mp3Cache.has(fp))return mp3Cache.get(fp);
- const filename=fileName(key,'mp3').replace(/\\.mp3$/i,'');
+ const filename=fileName(key,'mp3').replace(/\.mp3$/i,'');
  const blob=await githubTtsJob({task:'generate_mp3',voice:chosen.id,text:spokenText(text),filename});
  if(!(blob instanceof Blob)||blob.size<1000)throw Error('GitHub returned an empty MP3. Try again.');
  mp3Cache.set(fp,blob);return blob;
@@ -479,7 +479,7 @@ $('savePressMp3').onclick=e=>saveMp3('PRESS_RELEASE',$('pressEditor').value,e.cu
 $('downloadAllMp3').onclick=async()=>{
  const chosen=edgeVoices.find(v=>v.id===$('ttsVoice').value);
  if(!chosen){$('ttsStatus').textContent='Select an international Microsoft Neural voice first.';return;}
- const jobs=[{filename:fileName('PRESS_RELEASE','mp3').replace(/\\.mp3$/i,''),text:spokenText($('pressEditor').value)},...PLATFORM.filter(p=>enabled[p.id]).map(p=>({filename:fileName(p.id.toUpperCase(),'mp3').replace(/\\.mp3$/i,''),text:spokenText(drafts[p.id].text)}))].filter(x=>x.text);
+ const jobs=[{filename:fileName('PRESS_RELEASE','mp3').replace(/\.mp3$/i,''),text:spokenText($('pressEditor').value)},...PLATFORM.filter(p=>enabled[p.id]).map(p=>({filename:fileName(p.id.toUpperCase(),'mp3').replace(/\.mp3$/i,''),text:spokenText(drafts[p.id].text)}))].filter(x=>x.text);
  if(!jobs.length){$('ttsStatus').textContent='There is no campaign text to generate.';return;}
  if(jobs.length>20){$('ttsStatus').textContent='The GitHub workflow supports up to 20 campaign MP3s per batch.';return;}
  if(jobs.some(x=>x.text.length>60000)){$('ttsStatus').textContent='One campaign item exceeds 60,000 characters. Save that item separately.';return;}
