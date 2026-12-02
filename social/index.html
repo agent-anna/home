@@ -350,9 +350,16 @@ async function githubTtsJob(inputs){
  return unzipFirstMp3(zipBuffer);
 }
 let edgeTtsModulePromise=null;
+function ttsTimeout(promise,label,ms=12000){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' did not respond within 12 seconds. Microsoft’s current Edge TTS connection is not completing.')),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 async function edgeTtsModule(){
  if(!/Edg\//.test(navigator.userAgent))throw Error('Direct neural preview requires Microsoft Edge. No device voices are used.');
- if(!edgeTtsModulePromise)edgeTtsModulePromise=import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js');
+ if(!edgeTtsModulePromise)edgeTtsModulePromise=ttsTimeout(import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js'),'Neural TTS engine download');
  return edgeTtsModulePromise;
 }
 async function synthesizeEdgeMp3(text,voice){
@@ -363,7 +370,8 @@ async function synthesizeEdgeMp3(text,voice){
  const {EdgeTTS}=await edgeTtsModule();
  const style=styleProsody(),rate=Math.round((style.rate-1)*100),pitch=Math.round((style.pitch-1)*100);
  const tts=new EdgeTTS(clean,voice,{rate:(rate>=0?'+':'')+rate+'%',pitch:(pitch>=0?'+':'')+pitch+'Hz'});
- const result=await tts.synthesize(),bytes=await result.audio.arrayBuffer();
+ const result=await ttsTimeout(tts.synthesize(),'Microsoft neural voice');
+ const bytes=await result.audio.arrayBuffer();
  const blob=new Blob([bytes],{type:'audio/mpeg'});
  if(blob.size<1000)throw Error('The neural voice service returned an empty MP3. Try again.');
  return blob;
