@@ -226,7 +226,7 @@ function renderVoiceOptions(){
  s.innerHTML=filtered.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.g==='Unknown'?'Voice':v.g)+' · '+esc(v.n)+' · '+esc(v.l)+'</option>').join('');
  if(filtered.some(v=>v.id===currentVoice))s.value=currentVoice;
  else if(filtered.length){currentVoice=filtered[0].id;s.value=currentVoice;}
- $('voiceCount').textContent=filtered.length+' international neural voices shown. Generated on GitHub; no device voices are used.';
+ $('voiceCount').textContent=filtered.length+' Microsoft international neural voices shown. No device voices are used.';
 }
 function voiceOptions(){
  renderVoiceOptions();
@@ -382,7 +382,7 @@ async function loadEdgeVoiceCatalogue(){
  const data=await r.json();
  const edge=data.map(v=>({id:v.ShortName,n:(v.FriendlyName||v.ShortName)+' · '+(v.LocaleName||v.Locale||''),g:v.Gender||'Unknown',l:v.Locale||'und',native:null,edge:true}));
  edgeVoices=edge;availableVoices=[...edgeVoices];
- currentVoice=(edge.find(v=>v.id==='sv-SE-SofieNeural')||edge.find(v=>v.l==='sv-SE'&&v.g==='Female')||edge[0]||{}).id||currentVoice;
+ if(!currentVoice||!edge.some(v=>v.id===currentVoice))currentVoice=(edge.find(v=>v.id==='sv-SE-SofieNeural')||edge.find(v=>v.l==='sv-SE'&&v.g==='Female')||edge[0]||{}).id||'';
  renderVoiceOptions();$('ttsVoice').value=currentVoice;
  $('edgeVoiceStatus').textContent=edge.length+' International neural voices loaded.';
  $('voiceCount').textContent=edge.length+' International neural voices available. Select one to generate or save an MP3.';
