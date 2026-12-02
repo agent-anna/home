@@ -203,7 +203,7 @@ async function speak(text){
   if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')throw Error('This browser does not provide speech playback. Open this page in Microsoft Edge or Chrome.');
   const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value),synth=window.speechSynthesis,local=browserVoiceForSelection(chosen);
   synth.cancel();
-  const utterance=new SpeechSynthesisUtterance(plainText(text));
+  const utterance=new SpeechSynthesisUtterance(spokenText(text));
   if(local)utterance.voice=local;
   const style=styleProsody();utterance.rate=style.rate;utterance.pitch=style.pitch;
   utterance.onstart=()=>{status.textContent='Voice preview playing: '+(chosen?.n||local?.name||'browser default')+'. No token required.';};
@@ -275,6 +275,7 @@ function saveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
+function spokenText(t){return plainText(t).replace(/\bSTRAYD\b/gi,'Strayed');}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
 function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
 function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
@@ -284,7 +285,7 @@ async function getMp3(key,text){
  const fp=voiceFingerprint(text);if(mp3Cache.has(fp))return mp3Cache.get(fp);
  const token=$('ghPat').value.trim();if(!token)throw Error('Paste a GitHub token with Actions and Contents read/write access to generate MP3s.');
  const name=fileName(key,'mp3').replace('.mp3','');
- const blob=await runEdgeAction({task:'generate_mp3',voice:chosen.id,text:plainText(text),filename:name},token);
+ const blob=await runEdgeAction({task:'generate_mp3',voice:chosen.id,text:spokenText(text),filename:name},token);
  mp3Cache.set(fp,blob);return blob;
 }
 const EDGE_REPO='agent-anna/home';
