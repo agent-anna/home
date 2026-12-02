@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       song_index:
-        description: "0-based track index in strayd/songs-db.json"
+        description: "0-based fallback track index in strayd/core-catalog.json"
         required: false
         default: "0"
       angle:
@@ -230,7 +230,7 @@ jobs:
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "platform_requirements": campaign.get("platforms") or []
           }
-          usr_msg = "Write this campaign from the supplied facts only. Return the complete JSON object.\\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write this campaign from the supplied facts only. Return the complete JSON object.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           api_status = "no_api_key" if not key else "empty_response"
