@@ -191,18 +191,6 @@ function openPost(id){
 }
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
-function browserVoiceForSelection(chosen){
- const voices=('speechSynthesis'in window)?speechSynthesis.getVoices():[];
- if(chosen?.native&&voices.includes(chosen.native))return chosen.native;
- if(chosen?.edge){
-  const locale=String(chosen.l||'').toLowerCase(),prefix=locale.split('-')[0],gender=String(chosen.g||'').toLowerCase();
-  const matches=voices.filter(v=>String(v.lang||'').toLowerCase()===locale);
-  const regional=matches.length?matches:voices.filter(v=>String(v.lang||'').toLowerCase().startsWith(prefix+'-'));
-  const genderMatches=regional.filter(v=>gender==='female'?/female|woman|aria|jenny|sonia|natasha|samantha|victoria|zira|hazel|eva|susan|karen|moira|tessa|ava|emma|luna|xiaoxiao|nanami|sunhi/i.test(v.name):/male|man|guy|ryan|david|mark|james|william|brian|andrew|matthew|daniel|george|kevin|tom|nathan|liam/i.test(v.name));
-  return genderMatches[0]||regional[0]||voices.find(v=>v.default)||voices[0]||null;
- }
- return chosen?.native||voices.find(v=>v.default)||voices[0]||null;
-}
 let previewAudio=null,previewAudioUrl=null;
 async function speak(text){
  const status=$('ttsStatus'),button=$('previewVoice'),oldLabel=button?.textContent;
