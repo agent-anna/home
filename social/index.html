@@ -93,7 +93,7 @@ const PLATFORM=[
 let catalog={artist:'Martin Strayd',songs:[]},selected=null,bible={},mode='command',enabled={},drafts={},localArt=null,localAudio=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clean=s=>String(s??'').replace(/\\\\r\\\\n|\\\\n|\\\\r/g,'\n').replace(/[\u2013\u2014]/g,'-').replace(/\n{3,}/g,'\n\n').trim();
+const clean=s=>String(s??'').replace(/\\r\\n|\\n|\\r/g,'\n').replace(/[\u2013\u2014]/g,'-').replace(/\n{3,}/g,'\n\n').trim();
 const hashtags=s=>(String(s||'').match(/#[\p{L}\p{N}_]+/gu)||[]);
 function dailySongIndex(count){const now=new Date(),start=Date.UTC(now.getFullYear(),0,1),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());return count?Math.floor((today-start)/86400000)%count:0;}
 function sourceSong(){return selected||{}}
