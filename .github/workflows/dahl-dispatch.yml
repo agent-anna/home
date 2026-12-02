@@ -161,7 +161,7 @@ jobs:
               txt = re.sub(r"([’'])(?=" + after_words + r")", r"\1 ", txt, flags=re.I)
               txt = re.sub(r'(")(?=' + after_words + r")", r"\1 ", txt, flags=re.I)
               left_words = (
-                  "drop|tuned|anthem|track|single|song|title|everyone|bitch|tour|road|days|night|"
+                  "drop|tuned|anthem|track|single|song|title|everyone|bitch|tour|road|days|night|background|snapshot|unearthed|"
                   "music|release|artist|vibe|wild|daily|newest|latest|crazy|strayd|strayed|"
                   "playlist|backstage|party|story|catalog|record|energy|sound|life|world|"
                   "freedom|memory|guitar|radio|listeners|fans|album|video"
@@ -170,7 +170,7 @@ jobs:
                   "the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|"
                   "martin|strayd|strayed|save|discover|when|where|who|what|feels|"
                   "captures|channels|continues|offers|invites|proves|brings|makes|"
-                  "drops|arrives|becomes|sounds|says|just|you|your|we|they"
+                  "drops|arrives|becomes|sounds|says|just|you|your|we|they|four|an|suggests"
               )
               txt = re.sub(
                   r"\b(" + left_words + r")(?=(" + right_words + r")\b)",
