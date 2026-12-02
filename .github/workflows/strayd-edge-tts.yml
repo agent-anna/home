@@ -50,6 +50,9 @@ jobs:
       - name: Install free Edge TTS engine
         run: python -m pip install --upgrade edge-tts
 
+      - name: Prepare output folders
+        run: mkdir -p social/generated-audio social/voice-data
+
       - name: Generate complete international voice catalogue
         if: inputs.task == 'refresh_voice_catalogue'
         run: |
