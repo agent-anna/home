@@ -488,7 +488,6 @@ $('downloadAllMp3').onclick=async()=>{
  finally{button.disabled=false;button.textContent=label;}
 };
 
-};
 voiceOptions();
 loadEdgeVoiceCatalogue().catch(e=>{$('edgeVoiceStatus').textContent=e.message;});
 
