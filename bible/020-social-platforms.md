@@ -13,8 +13,9 @@
 - Avoid repetitive boilerplate, especially "Part of the artist-controlled STRAYD catalogue", "Press play before you decide what this one is about", and interchangeable "discover the music" endings.
 - Use campaign objective and audience as meaningful inputs where relevant, without forcing audience labels into every caption.
 - Approved DVS brand sign-offs may be used selectively, never pasted mechanically into every platform:
-  - "See you tomorrow. Keep the signal alive. DVS."
-  - "The place where singles come once a day."
+  - "Stay tuned. One new song a day. New single tomorrow. Keep the signal alive. DVS."
+  - "The Daily Very Show. DVS Radio. The only place where singles come once a day."
+  -   - "DVS Radio. Veg Anna updates, The Daily Very Show. new singles, come once a day. everyday"
 - Every card remains editable. Never publish automatically.
-- Never embed dates in social media posts or YouTube text.
+- Never embed dates in social media posts or YouTube text. Only Press release
 - Standard ASCII hyphens (-) only.
