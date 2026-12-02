@@ -87,13 +87,13 @@ const CATALOG_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd
 const EDGE_REPO='agent-anna/home';
 const BIBLE_FILES=['bible/00-bible-index.md','bible/010-press-release.md','bible/020-social-platforms.md','bible/06-dj-anna-persona.md','bible/07-platform-cadence-and-hashtags.md','bible/04-voice-and-broadcast-law.md'];
 const PLATFORM=[
-{id:'tiktok',name:'TIKTOK',objective:'Discovery / retention / replay',psychology:'Pattern-interrupt opening; story-led caption; replay curiosity; keywords in the first line.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
-{id:'x',name:'X',objective:'Fast discovery / conversation',psychology:'Sharp pattern interrupt; concise context; one clear action; high-signal hashtags.',limit:280,hashtags:2,title:false,tags:false,kind:'short'},
-{id:'facebook',name:'FACEBOOK POST',objective:'Community / comments / shares',psychology:'Conversational host voice; relatable detail; invite a genuine response.',limit:63206,hashtags:5,title:false,tags:false,kind:'long'},
-{id:'instagram',name:'INSTAGRAM POST',objective:'Save / share / discovery',psychology:'Atmospheric first line; visual context; listener value; compact hashtag block.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
-{id:'reels',name:'REELS HUB',objective:'Short-form cross-platform discovery',psychology:'Immediate hook; visual cue; one replayable idea; compact CTA.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
-{id:'shorts',name:'YOUTUBE SHORTS',objective:'Short video discovery / retention',psychology:'Front-load searchable song and artist terms; fast premise; clear watch/listen cue.',limit:5000,hashtags:5,title:false,tags:true,kind:'caption'},
-{id:'youtube',name:'YOUTUBE VIDEO',objective:'Search discovery / watch time',psychology:'Searchable title; story-rich description; primary keywords early; chapter/video details only when supplied.',limit:5000,hashtags:5,title:true,tags:true,kind:'long'}
+{id:'tiktok',name:'TIKTOK',objective:'Awareness / attention / replay',psychology:'NEON ORANGE / STIMULATION. Human state: bored. Novelty, surprise, emotion. Fast pattern interrupt, curiosity gap, reveal. Reactive attention.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
+{id:'instagram',name:'INSTAGRAM',objective:'Identity / saves / shares',psychology:'MAGENTA / IDENTITY. Human state: this represents me. Tribe, lifestyle, authentic feeling, visual atmosphere. Self-reflection; create a saveable identity signal.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
+{id:'x',name:'X',objective:'Ideas / relevance / conversation',psychology:'ELECTRIC CYAN / RELEVANCE. Human state: what is happening? Sharp observation, contrarian idea, opinion or question. Intellectual response.',limit:280,hashtags:2,title:false,tags:false,kind:'short'},
+{id:'facebook',name:'FACEBOOK',objective:'Community / belonging / comments',psychology:'DEEP BLUE / BELONGING. Human state: what is happening with my people? Familiarity, memories, relationships, local and shared stories.',limit:63206,hashtags:5,title:false,tags:false,kind:'long'},
+{id:'reels',name:'INSTAGRAM REELS',objective:'Visual identity / replay / shares',psychology:'MAGENTA / VISUAL IDENTITY. Visual-first micro-story, on-screen opening, image-to-hook transition, a reason to save or share. Must differ from Instagram caption.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
+{id:'shorts',name:'YOUTUBE SHORTS',objective:'Fast discovery / searchable short-form',psychology:'PURPLE / QUICK UNDERSTANDING. Exact song and artist keywords early, immediate premise, a clear curiosity payoff. Must differ from TikTok and long YouTube.',limit:5000,hashtags:5,title:false,tags:true,kind:'caption'},
+{id:'youtube',name:'YOUTUBE VIDEO',objective:'Understanding / search / watch time',psychology:'PURPLE / DEEP FOCUS. Human state: I want to understand. Searchable title, meaning, context and verified archive connections. Build trust, not just a quick hook.',limit:5000,hashtags:5,title:true,tags:true,kind:'long'}
 ];
 let catalog={artist:'Martin Strayd',songs:[]},selected=null,bible={},mode='command',enabled={},drafts={},localArt=null,localAudio=null;
 const $=id=>document.getElementById(id);
@@ -175,7 +175,7 @@ async function generateWithGroq(){
   const result=JSON.parse(new TextDecoder().decode(bytes));
   if(!result.dispatch?.press)throw Error('Groq returned no press release. API status: '+(result.api_status||'unknown')+'.');
   $('pressEditor').value=result.dispatch.press;renderPressPreview();
-  const map={x:'x',tiktok:'tiktok',instagram:'instagram',facebook:'facebook',reels:'tiktok',shorts:'tiktok',youtube:'ytDesc'};
+  const map={x:'x',tiktok:'tiktok',instagram:'instagram',facebook:'facebook',reels:'reels',shorts:'shorts',youtube:'ytDesc'};
   PLATFORM.forEach(p=>{const textValue=result.dispatch[map[p.id]]||'';if(textValue)drafts[p.id]={title:p.id==='youtube'?(result.dispatch.ytTitle||makeTitle(p)):makeTitle(p),text:textValue};});
   $('cards').innerHTML=PLATFORM.map(p=>cardHtml(p)).join('');bindCards();refreshMode();
   window.__groqCampaign=result;markAudioStale();
