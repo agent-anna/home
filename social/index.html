@@ -177,27 +177,36 @@ function openPost(id){const urls={tiktok:'https://www.tiktok.com/upload',x:'http
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
 async function speak(text){
+ const status=$('ttsStatus');
  try{
   const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
-  if(chosen?.native&&'speechSynthesis'in window){
-   window.speechSynthesis.cancel();
-   const utterance=new SpeechSynthesisUtterance(plainText(text));
-   utterance.voice=chosen.native;
-   const style=styleProsody();
-   utterance.rate=style.rate;utterance.pitch=style.pitch;
-   utterance.onstart=()=>{$('ttsStatus').textContent='Playing browser voice: '+chosen.n;};
-   utterance.onerror=e=>{$('ttsStatus').textContent='Voice preview error: '+(e.error||'Playback failed');};
-   window.speechSynthesis.speak(utterance);
+  if(chosen?.edge){
+   status.textContent='Testing selected international voice — generating a short MP3…';
+   const blob=await getMp3('VOICE_TEST',text);
+   const url=URL.createObjectURL(blob),audio=new Audio(url);
+   audio.onended=()=>URL.revokeObjectURL(url);
+   audio.onerror=()=>{URL.revokeObjectURL(url);status.textContent='MP3 created, but the browser could not play it.';};
+   await audio.play();
+   status.textContent='Playing selected Edge voice: '+chosen.n;
    return;
   }
-  if(!chosen?.edge)throw Error('Select a browser voice or load an international Edge voice first.');
-  $('ttsStatus').textContent='Creating a short MP3 voice test…';
-  const blob=await getMp3('VOICE_TEST',text);
-  const url=URL.createObjectURL(blob),audio=new Audio(url);
-  audio.onended=()=>URL.revokeObjectURL(url);
-  await audio.play();
-  $('ttsStatus').textContent='Playing Edge neural voice: '+chosen.n;
- }catch(e){$('ttsStatus').textContent=e.message;}
+  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   throw Error('This browser does not provide speech playback. Open this page in Microsoft Edge or Chrome.');
+  }
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const local=chosen?.native||(voices.find(v=>v.default)||voices[0]||null);
+  const utterance=new SpeechSynthesisUtterance(plainText(text));
+  if(local)utterance.voice=local;
+  const style=styleProsody();
+  utterance.rate=style.rate;utterance.pitch=style.pitch;
+  utterance.onstart=()=>{status.textContent='Speaking with '+(local?.name||'the browser default voice')+'.';};
+  utterance.onend=()=>{status.textContent='Voice preview finished. Choose another voice and press Preview voice.';};
+  utterance.onerror=e=>{status.textContent='Browser voice error: '+(e.error||'Playback failed')+'. Check that the tab is not muted.';};
+  synth.speak(utterance);
+  if(!local)status.textContent='Using browser default speech voice — the voice list has not loaded yet.';
+ }catch(e){status.textContent=e.message||String(e);}
 }
 function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
