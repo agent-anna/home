@@ -32,7 +32,7 @@ on:
         default: "[]"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: strayd-edge-tts-${{ github.ref }}
@@ -74,6 +74,19 @@ jobs:
               print(f"Saved {len(voices)} international voices.")
           asyncio.run(main())
           PY
+
+      - name: Save refreshed voice catalogue to repository
+        if: inputs.task == 'refresh_voice_catalogue'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add social/voice-data/edge-tts-voices.json
+          if git diff --cached --quiet; then
+            echo "Voice catalogue is already up to date."
+          else
+            git commit -m "Refresh international Edge TTS voice catalogue"
+            git push
+          fi
 
       - name: Generate selected voice MP3
         if: inputs.task == 'generate_mp3'
