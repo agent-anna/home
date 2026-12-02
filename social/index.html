@@ -207,31 +207,37 @@ function browserVoiceForSelection(chosen){
 let previewAudio=null,previewAudioUrl=null;
 async function speak(text){
  const status=$('ttsStatus');
- try{
-  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
-  if(chosen?.edge){
+ const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+ const clean=spokenText(text);
+ if(!clean){status.textContent='Nothing to read.';return;}
+ if(chosen?.edge){
+  try{
    if(previewAudio){previewAudio.pause();previewAudio=null;}
    if(previewAudioUrl){URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;}
-   const blob=await synthesizeEdgeMp3(text,chosen.id);
+   const blob=await synthesizeEdgeMp3(clean,chosen.id);
    previewAudioUrl=URL.createObjectURL(blob);
    previewAudio=new Audio(previewAudioUrl);
-   previewAudio.onended=()=>{status.textContent='Neural voice preview finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
-   previewAudio.onerror=()=>{status.textContent='Audio playback failed. Try Preview voice again.';};
+   previewAudio.onended=()=>{status.textContent='International neural voice finished.';if(previewAudioUrl)URL.revokeObjectURL(previewAudioUrl);previewAudioUrl=null;previewAudio=null;};
+   previewAudio.onerror=()=>{status.textContent='Neural audio playback failed.';};
    await previewAudio.play();
    status.textContent='Playing selected international neural voice: '+chosen.n;
    return;
+  }catch(e){
+   status.textContent='Online neural preview unavailable; using installed device voice. '+(e.message||String(e));
   }
-  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')throw Error('No compatible speech playback is available.');
-  const synth=window.speechSynthesis,local=browserVoiceForSelection(chosen);
-  synth.cancel();
-  const utterance=new SpeechSynthesisUtterance(spokenText(text));
-  if(local)utterance.voice=local;
-  const style=styleProsody();utterance.rate=style.rate;utterance.pitch=style.pitch;
-  utterance.onstart=()=>{status.textContent='Playing installed device voice: '+(local?.name||'browser default')+'.';};
-  utterance.onend=()=>{status.textContent='Voice preview finished.';};
-  utterance.onerror=e=>{status.textContent='Browser voice error: '+(e.error||'Playback failed');};
-  synth.speak(utterance);
- }catch(e){status.textContent=e.message||String(e);}
+ }
+ if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
+  status.textContent='No compatible speech playback is available.';return;
+ }
+ const synth=window.speechSynthesis,local=browserVoiceForSelection(chosen);
+ synth.cancel();
+ const utterance=new SpeechSynthesisUtterance(clean);
+ if(local)utterance.voice=local;
+ const style=styleProsody();utterance.rate=style.rate;utterance.pitch=style.pitch;
+ utterance.onstart=()=>{status.textContent='Reading with installed device voice: '+(local?.name||'browser default')+'.';};
+ utterance.onend=()=>{status.textContent='Voice playback finished.';};
+ utterance.onerror=e=>{status.textContent='Browser voice error: '+(e.error||'Playback failed');};
+ synth.speak(utterance);
 }
 function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -295,7 +301,7 @@ function saveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
-function spokenText(t){return plainText(t).replace(/S[\\s._-]*T[\\s._-]*R[\\s._-]*A[\\s._-]*Y[\\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed');}
+function spokenText(t){return plainText(t).replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed');}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
 function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
 function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
