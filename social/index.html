@@ -349,32 +349,29 @@ async function githubTtsJob(inputs){
  if(inputs.task==='generate_batch'){const zipBytes=await unzipEntry(zipBuffer,name=>name.toLowerCase().endsWith('.zip'));return new Blob([zipBytes],{type:'application/zip'});}
  return unzipFirstMp3(zipBuffer);
 }
-let edgeTtsModulePromise=null;
-function ttsTimeout(promise,label,ms=12000){
- let timer;
- return Promise.race([
-  promise,
-  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' did not respond within 12 seconds. Microsoft’s current Edge TTS connection is not completing.')),ms);})
- ]).finally(()=>clearTimeout(timer));
-}
-async function edgeTtsModule(){
- if(!/Edg\//.test(navigator.userAgent))throw Error('Direct neural preview requires Microsoft Edge. No device voices are used.');
- if(!edgeTtsModulePromise)edgeTtsModulePromise=ttsTimeout(import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js'),'Neural TTS engine download');
- return edgeTtsModulePromise;
-}
+// Direct Microsoft Edge Neural TTS — v2 Sec-MS-GEC authentication.
+const EDGE_TTS_TOKEN='6A5AA1D4EAFF4E9FB37E23D68491D6F4',EDGE_TTS_URL='wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1',EDGE_TTS_VERSION='143.0.3650.75';
+const GEC_PREFIX_WORDS=[0x79706f43,0x68676972,0x43282074,0x694d2029,0x736f7263,0x2074666f,0x70726f43,0x7461726f,0x2e6e6f69,0x6c6c4120,0x67697220,0x20737468,0x65736572,0x64657672,0x0000002e];
+const edgeHex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+const edgeRol16=x=>((x<<16)|(x>>>16))>>>0;
+function edgeWords(bytes){const p=new Uint8Array(Math.ceil(bytes.length/8)*8);p.set(bytes);const v=new DataView(p.buffer);return Array.from({length:p.length/4},(_,i)=>v.getUint32(i*4,true));}
+function edgeCs64A(w,a,b){let acc=0,last=0;for(let i=0;i<w.length;i+=2){const x=w[i],y=w[i+1];let t=edgeRol16((Math.imul(edgeRol16(x),0xef0569fb)+Math.imul(x,a))>>>0),q=Math.imul(t,0x76f50f34)>>>0;acc=(acc+Math.imul(edgeRol16(q),0xc3efea97)+q)>>>0;t=edgeRol16((Math.imul(edgeRol16(y),0xc31713db)+Math.imul(y,b))>>>0);q=Math.imul(t,0x1881ce3c)>>>0;last=(Math.imul(edgeRol16(q),0x35bd1ec9)+q)>>>0;acc=(acc+last)>>>0;}return [last,acc];}
+function edgeCs64B(w,a,b){let state=0,acc=0;for(let i=0;i<w.length;i+=2){state=Math.imul(state+w[i],a)>>>0;for(const c of [0xcf98b111,0x87085b9f,0x12ceb96d,0x257e1d83])state=Math.imul(edgeRol16(state),c)>>>0;let t=Math.imul(w[i+1]+state,b)>>>0;t=Math.imul(edgeRol16(t),0xa27416f5)>>>0;t=edgeRol16(Math.imul(edgeRol16(t),0xd38396ff)>>>0);acc=(acc+state)>>>0;state=Math.imul(edgeRol16(Math.imul(t,0x7c932b89)>>>0),0xbfa49f69)>>>0;acc=(acc+state)>>>0;}return [state,acc];}
+async function generateEdgeGecV2(now=Date.now()){let ticks=Math.floor(now/1000)+11644473600;ticks-=ticks%300;ticks*=10000000;const suffix=new TextEncoder().encode(String(ticks)+EDGE_TTS_TOKEN),data=new Uint8Array(57+suffix.length),view=new DataView(data.buffer);GEC_PREFIX_WORDS.forEach((x,i)=>view.setUint32(i*4,x,true));data.set(suffix,57);const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data)),w=edgeWords(data),key=edgeWords(digest),a=(key[0]|1)>>>0,b=(key[1]|1)>>>0,[s0,s1]=edgeCs64A(w,a,b),[r0,r1]=edgeCs64B(w,a,b),out=new DataView(new ArrayBuffer(8));out.setUint32(0,s0^r0,true);out.setUint32(4,s1^r1,true);return edgeHex(new Uint8Array(out.buffer))+'-'+edgeHex(digest);}
+function edgeUuid(){return 'xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3|8)).toString(16);});}
+function edgeXml(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+function edgeFrame(h,b){return Object.entries(h).map(([k,v])=>k+': '+v+'\r\n').join('')+'\r\n'+b;}
+function edgeHeaders(s){const h={};s.split('\r\n').forEach(line=>{const i=line.indexOf(':');if(i>0)h[line.slice(0,i).trim().toLowerCase()]=line.slice(i+1).trim();});return h;}
 async function synthesizeEdgeMp3(text,voice){
- const clean=spokenText(text);
- if(!clean)throw Error('There is no text to speak.');
- if(clean.length>60000)throw Error('This text is too long for one MP3. Split it into shorter pieces.');
+ const clean=spokenText(text);if(!clean)throw Error('There is no text to speak.');if(clean.length>60000)throw Error('This text is too long for one MP3. Split it into shorter pieces.');
+ if(!navigator.userAgent.includes('Edg/'))throw Error('Use Microsoft Edge for direct Microsoft neural voice preview. No device voices are used.');
  $('ttsStatus').textContent='Connecting to Microsoft neural voice…';
- const {EdgeTTS}=await edgeTtsModule();
- const style=styleProsody(),rate=Math.round((style.rate-1)*100),pitch=Math.round((style.pitch-1)*100);
- const tts=new EdgeTTS(clean,voice,{rate:(rate>=0?'+':'')+rate+'%',pitch:(pitch>=0?'+':'')+pitch+'Hz'});
- const result=await ttsTimeout(tts.synthesize(),'Microsoft neural voice');
- const bytes=await result.audio.arrayBuffer();
- const blob=new Blob([bytes],{type:'audio/mpeg'});
- if(blob.size<1000)throw Error('The neural voice service returned an empty MP3. Try again.');
- return blob;
+ const style=styleProsody(),rate=Math.round((style.rate-1)*100),pitch=Math.round((style.pitch-1)*100),id=edgeUuid(),gec=await generateEdgeGecV2();
+ const params=new URLSearchParams({'Ocp-Apim-Subscription-Key':EDGE_TTS_TOKEN,'Sec-MS-GEC':gec,'Sec-MS-GEC-Version':'2-'+EDGE_TTS_VERSION,'ConnectionId':id});
+ const date=new Date().toString(),ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='"+edgeXml(voice.slice(0,5))+"'><voice name='"+edgeXml(voice)+"'><prosody rate='"+(rate>=0?'+':'')+rate+"%' pitch='"+(pitch>=0?'+':'')+pitch+"Hz'>"+edgeXml(clean)+"</prosody></voice></speak>";
+ const config=edgeFrame({'Content-Type':'application/json; charset=utf-8','Path':'speech.config','X-Timestamp':date},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:'audio-24khz-48kbitrate-mono-mp3'}}}}));
+ const content=edgeFrame({'Content-Type':'application/ssml+xml','Path':'ssml','X-RequestId':id,'X-Timestamp':date},ssml);
+ return new Promise((resolve,reject)=>{let done=false,audio=new Uint8Array(0),timer,ws;const finish=(err,blob)=>{if(done)return;done=true;clearTimeout(timer);try{if(ws&&ws.readyState<2)ws.close();}catch{}if(err)reject(err);else resolve(blob);};const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>finish(new Error('Microsoft neural voice timed out after 25 seconds. It may be temporarily rate-limiting requests.')),25000);};try{ws=new WebSocket(EDGE_TTS_URL+'?'+params.toString());ws.binaryType='arraybuffer';arm();ws.addEventListener('open',()=>{arm();ws.send(config);ws.send(content);});ws.addEventListener('message',e=>{arm();if(typeof e.data==='string'){const h=edgeHeaders(e.data);if(h.path==='turn.end'){if(audio.length<1000)return finish(new Error('Microsoft returned no MP3 audio. Try again in a few seconds.'));finish(null,new Blob([audio],{type:'audio/mpeg'}));}else if(h.path==='response'&&Number(h['status-code'])>=400)finish(new Error('Microsoft rejected the request: HTTP '+h['status-code']));}else if(e.data instanceof ArrayBuffer){const v=new DataView(e.data),n=v.getInt16(0);if(e.data.byteLength>n+2){const b=new Uint8Array(e.data,n+2),joined=new Uint8Array(audio.length+b.length);joined.set(audio);joined.set(b,audio.length);audio=joined;}}else if(e.data instanceof Blob){e.data.arrayBuffer().then(buf=>{const v=new DataView(buf),n=v.getInt16(0);if(buf.byteLength>n+2){const b=new Uint8Array(buf,n+2),joined=new Uint8Array(audio.length+b.length);joined.set(audio);joined.set(b,audio.length);audio=joined;}}).catch(finish);}});ws.addEventListener('error',()=>finish(new Error('Microsoft neural voice connection was rejected. Check connection or wait briefly if rate-limited.')));ws.addEventListener('close',()=>{if(!done&&audio.length<1000)finish(new Error('Microsoft closed the connection before returning audio.'));});}catch(e){finish(e instanceof Error?e:new Error(String(e)));}});
 }
 async function getMp3(key,text){
  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
