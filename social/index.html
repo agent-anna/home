@@ -443,14 +443,16 @@ function edgeXml(text){
 function edgeFrame(headers,body){
  return Object.entries(headers).map(([k,v])=>k+':'+v).join('\r\n')+'\r\n\r\n'+body;
 }
-async function synthesizeEdgeMp3(text,voice){
+async function synthesizeEdgeMp3(text,voice,isCancelled=()=>false){
  const clean=spokenText(text);
  if(!clean)throw Error('There is no text to speak.');
  if(clean.length>60000)throw Error('This text is too long for one preview. Split it into shorter pieces.');
  if(!window.isSecureContext||!window.WebSocket)throw Error('Secure browser audio connection is unavailable. Open this GitHub Pages address in Microsoft Edge.');
  $('ttsStatus').textContent='Preparing direct Microsoft Neural connection…';
  const version=await edgeFullVersion();
+ if(isCancelled())throw Error('Preview stopped.');
  const gec=await edgeSecMsGec();
+ if(isCancelled())throw Error('Preview stopped.');
  const connectionId=edgeRandomId();
  const params=new URLSearchParams({
   ConnectionId:connectionId,
@@ -467,9 +469,10 @@ async function synthesizeEdgeMp3(text,voice){
  $('ttsStatus').textContent='Connecting to Microsoft Neural voice…';
  return await new Promise((resolve,reject)=>{
   let settled=false,parts=[],total=0;
-  const ws=new WebSocket(url);ws.binaryType='arraybuffer';
+  const ws=new WebSocket(url);activePreviewSocket=ws;ws.binaryType='arraybuffer';
   const finish=(err)=>{
    if(settled)return;settled=true;clearTimeout(timer);
+   if(activePreviewSocket===ws)activePreviewSocket=null;
    try{ws.close();}catch{}
    if(err){reject(err);return;}
    const audio=new Uint8Array(total);let offset=0;
@@ -519,7 +522,7 @@ async function getMp3(key,text){
 }
 async function loadEdgeVoiceCatalogue(){
  $('edgeVoiceStatus').textContent='Loading International neural voice list…';
- const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store'});
+ const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw Error('International voice list could not be loaded. Check your connection.');
  const data=await r.json();
  const edge=data.map(v=>({id:v.ShortName,n:(v.FriendlyName||v.ShortName)+' · '+(v.LocaleName||v.Locale||''),g:v.Gender||'Unknown',l:v.Locale||'und',native:null,edge:true}));
@@ -629,7 +632,7 @@ $('downloadAllMp3').onclick=async()=>{
 };
 
 voiceOptions();
-loadEdgeVoiceCatalogue().catch(e=>{$('edgeVoiceStatus').textContent=e.message;});
+loadEdgeVoiceCatalogue().catch(e=>{$('edgeVoiceStatus').textContent='VOICE LIST ERROR: '+(e.message||String(e));$('ttsVoice').innerHTML='<option value="">Voice list unavailable — refresh the page</option>';});
 
 loadSources().then(()=>{generate();renderPressPreview();});
 </script>
