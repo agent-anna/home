@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field"><label>SONG THEME / INSPIRATION / TOPIC</label><input id="angle" placeholder="What inspired the song? Theme, subject, mood or topic for DJ Anna"></div>
 <div class="field"><label>ARTIST HUB URL</label><input id="hub" value="https://martinstrayd.github.io/artist/"></div>
 <div class="field wide"><label>VERIFIED ARTIST CONTEXT</label><textarea id="artistContext" rows="5">Martin Strayd is an Australian lyricist, songwriter, composer and independent recording artist. He channels 55 years of life experience and four decades of songwriting into a 365-day daily single rollout. Before launching his solo catalogue, he worked behind the scenes in the 1990s as a Hollywood guitar technician for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He is featured on ABC Triple J Unearthed. His artist-controlled catalogue spans more than 10 albums' worth of original, licensed singles and cinematic soundtracks available across Spotify, Apple Music / iTunes, YouTube Music and Shazam.</textarea></div>
-<div class="field wide"><label>WORLD RADIO REACH / VERIFIED COUNTRIES</label><textarea id="radioReach" rows="3">More than 10 international radio stations. Countries: Australia, the Philippines, Ecuador, the United States, Chile, Canada, Indonesia, France and Thailand.</textarea></div>
+<div class="field wide"><label>WORLD RADIO REACH / VERIFIED COUNTRIES</label><textarea id="radioReach" rows="3">More than 10 international radio stations. Countries: Australia, Philippines, Ecuador, United States, Chile, Canada, Indonesia, France and Thailand.</textarea></div>
 <div class="field wide"><label>VERIFIED SONG FACTS / CREDITS (OPTIONAL)</label><textarea id="facts" rows="3" placeholder="Only confirmed details: song story, lyric context, recording credits, video or release information."></textarea></div>
 </div>
 <div class="row" style="margin-top:10px"><span class="tiny">Artwork and audio are URL references only. Media uploads are temporary local previews and are not saved into the catalogue.</span><label class="filelabel tiny">Artwork preview <input id="artUpload" type="file" accept="image/*"></label><label class="filelabel tiny">Audio preview <input id="audioUpload" type="file" accept="audio/*"></label><audio id="audioPreview" controls style="display:none;max-width:240px;height:30px"></audio></div>
@@ -82,6 +82,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <script>
 'use strict';
 const CATALOG_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json';
+const EDGE_REPO='agent-anna/home';
 const BIBLE_FILES=['bible/00-bible-index.md','bible/010-press-release.md','bible/020-social-platforms.md','bible/06-dj-anna-persona.md','bible/07-platform-cadence-and-hashtags.md','bible/04-voice-and-broadcast-law.md'];
 const PLATFORM=[
 {id:'tiktok',name:'TIKTOK',objective:'Discovery / retention / replay',psychology:'Pattern-interrupt opening; story-led caption; replay curiosity; keywords in the first line.',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
