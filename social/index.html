@@ -93,7 +93,7 @@ const PLATFORM=[
 let catalog={artist:'Martin Strayd',songs:[]},selected=null,bible={},mode='command',enabled={},drafts={},localArt=null,localAudio=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clean=s=>String(s??'').replace(/[\u2013\u2014]/g,'-').replace(/\n{3,}/g,'\n\n').trim();
+const clean=s=>String(s??'').replace(/\\\\r\\\\n|\\\\n|\\\\r/g,'\n').replace(/[\u2013\u2014]/g,'-').replace(/\n{3,}/g,'\n\n').trim();
 const hashtags=s=>(String(s||'').match(/#[\p{L}\p{N}_]+/gu)||[]);
 function dailySongIndex(count){const now=new Date(),start=Date.UTC(now.getFullYear(),0,1),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());return count?Math.floor((today-start)/86400000)%count:0;}
 function sourceSong(){return selected||{}}
@@ -175,7 +175,68 @@ function bindCards(){document.querySelectorAll('.editor').forEach(el=>el.addEven
 function openPost(id){const urls={tiktok:'https://www.tiktok.com/upload',x:'https://x.com/compose/post',facebook:'https://www.facebook.com/',instagram:'https://www.instagram.com/',reels:'https://www.instagram.com/',shorts:'https://studio.youtube.com/',youtube:'https://studio.youtube.com/'};navigator.clipboard?.writeText(drafts[id].text);window.open(urls[id]||'https://www.facebook.com/','_blank','noopener');}
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
-async async function getMp3(key,text){
+async async function speak(text){
+ try{const blob=await getMp3('READ',text);const url=URL.createObjectURL(blob);const audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);await audio.play();$('ttsStatus').textContent='Playing generated MP3 in '+$('ttsVoice').value;}
+ catch(e){$('ttsStatus').textContent=e.message;}
+}
+function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
+function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
+$('songSelect').addEventListener('change',()=>{selectSong()});$('todayBtn').onclick=()=>{if(catalog.songs.length){$('songSelect').value=String(dailySongIndex(catalog.songs.length));selectSong();}};$('reloadBtn').onclick=loadSources;$('generateBtn').onclick=()=>{drafts={};generate()};$('modeBtn').onclick=()=>{mode=mode==='command'?'preview':'command';refreshMode()};$('allBtn').onclick=()=>{const all=PLATFORM.every(p=>enabled[p.id]);PLATFORM.forEach(p=>enabled[p.id]=!all);generate();$('allBtn').textContent=all?'Enable all cards':'Disable all cards'};$('payloadBtn').onclick=openPayload;$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='STRAYD_'+(selected?.id||'CAMPAIGN')+'_ANNA_PAYLOAD.json';a.click();URL.revokeObjectURL(a.href)};$('closeDrawer').onclick=()=>$('drawer').classList.remove('open');$('copyPayload').onclick=()=>navigator.clipboard?.writeText(JSON.stringify(payload(),null,2));$('downloadPayload').onclick=$('exportBtn').onclick;$('speakRelease').onclick=()=>speak($('pressEditor').value||pressRelease());$('stopSpeak').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};$('resetPress').onclick=()=>{$('pressEditor').value=pressRelease();renderPressPreview();markAudioStale()};$('copyPress').onclick=()=>navigator.clipboard?.writeText($('pressEditor').value);$('artistImport').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const songs=Array.isArray(data)?data:(data.songs||data.tracks||data.catalog?.songs);if(!Array.isArray(songs)||!songs.length)throw Error('JSON needs a songs or tracks array');catalog={...data,songs};$('songSelect').innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+esc(x.title||x.name||('Song '+(i+1)))+'</option>').join('');$('songSelect').value='0';selectSong();setStatus('IMPORTED '+songs.length+' TRACKS','good');}catch(err){setStatus('IMPORT ERROR: '+err.message,'warn')}};
+$('artUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localArt)URL.revokeObjectURL(localArt);localArt=URL.createObjectURL(f);$('cover').src=localArt}};$('audioUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localAudio)URL.revokeObjectURL(localAudio);localAudio=URL.createObjectURL(f);$('audioPreview').src=localAudio;$('audioPreview').style.display='block'}};
+/* FREE DEVICE VOICES — native Web Speech API; no account, server or API key. */
+const mp3Cache=new Map();
+let currentVoice='';
+let availableVoices=[];\nlet edgeVoices=[];
+function voiceGender(v){
+ const n=(v.name+' '+v.voiceURI).toLowerCase();
+ if(/female|woman|aria|jenny|sonia|libby|maisie|natasha|samantha|victoria|zira|hazel|eva|susan|sara|karen|moira|tessa|ava|emma|luna|xiaoxiao|nanami|sunhi|premwadee|hoaimy|yasmin|neerja|rosa/.test(n))return 'Female';
+ if(/male|man|guy|ryan|david|mark|james|william|brian|andrew|matthew|daniel|george|kevin|tom|nathan|liam|mattias|niwat|yunxi|keita|injoon|ardi|osman|namminh|prabhat/.test(n))return 'Male';
+ return 'Unknown';
+}
+function renderVoiceOptions(){
+ const s=$('ttsVoice'),q=($('ttsVoiceSearch').value||'').trim().toLowerCase(),g=$('ttsGender').value,l=$('ttsLanguage').value;
+ const filtered=availableVoices.filter(v=>(g==='all'||v.g===g)&&
+  (l==='all'||v.l.toLowerCase().startsWith(l))&&
+  (!q||[v.n,v.id,v.l].join(' ').toLowerCase().includes(q)));
+ s.innerHTML=filtered.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.g==='Unknown'?'Voice':v.g)+' · '+esc(v.n)+' · '+esc(v.l)+'</option>').join('');
+ if(filtered.some(v=>v.id===currentVoice))s.value=currentVoice;
+ else if(filtered.length){currentVoice=filtered[0].id;s.value=currentVoice;}
+ $('voiceCount').textContent=filtered.length+' shown · '+availableVoices.length+' voices detected on this device. Gender is estimated from voice names where the browser does not provide it.';
+}
+function loadBrowserVoices(){
+ if(!('speechSynthesis'in window)){availableVoices=[];$('voiceCount').textContent='Speech synthesis is not available in this browser.';return;}
+ const list=window.speechSynthesis.getVoices();
+ const localVoices=list.map(v=>({id:v.voiceURI||v.name,n:v.name,g:voiceGender(v),l:v.lang||'und',native:v,local:v.localService,default:v.default}));\n availableVoices=[...edgeVoices,...localVoices];
+ availableVoices.sort((a,b)=>Number(b.default)-Number(a.default)||a.l.localeCompare(b.l)||a.n.localeCompare(b.n));
+ if(!currentVoice&&availableVoices.length){
+  const preferred=availableVoices.find(v=>/female|aria|jenny|sonia|natasha|samantha|zira|susan|karen|ava|emma/i.test(v.n))||availableVoices.find(v=>v.l.toLowerCase().startsWith('en'))||availableVoices[0];
+  currentVoice=preferred.id;
+ }
+ renderVoiceOptions();
+ $('ttsStatus').textContent=availableVoices.length?'Loaded '+availableVoices.length+' free browser voices.':'Waiting for the browser to load its voices…';
+}
+function voiceOptions(){
+ renderVoiceOptions();
+ $('ttsVoiceSearch').addEventListener('input',renderVoiceOptions);
+ $('ttsGender').addEventListener('change',renderVoiceOptions);
+ $('ttsLanguage').addEventListener('change',renderVoiceOptions);
+ $('ttsVoice').addEventListener('change',()=>{currentVoice=$('ttsVoice').value;markAudioStale();});
+ if('speechSynthesis'in window){
+  loadBrowserVoices();
+  window.speechSynthesis.addEventListener('voiceschanged',loadBrowserVoices);
+  setTimeout(loadBrowserVoices,500);
+  setTimeout(loadBrowserVoices,1500);
+ }
+}
+$('refreshVoices').onclick=loadBrowserVoices;
+$('loadEdgeVoices').onclick=()=>loadEdgeVoiceCatalogue().catch(e=>{$('ttsStatus').textContent=e.message;});
+function fileName(suffix,ext){const slug=(selected?.title||'STRAYD').normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'');return 'MARTIN_STRAYD_'+slug+'_'+suffix+'.'+ext;}
+function saveBlob(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
+function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
+function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
+function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
+async function getMp3(key,text){
  const fp=voiceFingerprint(text);if(mp3Cache.has(fp))return mp3Cache.get(fp);
  const token=$('ghPat').value.trim();if(!token)throw Error('Paste your GitHub PAT in the voice panel first.');
  const voice=$('ttsVoice').value;if(!voice)throw Error('Select an Edge neural voice first.');
@@ -209,7 +270,7 @@ async function loadEdgeVoiceCatalogue(){
  await runEdgeAction({task:'refresh_voice_catalogue'},token);
  const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Voice catalogue not found.');
  const data=await r.json();const edge=data.map(v=>({id:v.ShortName,n:(v.DisplayName||v.ShortName)+' · '+(v.LocaleName||v.Locale||''),g:v.Gender||'Unknown',l:v.Locale||'und',native:null,edge:true}));
- availableVoices=[...edge,...availableVoices.filter(v=>!v.edge)];renderVoiceOptions();$('edgeVoiceStatus').textContent=edge.length+' international Edge neural voices loaded.';$('voiceCount').textContent=edge.length+' Edge neural voices plus device voices.';
+ edgeVoices=edge;availableVoices=[...edgeVoices,...availableVoices.filter(v=>!v.edge)];renderVoiceOptions();$('edgeVoiceStatus').textContent=edge.length+' international Edge neural voices loaded.';$('voiceCount').textContent=edge.length+' Edge neural voices plus device voices.';
 }
 function saveText(key,text){saveBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),fileName(key,'txt'));}
 async function saveMp3(key,text){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));}catch(e){$('ttsStatus').textContent=e.message;$('pressAudioState').textContent='MP3 export is not available from native browser speech.';}}
