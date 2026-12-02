@@ -114,12 +114,26 @@ jobs:
           out = Path("social/generated-audio") / f"{name}.mp3"
           out.parent.mkdir(parents=True, exist_ok=True)
 
+          async def generate_with_retry(text, voice, target, label):
+              delays = [8, 20, 40]
+              for attempt in range(4):
+                  try:
+                      if target.exists():
+                          target.unlink()
+                      await edge_tts.Communicate(text, voice).save(str(target))
+                      if not target.exists() or target.stat().st_size < 1000:
+                          raise RuntimeError("MP3 output was empty or incomplete.")
+                      print(f"Generated {target} ({target.stat().st_size} bytes) using {voice}")
+                      return
+                  except Exception as exc:
+                      if attempt == 3:
+                          raise RuntimeError(f"{label}: failed after 4 attempts: {type(exc).__name__}: {exc}") from exc
+                      wait = delays[attempt]
+                      print(f"{label}: TTS attempt {attempt + 1}/4 failed ({type(exc).__name__}: {exc}). Retrying in {wait}s.")
+                      await asyncio.sleep(wait)
+
           async def main():
-              communicate = edge_tts.Communicate(text, voice)
-              await communicate.save(str(out))
-              if not out.exists() or out.stat().st_size < 1000:
-                  raise SystemExit("MP3 generation did not produce a valid audio file.")
-              print(f"Generated {out} ({out.stat().st_size} bytes) using {voice}")
+              await generate_with_retry(text, voice, out, name)
 
           asyncio.run(main())
           PY
@@ -144,22 +158,37 @@ jobs:
           outdir = Path("social/generated-audio")
           outdir.mkdir(parents=True, exist_ok=True)
 
+          async def generate_with_retry(content, target, label):
+              delays = [8, 20, 40]
+              for attempt in range(4):
+                  try:
+                      if target.exists():
+                          target.unlink()
+                      await edge_tts.Communicate(content, voice).save(str(target))
+                      if not target.exists() or target.stat().st_size < 1000:
+                          raise RuntimeError("MP3 output was empty or incomplete.")
+                      print(f"Generated {target} ({target.stat().st_size} bytes)")
+                      return
+                  except Exception as exc:
+                      if attempt == 3:
+                          raise RuntimeError(f"{label}: failed after 4 attempts: {type(exc).__name__}: {exc}") from exc
+                      wait = delays[attempt]
+                      print(f"{label}: TTS attempt {attempt + 1}/4 failed ({type(exc).__name__}: {exc}). Retrying in {wait}s.")
+                      await asyncio.sleep(wait)
+
           async def main():
               generated = []
               for item in jobs:
                   label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
                   content = str(item.get("text", "")).strip()
-                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)
+                  content = re.sub(r"\\bSTRAYD\\b", "Strayed", content, flags=re.IGNORECASE)
                   if not content:
                       continue
                   if len(content) > 60000:
                       raise SystemExit(f"{label}: text exceeds 60,000 characters.")
                   target = outdir / f"{label}.mp3"
-                  await edge_tts.Communicate(content, voice).save(str(target))
-                  if not target.exists() or target.stat().st_size < 1000:
-                      raise SystemExit(f"{label}: MP3 generation failed.")
+                  await generate_with_retry(content, target, label)
                   generated.append(target)
-                  print(f"Generated {target} ({target.stat().st_size} bytes)")
               if not generated:
                   raise SystemExit("No non-empty campaign text was supplied.")
               with zipfile.ZipFile(outdir / "STRAYD_CAMPAIGN_MP3S.zip", "w", zipfile.ZIP_DEFLATED) as archive:
