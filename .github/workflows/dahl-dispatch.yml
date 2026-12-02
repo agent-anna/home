@@ -158,7 +158,7 @@ jobs:
               txt = str(value or "")
               # Keep quote handling simple and separately compiled to avoid malformed character classes.
               after_words = r"(?:Martin|Strayd|the|a|an|and|with|for|from|that|this|is|it|as|to|on|in|of|by|save|discover|when|where|who|what)\b"
-              txt = re.sub(r"([’']) (?=" + after_words + r")", r"\1 ", txt, flags=re.I)
+              txt = re.sub(r"([’'])(?=" + after_words + r")", r"\1 ", txt, flags=re.I)
               txt = re.sub(r'(")(?=' + after_words + r")", r"\1 ", txt, flags=re.I)
               left_words = (
                   "drop|tuned|anthem|track|single|song|title|everyone|bitch|tour|road|days|night|"
