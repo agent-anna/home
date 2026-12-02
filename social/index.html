@@ -149,29 +149,30 @@ function renderPressPreview(){
 function titleHash(s){let n=2166136261;for(let i=0;i<s.length;i++){n^=s.charCodeAt(i);n=Math.imul(n,16777619);}return n>>>0;}
 function makeText(p){
  const t=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),angle=clean($('angle').value),facts=clean($('facts').value),aud=clean($('audience').value);
- const seed=titleHash([selected?.id||'',t,facts,angle].join('|')),pick=a=>a[seed%a.length],detail=facts||angle;
- const call=pick(['DJ ANNA here - quick question for you.','Live from the booth, it is DJ ANNA.','Veg Anna on the daily frequency - lean in for this one.','DJ ANNA checking in with today’s STRAYD selection.','From the STRAYD booth - DJ ANNA has a new one for your ears.']);
- const tease=pick(['The title gives you a doorway. The music tells you what is behind it.','No long introduction. Give the track a moment and let it make its own case.','You know that moment when a song makes you stop scrolling? That is the invitation.','A fresh daily selection from a catalogue built one song at a time.','Press play before you decide what this one is about.']);
- const listener=pick(['Keep the track, keep the artwork, and share the bundle with friends for non-commercial enjoyment.','There is also a direct MP3 and cover-art bundle for listeners who like to keep their music.','Listen on your streaming service, or explore the direct listener bundle and keep a copy.']);
- const proof=detail||'Part of the artist-controlled STRAYD catalogue, with a new song brought forward each day.';
- const hashtagsFor='#MartinStrayd #STRAYD';
+ const seed=titleHash([selected?.id||'',t,facts,angle,p.id].join('|')),pick=a=>a[seed%a.length];
+ const detail=facts||angle,hashtagsFor='#MartinStrayd #STRAYD';
+ const theme=detail?detail.replace(/[.?!]+$/,''):'the feeling and attitude behind this song';
+ const dvsLine='The place where singles come once a day.';
+ const signoff='See you tomorrow. Keep the signal alive. DVS.';
  let s='';
  switch(p.id){
  case'x':
-  s=pick(['New STRAYD drop. No speech - just '+t+'.','A title worth a second look: '+t+'.','Today’s STRAYD pick is '+t+'. Give it a spin.','One song. One fresh listen. '+t+' - Martin Strayd.'])+' '+artist+'. '+(detail||'Hear where this one takes you.')+' '+hub+' '+hashtagsFor;break;
+  s=pick(['One title. One sharp turn. “'+t+'”.','Today’s STRAYD signal: “'+t+'”.','No long introduction. Meet “'+t+'”.','A new song in the daily frame: “'+t+'”.'])+' '+artist+'. '+(detail?theme+'.':'Listen first. Decide for yourself.')+' '+hub+' '+hashtagsFor;break;
  case'tiktok':
-  s=pick(['Hold up - what do you reckon '+t+' sounds like?','Scroll break. DJ ANNA has a new STRAYD pick for you.','I want you to hear the title, then hear the track: '+t+'.','Quick one - this is today’s STRAYD song and it deserves a proper listen.'])+'\n\n'+call+' '+t+' by '+artist+'. '+proof+'\n\n'+tease+' Listen, catch the detail, then tell me what line or moment got you. Explore the catalogue: '+hub+'\n\n'+hashtagsFor+' #SongTok #NewMusic';break;
+  s=pick(['Wait for the feeling this one leaves behind.','Give me the first five seconds of your attention.','This title is the invitation. The track is the answer.','POV: the right song finds you mid-scroll.'])+'\n\n“'+t+'” by '+artist+'. '+(detail?'Built around '+theme+'.':'A song from the STRAYD catalogue, ready for a first listen.')+'\n\n'+pick(['Listen for the moment that changes the mood.','Watch, listen, then tell me what stayed with you.','Run it back if the hook catches you.'])+'\n'+hub+'\n\n'+hashtagsFor+' #SongTok #NewMusic';break;
  case'instagram':
-  s=pick(['A title can set the scene. The song gets the final word.','Today’s listening note: make room for '+t+'.','Somewhere between the first line and the last note, a song finds its person.','A fresh STRAYD frame for your day: '+t+'.'])+'\n\n'+t+' - '+artist+'. '+proof+'\n\n'+listener+' Explore the artist catalogue: '+hub+'\n\n'+hashtagsFor+' #IndependentMusic #NowPlaying #Songwriter';break;
+  s=pick(['A little atmosphere for your feed.','Some songs arrive quietly. Some change the room.','A frame, a feeling, and a song to stay with.','Today’s cover. Today’s listening moment.'])+'\n\n“'+t+'” - '+artist+'. '+(detail?'A song shaped around '+theme+'.':'An original selection from the STRAYD catalogue.')+'\n\n'+pick(['Save this one for your next late-night listen.','Send it to someone who would understand the mood.','Keep the artwork close and give the song a proper listen.'])+'\n'+hub+'\n\n'+hashtagsFor+' #IndependentMusic #NowPlaying #Songwriter';break;
  case'facebook':
-  s=call+' I’m bringing '+t+' into today’s STRAYD spotlight. '+artist+'.\n\n'+proof+' '+tease+'\n\n'+pick(['Tell me honestly - what did you expect from that title, and did the music surprise you?','Where would you play this one - driving, late at night, or with friends?','What catches you first in a new song: the title, the lyric, the groove, or the attitude?'])+'\n\n'+listener+' Have a listen and explore: '+hub+'\n\n'+hashtagsFor;break;
+  s='Today I want to put “'+t+'” in front of you. '+(detail?'The idea behind it: '+theme+'.':'It is today’s featured song from the STRAYD catalogue.')+'\n\n'+pick(['I’m curious what you hear in it. What stands out on the first listen?','Where would this song find you - in the car, at home, or after dark?','Does the title tell you what to expect, or does the music take it somewhere else?'])+'\n\nExplore the music: '+hub+'\n'+dvsLine+'\n'+signoff+'\n\n'+hashtagsFor;break;
  case'reels':
-  s=pick(['FIRST FRAME: the title. SECOND FRAME: the moment that makes you replay.','Open on the strongest visual, then cut on the first hook.','No slow intro - lead with the image, then let the track hit.'])+'\n\nON-SCREEN TITLE: '+t+'\n'+call+' '+artist+' - today’s STRAYD selection. Watch through, replay the moment that stays with you, and explore: '+hub+'\n\n'+hashtagsFor+' #Reels #MusicDiscovery';break;
+  s=pick(['OPEN ON THE ARTWORK. CUT TO THE HOOK.','FIRST: the title. THEN: the moment you replay.','No slow build. Let the first strong image lead.'])+'\n\nON-SCREEN TITLE: '+t+'\n'+artist+' - today’s STRAYD selection. '+(detail?'Visual mood: '+theme+'.':'A new daily catalogue spotlight.')+'\n\n'+pick(['Hold the final frame for the replay.','Cut on the beat. Let the title land.','Let the image and the hook do the talking.'])+'\n'+hub+'\n\n'+hashtagsFor+' #Reels #MusicDiscovery';break;
  case'shorts':
-  s=pick(['What does '+t+' sound like? Hear the STRAYD daily pick.','Martin Strayd brings '+t+' into the daily spotlight. Catch the moment.','One song from the STRAYD catalogue - '+t+'. Stay for the hook.'])+'\n\n'+t+' by '+artist+'. '+proof+' Listen through, then explore more independent songs: '+hub+'\n\n'+hashtagsFor+' #YouTubeShorts #NewMusic';break;
+  s='“'+t+'” by '+artist+' | Daily Single Spotlight\n\n'+pick(['A quick introduction. Stay for the hook.','One song, one clear moment - hear it for yourself.','Today’s STRAYD selection is ready.'])+' '+(detail?'Theme: '+theme+'.':'An original song from the artist-controlled catalogue.')+'\n\nListen through and explore the catalogue: '+hub+'\n\n'+hashtagsFor+' #YouTubeShorts #NewMusic';break;
  case'youtube':
-  s=t+' by Martin Strayd | DJ ANNA Daily Single Spotlight\n\n'+call+' Today’s STRAYD spotlight is '+t+' - an original song from Martin Strayd’s artist-controlled catalogue. '+proof+'\n\n'+tease+'\n\n'+listener+'\n\nExplore the artist hub: '+hub+'\n\nABOUT MARTIN STRAYD\n'+clean($('artistContext').value)+'\n\nFor listeners: explore the catalogue, follow the artist, and share the music with people who may enjoy it.\n\n'+hashtagsFor+' #IndependentMusic';break;
+  s='“'+t+'” - Martin Strayd | The Daily Very Show\n\nToday’s featured single on DVS Radio, hosted by DJ VEG ANNA. '+(detail?'The song explores '+theme+'.':'A daily spotlight on an original song from the STRAYD catalogue.')+'\n\n'+clean($('artistContext').value)+'\n\n'+dvsLine+'\n'+signoff+'\n\nListen and explore: '+hub+'\n\n'+hashtagsFor+' #IndependentMusic';break;
  }
+ if(p.id==='tiktok'&&$('objective').value==='engagement')s+='\n\nWhat did you hear first - the lyric, the mood, or the groove?';
+ if(p.id==='facebook'&&aud)s+='\n\nFor: '+aud+'.';
  return clean(s);
 }
 function makeTitle(p){return p.id==='youtube'?songName()+' | Martin Strayd | DJ ANNA daily single spotlight':p.name+' - '+songName();}
@@ -388,16 +389,35 @@ async function savePressToArchive(){
  $('pressAudioState').textContent='Saved: press/'+name+' · Archive dashboard updated alphabetically.';
 }
 
+const mp3DownloadUrls=new Map();
+function offerMp3Download(blob,name,button){
+ const old=mp3DownloadUrls.get(name);if(old)URL.revokeObjectURL(old);
+ const url=URL.createObjectURL(blob);mp3DownloadUrls.set(name,url);
+ const status=button?.closest('.card')?.querySelector('.actionStatus')||$('pressAudioState');
+ status.innerHTML='MP3 generated. <a href="'+url+'" download="'+esc(name)+'" style="color:var(--pink);font-weight:700;text-decoration:underline">Click here to download to this PC</a>';
+}
 async function saveMp3(key,text,button){
  const original=button?.textContent;
  if(button){button.disabled=true;button.textContent='Generating…';}
- $('ttsStatus').textContent='Preparing '+key+' MP3…';
+ $('ttsStatus').textContent='Preparing '+key+' MP3 with the selected international neural voice…';
  try{
+  let chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+  if(!chosen?.edge){
+   $('ttsStatus').textContent='Loading international neural voices…';
+   await loadEdgeVoiceCatalogue();
+   chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+  }
+  if(!chosen?.edge)throw Error('Select an INTERNATIONAL EDGE neural voice from the voice list, then try Save MP3 again.');
   const blob=await getMp3(key,text);
-  saveBlob(blob,fileName(key,'mp3'));
-  $('ttsStatus').textContent='Download requested: '+fileName(key,'mp3');
- }catch(e){$('ttsStatus').textContent=e.message;$('pressAudioState').textContent=e.message;}
- finally{if(button){button.disabled=false;button.textContent=original||'Save MP3';}}
+  if(blob.size<1000)throw Error('The MP3 returned empty. Try another voice.');
+  const name=fileName(key,'mp3');
+  offerMp3Download(blob,name,button);
+  $('ttsStatus').textContent='MP3 ready. Click the download link shown beside the button.';
+ }catch(e){
+  $('ttsStatus').textContent='MP3 ERROR: '+(e.message||String(e));
+  const status=button?.closest('.card')?.querySelector('.actionStatus')||$('pressAudioState');
+  status.textContent='MP3 not created: '+(e.message||String(e));
+ }finally{if(button){button.disabled=false;button.textContent=original||'Save MP3';}}
 }
 function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection changed — generate fresh MP3s.';$('pressAudioState').textContent='Audio is out of date. Generate again.';}
 function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'DJ ANNA — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'DJ ANNA — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'DJ ANNA — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'DJ ANNA — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'DJ ANNA — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'DJ ANNA — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
