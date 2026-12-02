@@ -67,7 +67,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel master" id="releasePanel"><div class="section-head"><h2>WORLD MEDIA RELEASE / SINGLE OF THE DAY</h2><span class="pill">DATED RELEASE / EDITABLE</span></div>
 <div class="press-preview-wrap"><div class="press-preview" id="pressPreview" aria-live="polite"></div></div>
 <label for="pressEditor">EDITABLE PRESS RELEASE TEXT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:360px"></textarea>
-<div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="savePressMp3" class="primary">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>\n<div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Generate campaign drafts</button></div></div>
+<div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="savePressMp3" class="primary">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>
+<div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Generate campaign drafts</button></div></div>
 <section class="cards mode-command" id="cards"></section>
 
 <section class="agent">
@@ -186,7 +187,8 @@ $('artUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localArt)URL.re
 /* FREE DEVICE VOICES — native Web Speech API; no account, server or API key. */
 const mp3Cache=new Map();
 let currentVoice='';
-let availableVoices=[];\nlet edgeVoices=[];
+let availableVoices=[];
+let edgeVoices=[];
 function voiceGender(v){
  const n=(v.name+' '+v.voiceURI).toLowerCase();
  if(/female|woman|aria|jenny|sonia|libby|maisie|natasha|samantha|victoria|zira|hazel|eva|susan|sara|karen|moira|tessa|ava|emma|luna|xiaoxiao|nanami|sunhi|premwadee|hoaimy|yasmin|neerja|rosa/.test(n))return 'Female';
@@ -206,7 +208,8 @@ function renderVoiceOptions(){
 function loadBrowserVoices(){
  if(!('speechSynthesis'in window)){availableVoices=[];$('voiceCount').textContent='Speech synthesis is not available in this browser.';return;}
  const list=window.speechSynthesis.getVoices();
- const localVoices=list.map(v=>({id:v.voiceURI||v.name,n:v.name,g:voiceGender(v),l:v.lang||'und',native:v,local:v.localService,default:v.default}));\n availableVoices=[...edgeVoices,...localVoices];
+ const localVoices=list.map(v=>({id:v.voiceURI||v.name,n:v.name,g:voiceGender(v),l:v.lang||'und',native:v,local:v.localService,default:v.default}));
+ availableVoices=[...edgeVoices,...localVoices];
  availableVoices.sort((a,b)=>Number(b.default)-Number(a.default)||a.l.localeCompare(b.l)||a.n.localeCompare(b.n));
  if(!currentVoice&&availableVoices.length){
   const preferred=availableVoices.find(v=>/female|aria|jenny|sonia|natasha|samantha|zira|susan|karen|ava|emma/i.test(v.n))||availableVoices.find(v=>v.l.toLowerCase().startsWith('en'))||availableVoices[0];
