@@ -131,7 +131,7 @@ jobs:
               except urllib.error.HTTPError as exc:
                   detail = exc.read().decode("utf-8", "replace")[:1200]
                   raise RuntimeError(f"Azure Speech synthesis failed: HTTP {exc.code}: {detail}")
-              if len(audio) < 1000 or not audio.startswith(b"ID3") and audio[:2] != b"\xff\xfb":
+              if len(audio) < 1000 or not audio.startswith(b"ID3") and not (audio[0] == 0xFF and (audio[1] & 0xE0) == 0xE0):
                   raise RuntimeError("Azure Speech returned no valid MP3 audio.")
               outdir = Path("social/generated-audio")
               outdir.mkdir(parents=True, exist_ok=True)
