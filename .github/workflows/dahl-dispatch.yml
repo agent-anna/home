@@ -391,10 +391,13 @@ jobs:
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
-              "BUY NOW - Shop STRAYD music: https://buymeacoffee.com/martinstrayd\n"
-              "BUY ME A COFFEE - Support the independent artist: https://buymeacoffee.com/martinstrayd\n"
+              "BUY NOW: https://martinstrayd.github.io/artist/\n"
+              "STRAYD BAND: https://strayd.com/band\n"
+              "DVS RADIO: https://x.com/dailyveryshow\n"
+              "DVS TIKTOK: https://www.tiktok.com/@dailyveryshow\n"
+              "BUY ME A COFFEE: https://buymeacoffee.com/martinstrayd\n"
               "OFFICIAL WEBSITE: https://strayd.com\n"
-              "DVS RADIO: Coming soon - The Daily Very Show.")
+              "DVS RADIO SITE: Coming soon - The Daily Very Show.")
 
           # Do not silently reuse one platform's text when Groq omits another channel.
           _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
