@@ -41,11 +41,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel master" id="voiceMaster" style="border-top:3px solid var(--pink)">
 <div class="section-head"><h2>GLOBAL BROADCAST VOICE — ONE VOICE FOR THE WHOLE CAMPAIGN</h2><span class="pill">ALL PAGES / ALL CHANNELS</span></div>
 <div class="grid">
-<div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search English, Swedish, Australian, female, male…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Female</option><option value="Male">Male</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — FULL AZURE CATALOGUE</label><select id="ttsVoice"><option value="en-US-AvaMultilingualNeural">Female · Ava · Multilingual</option></select><div class="tiny" id="voiceCount">Starter voices shown until the secure service supplies its complete live catalogue.</div></div>
-<div class="field"><label for="ttsLanguage">READING LANGUAGE / ACCENT</label><select id="ttsLanguage"><option value="en-AU">English · Australian</option><option value="en-GB">English · British</option><option value="en-US">English · American</option><option value="en-IN">English · Indian</option><option value="en-SG">English · Singapore</option><option value="en-PH">English · Filipino</option><option value="sv-SE">Swedish · Sweden</option><option value="th-TH">Thai · Thailand</option><option value="zh-CN">Chinese · Mandarin</option><option value="zh-HK">Chinese · Cantonese</option><option value="ja-JP">Japanese · Japan</option><option value="ko-KR">Korean · Korea</option><option value="id-ID">Indonesian</option><option value="ms-MY">Malay</option><option value="vi-VN">Vietnamese</option><option value="hi-IN">Hindi</option></select></div>
+<div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search installed voices, languages, accents…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Likely female voices</option><option value="Male">Likely male voices</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — VOICES AVAILABLE ON THIS DEVICE</label><select id="ttsVoice"><option>Loading browser voices…</option></select><div class="tiny" id="voiceCount">Free voices supplied by Edge / Windows and other installed speech voices. No account or service key.</div></div>
+<div class="field"><label for="ttsLanguage">LANGUAGE / ACCENT FILTER</label><select id="ttsLanguage"><option value="all">All languages</option><option value="en">English</option><option value="sv">Swedish</option><option value="th">Thai</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="id">Indonesian</option><option value="ms">Malay</option><option value="vi">Vietnamese</option><option value="hi">Hindi</option></select></div>
 <div class="field"><label for="ttsDelivery">PRESENTATION</label><select id="ttsDelivery"><option value="radio">Radio presenter · upbeat</option><option value="warm">Warm and personal</option><option value="energetic">High-energy music host</option><option value="cinematic">Cinematic announcement</option><option value="straight">Natural / conversational</option></select></div>
-<div class="field"><label for="ttsEndpoint">SECURE SPEECH SERVICE URL</label><input id="ttsEndpoint" placeholder="Enter deployed Azure Speech worker URL"></div>
-<div class="field full"><div class="row"><button id="refreshVoices">Load ALL Azure voices</button><button id="previewVoice" class="primary">Preview selected voice</button><a href="https://speech.microsoft.com/portal/voicegallery" target="_blank" rel="noopener" style="color:var(--green)">Microsoft Voice Gallery ↗</a><button id="downloadAllMp3">Generate & save ALL MP3s</button><span class="status" id="ttsStatus">One voice selection applies to the entire campaign.</span></div><div class="tiny">Changing the song, text, voice, accent or delivery invalidates the previous audio. Generate again to create the matching MP3.</div></div>
+<div class="field full"><div class="row"><button id="refreshVoices">Refresh device voices</button><button id="previewVoice" class="primary">Preview selected voice</button><button id="downloadAllMp3">MP3 export information</button><span class="status" id="ttsStatus">Free browser speech — no paid service connected.</span></div><div class="tiny">The voice list comes directly from your browser and operating system. Different computers may show different voices. Browser speech reads aloud for free; MP3 export requires a separate local audio engine.</div></div></div>
 </div></section>
 <section class="panel master">
 <div class="section-head"><h2>MASTER RELEASE CARD</h2><span class="pill" id="sourceBadge">SOURCE: core-catalog.json</span></div>
@@ -177,95 +176,77 @@ function openPost(id){const urls={tiktok:'https://www.tiktok.com/upload',x:'http
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
 async function speak(text){try{const blob=await synthesize(campaignReadout(text));const audio=new Audio(URL.createObjectURL(blob));audio.play();}catch(e){$('ttsStatus').textContent=e.message;}
-function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected voice for the full campaign; operator may choose any available gender, locale or accent',provider:'Azure AI Speech via secure server-side worker',selected_voice:$('ttsVoice').value,language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'requires configured secure /speak endpoint'},publishing:{automatic:false,requires_operator_approval:true}}}
+function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
 $('songSelect').addEventListener('change',()=>{selectSong()});$('todayBtn').onclick=()=>{if(catalog.songs.length){$('songSelect').value=String(dailySongIndex(catalog.songs.length));selectSong();}};$('reloadBtn').onclick=loadSources;$('generateBtn').onclick=()=>{drafts={};generate()};$('modeBtn').onclick=()=>{mode=mode==='command'?'preview':'command';refreshMode()};$('allBtn').onclick=()=>{const all=PLATFORM.every(p=>enabled[p.id]);PLATFORM.forEach(p=>enabled[p.id]=!all);generate();$('allBtn').textContent=all?'Enable all cards':'Disable all cards'};$('payloadBtn').onclick=openPayload;$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='STRAYD_'+(selected?.id||'CAMPAIGN')+'_ANNA_PAYLOAD.json';a.click();URL.revokeObjectURL(a.href)};$('closeDrawer').onclick=()=>$('drawer').classList.remove('open');$('copyPayload').onclick=()=>navigator.clipboard?.writeText(JSON.stringify(payload(),null,2));$('downloadPayload').onclick=$('exportBtn').onclick;$('speakRelease').onclick=()=>speak($('pressEditor').value||pressRelease());$('stopSpeak').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};$('resetPress').onclick=()=>{$('pressEditor').value=pressRelease();renderPressPreview();markAudioStale()};$('copyPress').onclick=()=>navigator.clipboard?.writeText($('pressEditor').value);$('artistImport').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const songs=Array.isArray(data)?data:(data.songs||data.tracks||data.catalog?.songs);if(!Array.isArray(songs)||!songs.length)throw Error('JSON needs a songs or tracks array');catalog={...data,songs};$('songSelect').innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+esc(x.title||x.name||('Song '+(i+1)))+'</option>').join('');$('songSelect').value='0';selectSong();setStatus('IMPORTED '+songs.length+' TRACKS','good');}catch(err){setStatus('IMPORT ERROR: '+err.message,'warn')}};
 $('artUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localArt)URL.revokeObjectURL(localArt);localArt=URL.createObjectURL(f);$('cover').src=localArt}};$('audioUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localAudio)URL.revokeObjectURL(localAudio);localAudio=URL.createObjectURL(f);$('audioPreview').src=localAudio;$('audioPreview').style.display='block'}};
-/* Browser voice enumeration removed: Azure voice selector is populated by voiceOptions(). */
-
-const TTS_VOICES=[
-{n:'Ava · International female',id:'en-US-AvaMultilingualNeural',g:'Female',l:'Multilingual'},
-{n:'Emma · International female',id:'en-US-EmmaMultilingualNeural',g:'Female',l:'Multilingual'},
-{n:'Andrew · International male',id:'en-US-AndrewMultilingualNeural',g:'Male',l:'Multilingual'},
-{n:'Brian · International male',id:'en-US-BrianMultilingualNeural',g:'Male',l:'Multilingual'},
-{n:'Australian English · Female',id:'en-AU-NatashaNeural',g:'Female',l:'en-AU'},
-{n:'Australian English · Male',id:'en-AU-WilliamNeural',g:'Male',l:'en-AU'},
-{n:'British English · Female',id:'en-GB-SoniaNeural',g:'Female',l:'en-GB'},
-{n:'British English · Male',id:'en-GB-RyanNeural',g:'Male',l:'en-GB'},
-{n:'American English · Female',id:'en-US-JennyNeural',g:'Female',l:'en-US'},
-{n:'American English · Male',id:'en-US-GuyNeural',g:'Male',l:'en-US'},
-{n:'Indian English · Female',id:'en-IN-NeerjaNeural',g:'Female',l:'en-IN'},
-{n:'Indian English · Male',id:'en-IN-PrabhatNeural',g:'Male',l:'en-IN'},
-{n:'Singapore English · Female',id:'en-SG-LunaNeural',g:'Female',l:'en-SG'},
-{n:'Singapore English · Male',id:'en-SG-WayneNeural',g:'Male',l:'en-SG'},
-{n:'Filipino English · Female',id:'en-PH-RosaNeural',g:'Female',l:'en-PH'},
-{n:'Filipino English · Male',id:'en-PH-JamesNeural',g:'Male',l:'en-PH'},
-{n:'Swedish · Female',id:'sv-SE-SofieNeural',g:'Female',l:'sv-SE'},
-{n:'Swedish · Male',id:'sv-SE-MattiasNeural',g:'Male',l:'sv-SE'},
-{n:'Thai · Female',id:'th-TH-PremwadeeNeural',g:'Female',l:'th-TH'},
-{n:'Thai · Male',id:'th-TH-NiwatNeural',g:'Male',l:'th-TH'},
-{n:'Mandarin · Female',id:'zh-CN-XiaoxiaoNeural',g:'Female',l:'zh-CN'},
-{n:'Mandarin · Male',id:'zh-CN-YunxiNeural',g:'Male',l:'zh-CN'},
-{n:'Cantonese · Female',id:'zh-HK-HiuGaaiNeural',g:'Female',l:'zh-HK'},
-{n:'Cantonese · Male',id:'zh-HK-WanLungNeural',g:'Male',l:'zh-HK'},
-{n:'Japanese · Female',id:'ja-JP-NanamiNeural',g:'Female',l:'ja-JP'},
-{n:'Japanese · Male',id:'ja-JP-KeitaNeural',g:'Male',l:'ja-JP'},
-{n:'Korean · Female',id:'ko-KR-SunHiNeural',g:'Female',l:'ko-KR'},
-{n:'Korean · Male',id:'ko-KR-InJoonNeural',g:'Male',l:'ko-KR'},
-{n:'Indonesian · Female',id:'id-ID-GadisNeural',g:'Female',l:'id-ID'},
-{n:'Indonesian · Male',id:'id-ID-ArdiNeural',g:'Male',l:'id-ID'},
-{n:'Malay · Female',id:'ms-MY-YasminNeural',g:'Female',l:'ms-MY'},
-{n:'Malay · Male',id:'ms-MY-OsmanNeural',g:'Male',l:'ms-MY'},
-{n:'Vietnamese · Female',id:'vi-VN-HoaiMyNeural',g:'Female',l:'vi-VN'},
-{n:'Vietnamese · Male',id:'vi-VN-NamMinhNeural',g:'Male',l:'vi-VN'}
-];
+/* FREE DEVICE VOICES — native Web Speech API; no account, server or API key. */
 const mp3Cache=new Map();
-let currentVoice='en-US-AvaMultilingualNeural';
-let availableVoices=[...TTS_VOICES];
+let currentVoice='';
+let availableVoices=[];
+function voiceGender(v){
+ const n=(v.name+' '+v.voiceURI).toLowerCase();
+ if(/female|woman|aria|jenny|sonia|libby|maisie|natasha|samantha|victoria|zira|hazel|eva|susan|sara|karen|moira|tessa|ava|emma|luna|xiaoxiao|nanami|sunhi|premwadee|hoaimy|yasmin|neerja|rosa/.test(n))return 'Female';
+ if(/male|man|guy|ryan|david|mark|james|william|brian|andrew|matthew|daniel|george|kevin|tom|nathan|liam|mattias|niwat|yunxi|keita|injoon|ardi|osman|namminh|prabhat/.test(n))return 'Male';
+ return 'Unknown';
+}
 function renderVoiceOptions(){
- const s=$('ttsVoice'),q=($('ttsVoiceSearch').value||'').trim().toLowerCase(),g=$('ttsGender').value;
- const filtered=availableVoices.filter(v=>(g==='all'||v.g===g)&&(!q||[v.n,v.id,v.l,v.localeName,v.type].join(' ').toLowerCase().includes(q)));
- s.innerHTML=filtered.map(v=>'<option value="'+v.id+'">'+esc(v.g)+' · '+esc(v.localeName||v.l||'')+' · '+esc(v.n)+' · '+esc(v.type||'Neural')+'</option>').join('');
- if(filtered.some(v=>v.id===currentVoice))s.value=currentVoice;else if(filtered.length){currentVoice=filtered[0].id;s.value=currentVoice;}
- $('voiceCount').textContent=filtered.length+' shown · '+availableVoices.length+' total'+(availableVoices.length===TTS_VOICES.length?' · starter list; load the live Azure catalogue for every available voice.':' · complete live Azure resource list.');
+ const s=$('ttsVoice'),q=($('ttsVoiceSearch').value||'').trim().toLowerCase(),g=$('ttsGender').value,l=$('ttsLanguage').value;
+ const filtered=availableVoices.filter(v=>(g==='all'||v.g===g)&&
+  (l==='all'||v.l.toLowerCase().startsWith(l))&&
+  (!q||[v.n,v.id,v.l].join(' ').toLowerCase().includes(q)));
+ s.innerHTML=filtered.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.g==='Unknown'?'Voice':v.g)+' · '+esc(v.n)+' · '+esc(v.l)+'</option>').join('');
+ if(filtered.some(v=>v.id===currentVoice))s.value=currentVoice;
+ else if(filtered.length){currentVoice=filtered[0].id;s.value=currentVoice;}
+ $('voiceCount').textContent=filtered.length+' shown · '+availableVoices.length+' voices detected on this device. Gender is estimated from voice names where the browser does not provide it.';
+}
+function loadBrowserVoices(){
+ if(!('speechSynthesis'in window)){availableVoices=[];$('voiceCount').textContent='Speech synthesis is not available in this browser.';return;}
+ const list=window.speechSynthesis.getVoices();
+ availableVoices=list.map(v=>({id:v.voiceURI||v.name,n:v.name,g:voiceGender(v),l:v.lang||'und',native:v,local:v.localService,default:v.default}));
+ availableVoices.sort((a,b)=>Number(b.default)-Number(a.default)||a.l.localeCompare(b.l)||a.n.localeCompare(b.n));
+ if(!currentVoice&&availableVoices.length){
+  const preferred=availableVoices.find(v=>/female|aria|jenny|sonia|natasha|samantha|zira|susan|karen|ava|emma/i.test(v.n))||availableVoices.find(v=>v.l.toLowerCase().startsWith('en'))||availableVoices[0];
+  currentVoice=preferred.id;
+ }
+ renderVoiceOptions();
+ $('ttsStatus').textContent=availableVoices.length?'Loaded '+availableVoices.length+' free browser voices.':'Waiting for the browser to load its voices…';
 }
 function voiceOptions(){
  renderVoiceOptions();
  $('ttsVoiceSearch').addEventListener('input',renderVoiceOptions);
  $('ttsGender').addEventListener('change',renderVoiceOptions);
- $('ttsVoice').addEventListener('change',()=>{
-  currentVoice=$('ttsVoice').value;
-  const v=availableVoices.find(x=>x.id===currentVoice);
-  if(v&&v.l&&!['Multilingual',''].includes(v.l))$('ttsLanguage').value=v.l;
-  markAudioStale();
- });
+ $('ttsLanguage').addEventListener('change',renderVoiceOptions);
+ $('ttsVoice').addEventListener('change',()=>{currentVoice=$('ttsVoice').value;markAudioStale();});
+ if('speechSynthesis'in window){
+  loadBrowserVoices();
+  window.speechSynthesis.addEventListener('voiceschanged',loadBrowserVoices);
+  setTimeout(loadBrowserVoices,500);
+  setTimeout(loadBrowserVoices,1500);
+ }
 }
-async function loadAzureVoices(){
- const endpoint=$('ttsEndpoint').value.trim();
- if(!endpoint){$('ttsStatus').textContent='Connect the secure Azure worker first. Its /voices route supplies the full live catalogue.';return;}
- $('ttsStatus').textContent='Loading every voice available to this Azure Speech resource…';
- try{
-  const r=await fetch(endpoint.replace(/\/$/,'')+'/voices',{headers:{'Accept':'application/json'}});
-  if(!r.ok)throw Error('Voice catalogue returned '+r.status);
-  const data=await r.json(),rows=Array.isArray(data)?data:(data.voices||data.Voices||[]);
-  if(!rows.length)throw Error('The /voices route returned no voice records.');
-  availableVoices=rows.map(v=>({id:v.ShortName||v.shortName||v.id,n:v.DisplayName||v.LocalName||v.displayName||v.ShortName||v.id,g:v.Gender||v.gender||'Unknown',l:v.Locale||v.locale||'',localeName:v.LocaleName||v.localeName||'',type:v.VoiceType||v.voiceType||'Neural'})).filter(v=>v.id);
-  availableVoices.sort((a,b)=>(a.l+' '+a.g+' '+a.n).localeCompare(b.l+' '+b.g+' '+b.n));
-  renderVoiceOptions();
-  $('ttsStatus').textContent='Loaded '+availableVoices.length+' voices from your Azure Speech resource.';
- }catch(e){$('ttsStatus').textContent='Could not load live voices: '+e.message;}
-}
-$('refreshVoices').onclick=loadAzureVoices;
+$('refreshVoices').onclick=loadBrowserVoices;
 function fileName(suffix,ext){const slug=(selected?.title||'STRAYD').normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'');return 'MARTIN_STRAYD_'+slug+'_'+suffix+'.'+ext;}
 function saveBlob(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
-function selectedVoice(){return $('ttsVoice').value;}
-function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:'+10%',pitch:'+3%'}:x==='cinematic'?{rate:'-6%',pitch:'-2%'}:x==='warm'?{rate:'-2%',pitch:'+1%'}:x==='straight'?{rate:'0%',pitch:'0%'}:{rate:'+5%',pitch:'+2%'};}
-async function synthesize(text){const endpoint=$('ttsEndpoint').value.trim();if(!endpoint)throw Error('TTS service is not connected yet. Deploy the secure Azure Speech worker and enter its endpoint.');const voice=selectedVoice(),lang=$('ttsLanguage').value,style=styleProsody();const r=await fetch(endpoint.replace(/\/$/,'')+'/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:plainText(text),voice,language:lang,delivery:$('ttsDelivery').value,rate:style.rate,pitch:style.pitch})});if(!r.ok)throw Error('Speech service returned '+r.status+': '+(await r.text()).slice(0,300));return await r.blob();}
-async function getMp3(key,text){const fp=voiceFingerprint(text);if(mp3Cache.has(key)&&mp3Cache.get(key).fingerprint===fp)return mp3Cache.get(key).blob;$('ttsStatus').textContent='Generating MP3…';const blob=await synthesize(text);mp3Cache.set(key,{fingerprint:fp,blob});$('ttsStatus').textContent='MP3 ready.';return blob;}
+function selectedVoice(){return availableVoices.find(v=>v.id===$('ttsVoice').value)?.native||null;}
+function styleProsody(){const x=$('ttsDelivery').value;return x==='energetic'?{rate:1.12,pitch:1.08}:x==='cinematic'?{rate:.92,pitch:.96}:x==='warm'?{rate:.97,pitch:1.03}:x==='straight'?{rate:1,pitch:1}:{rate:1.06,pitch:1.04};}
+function speak(text){
+ if(!('speechSynthesis'in window)){ $('ttsStatus').textContent='Speech synthesis is not available in this browser.';return; }
+ const voice=selectedVoice(),style=styleProsody(),u=new SpeechSynthesisUtterance(plainText(text));
+ if(voice)u.voice=voice;
+ u.rate=style.rate;u.pitch=style.pitch;
+ u.onstart=()=>{$('ttsStatus').textContent='Speaking with '+(voice?.name||'the default browser voice')+'.';};
+ u.onend=()=>{$('ttsStatus').textContent='Finished reading.';};
+ u.onerror=e=>{$('ttsStatus').textContent='Browser speech: '+e.error;};
+ window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+}
+async function getMp3(key,text){
+ throw Error('Free browser voices can read aloud, but browsers do not provide the spoken audio as an MP3 download. No MP3 has been generated.');
+}
 function saveText(key,text){saveBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),fileName(key,'txt'));}
-async function saveMp3(key,text){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));if(key==='PRESS_RELEASE')$('pressAudioState').textContent='MP3 ready · '+$('ttsVoice').selectedOptions[0].textContent;}catch(e){$('ttsStatus').textContent=e.message;$('pressAudioState').textContent='MP3 not generated - connect the speech service first.';}}
+async function saveMp3(key,text){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));}catch(e){$('ttsStatus').textContent=e.message;$('pressAudioState').textContent='MP3 export is not available from native browser speech.';}}
 function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection changed — generate fresh MP3s.';$('pressAudioState').textContent='Audio is out of date. Generate again.';}
 function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'DJ ANNA — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'DJ ANNA — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'DJ ANNA — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'DJ ANNA — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'DJ ANNA — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'DJ ANNA — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
 function campaignReadout(text){return djSpin(songName())+' '+text;}
@@ -276,9 +257,6 @@ $('previewVoice').onclick=()=>{speak('You are listening to the selected STRAYD c
 $('savePressTxt').onclick=()=>saveText('PRESS_RELEASE',$('pressEditor').value);
 $('savePressMp3').onclick=()=>saveMp3('PRESS_RELEASE',campaignReadout($('pressEditor').value));
 $('downloadAllMp3').onclick=async()=>{const items=[['PRESS_RELEASE',campaignReadout($('pressEditor').value)],...PLATFORM.filter(p=>enabled[p.id]).map(p=>[p.id.toUpperCase(),campaignReadout(drafts[p.id].text)])];$('ttsStatus').textContent='Preparing '+items.length+' MP3 files…';for(const [key,text] of items){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));await new Promise(r=>setTimeout(r,350));}catch(e){$('ttsStatus').textContent=e.message;$('ttsStatus').textContent='Stopped at '+key+': '+e.message;return;}}$('ttsStatus').textContent='All '+items.length+' MP3 downloads requested. Allow multiple downloads in your browser.';};
-const endpointField=$('ttsEndpoint');
-endpointField.value=localStorage.getItem('annaSpeechEndpoint')||'';
-endpointField.addEventListener('change',()=>localStorage.setItem('annaSpeechEndpoint',endpointField.value.trim()));
 voiceOptions();
 
 loadSources().then(()=>{generate();renderPressPreview();});
