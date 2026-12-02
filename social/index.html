@@ -191,7 +191,7 @@ function renderPressPreview(){
  const deck=blocks[2]||'';
  const body=blocks.slice(3).filter(x=>!/^© Martin Strayd/i.test(x)).map(block=>{
   if(/^SUPPORT & EXPLORE STRAYD/i.test(block)){
-   const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>'<p>'+esc(line).replace(/(https?:\/\/\S+)/g,'<a class="pr-link" href="$1" target="_blank" rel="noopener">$1</a>')+'</p>').join('');
+   const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>{const m=line.match(/^([^:]+):\s*(https?:\/\/\S+)\s*$/);return m?'<p><a class="pr-link" href="'+esc(m[2])+'" target="_blank" rel="noopener">'+esc(m[1])+'</a></p>':'<p>'+esc(line)+'</p>';}).join('');
    return '<section class="pr-cta"><h2>SUPPORT &amp; EXPLORE STRAYD</h2>'+rows+'</section>';
   }
   if(/^Listen and explore:/i.test(block)||/^YouTube:/i.test(block))return '<p class="pr-contact">'+esc(block).replace(/(https?:\/\/\S+)/g,'<a class="pr-link" href="$1" target="_blank" rel="noopener">$1</a>')+'</p>';
@@ -611,7 +611,7 @@ function pressHtmlDocument(){
  const art=artwork(),hub=clean($('hub').value),song=esc(title);
  const body=blocks.slice(3).filter(x=>!/^© Martin Strayd/i.test(x)).map(block=>{
   if(/^SUPPORT & EXPLORE STRAYD/i.test(block)){
-   const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>'<p>'+esc(line).replace(/(https?:\/\/\S+)/g,'<a class="pr-link" href="$1" target="_blank" rel="noopener">$1</a>')+'</p>').join('\n');
+   const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>{const m=line.match(/^([^:]+):\s*(https?:\/\/\S+)\s*$/);return m?'<p><a class="pr-link" href="'+esc(m[2])+'" target="_blank" rel="noopener">'+esc(m[1])+'</a></p>':'<p>'+esc(line)+'</p>';}).join('\n');
    return '<section class="pr-cta"><h2>SUPPORT &amp; EXPLORE STRAYD</h2>'+rows+'</section>';
   }
   if(/^Listen and explore:/i.test(block)||/^YouTube:/i.test(block))return '<p class="pr-contact">'+esc(block).replace(/(https?:\/\/\S+)/g,'<a class="pr-link" href="$1" target="_blank" rel="noopener">$1</a>')+'</p>';
