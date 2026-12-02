@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 @media print{.press-preview-wrap{background:white;border:0;padding:0}.press-preview{box-shadow:none;max-width:none}.pr-topline{color:#111}}
 </style></head>
 <body>
-<header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
+<header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><a href="../press/">PRESS ARCHIVE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">ON AIR / DJ ANNA CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. A complete, editable campaign out. Catalog facts remain the source of truth; platform strategy comes from the Agent Anna Bible. Nothing is published automatically. Daily copy is built from the selected song, supplied inspiration and verified artist facts. Live AI writing is not connected yet.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
 
@@ -67,7 +67,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel master" id="releasePanel"><div class="section-head"><h2>WORLD MEDIA RELEASE / SINGLE OF THE DAY</h2><span class="pill">DATED RELEASE / EDITABLE</span></div>
 <div class="press-preview-wrap"><div class="press-preview" id="pressPreview" aria-live="polite"></div></div>
 <label for="pressEditor">EDITABLE PRESS RELEASE TEXT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:360px"></textarea>
-<div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="savePressMp3" class="primary">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>
+<div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="downloadPressHtml" class="primary">Download HTML</button><button id="archivePressHtml">Save to Press Archive</button><button id="savePressMp3">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>
 <div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Generate campaign drafts</button></div></div>
 <section class="cards mode-command" id="cards"></section>
 
@@ -338,6 +338,54 @@ async function loadEdgeVoiceCatalogue(){
  $('voiceCount').textContent=edge.length+' international neural voices plus device voices. Select an Edge voice to create downloadable MP3s.';
 }
 function saveText(key,text){saveBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),fileName(key,'txt'));}
+function pressSlug(){
+ const title=songName()||'STRAYD-PRESS-RELEASE';
+ const date=new Date().toISOString().slice(0,10);
+ const slug=title.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'single';
+ return date+'-'+slug;
+}
+function pressHtmlDocument(){
+ const title=songName(),date=new Date().toISOString().slice(0,10),body=$('pressEditor').value.trim();
+ const art=artwork(),hub=clean($('hub').value);
+ const paragraphs=body.split(/\\n\\s*\\n/).map(p=>p.trim()).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\\n/g,'<br>')+'</p>').join('\\n');
+ return '<!doctype html>\\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' - Martin Strayd | Press Release</title><meta name="description" content="'+esc('Martin Strayd - '+title+' | Single of the Day press release')+'"><style>body{margin:0;background:#ece9e2;color:#171717;font:17px/1.75 Georgia,serif}.page{max-width:900px;margin:36px auto;padding:clamp(22px,5vw,58px);background:#fffdf8;box-shadow:0 8px 35px #0002}.top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:3px solid #171717;padding-bottom:12px;font:700 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}.kicker{margin:28px 0 8px;color:#99145c;font:700 11px Arial,sans-serif;letter-spacing:.15em}.hero{display:flex;gap:24px;align-items:flex-start;margin:22px 0}.hero img{width:190px;max-width:35%;height:auto;object-fit:cover}.song{font:700 30px/1.15 Arial,sans-serif}.artist{font:700 12px Arial,sans-serif;letter-spacing:.15em;color:#99145c}.copy p{margin:0 0 17px}.foot{border-top:2px solid #171717;margin-top:30px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#555}a{color:#81104d}@media(max-width:600px){.page{margin:0;padding:24px 18px}.hero{gap:14px}.hero img{width:110px}.song{font-size:22px}}</style></head><body><main class="page"><div class="top"><span>STRAYD / MEDIA RELEASE</span><span>'+esc(date)+'</span></div><div class="kicker">THE DAILY VERY SHOW | DVS RADIO | SINGLE OF THE DAY</div><div class="hero">'+(art?'<img src="'+esc(art)+'" alt="Cover artwork for '+esc(title)+'">':'')+'<div><div class="artist">MARTIN STRAYD</div><div class="song">'+esc(title)+'</div></div></div><article class="copy">'+paragraphs+'</article><footer class="foot"><strong>MARTIN STRAYD / STRAYD</strong><br>Artist hub: <a href="'+esc(hub)+'">'+esc(hub)+'</a><br>© Martin Strayd - All music written and owned by the artist.</footer></main></body></html>';
+}
+function pressArchiveIndex(files){
+ const entries=files.filter(x=>x.name&&x.name.toLowerCase().endsWith('.html')&&x.name!=='index.html')
+  .sort((a,b)=>a.name.replace(/^\\d{4}-\\d{2}-\\d{2}-/,'').localeCompare(b.name.replace(/^\\d{4}-\\d{2}-\\d{2}-/,''),undefined,{sensitivity:'base'}));
+ const items=entries.map(x=>{const label=x.name.replace(/^\\d{4}-\\d{2}-\\d{2}-/,'').replace(/\\.html$/,'').replace(/-/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase());return '<li><a href="./'+encodeURIComponent(x.name)+'">'+esc(label)+'</a><span>'+esc(x.name.slice(0,10))+'</span></li>';}).join('\\n');
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STRAYD | Press Archive</title><style>body{margin:0;background:#080a0d;color:#f3f4f4;font:16px/1.6 system-ui,Arial}.wrap{max-width:1000px;margin:auto;padding:32px 22px}.eyebrow{color:#ff1e9c;letter-spacing:.18em;font-size:11px;font-weight:800}h1{font-size:clamp(30px,5vw,48px);margin:8px 0 4px}.sub{color:#9ba5aa}ul{list-style:none;padding:0;margin:28px 0}li{display:flex;justify-content:space-between;gap:18px;padding:14px 4px;border-bottom:1px solid #303b42}a{color:#fff;text-decoration:none}a:hover{color:#ff1e9c}li span{color:#9ba5aa;font-size:12px;white-space:nowrap}.foot{color:#9ba5aa;font-size:12px;margin-top:40px}@media(max-width:560px){li{display:block}li span{display:block;margin-top:4px}}</style></head><body><main class="wrap"><div class="eyebrow">MARTIN STRAYD / STRAYD</div><h1>PRESS ARCHIVE</h1><div class="sub">Official Single of the Day media releases. Select a title to open its standalone HTML release.</div><ul>'+items+'</ul><div class="foot">© Martin Strayd - All music written and owned by the artist.</div></main></body></html>';
+}
+async function githubContents(path,token){
+ const url='https://api.github.com/repos/'+EDGE_REPO+'/contents/'+path;
+ const r=await fetch(url,{headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}});
+ if(r.status===404)return null;
+ if(!r.ok)throw Error('GitHub API '+r.status+': '+(await r.text()).slice(0,240));
+ return r.json();
+}
+async function putGithubText(path,content,token,sha){
+ const encoded=btoa(unescape(encodeURIComponent(content)));
+ const payload={message:'Add STRAYD press release: '+path.split('/').pop(),content:encoded};
+ if(sha)payload.sha=sha;
+ const r=await fetch('https://api.github.com/repos/'+EDGE_REPO+'/contents/'+path,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!r.ok)throw Error('Could not save '+path+' (GitHub '+r.status+'): '+(await r.text()).slice(0,240));
+ return r.json();
+}
+async function savePressToArchive(){
+ const token=$('ghPat').value.trim();
+ if(!token)throw Error('Enter your GitHub PAT in the session-only field above. It needs Contents read/write access.');
+ const name=pressSlug()+'.html',path='press/'+name,html=pressHtmlDocument();
+ $('pressAudioState').textContent='Saving HTML release to the GitHub press archive…';
+ const existing=await githubContents(path,token);
+ await putGithubText(path,html,token,existing?.sha);
+ const listing=await githubContents('press',token);
+ const files=Array.isArray(listing)?listing.filter(x=>x.type==='file').map(x=>({name:x.name})): [{name}];
+ if(!files.some(x=>x.name===name))files.push({name});
+ const indexPath='press/index.html',prior=await githubContents(indexPath,token);
+ await putGithubText(indexPath,pressArchiveIndex(files),token,prior?.sha);
+ $('pressAudioState').textContent='Saved: press/'+name+' · Archive dashboard updated alphabetically.';
+}
+
 async function saveMp3(key,text,button){
  const original=button?.textContent;
  if(button){button.disabled=true;button.textContent='Generating…';}
@@ -357,6 +405,9 @@ $('ttsVoice').addEventListener('change',()=>{markAudioStale();});
 $('pressEditor').addEventListener('input',renderPressPreview);
 $('previewVoice').onclick=()=>{speak('You are listening to the selected STRAYD campaign voice. Today’s spotlight is '+songName()+'. '+djSpin(songName()));};
 $('savePressTxt').onclick=()=>saveText('PRESS_RELEASE',$('pressEditor').value);
+$('downloadPressHtml').onclick=()=>{const blob=new Blob([pressHtmlDocument()],{type:'text/html;charset=utf-8'});saveBlob(blob,pressSlug()+'.html');};
+$('archivePressHtml').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const label=b.textContent;b.textContent='Saving…';try{await savePressToArchive();}catch(err){$('pressAudioState').textContent=err.message;}finally{b.disabled=false;b.textContent=label;}};
+
 $('savePressMp3').onclick=e=>saveMp3('PRESS_RELEASE',campaignReadout($('pressEditor').value),e.currentTarget);
 $('downloadAllMp3').onclick=async()=>{
  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
