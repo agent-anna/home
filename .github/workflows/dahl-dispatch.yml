@@ -157,8 +157,9 @@ jobs:
               raw = dash_clean(val)
               if not raw:
                   return ""
-              kept = [clean_line(ln) for ln in raw.splitlines() if clean_line(ln)]
-              joined = dash_clean("\n\n".join(kept) if paragraphs else " ".join(kept))
+              kept = [clean_line(ln) for ln in raw.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n") if clean_line(ln)]
+              separator = "\\n\\n" if paragraphs else " "
+              joined = separator.join(kept).strip()
               return smart_trim(joined, max_len) if max_len else joined
 
           def editorial_press_cleanup(value):
@@ -203,7 +204,7 @@ jobs:
                           return {str(k).strip(): str(v) for k, v in obj.items() if isinstance(v, str)}
                   except Exception:
                       pass
-              keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "ytTitle", "ytDesc"]
+              keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"]
               hits = []
               for k in keys:
                   km = re.search(r'"' + re.escape(k) + r'"\s*:\s*"', txt, flags=re.I)
@@ -245,13 +246,16 @@ jobs:
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
           sys_msg = (
-              "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, ytTitle, ytDesc. "
+              "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
               "The press value is the master editorial story: line 1 must be 'FOR IMMEDIATE RELEASE | " + today + "'; line 2 a distinctive news headline; line 3 a one-sentence deck; then 5 to 7 substantial readable paragraphs with a specific editorial angle, natural music-journalism voice and a strong close. Do not write a generic template or merely restate the title. "
               "Create a genuinely different angle for this song using its supplied title, theme, confirmed facts and campaign objective. Do not invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write perceptive editorial copy about the supplied theme without pretending to know lyrics or sound. "
               "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. " 
               "PRESS RELEASE EDITORIAL FIREWALL: the press body is a standalone piece of music journalism, not a marketing landing page. Never include URLs, web addresses, file paths, image filenames, Markdown links, HTML links, or parenthetical link references anywhere in press. Never mention artwork, cover art, graphics, image files, visual companions, YouTube links, streaming links, platform availability, or instructions telling fans where/how to listen or watch. Never use calls to action such as 'Fans can stream', 'listen now', 'explore the visual companion', or 'available on all major platforms'. Do not describe supplied assets or explain what an image captures. Keep all listening, YouTube and artwork destinations out of the press body; the website provides those separately. Write only about the song's verified story, theme, artist, and relevant music context. "
               "Respect ownership: never call music royalty-free, free to use or commercially reusable. Do not grant commercial, brand, advertising, synchronization or AI-training rights. "
-              "Write separate platform-native versions for x, tiktok, instagram and facebook, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
+              "PLATFORM PSYCHOLOGY IS MANDATORY: do not recycle, paraphrase, or lightly edit one caption across platforms. Each output must have a different opening, central idea, emotional trigger, sentence structure and audience action. TikTok = ATTENTION / stimulation / novelty / surprise: create a fast pattern interrupt, curiosity gap or unexpected premise; reveal the song title after the hook where natural. Instagram = IDENTITY / magenta / self-expression / tribe: make the song feel like part of a visual and emotional identity; atmospheric, saveable, shareable, never TikTok-style bait. X = IDEAS / electric cyan / relevance: deliver one sharp observation, contrarian thought or question that makes people think and reply; concise and idea-led. Facebook = COMMUNITY / deep blue / belonging: speak like a familiar host to real people; invite memories, stories or genuine conversation, not generic engagement bait. YouTube = UNDERSTANDING / purple / deep focus: use searchable song and artist terms early, then explain the premise, meaning and wider catalogue context using only verified facts; ytTitle must be SEO-clear and curiosity-building while retaining the exact song title and Martin Strayd. " 
+              "Reels = VISUAL IDENTITY: write a distinct visual-first micro-story with an on-screen opening and a save/share reason; do not copy Instagram. YouTube Shorts = FAST DISCOVERY: write a distinct short-form hook plus searchable exact song title and artist; do not copy TikTok or the long YouTube description. " 
+              "Every output must include the exact song title ' + json.dumps(title, ensure_ascii=False) + ' and artist Martin Strayd naturally where it fits the format and search goal. Never use the same opening line on two platforms. Never use a generic shared fallback caption. If information is sparse, create different curiosity angles from the known title and supplied theme without inventing facts. " 
+              "Write separate platform-native versions for x, tiktok, instagram, facebook, reels and shorts, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
               "Keep URLs separated by spaces. No bracketed placeholders.\n\n" + laws_corpus
           )
           campaign_brief = {
@@ -318,6 +322,10 @@ jobs:
                   norm["instagram"] = v
               elif kl in ("facebook", "fb"):
                   norm["facebook"] = v
+              elif kl in ("reels", "instagramreels", "reel"):
+                  norm["reels"] = v
+              elif kl in ("shorts", "youtubeshorts", "ytshorts"):
+                  norm["shorts"] = v
               elif kl in ("yttitle", "youtubetitle", "title"):
                   norm["ytTitle"] = v
               elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
@@ -341,10 +349,12 @@ jobs:
               "press": apply_field(norm.get("press"), ["press release", "press"], True, False),
               "x": apply_field(norm.get("x"), ["x", "twitter"], False, False),
               "tiktok": apply_field(norm.get("tiktok"), ["tiktok"], True, False),
-              "instagram": apply_field(norm.get("instagram") or seed_post, ["instagram"], True, False),
-              "facebook": apply_field(norm.get("facebook") or seed_post, ["facebook"], True, False),
+              "instagram": apply_field(norm.get("instagram"), ["instagram"], True, False),
+              "facebook": apply_field(norm.get("facebook"), ["facebook"], True, False),
+              "reels": apply_field(norm.get("reels"), ["reels", "instagram reels"], True, False),
+              "shorts": apply_field(norm.get("shorts"), ["youtube shorts", "shorts"], True, False),
               "ytTitle": apply_field(norm.get("ytTitle") or (f"{title} - {artist}" if title else artist), ["youtube title", "yt title", "youtube"], False, True),
-              "ytDesc": apply_field(norm.get("ytDesc") or seed_post, ["youtube description", "yt desc", "youtube"], True, False),
+              "ytDesc": apply_field(norm.get("ytDesc"), ["youtube description", "yt desc", "youtube"], True, False),
           }
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
