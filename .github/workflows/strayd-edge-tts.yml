@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - generate_mp3
+          - generate_batch
           - refresh_voice_catalogue
       voice:
         description: "Edge neural voice short name (for example en-AU-NatashaNeural)"
