@@ -192,7 +192,6 @@ function openPost(id){
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
 let previewAudio=null,previewAudioUrl=null;
-let previewAudio=null,previewAudioUrl=null;
 async function speak(text){
  const status=$('ttsStatus'),button=$('previewVoice'),oldLabel=button.textContent;
  button.disabled=true;button.textContent='Connecting…';
@@ -352,7 +351,7 @@ async function githubTtsJob(inputs){
 }
 let edgeTtsModulePromise=null;
 async function edgeTtsModule(){
- if(!/Edg\\//.test(navigator.userAgent))throw Error('Direct neural preview requires Microsoft Edge. No device voices are used.');
+ if(!/Edg\//.test(navigator.userAgent))throw Error('Direct neural preview requires Microsoft Edge. No device voices are used.');
  if(!edgeTtsModulePromise)edgeTtsModulePromise=import('https://cdn.jsdelivr.net/npm/edge-tts-universal@1.4.0/dist/browser.js');
  return edgeTtsModulePromise;
 }
