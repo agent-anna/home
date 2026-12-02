@@ -1,10 +1,10 @@
-name: STRAYD International Neural Voice MP3
+name: STRAYD Free International Voice MP3
 
 on:
   workflow_dispatch:
     inputs:
       task:
-        description: "Generate an MP3, campaign batch, or refresh the international voice catalogue"
+        description: "Generate an MP3 or refresh the complete voice catalogue"
         required: true
         type: choice
         options:
@@ -12,12 +12,12 @@ on:
           - generate_batch
           - refresh_voice_catalogue
       voice:
-        description: "Microsoft Azure neural voice ShortName"
+        description: "Edge neural voice short name (for example en-AU-NatashaNeural)"
         required: false
         type: string
         default: "en-AU-NatashaNeural"
       text:
-        description: "Text to speak (generate_mp3)"
+        description: "Text to speak (used for generate_mp3)"
         required: false
         type: string
       filename:
@@ -26,16 +26,16 @@ on:
         type: string
         default: "STRAYD_PRESS_RELEASE"
       batch_json:
-        description: "JSON array of campaign MP3 jobs"
+        description: "JSON array of campaign MP3 jobs for one-click batch generation"
         required: false
         type: string
         default: "[]"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: strayd-neural-tts-${{ github.ref }}
+  group: strayd-edge-tts-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,131 +45,116 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
-      - name: Generate international voice catalogue or MP3 audio
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install free Edge TTS engine
+        run: python -m pip install --upgrade edge-tts
+
+      - name: Prepare output folders
+        run: mkdir -p social/generated-audio social/voice-data
+
+      - name: Generate complete international voice catalogue
+        if: inputs.task == 'refresh_voice_catalogue'
+        run: |
+          mkdir -p social/voice-data
+          python - <<'PY'
+          import asyncio, json
+          import edge_tts
+          async def main():
+              voices = await edge_tts.list_voices()
+              voices.sort(key=lambda v: (v.get("Locale", ""), v.get("Gender", ""), v.get("ShortName", "")))
+              with open("social/voice-data/edge-tts-voices.json", "w", encoding="utf-8") as f:
+                  json.dump(voices, f, ensure_ascii=False, indent=2)
+              print(f"Saved {len(voices)} international voices.")
+          asyncio.run(main())
+          PY
+
+      - name: Generate selected voice MP3
+        if: inputs.task == 'generate_mp3'
         env:
-          TASK: ${{ inputs.task }}
           TTS_TEXT: ${{ inputs.text }}
           TTS_VOICE: ${{ inputs.voice }}
           TTS_FILENAME: ${{ inputs.filename }}
-          BATCH_JSON: ${{ inputs.batch_json }}
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
           python - <<'PY'
-          import asyncio, json, os, re, urllib.request, urllib.error, zipfile
+          import asyncio, os, re
           from pathlib import Path
-          from xml.sax.saxutils import escape
+          import edge_tts
 
-          task = os.environ.get("TASK", "")
-          key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
-          region = os.environ.get("AZURE_SPEECH_REGION", "").strip()
-          if not key or not region:
-              raise SystemExit("Missing GitHub repository secrets AZURE_SPEECH_KEY and/or AZURE_SPEECH_REGION. Add the Azure Speech key and region under Settings > Secrets and variables > Actions.")
+          text = os.environ.get("TTS_TEXT", "").strip()
+          text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
+          voice = os.environ.get("TTS_VOICE", "").strip()
+          raw_name = os.environ.get("TTS_FILENAME", "STRAYD_AUDIO")
+          name = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_name).strip("_") or "STRAYD_AUDIO"
+          if not text:
+              raise SystemExit("No text was supplied.")
+          if not voice:
+              raise SystemExit("No voice was selected.")
+          if len(text) > 60000:
+              raise SystemExit("Text is too long for one generation. Split it into shorter sections.")
+          out = Path("social/generated-audio") / f"{name}.mp3"
+          out.parent.mkdir(parents=True, exist_ok=True)
 
-          base = f"https://{region}.tts.speech.microsoft.com"
-          headers = {"Ocp-Apim-Subscription-Key": key}
+          async def main():
+              communicate = edge_tts.Communicate(text, voice)
+              await communicate.save(str(out))
+              if not out.exists() or out.stat().st_size < 1000:
+                  raise SystemExit("MP3 generation did not produce a valid audio file.")
+              print(f"Generated {out} ({out.stat().st_size} bytes) using {voice}")
 
-          def api_get(url):
-              req = urllib.request.Request(url, headers=headers)
-              try:
-                  with urllib.request.urlopen(req, timeout=60) as response:
-                      return response.read()
-              except urllib.error.HTTPError as exc:
-                  detail = exc.read().decode("utf-8", "replace")[:1000]
-                  raise SystemExit(f"Azure Speech voice-list request failed: HTTP {exc.code}: {detail}")
-
-          def safe_name(value):
-              return re.sub(r"[^A-Za-z0-9_-]+", "_", str(value or "STRAYD_AUDIO")).strip("_") or "STRAYD_AUDIO"
-
-          if task == "refresh_voice_catalogue":
-              raw = api_get(base + "/cognitiveservices/voices/list")
-              voices = json.loads(raw.decode("utf-8"))
-              voices.sort(key=lambda v: (v.get("Locale", ""), v.get("Gender", ""), v.get("ShortName", "")))
-              target = Path("social/voice-data/edge-tts-voices.json")
-              target.parent.mkdir(parents=True, exist_ok=True)
-              target.write_text(json.dumps(voices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-              print(f"Retrieved {len(voices)} Microsoft Speech voices across {len(set(v.get('Locale','') for v in voices))} locales.")
-              print("Only the JSON voice catalogue is committed. No MP3 is committed.")
-              raise SystemExit(0)
-
-          catalogue_path = Path("social/voice-data/edge-tts-voices.json")
-          catalogue = json.loads(catalogue_path.read_text(encoding="utf-8")) if catalogue_path.exists() else []
-          voice_name = os.environ.get("TTS_VOICE", "").strip()
-          selected = next((v for v in catalogue if v.get("ShortName") == voice_name), {})
-          locale = selected.get("Locale") or "-".join(voice_name.split("-")[:2])
-          if not voice_name or not locale:
-              raise SystemExit("No valid Microsoft neural voice was selected.")
-
-          def generate_one(text, filename):
-              text = str(text or "").strip()
-              if not text:
-                  raise ValueError(f"{filename}: no text was supplied.")
-              if len(text) > 60000:
-                  raise ValueError(f"{filename}: text exceeds 60,000 characters.")
-              spoken = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
-              ssml = (
-                  '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
-                  f'xml:lang="{escape(locale)}"><voice name="{escape(voice_name)}">'
-                  f'<prosody rate="0%" pitch="0%">{escape(spoken)}</prosody>'
-                  '</voice></speak>'
-              )
-              req = urllib.request.Request(
-                  base + "/cognitiveservices/v1",
-                  data=ssml.encode("utf-8"),
-                  headers={
-                      "Ocp-Apim-Subscription-Key": key,
-                      "Content-Type": "application/ssml+xml",
-                      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-                      "User-Agent": "STRAYD-GitHub-Actions"
-                  },
-                  method="POST"
-              )
-              try:
-                  with urllib.request.urlopen(req, timeout=180) as response:
-                      audio = response.read()
-              except urllib.error.HTTPError as exc:
-                  detail = exc.read().decode("utf-8", "replace")[:1200]
-                  raise RuntimeError(f"Azure Speech synthesis failed: HTTP {exc.code}: {detail}")
-              if len(audio) < 1000 or not audio.startswith(b"ID3") and not (audio[0] == 0xFF and (audio[1] & 0xE0) == 0xE0):
-                  raise RuntimeError("Azure Speech returned no valid MP3 audio.")
-              outdir = Path("social/generated-audio")
-              outdir.mkdir(parents=True, exist_ok=True)
-              target = outdir / (safe_name(filename) + ".mp3")
-              target.write_bytes(audio)
-              print(f"Generated {target.name}: {len(audio)} bytes using {voice_name} ({locale}).")
-              return target
-
-          if task == "generate_mp3":
-              generate_one(os.environ.get("TTS_TEXT", ""), os.environ.get("TTS_FILENAME", "STRAYD_AUDIO"))
-          elif task == "generate_batch":
-              jobs = json.loads(os.environ.get("BATCH_JSON", "[]"))
-              if not jobs:
-                  raise SystemExit("No campaign MP3 jobs were supplied.")
-              if len(jobs) > 20:
-                  raise SystemExit("Campaign batch is limited to 20 MP3 files per run.")
-              generated = [generate_one(item.get("text", ""), item.get("filename", "STRAYD_AUDIO")) for item in jobs]
-              archive_path = Path("social/generated-audio/STRAYD_CAMPAIGN_MP3S.zip")
-              with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED) as archive:
-                  for target in generated:
-                      archive.write(target, target.name)
-              print(f"Created campaign ZIP containing {len(generated)} MP3 files.")
-          else:
-              raise SystemExit(f"Unknown task: {task}")
+          asyncio.run(main())
           PY
 
-      - name: Commit refreshed voice catalogue only
-        if: inputs.task == 'refresh_voice_catalogue'
+      - name: Generate campaign MP3 batch and ZIP
+        if: inputs.task == 'generate_batch'
+        env:
+          BATCH_JSON: ${{ inputs.batch_json }}
+          TTS_VOICE: ${{ inputs.voice }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add social/voice-data/edge-tts-voices.json
-          if git diff --cached --quiet; then
-            echo "Voice catalogue is already current."
-          else
-            git commit -m "Refresh Microsoft international neural voice catalogue"
-            git push
-          fi
+          python - <<'PY'
+          import asyncio, json, os, re, zipfile
+          from pathlib import Path
+          import edge_tts
+
+          jobs = json.loads(os.environ.get("BATCH_JSON", "[]"))
+          voice = os.environ.get("TTS_VOICE", "").strip()
+          if not voice or not jobs:
+              raise SystemExit("A voice and at least one campaign item are required.")
+          if len(jobs) > 20:
+              raise SystemExit("Batch is limited to 20 campaign items.")
+          outdir = Path("social/generated-audio")
+          outdir.mkdir(parents=True, exist_ok=True)
+
+          async def main():
+              generated = []
+              for item in jobs:
+                  label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
+                  content = str(item.get("text", "")).strip()
+                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)
+                  if not content:
+                      continue
+                  if len(content) > 60000:
+                      raise SystemExit(f"{label}: text exceeds 60,000 characters.")
+                  target = outdir / f"{label}.mp3"
+                  await edge_tts.Communicate(content, voice).save(str(target))
+                  if not target.exists() or target.stat().st_size < 1000:
+                      raise SystemExit(f"{label}: MP3 generation failed.")
+                  generated.append(target)
+                  print(f"Generated {target} ({target.stat().st_size} bytes)")
+              if not generated:
+                  raise SystemExit("No non-empty campaign text was supplied.")
+              with zipfile.ZipFile(outdir / "STRAYD_CAMPAIGN_MP3S.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                  for target in generated:
+                      archive.write(target, target.name)
+              print(f"Created ZIP with {len(generated)} MP3 files.")
+          asyncio.run(main())
+          PY
 
       - name: Upload MP3 as a temporary download artifact
         if: inputs.task == 'generate_mp3'
