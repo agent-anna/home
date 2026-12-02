@@ -88,7 +88,7 @@ jobs:
           import edge_tts
 
           text = os.environ.get("TTS_TEXT", "").strip()
-          text = re.sub(r"\\bSTRAYD\\b", "Strayed", text, flags=re.IGNORECASE)
+          text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
           voice = os.environ.get("TTS_VOICE", "").strip()
           raw_name = os.environ.get("TTS_FILENAME", "STRAYD_AUDIO")
           name = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_name).strip("_") or "STRAYD_AUDIO"
@@ -136,7 +136,7 @@ jobs:
               for item in jobs:
                   label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
                   content = str(item.get("text", "")).strip()
-                  content = re.sub(r"\\bSTRAYD\\b", "Strayed", content, flags=re.IGNORECASE)
+                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)
                   if not content:
                       continue
                   if len(content) > 60000:
