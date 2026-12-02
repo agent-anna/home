@@ -113,7 +113,7 @@ function selectSong(){if(typeof markAudioStale==='function')markAudioStale();sel
 function pressRelease(){
   const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   const title=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),facts=clean($('facts').value),bio=clean($('artistContext').value),radio=clean($('radioReach')?.value||''),theme=clean($('angle').value);
-  const story=theme||facts||('“'+title+'” is today’s featured single in The Daily Very Show, bringing another Martin Strayd song into the DVS Radio spotlight.');
+  const story=theme||('“'+title+'” is today’s featured single in The Daily Very Show, bringing another Martin Strayd song into the DVS Radio spotlight.');
   const radioSection=radio?['WORLD RADIO REACH',radio]:[];
   const factSection=facts?['ABOUT THE SONG',facts]:[];
   return [
@@ -143,7 +143,7 @@ function renderPressPreview(){
  const headline=title+' - Martin Strayd in the global daily single spotlight';
  const deck='A daily global catalogue spotlight from an independent Australian songwriter and recording artist.';
  const sections=blocks.slice(4).map(block=>{
-  const isHead=/^(THE SINGLE|MARTIN STRAYD:|WORLD RADIO REACH|THE STRAYD CATALOGUE|DJ ANNA|LISTENING AND|MEDIA INFORMATION|EDITORIAL FACT CHECK)/i.test(block);
+  const isHead=/^(THE SONG|ABOUT THE SONG|THE DAILY VERY SHOW|MARTIN STRAYD|WORLD RADIO REACH|LISTEN AND DISCOVER|THE SINGLE|MARTIN STRAYD:|THE STRAYD CATALOGUE|DJ ANNA|LISTENING AND|MEDIA INFORMATION)/i.test(block);
   return isHead?'<h3 class="pr-section">'+esc(block)+'</h3>':'<p>'+esc(block).replace(/\n/g,'<br>')+'</p>';
  }).join('');
  root.innerHTML='<div class="pr-topline"><span>STRAYD / MEDIA RELEASE</span><span>'+esc(meta)+'</span></div><div class="pr-kicker">SINGLE OF THE DAY · 365-DAY ARTIST CAMPAIGN</div><h1 class="pr-headline">'+esc(headline)+'</h1><p class="pr-deck">'+esc(deck)+'</p><div class="pr-hero"><img class="pr-art" src="'+esc(art)+'" alt="Cover artwork for '+esc(title)+'" onerror="this.style.display=\'none\'"><div><div class="pr-artist">MARTIN STRAYD</div><div class="pr-songtitle">'+esc(title)+'</div><div class="pr-body">'+esc(blocks[1]||'')+'<br>'+esc(blocks[2]||'')+'</div></div></div><hr class="pr-rule"><div class="pr-body">'+sections+'</div><div class="pr-footer"><strong>MARTIN STRAYD / STRAYD</strong><br>Artist hub: <span class="pr-link">'+esc($('hub').value)+'</span><br>© Martin Strayd - All music written and owned by the artist.</div>';
