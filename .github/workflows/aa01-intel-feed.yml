@@ -85,16 +85,18 @@ jobs:
                   except Exception as e2:
                       body_md = f"Search error: {e1} | {e2}"
 
-          doc = f"""# AA01 Intel Snapshot: {target}
-
-- **Mode**: {mode}
-- **Captured UTC**: {now_utc}
-- **Archive Path**: `bible/{slug}.md`
-
-## Findings
-
-{body_md[:16000]}
-"""
+          doc = "\\n".join([
+              f"# AA01 Intel Snapshot: {target}",
+              "",
+              f"- **Mode**: {mode}",
+              f"- **Captured UTC**: {now_utc}",
+              f"- **Archive Path**: `bible/{slug}.md`",
+              "",
+              "## Findings",
+              "",
+              body_md[:16000],
+              ""
+          ])
           with open(out_path, "w", encoding="utf-8") as f:
               f.write(doc)
           print(f"Wrote {out_path} ({len(doc)} chars)")
