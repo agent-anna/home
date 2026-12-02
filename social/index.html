@@ -177,8 +177,27 @@ function openPost(id){const urls={tiktok:'https://www.tiktok.com/upload',x:'http
 function syncCard(id){const p=PLATFORM.find(x=>x.id===id),d=drafts[id],n=hashtags(d.text).length,over=d.text.length>p.limit||n>p.hashtags;const card=document.querySelector('[data-platform="'+id+'"]');if(!card)return;const count=$('count-'+id);count.innerHTML='<span>'+d.text.length+' / '+p.limit+' characters</span><span>'+n+' / '+p.hashtags+' hashtags</span>';count.classList.toggle('over',over);$('preview-'+id).textContent=d.text;const editor=card.querySelector('.editor');if(editor&&editor.value!==d.text)editor.value=d.text}
 function refreshMode(){const c=$('cards');c.classList.toggle('mode-command',mode==='command');c.classList.toggle('mode-preview',mode==='preview');$('modeLabel').textContent=mode.toUpperCase()+' MODE';$('modeBtn').textContent=mode==='command'?'Switch to Preview Mode':'Switch to Command Mode'}
 async function speak(text){
- try{const blob=await getMp3('READ',text);const url=URL.createObjectURL(blob);const audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);await audio.play();$('ttsStatus').textContent='Playing generated MP3 in '+$('ttsVoice').value;}
- catch(e){$('ttsStatus').textContent=e.message;}
+ try{
+  const chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
+  if(chosen?.native&&'speechSynthesis'in window){
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(plainText(text));
+   utterance.voice=chosen.native;
+   const style=styleProsody();
+   utterance.rate=style.rate;utterance.pitch=style.pitch;
+   utterance.onstart=()=>{$('ttsStatus').textContent='Playing browser voice: '+chosen.n;};
+   utterance.onerror=e=>{$('ttsStatus').textContent='Voice preview error: '+(e.error||'Playback failed');};
+   window.speechSynthesis.speak(utterance);
+   return;
+  }
+  if(!chosen?.edge)throw Error('Select a browser voice or load an international Edge voice first.');
+  $('ttsStatus').textContent='Creating a short MP3 voice test…';
+  const blob=await getMp3('VOICE_TEST',text);
+  const url=URL.createObjectURL(blob),audio=new Audio(url);
+  audio.onended=()=>URL.revokeObjectURL(url);
+  await audio.play();
+  $('ttsStatus').textContent='Playing Edge neural voice: '+chosen.n;
+ }catch(e){$('ttsStatus').textContent=e.message;}
 }
 function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:p.psychology,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected browser voice for the full campaign',provider:'Native browser SpeechSynthesis API; free; voices supplied by device/browser',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'not exposed by the native browser speech API'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -280,7 +299,7 @@ async function saveMp3(key,text){try{const blob=await getMp3(key,text);saveBlob(
 function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection changed — generate fresh MP3s.';$('pressAudioState').textContent='Audio is out of date. Generate again.';}
 function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'DJ ANNA — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'DJ ANNA — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'DJ ANNA — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'DJ ANNA — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'DJ ANNA — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'DJ ANNA — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
 function campaignReadout(text){return djSpin(songName())+' '+text;}
-$('ttsVoice').addEventListener('change',()=>{currentVoice=selectedVoice();markAudioStale()});
+$('ttsVoice').addEventListener('change',()=>{markAudioStale();});
 ['ttsLanguage','ttsDelivery','songSelect','facts','radioReach','artistContext','angle','pressEditor'].forEach(id=>$(id)?.addEventListener('change',markAudioStale));
 $('pressEditor').addEventListener('input',renderPressPreview);
 $('previewVoice').onclick=()=>{speak('You are listening to the selected STRAYD campaign voice. Today’s spotlight is '+songName()+'. '+djSpin(songName()));};
