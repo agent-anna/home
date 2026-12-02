@@ -11,6 +11,27 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 .controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#151b20,#101419);border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;min-height:390px;overflow:hidden}.card.off{opacity:.55}.cardhead{padding:11px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.cardhead strong{letter-spacing:.06em}.cardbody{padding:11px;display:flex;flex-direction:column;gap:9px;flex:1}.hint{font-size:13px;color:var(--green);min-height:42px}.editor{min-height:230px;flex:1;font-size:15px}.counter{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}.counter.over{color:#ff8c9d}.actions{display:flex;gap:6px;flex-wrap:wrap}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a0e11;border:1px solid #313b41;border-radius:6px;padding:11px;min-height:170px;flex:1;color:#e5e8e8}.mode-preview .editor{display:none}.mode-command .preview{display:none}.agent{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.drawer{display:none;margin-top:12px}.drawer.open{display:block}.drawer pre{white-space:pre-wrap;overflow:auto;max-height:420px;background:#080c0f;border:1px solid var(--line);padding:12px;border-radius:6px;font-size:11px}.tiny{font-size:12px;color:var(--muted)}.filelabel{display:inline-flex;align-items:center;gap:6px}.filelabel input{width:auto;max-width:170px;padding:5px}.audioState{font-size:12px;color:var(--green)}.footer{color:var(--muted);font-size:11px;text-align:center;padding:26px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.field{grid-column:span 6}.agent{grid-template-columns:1fr}}
 @media(max-width:650px){.cover{width:min(42vw,190px);height:min(42vw,190px)}.songline{gap:14px}.wrap{padding:11px}.top{padding:9px 11px}.hero{display:block}.cards{grid-template-columns:1fr}.field,.field.wide{grid-column:1/-1}.songline{align-items:flex-start}.card{min-height:350px}}
+
+/* WORLD-CLASS EDITORIAL PRESS RELEASE PREVIEW */
+.press-preview-wrap{background:#07090b;border:1px solid #3a444b;border-radius:8px;padding:18px;margin:12px 0 18px;overflow:auto}
+.press-preview{max-width:920px;margin:0 auto;background:#f5f2eb;color:#171717;padding:clamp(22px,4vw,52px);font-family:Georgia,'Times New Roman',serif;box-shadow:0 12px 40px #0008}
+.pr-topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #151515;padding-bottom:12px;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#343434}
+.pr-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9b145d;margin:24px 0 8px}
+.pr-headline{font-size:clamp(29px,4vw,46px);line-height:1.08;letter-spacing:-.035em;margin:0 0 12px;color:#101010}
+.pr-deck{font:18px/1.5 Arial,sans-serif;color:#454545;margin:0 0 18px;max-width:760px}
+.pr-rule{border:0;border-top:1px solid #bbb;margin:20px 0}
+.pr-hero{display:grid;grid-template-columns:minmax(140px,240px) 1fr;gap:22px;align-items:start;margin:20px 0 24px}
+.pr-art{width:100%;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #ccc}
+.pr-songtitle{font:bold clamp(21px,3vw,30px)/1.15 Arial,sans-serif;margin:2px 0 8px;color:#111}
+.pr-artist{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#8b1555}
+.pr-body{font:16px/1.72 Georgia,'Times New Roman',serif;color:#242424}
+.pr-body p{margin:0 0 15px}
+.pr-section{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8b1555;margin:26px 0 8px;padding-top:12px;border-top:1px solid #c8c3ba}
+.pr-facts{background:#e9e5dc;padding:15px 18px;margin:12px 0 18px;font:14px/1.6 Arial,sans-serif}
+.pr-footer{border-top:2px solid #161616;margin-top:28px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#4a4a4a}
+.pr-link{overflow-wrap:anywhere;color:#741044}
+@media(max-width:620px){.press-preview-wrap{padding:7px}.press-preview{padding:22px 18px}.pr-hero{grid-template-columns:110px 1fr;gap:14px}.pr-deck{font-size:16px}}
+@media print{.press-preview-wrap{background:white;border:0;padding:0}.press-preview{box-shadow:none;max-width:none}.pr-topline{color:#111}}
 </style></head>
 <body>
 <header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
@@ -37,13 +58,17 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field"><label>PRIMARY AUDIENCE</label><input id="audience" value="Music listeners discovering independent rock and anti-pop songwriting"></div>
 <div class="field"><label>CAMPAIGN ANGLE / OPERATOR NOTE</label><input id="angle" placeholder="Optional: give Anna a specific angle"></div>
 <div class="field"><label>ARTIST HUB URL</label><input id="hub" value="https://martinstrayd.github.io/artist/"></div>
-<div class="field wide"><label>VERIFIED ARTIST CONTEXT</label><textarea id="artistContext" rows="3">Martin Strayd is an Australian singer-songwriter, guitarist and independent producer with a four-decade music history. STRAYD is an independently owned, artist-controlled catalogue.</textarea></div>
+<div class="field wide"><label>VERIFIED ARTIST CONTEXT</label><textarea id="artistContext" rows="5">Martin Strayd is an Australian lyricist, songwriter, composer and independent recording artist. He channels 55 years of life experience and four decades of songwriting into a 365-day daily single rollout. Before launching his solo catalogue, he worked behind the scenes in the 1990s as a Hollywood guitar technician for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He is featured on ABC Triple J Unearthed. His artist-controlled catalogue spans more than 10 albums' worth of original, licensed singles and cinematic soundtracks available across Spotify, Apple Music / iTunes, YouTube Music and Shazam.</textarea></div>
+<div class="field wide"><label>WORLD RADIO REACH / VERIFIED COUNTRIES</label><textarea id="radioReach" rows="3">More than 10 international radio stations. Countries: Australia, the Philippines, Ecuador, the United States, Chile, Canada, Indonesia, France and Thailand.</textarea></div>
 <div class="field wide"><label>CAMPAIGN FACTS / RELEASE NOTES (OPTIONAL)</label><textarea id="facts" rows="3" placeholder="Add confirmed song story, credits, recording detail, video URL, or campaign facts. Missing facts are not invented."></textarea></div>
 </div>
 <div class="row" style="margin-top:10px"><span class="tiny">Artwork and audio are URL references only. Media uploads are temporary local previews and are not saved into the catalogue.</span><label class="filelabel tiny">Artwork preview <input id="artUpload" type="file" accept="image/*"></label><label class="filelabel tiny">Audio preview <input id="audioUpload" type="file" accept="audio/*"></label><audio id="audioPreview" controls style="display:none;max-width:240px;height:30px"></audio></div>
 </section>
 
-<section class="panel master" id="releasePanel"><div class="section-head"><h2>CAMPAIGN MASTER / PRESS RELEASE</h2><span class="pill">DATED RELEASE / EDITABLE</span></div><label for="pressEditor">PRESS RELEASE DRAFT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:210px"></textarea><div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="savePressMp3" class="primary">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>\n<div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Generate campaign drafts</button></div></div>
+<section class="panel master" id="releasePanel"><div class="section-head"><h2>WORLD MEDIA RELEASE / SINGLE OF THE DAY</h2><span class="pill">DATED RELEASE / EDITABLE</span></div>
+<div class="press-preview-wrap"><div class="press-preview" id="pressPreview" aria-live="polite"></div></div>
+<label for="pressEditor">EDITABLE PRESS RELEASE TEXT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:360px"></textarea>
+<div class="row" style="margin-top:8px"><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="savePressMp3" class="primary">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>\n<div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Generate campaign drafts</button></div></div>
 <section class="cards mode-command" id="cards"></section>
 
 <section class="agent">
@@ -85,7 +110,52 @@ async function loadSources(){
  bible=Object.fromEntries(docs);const ok=docs.filter(x=>x[1]).length;$('bibleState').textContent=ok+'/'+BIBLE_FILES.length+' FILES';$('bibleSummary').textContent=ok?'Loaded source Bible. Distinct platform openings, undated social copy, dated press release, ASCII hyphens, female voice preference, platform limits and cadence are active.':'Bible files unavailable; built-in platform manifests remain active.';
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');$('cover').src=artwork();$('cover').onerror=()=>{$('cover').style.visibility='hidden'};$('cover').onload=()=>{$('cover').style.visibility='visible'};$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
-function pressRelease(){const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});const facts=clean($('facts').value);const story=facts||'The supplied catalogue record identifies this release as “'+songName()+'”. Additional song-story details have not yet been supplied and are intentionally not invented.';return 'FOR IMMEDIATE RELEASE - '+date+'\\n\\nDJ ANNA DAILY SINGLE SPIN\\n'+djSpin(songName())+'\\nA positive spotlight on Martin Strayd and today’s selected single.\\n\\n'+songName()+' - Martin Strayd brings another entry from the STRAYD independent song catalogue into focus\\n\\nTHE SONG\\n'+story+'\\n\\nMARTIN STRAYD & THE CATALOGUE\\n'+clean($('artistContext').value)+'\\n\\nCAMPAIGN\\nThis release is presented as part of an artist-controlled catalogue campaign. Explore the artist hub for available listening and release information.\\n\\nDIRECT LISTENING\\n'+clean($('hub').value)+'\\n\\nEDITORIAL NOTE\\nOnly facts present in the catalogue or supplied campaign notes are stated as facts. Confirm credits, recording details and availability before external distribution.';}
+function pressRelease(){
+ const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ const title=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),facts=clean($('facts').value),bio=clean($('artistContext').value),radio=clean($('radioReach')?.value||'');
+ const story=facts||'The supplied catalogue identifies this release as "'+title+'". The song is presented here as today\'s featured single; no unverified recording credits or song-story details have been added.';
+ const call=djSpin(title);
+ return [
+ 'FOR IMMEDIATE RELEASE - '+date,
+ 'MARTIN STRAYD | SINGLE OF THE DAY',
+ ' '+title+' - '+artist,
+ 'A daily global catalogue spotlight from an independent Australian songwriter and recording artist, with DJ ANNA introducing the track through a positive, title-led radio angle.',
+ 'BANGKOK, THAILAND - '+artist+' brings "'+title+'" into focus as the STRAYD Single of the Day. The release is part of a 365-day campaign introducing listeners, radio programmers, music editors and industry representatives to an independently controlled catalogue built across four decades of songwriting.',
+ 'THE SINGLE',
+ story+' '+call,
+ 'MARTIN STRAYD: FOUR DECADES OF SONGWRITING, A HOLLYWOOD BACKSTAGE HISTORY',
+ bio,
+ 'WORLD RADIO REACH',
+ radio+' The campaign is building an international listening footprint across multiple continents. Station names, programme details and individual spin dates should be added only when confirmed.',
+ 'THE STRAYD CATALOGUE',
+ 'The catalogue contains more than 10 albums\' worth of original, licensed singles and cinematic soundtracks, with music available through Spotify, Apple Music / iTunes, YouTube Music, Shazam and international broadcast radio. STRAYD is an independently owned, artist-controlled catalogue.',
+ 'DJ ANNA - THE DAILY SINGLE CAMPAIGN',
+ 'DJ ANNA gives each daily selection its own positive editorial angle, shaped by the song title and its theme. Today\'s on-air character: '+call+' The campaign connects a single track to the wider artist catalogue without turning the release into a generic promotional post.',
+ 'LISTENING AND DIRECT LISTENER OWNERSHIP',
+ 'Explore the artist hub: '+hub,
+ 'Listeners can also access MP3 and cover-art bundles through the artist\'s direct portal. Buyers own their purchased bundle and may share it freely with friends for non-commercial enjoyment. Commercial use and resale are not included.',
+ 'MEDIA INFORMATION',
+ 'Artist: Martin Strayd | Project: STRAYD | Format: Single of the Day / 365-day daily single campaign',
+ 'Artist hub: '+hub,
+ 'MP3 + cover art portal: https://tinyurl.com/martinstrayd',
+ 'YouTube: https://www.youtube.com/@martinstrayd',
+ 'EDITORIAL FACT CHECK',
+ 'This release uses the supplied catalogue, artist biography and campaign reference material. Radio countries are stated at country level; station names, programme titles, play counts and spin dates are not claimed unless separately verified.'
+ ].join('\n\n');
+}
+function renderPressPreview(){
+ const root=$('pressPreview');if(!root)return;
+ const title=songName(),art=artwork(),text=$('pressEditor').value||'';
+ const blocks=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const meta=blocks[0]||'FOR IMMEDIATE RELEASE';
+ const headline=title+' - Martin Strayd brings a new daily single to international listeners';
+ const deck='A daily global catalogue spotlight from an independent Australian songwriter and recording artist.';
+ const sections=blocks.slice(4).map(block=>{
+  const isHead=/^(THE SINGLE|MARTIN STRAYD:|WORLD RADIO REACH|THE STRAYD CATALOGUE|DJ ANNA|LISTENING AND|MEDIA INFORMATION|EDITORIAL FACT CHECK)/i.test(block);
+  return isHead?'<h3 class="pr-section">'+esc(block)+'</h3>':'<p>'+esc(block).replace(/\n/g,'<br>')+'</p>';
+ }).join('');
+ root.innerHTML='<div class="pr-topline"><span>STRAYD / MEDIA RELEASE</span><span>'+esc(meta)+'</span></div><div class="pr-kicker">SINGLE OF THE DAY · 365-DAY ARTIST CAMPAIGN</div><h1 class="pr-headline">'+esc(headline)+'</h1><p class="pr-deck">'+esc(deck)+'</p><div class="pr-hero"><img class="pr-art" src="'+esc(art)+'" alt="Cover artwork for '+esc(title)+'" onerror="this.style.display=\'none\'"><div><div class="pr-artist">MARTIN STRAYD</div><div class="pr-songtitle">'+esc(title)+'</div><div class="pr-body">'+esc(blocks[1]||'')+'<br>'+esc(blocks[2]||'')+'</div></div></div><hr class="pr-rule"><div class="pr-body">'+sections+'</div><div class="pr-footer"><strong>MARTIN STRAYD / STRAYD</strong><br>Artist hub: <span class="pr-link">'+esc($('hub').value)+'</span><br>© Martin Strayd - All music written and owned by the artist.</div>';
+}
 function makeText(p){const t=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),angle=clean($('angle').value),facts=clean($('facts').value),aud=clean($('audience').value);let s='';
 switch(p.id){
 case'x':s='Not every song needs to behave. '+t+' - '+artist+'. '+(angle||'A new doorway into the STRAYD catalogue.')+' Listen: '+hub+' #MartinStrayd #STRAYD';break;
@@ -200,13 +270,14 @@ function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection
 function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'DJ ANNA — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'DJ ANNA — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'DJ ANNA — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'DJ ANNA — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'DJ ANNA — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'DJ ANNA — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
 function campaignReadout(text){return djSpin(songName())+' '+text;}
 $('ttsVoice').addEventListener('change',()=>{currentVoice=selectedVoice();markAudioStale()});
-['ttsLanguage','ttsDelivery','songSelect','facts','angle','pressEditor'].forEach(id=>$(id)?.addEventListener('change',markAudioStale));
+['ttsLanguage','ttsDelivery','songSelect','facts','radioReach','artistContext','angle','pressEditor'].forEach(id=>$(id)?.addEventListener('change',markAudioStale));
+$('pressEditor').addEventListener('input',renderPressPreview);
 $('previewVoice').onclick=()=>{speak('You are listening to the selected STRAYD campaign voice. Today’s spotlight is '+songName()+'. '+djSpin(songName()));};
 $('savePressTxt').onclick=()=>saveText('PRESS_RELEASE',$('pressEditor').value);
 $('savePressMp3').onclick=()=>saveMp3('PRESS_RELEASE',campaignReadout($('pressEditor').value));
 $('downloadAllMp3').onclick=async()=>{const items=[['PRESS_RELEASE',campaignReadout($('pressEditor').value)],...PLATFORM.filter(p=>enabled[p.id]).map(p=>[p.id.toUpperCase(),campaignReadout(drafts[p.id].text)])];$('ttsStatus').textContent='Preparing '+items.length+' MP3 files…';for(const [key,text] of items){try{const blob=await getMp3(key,text);saveBlob(blob,fileName(key,'mp3'));await new Promise(r=>setTimeout(r,350));}catch(e){$('ttsStatus').textContent=e.message;alert('Stopped at '+key+': '+e.message);return;}}$('ttsStatus').textContent='All '+items.length+' MP3 downloads requested. Allow multiple downloads in your browser.';};
 voiceOptions();
 
-loadSources().then(()=>generate());
+loadSources().then(()=>{generate();renderPressPreview();});
 </script>
 </body></html>
