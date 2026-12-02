@@ -181,7 +181,7 @@ jobs:
               for item in jobs:
                   label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
                   content = str(item.get("text", "")).strip()
-                  content = re.sub(r"\\bSTRAYD\\b", "Strayed", content, flags=re.IGNORECASE)
+                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)
                   if not content:
                       continue
                   if len(content) > 60000:
