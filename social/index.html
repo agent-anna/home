@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <body>
 <header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow">ON AIR / DJ ANNA CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. A complete, editable campaign out. Catalog facts remain the source of truth; platform strategy comes from the Agent Anna Bible. Nothing is published automatically. Starter copy is generated locally; Dahl AI is intentionally left disconnected until a secure server-side key route is configured.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
+<section class="hero"><div><div class="eyebrow">ON AIR / DJ ANNA CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. A complete, editable campaign out. Catalog facts remain the source of truth; platform strategy comes from the Agent Anna Bible. Nothing is published automatically. Daily copy is built from the selected song, supplied inspiration and verified artist facts. Live AI writing is not connected yet.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
 
 <section class="panel master" id="voiceMaster" style="border-top:3px solid var(--pink)">
 <div class="section-head"><h2>GLOBAL BROADCAST VOICE — ONE VOICE FOR THE WHOLE CAMPAIGN</h2><span class="pill">ALL PAGES / ALL CHANNELS</span></div>
@@ -55,11 +55,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field full"><div class="songline"><img class="cover" id="cover" alt="Song artwork"><div><strong id="songTitle">Waiting for catalogue</strong><div class="meta" id="songMeta">Martin Strayd · 121 source records</div><div class="meta" id="songLinks"></div></div></div></div>
 <div class="field"><label>CAMPAIGN OBJECTIVE</label><select id="objective"><option value="catalogue_discovery">Catalogue discovery</option><option value="streaming">Streaming discovery</option><option value="direct_bundle">Direct bundle awareness</option><option value="storytelling">Song story / artist identity</option><option value="engagement">Conversation and engagement</option></select></div>
 <div class="field"><label>PRIMARY AUDIENCE</label><input id="audience" value="Music listeners discovering independent rock and anti-pop songwriting"></div>
-<div class="field"><label>CAMPAIGN ANGLE / OPERATOR NOTE</label><input id="angle" placeholder="Optional: give Anna a specific angle"></div>
+<div class="field"><label>SONG THEME / INSPIRATION / TOPIC</label><input id="angle" placeholder="What inspired the song? Theme, subject, mood or topic for DJ Anna"></div>
 <div class="field"><label>ARTIST HUB URL</label><input id="hub" value="https://martinstrayd.github.io/artist/"></div>
 <div class="field wide"><label>VERIFIED ARTIST CONTEXT</label><textarea id="artistContext" rows="5">Martin Strayd is an Australian lyricist, songwriter, composer and independent recording artist. He channels 55 years of life experience and four decades of songwriting into a 365-day daily single rollout. Before launching his solo catalogue, he worked behind the scenes in the 1990s as a Hollywood guitar technician for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He is featured on ABC Triple J Unearthed. His artist-controlled catalogue spans more than 10 albums' worth of original, licensed singles and cinematic soundtracks available across Spotify, Apple Music / iTunes, YouTube Music and Shazam.</textarea></div>
 <div class="field wide"><label>WORLD RADIO REACH / VERIFIED COUNTRIES</label><textarea id="radioReach" rows="3">More than 10 international radio stations. Countries: Australia, the Philippines, Ecuador, the United States, Chile, Canada, Indonesia, France and Thailand.</textarea></div>
-<div class="field wide"><label>CAMPAIGN FACTS / RELEASE NOTES (OPTIONAL)</label><textarea id="facts" rows="3" placeholder="Add confirmed song story, credits, recording detail, video URL, or campaign facts. Missing facts are not invented."></textarea></div>
+<div class="field wide"><label>VERIFIED SONG FACTS / CREDITS (OPTIONAL)</label><textarea id="facts" rows="3" placeholder="Only confirmed details: song story, lyric context, recording credits, video or release information."></textarea></div>
 </div>
 <div class="row" style="margin-top:10px"><span class="tiny">Artwork and audio are URL references only. Media uploads are temporary local previews and are not saved into the catalogue.</span><label class="filelabel tiny">Artwork preview <input id="artUpload" type="file" accept="image/*"></label><label class="filelabel tiny">Audio preview <input id="audioUpload" type="file" accept="audio/*"></label><audio id="audioPreview" controls style="display:none;max-width:240px;height:30px"></audio></div>
 </section>
@@ -111,37 +111,29 @@ async function loadSources(){
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');$('cover').src=artwork();$('cover').onerror=()=>{$('cover').style.visibility='hidden'};$('cover').onload=()=>{$('cover').style.visibility='visible'};$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
 function pressRelease(){
- const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
- const title=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),facts=clean($('facts').value),bio=clean($('artistContext').value),radio=clean($('radioReach')?.value||'');
- const story=facts||'The supplied catalogue identifies this release as "'+title+'". The song is presented here as today\'s featured single; no unverified recording credits or song-story details have been added.';
- const call=djSpin(title);
- return [
- 'FOR IMMEDIATE RELEASE - '+date,
- 'MARTIN STRAYD | SINGLE OF THE DAY',
- ' '+title+' - '+artist,
- 'A daily global catalogue spotlight from an independent Australian songwriter and recording artist, with DJ ANNA introducing the track through a positive, title-led radio angle.',
- 'BANGKOK, THAILAND - '+artist+' brings "'+title+'" into focus as the STRAYD Single of the Day. The release is part of a 365-day campaign introducing listeners, radio programmers, music editors and industry representatives to an independently controlled catalogue built across four decades of songwriting.',
- 'THE SINGLE',
- story+' '+call,
- 'MARTIN STRAYD: FOUR DECADES OF SONGWRITING, A HOLLYWOOD BACKSTAGE HISTORY',
- bio,
- 'WORLD RADIO REACH',
- radio+' The campaign is building an international listening footprint across multiple continents. Station names, programme details and individual spin dates should be added only when confirmed.',
- 'THE STRAYD CATALOGUE',
- 'The catalogue contains more than 10 albums\' worth of original, licensed singles and cinematic soundtracks, with music available through Spotify, Apple Music / iTunes, YouTube Music, Shazam and international broadcast radio. STRAYD is an independently owned, artist-controlled catalogue.',
- 'DJ ANNA - THE DAILY SINGLE CAMPAIGN',
- 'DJ ANNA gives each daily selection its own positive editorial angle, shaped by the song title and its theme. Today\'s on-air character: '+call+' The campaign connects a single track to the wider artist catalogue without turning the release into a generic promotional post.',
- 'LISTENING AND DIRECT LISTENER OWNERSHIP',
- 'Explore the artist hub: '+hub,
- 'Listeners can also access MP3 and cover-art bundles through the artist\'s direct portal. Buyers own their purchased bundle and may share it freely with friends for non-commercial enjoyment. Commercial use and resale are not included.',
- 'MEDIA INFORMATION',
- 'Artist: Martin Strayd | Project: STRAYD | Format: Single of the Day / 365-day daily single campaign',
- 'Artist hub: '+hub,
- 'MP3 + cover art portal: https://tinyurl.com/martinstrayd',
- 'YouTube: https://www.youtube.com/@martinstrayd',
- 'EDITORIAL FACT CHECK',
- 'This release uses the supplied catalogue, artist biography and campaign reference material. Radio countries are stated at country level; station names, programme titles, play counts and spin dates are not claimed unless separately verified.'
- ].join('\n\n');
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const title=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),facts=clean($('facts').value),bio=clean($('artistContext').value),radio=clean($('radioReach')?.value||''),theme=clean($('angle').value);
+  const story=theme||facts||('“'+title+'” is today’s featured single in The Daily Very Show, bringing another Martin Strayd song into the DVS Radio spotlight.');
+  const radioSection=radio?['WORLD RADIO REACH',radio]:[];
+  const factSection=facts?['ABOUT THE SONG',facts]:[];
+  return [
+   'FOR IMMEDIATE RELEASE - '+date,
+   'THE DAILY VERY SHOW | DVS RADIO',
+   'MARTIN STRAYD - '+title+' | SINGLE OF THE DAY',
+   'DJ VEG ANNA introduces today’s SINGLE OF THE DAY on DVS RADIO, spotlighting a song from the original catalogue of Australian songwriter and recording artist Martin Strayd.',
+   'THE SONG',
+   story,
+   ...factSection,
+   'THE DAILY VERY SHOW',
+   'The Daily Very Show brings a new Martin Strayd single into focus each day. With DJ VEG ANNA at the microphone, DVS RADIO invites listeners to discover the song, explore its theme and make their own connection with the music.',
+   'MARTIN STRAYD',
+   bio,
+   ...radioSection,
+   'LISTEN AND DISCOVER',
+   'Explore the music and artist catalogue: '+hub,
+   'YouTube: https://www.youtube.com/@martinstrayd',
+   '© Martin Strayd - All music written and owned by the artist.'
+  ].filter(Boolean).join('\n\n');
 }
 function renderPressPreview(){
  const root=$('pressPreview');if(!root)return;
