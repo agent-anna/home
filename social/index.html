@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field wide"><label for="ttsVoiceSearch">FIND A VOICE — NAME, LANGUAGE OR ACCENT</label><input id="ttsVoiceSearch" type="search" placeholder="Search installed voices, languages, accents…"></div><div class="field"><label for="ttsGender">VOICE GENDER</label><select id="ttsGender"><option value="all">All voices</option><option value="Female">Likely female voices</option><option value="Male">Likely male voices</option></select></div><div class="field wide"><label for="ttsVoice">VOICE / ACCENT — INTERNATIONAL NEURAL VOICES</label><select id="ttsVoice"><option>Loading browser voices…</option></select><div class="tiny" id="voiceCount">International neural voices generated through GitHub Actions.</div></div>
 <div class="field"><label for="ttsLanguage">LANGUAGE / ACCENT FILTER</label><select id="ttsLanguage"><option value="all">All languages</option><option value="en">English</option><option value="sv">Swedish</option><option value="th">Thai</option><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="id">Indonesian</option><option value="ms">Malay</option><option value="vi">Vietnamese</option><option value="hi">Hindi</option></select></div>
 <div class="field"><label for="ttsDelivery">PRESENTATION</label><select id="ttsDelivery"><option value="radio">Radio presenter · upbeat</option><option value="warm">Warm and personal</option><option value="energetic">High-energy music host</option><option value="cinematic">Cinematic announcement</option><option value="straight">Natural / conversational</option></select></div>
-<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Refresh 600+ voice catalogue</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Save campaign MP3s to PC</button><span class="status" id="ttsStatus">Direct Edge neural MP3 engine — local PC download.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — REQUIRED FOR NEURAL MP3</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste GitHub PAT with Actions read/write access"><div class="tiny">Used to start the temporary GitHub MP3 job and retrieve its result. It is not stored by this page. MP3s download to this PC only.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Select an Microsoft Azure neural voice. Preview and MP3 downloads use the same selected neural voice. Finished MP3 files download to this PC; no audio is committed to the repository.</div></div></div>
+<div class="field full"><div class="row" style="gap:10px 14px"><button id="loadEdgeVoices">Refresh international voice catalogue</button><button id="previewVoice" class="primary">Preview voice</button><button id="downloadAllMp3">Save campaign MP3s to PC</button><span class="status" id="ttsStatus">Direct Edge neural MP3 engine — local PC download.</span></div><div class="grid" style="margin-top:10px"><div class="field wide"><label for="ghPat">GITHUB PAT — REQUIRED FOR NEURAL MP3</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste GitHub PAT with Actions read/write access"><div class="tiny">Used to start the temporary GitHub MP3 job and retrieve its result. It is not stored by this page. MP3s download to this PC only.</div></div><div class="field"><label>VOICE CATALOGUE</label><div class="tiny" id="edgeVoiceStatus">International voice catalogue not loaded yet.</div></div></div><div class="tiny">Select an Microsoft Azure neural voice. Preview and MP3 downloads use the same selected neural voice. Finished MP3 files download to this PC; no audio is committed to the repository.</div></div></div>
 </div></section>
 <section class="panel master">
 <div class="section-head"><h2>MASTER RELEASE CARD</h2><span class="pill" id="sourceBadge">SOURCE: core-catalog.json</span></div>
@@ -260,7 +260,7 @@ async function refreshEdgeVoiceCatalogue(){
    const matches=(data.workflow_runs||[]).filter(x=>x.path===workflow&&x.event==='workflow_dispatch'&&x.head_branch==='main'&&new Date(x.created_at).getTime()>=started-15000);
    if(matches.length)run=matches.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
    if(run?.status==='completed')break;
-   status.textContent=run?'Refreshing Microsoft voice catalogue on GitHub… '+Math.round((attempt+1)*3)+' seconds':'Waiting for GitHub to register catalogue refresh… '+Math.round((attempt+1)*3)+' seconds';
+   status.textContent=run?'Refreshing international voice catalogue on GitHub… '+Math.round((attempt+1)*3)+' seconds':'Waiting for GitHub to register catalogue refresh… '+Math.round((attempt+1)*3)+' seconds';
   }
   if(!run||run.status!=='completed')throw Error('The GitHub voice-catalogue refresh did not finish within 9 minutes.');
   if(run.conclusion!=='success')throw Error('The GitHub voice-catalogue refresh failed. Check the STRAYD International Neural Voice MP3 workflow in GitHub Actions.');
@@ -370,7 +370,7 @@ async function getMp3(key,text){
  mp3Cache.set(fp,blob);return blob;
 }
 async function loadEdgeVoiceCatalogue(){
- $('edgeVoiceStatus').textContent='Loading Microsoft international neural voice list…';
+ $('edgeVoiceStatus').textContent='Loading International neural voice list…';
  const r=await fetch('https://raw.githubusercontent.com/'+EDGE_REPO+'/main/social/voice-data/edge-tts-voices.json?'+Date.now(),{cache:'no-store'});
  if(!r.ok)throw Error('International voice list could not be loaded. Check your connection.');
  const data=await r.json();
@@ -378,8 +378,8 @@ async function loadEdgeVoiceCatalogue(){
  edgeVoices=edge;availableVoices=[...edgeVoices];
  currentVoice=(edge.find(v=>v.l==='en-AU'&&v.g==='Female')||edge.find(v=>v.l==='en-GB'&&v.g==='Female')||edge.find(v=>v.l==='en-US'&&v.g==='Female')||edge[0]||{}).id||currentVoice;
  renderVoiceOptions();$('ttsVoice').value=currentVoice;
- $('edgeVoiceStatus').textContent=edge.length+' Microsoft international neural voices loaded.';
- $('voiceCount').textContent=edge.length+' Microsoft international neural voices available. Select one to generate or save an MP3.';
+ $('edgeVoiceStatus').textContent=edge.length+' International neural voices loaded.';
+ $('voiceCount').textContent=edge.length+' International neural voices available. Select one to generate or save an MP3.';
 }
 function saveText(key,text){saveBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),fileName(key,'txt'));}
 function pressSlug(){
