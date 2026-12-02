@@ -185,8 +185,10 @@ jobs:
               raw = dash_clean(val)
               if not raw:
                   return ""
-              kept = [clean_line(ln) for ln in raw.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n") if clean_line(ln)]
-              separator = "\\n\\n" if paragraphs else " "
+              # splitlines() preserves the AI's paragraph structure without relying on escaped newline strings.
+              kept = [clean_line(line) for line in raw.splitlines()]
+              kept = [line for line in kept if line]
+              separator = chr(10) * 2 if paragraphs else " "
               joined = separator.join(kept).strip()
               joined = repair_joined_words(joined)
               return smart_trim(joined, max_len) if max_len else joined
