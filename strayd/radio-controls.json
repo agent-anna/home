@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
-  "updatedAt": "2026-12-03T02:03:35.527Z",
+  "updatedAt": "2026-12-03T06:43:04.567Z",
   "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
@@ -714,10 +714,10 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-089": {
-      "enabled": true,
+      "enabled": false,
       "hidden": false,
-      "hold": false,
-      "holdReason": "",
+      "hold": true,
+      "holdReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00.",
       "isDemo": false,
       "trackType": "official-release"
     },
@@ -954,10 +954,10 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-119": {
-      "enabled": true,
+      "enabled": false,
       "hidden": false,
-      "hold": false,
-      "holdReason": "",
+      "hold": true,
+      "holdReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00.",
       "isDemo": false,
       "trackType": "official-release"
     },
@@ -977,5 +977,43 @@
       "isDemo": false,
       "trackType": "unmatched"
     }
-  }
+  },
+  "permanentExclusions": [
+    "STRAYD-ID-004",
+    "STRAYD-ID-011",
+    "STRAYD-ID-013",
+    "STRAYD-ID-014",
+    "STRAYD-ID-019",
+    "STRAYD-ID-021",
+    "STRAYD-ID-041",
+    "STRAYD-ID-056",
+    "STRAYD-ID-059",
+    "STRAYD-ID-062",
+    "STRAYD-ID-067",
+    "STRAYD-ID-070",
+    "STRAYD-ID-076",
+    "STRAYD-ID-077",
+    "STRAYD-ID-081",
+    "STRAYD-ID-083",
+    "STRAYD-ID-085",
+    "STRAYD-ID-087",
+    "STRAYD-ID-089",
+    "STRAYD-ID-093",
+    "STRAYD-ID-096",
+    "STRAYD-ID-097",
+    "STRAYD-ID-101",
+    "STRAYD-ID-102",
+    "STRAYD-ID-103",
+    "STRAYD-ID-104",
+    "STRAYD-ID-107",
+    "STRAYD-ID-110",
+    "STRAYD-ID-111",
+    "STRAYD-ID-112",
+    "STRAYD-ID-113",
+    "STRAYD-ID-115",
+    "STRAYD-ID-116",
+    "STRAYD-ID-117",
+    "STRAYD-ID-119",
+    "STRAYD-ID-122"
+  ]
 }
