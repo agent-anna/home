@@ -218,7 +218,8 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -423,13 +424,15 @@ function setCountry(){
   $("packState").textContent=(wanted===actual?"STATION READY · ":"AUSTRALIAN ENGLISH · ")+countryNames.of(country)+" · "+languageName+" · Press TUNE IN.";
  }
 }
+function radioLocalDateKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function radioLocalDateLabel(){return new Date().toLocaleDateString("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"});}
+function getDailyPlan(){const key=radioLocalDateKey(),day=schedule?.days?.[key]||{};let id=day.singleOfTheDaySongId||"";if(!id&&schedule?.current?.campaignDate===radioLocalDateLabel())id=schedule.current.singleOfTheDaySongId||"";if(!id&&campaign?.date===radioLocalDateLabel())id=campaign.catalog_id||"";return {key,day,id};}
 function renderWelcome(){
- const firstCatalogSong=(catalog.songs||[])[0]||null;
- // TEST MODE: the first entry in core-catalog.json is the only Single of the Day source.
- // If that exact entry is not cleared for playback, fail closed; never substitute another song.
- single=firstCatalogSong?tracks.find(s=>s.id===firstCatalogSong.id)||null:null;
- const featured=single||firstCatalogSong;
- if(!single&&firstCatalogSong){$("welcomeTitle").textContent=firstCatalogSong.title+" · NOT CLEARED FOR RADIO";$("welcomeMeta").textContent="FIRST CATALOGUE ENTRY · PLAYBACK CHECK REQUIRED";$("welcomeArt").src="";$("welcomeArt").alt="Artwork unavailable until the first catalogue entry is cleared";return;}
+ const plan=getDailyPlan();
+ const catalogSingle=(catalog.songs||[]).find(s=>s.id===plan.id)||null;
+ single=catalogSingle?tracks.find(s=>s.id===catalogSingle.id)||null:null;
+ const featured=single||catalogSingle;
+ if(!single){$("welcomeTitle").textContent=featured?featured.title+" · NOT CLEARED FOR RADIO":"TODAY'S SINGLE AWAITS DAILY SELECTION";$("welcomeMeta").textContent=featured?"Selected release is not approved for public playback.":"The daily launch has not been scheduled or generated yet."; $("welcomeArt").src="";$("welcomeArt").alt="No cleared Single of the Day artwork";return;}
  $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
  $("welcomeMeta").textContent=featured?"DVS RADIO · TODAY'S FEATURED SINGLE":"DVS RADIO";
  if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
@@ -754,6 +757,7 @@ function readRotation(){
 function saveRotation(state){try{localStorage.setItem(ROTATION_KEY,JSON.stringify(state));}catch{}}
 function nextSupportSong(){
  const eligible=tracks.filter(s=>s.id!==single.id),ids=eligible.map(s=>s.id);if(!ids.length)return null;
+ while(supportPlanQueue.length){const plannedId=supportPlanQueue.shift(),plannedSong=eligible.find(s=>s.id===plannedId);if(plannedSong){const plannedState=readRotation();plannedState.played=[...(plannedState.played||[]).filter(id=>ids.includes(id)),plannedId];plannedState.queue=(plannedState.queue||[]).filter(id=>id!==plannedId&&ids.includes(id));saveRotation(plannedState);return plannedSong;}}
  const state=readRotation();state.played=(state.played||[]).filter(id=>ids.includes(id));state.queue=(state.queue||[]).filter(id=>ids.includes(id)&&!state.played.includes(id));
  const fresh=ids.filter(id=>!state.played.includes(id)&&!state.queue.includes(id));
  for(const id of shuffle(fresh)){const at=Math.floor(Math.random()*(state.queue.length+1));state.queue.splice(at,0,id);}
@@ -833,7 +837,7 @@ function afterCurrentSong(){
  if(!active)return;
  if(current&&current.id===single.id){supportCount=0;playNextSupport();return;}
  supportCount++;
- if(supportCount<6){playNextSupport();return;}
+ if(supportCount<3){playNextSupport();return;}
  supportCount=0;playPromoThenSingle();
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
@@ -864,6 +868,7 @@ function tuneIn(){
  const first=single;
  if(!first){$("tune").disabled=false;setMessage("No approved opening track is available.");return;}
  active=true;supportCount=0;history=[];cyclePlayed=[first];
+ const todayPlan=getDailyPlan();supportPlanQueue=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&id!==first.id));
  saveRotation({played:[first.id],queue:[]});
  $("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
@@ -893,7 +898,7 @@ function skip(step){
  if(current)history.push(current);
  if(step>0){
   if(current&&current.id!==single.id)supportCount++;
-  if(supportCount>=6){supportCount=0;playPromoThenSingle();}else playNextSupport();
+  if(supportCount>=3){supportCount=0;playPromoThenSingle();}else playNextSupport();
  }
 }
 async function loadVoices(){
@@ -915,13 +920,16 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json"];
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
-  buildTracks();renderWelcome();
-  // Never allow a stale Dahl dispatch for another song to leak into this radio test.
-  if(campaign?.catalog_id!==single?.id)campaign=null;
+  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
+  buildTracks();
+  const todayPlan=getDailyPlan();
+  if(campaign?.catalog_id!==todayPlan.id)campaign=null;
+  const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
+  supportPlanQueue=planned.slice();
+  renderWelcome();
   buildPromos();rotateSponsorArtwork();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
