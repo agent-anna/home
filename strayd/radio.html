@@ -292,9 +292,10 @@ function playSong(song,label){
  else{pendingVideo={song,label};setStatus("LOADING YOUTUBE PLAYER");}
 }
 function onSongError(code){
- const detail=code?" (YouTube error "+code+")":"";
+ const isYoutube=Number.isInteger(code);
+ const detail=isYoutube?" (YouTube error "+code+")":"";
  setStatus("VIDEO PLAYBACK ERROR");
- setMessage("YouTube could not start this song"+detail+". The player may be blocked or the video may be unavailable. Use Next to continue.");
+ setMessage((isYoutube?"YouTube":"The media source")+" could not start this song"+detail+". The source may be blocked or unavailable. Use Next to continue.");
 }
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function readRotation(){
