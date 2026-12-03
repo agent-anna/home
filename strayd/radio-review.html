@@ -38,9 +38,9 @@ let songs=[],intake={},queue=[],allowlist={};
 const localKey="strayd_radio_review_draft_v1";
 function safeParse(s){try{return JSON.parse(s.replace(/^\\uFEFF/,""))}catch(e){return null}}
 function loadDraft(){try{return JSON.parse(localStorage.getItem(localKey)||"{}")}catch(e){return {}}}
-function saveDraft(){try{localStorage.setItem(localKey,JSON.stringify(queue))}catch(e){}}
+function saveDraft(){try{const draft=Object.fromEntries(queue.map(q=>[q.songId,q]));localStorage.setItem(localKey,JSON.stringify(draft))}catch(e){}}
 function statusOf(q){return q.reviewStatus||"needs-youtube-video-match"}
-function eligible(q){return !!(q.youtubeVideoId&&Number.isFinite(Number(q.durationSeconds))&&Number(q.durationSeconds)>=60&&Number(q.durationSeconds)<=600&&q.contentVerified===true&&q.userApproved===true)}
+function eligible(q){return !!(statusOf(q)!=="hold-demo"&&q.youtubeVideoId&&Number.isFinite(Number(q.durationSeconds))&&Number(q.durationSeconds)>=60&&Number(q.durationSeconds)<=600&&q.contentVerified===true&&q.userApproved===true)}
 function render(){
  const term=$("search").value.trim().toLowerCase(),filter=$("filter").value;
  const visible=queue.filter(q=>{
