@@ -11,7 +11,7 @@
 </main>
 <script>
 (function(){
-const $=id=>document.getElementById(id),KEY="strayd_radio_simple_draft_v2";
+const $=id=>document.getElementById(id),KEY="strayd_radio_simple_draft_v3";
 let catalog={},allow={},controls={},intake={},original={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function duration(n){n=Number(n)||0;return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
@@ -21,8 +21,7 @@ function playableEntry(id){const live=knownLiveVideoIds();return entriesFor(id).
 function direct(c){return c.mediaUrl||c.audioUrl||""}
 function canPlay(song,c){const entry=playableEntry(song.id),directDuration=Number(c.durationSeconds);return (!!entry||!!(direct(c)&&directDuration>60&&directDuration<480))&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true)}
 function titleWarnings(title){const found=String(title||"").match(/\b(demo|outtakes?|live)\b/gi)||[];return [...new Set(found.map(x=>x.toUpperCase()))]}
-function exclusions(){return new Set(controls.permanentExclusions||[])}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Saved in this browser. Use SAVE & DOWNLOAD RADIO SETTINGS to prepare the file for the public station."}catch(e){$("feedback").textContent="Browser could not save a draft. Download the controls file to keep your changes."}}
+function save(){controls.permanentExclusions=[];try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Saved in this browser. Use SAVE & DOWNLOAD RADIO SETTINGS to prepare the file for the public station."}catch(e){$("feedback").textContent="Browser could not save a draft. Download the controls file to keep your changes."}}
 function render(){
  const term=$("search").value.trim().toLowerCase(),songs=catalog.songs||[];
  const visible=songs.filter(s=>s.title.toLowerCase().includes(term));
@@ -52,7 +51,7 @@ function render(){
 }
 function renderCandidates(){
  const term=$("candidateSearch").value.trim().toLowerCase(),known=new Set((allow.entries||[]).map(e=>e.youtubeVideoId));
- const candidates=(intake.candidates||[]).filter(v=>v.discoverySource==="channel-uploads"&&Number(v.durationSeconds)>60&&Number(v.durationSeconds)<480&&!v.isLive&&!v.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())&&!known.has(v.youtubeVideoId)&&!v.radioExcluded&&!exclusions().has(v.songId)&&!exclusions().has(v.matchedSongId)&&String(v.discoveredTitle||v.title||"").toLowerCase().includes(term));
+ const candidates=(intake.candidates||[]).filter(v=>v.discoverySource==="channel-uploads"&&Number(v.durationSeconds)>60&&Number(v.durationSeconds)<480&&!v.isLive&&!v.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())&&!known.has(v.youtubeVideoId)&&!v.radioExcluded&&String(v.discoveredTitle||v.title||"").toLowerCase().includes(term));
  $("candidateTitle").textContent="New YouTube uploads waiting to be checked ("+candidates.length+" shown)";
  const root=$("candidates");root.replaceChildren();
  candidates.forEach(v=>{const row=document.createElement("div");row.className="candidate";const link=document.createElement("a");link.href=v.youtubeUrl||("https://www.youtube.com/watch?v="+v.youtubeVideoId);link.target="_blank";link.rel="noopener";link.textContent=v.discoveredTitle||v.title||"Untitled upload";const small=document.createElement("small");const flags=titleWarnings(v.discoveredTitle||v.title);small.textContent=duration(v.durationSeconds)+" · "+(v.songId?"Catalogue match: "+v.songId:"Needs catalogue match")+" · "+(flags.length?"⚠ REVIEW TITLE: "+flags.join(" / ")+" · ":"")+"Review only · Must be a finished, approved catalogue recording";row.append(link,small);root.append(row);});
@@ -63,8 +62,9 @@ async function init(){
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load all Radio selection files.");
   [catalog,allow,controls,intake]=await Promise.all(rs.map(r=>r.json()));original=clone(controls);
-  try{const draft=localStorage.getItem(KEY);if(draft){const saved=JSON.parse(draft);if(!Array.isArray(saved.permanentExclusions))saved.permanentExclusions=[...(controls.permanentExclusions||[])];controls=saved;}}catch{}
-  controls.tracks=controls.tracks||{};controls.permanentExclusions=Array.isArray(controls.permanentExclusions)?controls.permanentExclusions:[];
+  try{localStorage.removeItem("strayd_radio_simple_draft_v2");}catch{}
+  try{const draft=localStorage.getItem(KEY);if(draft){const saved=JSON.parse(draft);controls=saved;}}catch{}
+  controls.tracks=controls.tracks||{};controls.permanentExclusions=[];
   $("search").addEventListener("input",render);$("candidateSearch").addEventListener("input",renderCandidates);$("allOn").addEventListener("click",()=>{(catalog.songs||[]).forEach(song=>{const c=controls.tracks[song.id]||(controls.tracks[song.id]={});c.enabled=true;});controls.permanentExclusions=[];save();render();$("feedback").textContent="All catalogue switches are ON. Review the list and switch OFF anything you do not want. Safety holds and source checks remain in force.";});
   $("download").addEventListener("click",()=>{controls.updatedAt=new Date().toISOString();const blob=new Blob([JSON.stringify(controls,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);$("feedback").textContent="Downloaded. Replace strayd/radio-controls.json in GitHub to publish these switches.";});
   $("discard").addEventListener("click",()=>{localStorage.removeItem(KEY);controls=clone(original);render();$("feedback").textContent="Your local draft has been discarded. The currently published radio settings are loaded again.";});
