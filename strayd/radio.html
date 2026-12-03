@@ -138,8 +138,39 @@ body{animation:dvsPageArrival .85s ease-out both}
 .deck.radio-fade-in{opacity:0;filter:blur(4px)}
 .deck.radio-fade-in.radio-visible,.welcome-gate.radio-visible{opacity:1;filter:blur(0)}
 @media(prefers-reduced-motion:reduce){body{animation:none}.welcome-gate,.deck{transition:none}}
+
+/* DAILY VERY SHOW — balanced world-broadcast landing hero */
+.shell{width:min(100% - 36px,1380px);max-width:1380px;padding:clamp(22px,3vw,42px) 0 48px}
+header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
+.brand{font-size:clamp(30px,3.7vw,52px);font-weight:1000;letter-spacing:.045em;line-height:1.08}
+.brand span{color:var(--pink)}
+.tag{font-size:clamp(10px,.9vw,13px);letter-spacing:.23em;margin-top:8px}
+.live{font-size:clamp(10px,.95vw,13px);letter-spacing:.17em}
+.welcome-gate{width:100%;max-width:none;min-height:0;padding:clamp(26px,3.2vw,54px);border-radius:25px;background:radial-gradient(ellipse at 20% 12%,#42132f 0%,#1b111d 34%,#09090e 78%);border-color:#9a3d70;box-shadow:0 0 0 1px #ff1e9c22,inset 0 0 70px #ff1e9c10,0 24px 72px #000b}
+.welcome-gate>.eyebrow{text-align:center;margin:0 0 clamp(18px,2vw,30px);font-size:clamp(11px,.95vw,14px);letter-spacing:.22em}
+.gate-layout{grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr);gap:clamp(24px,3.6vw,58px);align-items:center}
+.gate-single{min-width:0;padding:clamp(18px,2.5vw,38px);border-radius:21px;border-color:#75405f;background:linear-gradient(145deg,#17111b,#09080d);box-shadow:0 18px 55px #0009;gap:8px}
+.gate-single>.eyebrow{text-align:center;margin-bottom:5px;font-size:clamp(11px,.95vw,14px)}
+.gate-art{display:block;width:min(100%,540px);max-height:none;aspect-ratio:1/1;object-fit:contain;padding:12px;margin:8px auto 12px;border-radius:15px;background:radial-gradient(ellipse,#181019,#07070b 72%);border:1px solid #a84a80;box-shadow:0 0 0 6px #ff1e9c12,0 18px 48px #000b,0 0 30px #ff1e9c24}
+.gate-single .songtitle{font-size:clamp(22px,2.5vw,36px);line-height:1.12;margin:4px 0 0;text-align:center}
+.gate-single .muted{text-align:center;font-size:12px;letter-spacing:.1em}
+.gate-controls{min-width:0;padding:clamp(10px,1.5vw,22px) clamp(4px,1vw,14px);gap:0}
+.preset-row{width:100%;max-width:620px;gap:10px;margin:0 auto 23px}
+.preset-row button{min-width:0;padding:clamp(11px,1.05vw,15px) 7px;border-radius:12px;font-size:clamp(10px,.9vw,13px);letter-spacing:.07em}
+.preset-row button.is-active{border-color:#fff0fa;background:linear-gradient(180deg,#ffd0e9 0%,#ff1e9c 48%,#a90061 100%);box-shadow:inset 0 2px 5px #fff,0 0 0 2px #ff1e9c55,0 7px 18px #ff1e9c44,0 5px 0 #57002f}
+.country-label{max-width:620px;text-align:center;margin:0 auto 9px;font-size:11px;letter-spacing:.18em}
+.gate-controls select{max-width:620px;margin:0 auto 20px;padding:15px 17px;border-radius:12px;border-color:#75405f;background:#17121a;font-size:clamp(15px,1.1vw,18px)}
+.dial-caption{text-align:center;margin:7px 0 12px;font-size:clamp(11px,.95vw,14px);letter-spacing:.2em}
+.country-dial{width:clamp(250px,23vw,350px);height:clamp(250px,23vw,350px);margin:10px auto 5px}
+.country-readout{width:100%;max-width:430px;margin:12px auto 6px;font-size:clamp(14px,1.2vw,18px);letter-spacing:.09em}
+.tune.red-tune{width:min(100%,430px);min-height:96px;margin:22px auto 0;border-radius:18px;font-size:clamp(27px,2.8vw,38px);letter-spacing:.2em}
+.packstate{max-width:430px;margin:14px auto 0;text-align:center;line-height:1.5}
+@media(max-width:900px){.shell{width:min(100% - 28px,760px)}.gate-layout{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:20px}.gate-single{padding:18px}.gate-art{width:min(100%,440px)}.country-dial{width:clamp(220px,30vw,280px);height:clamp(220px,30vw,280px)}}
+@media(max-width:760px){.shell{width:calc(100% - 24px);padding:16px 0 32px}header{align-items:flex-start}.brand{font-size:clamp(25px,6vw,36px);white-space:normal}.tag{font-size:9px;letter-spacing:.13em}.live{display:none}.welcome-gate{padding:20px 14px}.welcome-gate>.eyebrow{margin-bottom:15px}.gate-layout{grid-template-columns:1fr;gap:18px}.gate-single{width:100%;max-width:600px;margin:0 auto;padding:16px}.gate-art{width:min(100%,min(78vw,420px));max-height:none;padding:9px}.gate-controls{padding:8px 3px 2px}.preset-row{max-width:520px;gap:7px;margin-bottom:18px}.preset-row button{padding:11px 4px;font-size:10px}.gate-controls select{max-width:520px}.country-dial{width:250px;height:250px}.tune.red-tune{min-height:82px;font-size:27px}}
+@media(max-width:420px){.brand{font-size:24px}.tag{font-size:8px}.preset-row{gap:5px}.preset-row button{font-size:9px;letter-spacing:.035em;padding:10px 2px}.gate-single .songtitle{font-size:22px}}
+
 </style></head><body><div class="shell">
-<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY SHOW</div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
+<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
@@ -275,6 +306,7 @@ function setDialIndex(value){
  dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
  const readout=$("countryReadout");readout.textContent=item.name.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
+  const regionAnchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};document.querySelectorAll("[data-region]").forEach(btn=>{const selected=item.code===regionAnchors[btn.dataset.region];btn.classList.toggle("is-active",selected);btn.setAttribute("aria-pressed",String(selected));});
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
  $("dialFace").style.transform="rotate("+dialAngle+"deg)";
  $("dialCenter").style.transform="rotate("+(-dialAngle)+"deg)";
