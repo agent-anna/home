@@ -30,15 +30,12 @@
 <header><div><div class="brand">STRAYD<span> / RADIO</span></div><div class="tag">THE LIVING MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>INDEPENDENT RADIO · MARTIN STRAYD · WORLDWIDE</p></section>
 <section class="panel welcome welcome-gate" id="welcome">
-<div class="eyebrow">STRAYD RADIO PRESENTS</div><h2>Welcome to DAILY VERY SHOW Radio.</h2>
+<div class="eyebrow">📻 STRAYD</div><h2>DAILY VERY SHOW · DVS RADIO</h2>
 <p class="gate-instruction">Choose your country and tune in.</p>
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">TODAY'S SINGLE</div><img class="gate-art" id="welcomeArt" alt="Single of the Day artwork"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
-<div class="gate-controls"><div class="dial-caption">TURN TO SELECT YOUR COUNTRY</div>
-<div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div>
-<div class="country-readout" id="countryReadout" aria-live="polite">TURN THE DIAL</div><div class="dial-help">Turn the dial until your country appears.</div>
-<button id="tune" class="tune red-tune" disabled>OPEN RADIO CONSOLE</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
-<div class="intro gate-intro"><strong>ON TODAY'S SHOW</strong><p id="introText">Loading today's station introduction…</p></div>
+<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>ENTER RADIO</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
+
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
 <select id="voiceGender" aria-hidden="true" tabindex="-1" hidden><option value="Female">Female</option><option value="Male">Male</option></select>
 <select id="voiceName" aria-hidden="true" tabindex="-1" hidden><option value="">Automatic presenter</option></select>
@@ -46,9 +43,9 @@
 <main class="deck" id="deck" hidden>
 <section class="panel tuner"><div class="screenhead"><span class="eyebrow">STRAYD RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span></div>
 <div class="visual" id="visual"><div class="placeholder">STRAYD RADIO</div></div>
-<button id="consoleTune" class="console-tune">TUNE IN</button>
+<button id="consoleTune" class="console-tune">TUNE IN</button><button id="changeCountry" class="change-country">CHANGE COUNTRY</button>
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">Martin Strayd</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
-<div class="transport"><button id="previous" aria-label="Previous track">|◀</button><button class="big" id="pause">PAUSE</button><button id="next" aria-label="Next track">▶|</button><button class="continue" id="continue" aria-label="Continue or resume radio after an advert or interruption">CONTINUE</button></div>
+<div class="transport"><button id="previous" aria-label="Previous track">|◀</button><button class="big" id="pause">PAUSE</button><button id="next" aria-label="Next track">▶|</button></div>
 <div class="packstate" id="message" role="status" aria-live="polite">The Single of the Day intro plays first.</div>
 <div class="knobrow"><div><div class="knob"><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume"></div><div class="knoblabel">MASTER LEVEL</div></div><div class="muted" style="max-width:165px">Set your listening level. Use the transport buttons to move through the broadcast.</div></div>
 </section>
@@ -354,16 +351,6 @@ function playDeviceSpeech(text,label,done,request){
  if(active)speechSynthesis.speak(u);
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();}
-function continueBroadcast(){
- active=true;$("pause").textContent="PAUSE";
- if(mode==="voice"&&pendingVoiceDone){const done=pendingVoiceDone;pendingVoiceDone=null;voiceBusy=false;stopSpeech();setMessage("Presenter announcement skipped. Continuing the broadcast.");done();return;}
- if(mode==="music"){
-  if(media)media.play().then(()=>setMessage("Playback resumed.")).catch(()=>setMessage("The media player could not resume. Use Next to skip this track."));
-  if(ytPlayer){try{ytPlayer.playVideo();setMessage("Resume requested. If a YouTube advert is still playing, wait for it to finish; the song should then resume.");}catch{setMessage("YouTube could not resume. Use Next to skip this track.");}}
-  return;
- }
- if(mode==="idle")tuneIn();
-}
 function showImage(song){
  const root=$("visual");root.replaceChildren();const img=document.createElement("img");setArtwork(img,song);root.append(img);
 }
@@ -492,7 +479,7 @@ async function init(){
   $("countryDialShell").addEventListener("pointerup",()=>{dialDragging=false;});
   $("countryDialShell").addEventListener("pointercancel",()=>{dialDragging=false;});
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",enterConsole);$("consoleTune").addEventListener("click",tuneIn);
-  $("pause").addEventListener("click",pauseResume);$("continue").addEventListener("click",continueBroadcast);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
+  $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
   try{await loadVoices();}catch(e){voiceCatalogue=[];}
   setCountry();
