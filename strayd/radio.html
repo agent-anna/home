@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07070a">
-<title>STRAYD RADIO — DAILY VERY SHOW</title>
+<title>STRAYD RADIO — DAILY VERY SHOW | Martin Strayd</title>
+<meta name="description" content="Listen worldwide to STRAYD Radio and the Daily Very Show: Martin Strayd's international artist catalogue, daily single, songs and presenter broadcasts.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://agent-anna.github.io/home/strayd/radio.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STRAYD RADIO — DAILY VERY SHOW | Martin Strayd">
+<meta property="og:description" content="An international radio window into the Martin Strayd music catalogue. Tune in for the daily single and worldwide broadcasts.">
+<meta property="og:url" content="https://agent-anna.github.io/home/strayd/radio.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"RadioBroadcastService","name":"STRAYD Radio — Daily Very Show","url":"https://agent-anna.github.io/home/strayd/radio.html","areaServed":{"@type":"Place","name":"Worldwide"},"inLanguage":"en","broadcaster":{"@type":"MusicGroup","name":"Martin Strayd","url":"https://strayd.com"}},{"@type":"MusicGroup","name":"Martin Strayd","url":"https://strayd.com","sameAs":["https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0","https://www.youtube.com/@martinstrayd","https://www.tiktok.com/@martinstrayd"]}]}</script>
 <style>
 :root{--bg:#07070a;--panel:#111116;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#42223a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#351027,#08080b 68%);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial}a{color:var(--pink)}button,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:4px}
@@ -46,7 +54,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
-const countryVoices={"Australia":"en-AU-NatashaNeural","Thailand":"en-SG-LunaNeural","Sweden":"en-GB-SoniaNeural","United States":"en-US-AriaNeural","United Kingdom":"en-GB-SoniaNeural","Canada":"en-CA-ClaraNeural","New Zealand":"en-NZ-MollyNeural","Philippines":"en-PH-RosaNeural","Singapore":"en-SG-LunaNeural","India":"en-IN-NeerjaNeural","Malaysia":"en-SG-LunaNeural","Indonesia":"en-SG-LunaNeural","Japan":"en-US-AriaNeural","South Korea":"en-US-AriaNeural","Vietnam":"en-US-AriaNeural","China":"en-US-AriaNeural","France":"en-GB-SoniaNeural","Germany":"en-GB-SoniaNeural","Brazil":"en-US-AriaNeural"};
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
 let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0;
