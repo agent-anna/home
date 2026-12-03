@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "purpose": "Published presenter MP3 feed produced by Social Studio 1/10. Radio reads these public URLs; it does not generate or modify them.",
   "updatedAt": null,
   "items": [],
@@ -11,6 +11,9 @@
       "Facebook",
       "YouTube"
     ],
-    "advanceAfterEachSingleOfTheDayPlay": true
-  }
+    "advanceAfterEachMusicTrack": true,
+    "initialSpotsPerTrack": 1,
+    "futureSpotsPerTrack": 3
+  },
+  "packs": []
 }
