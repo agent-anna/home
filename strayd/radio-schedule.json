@@ -8,7 +8,7 @@
     "mode": "shuffled-no-repeat",
     "nextSingleIndex": 1,
     "avoidSingleOfTheDayInSupportingTracks": true,
-    "supportingTracksPerCycle": 3
+    "supportingTracksPerCycle": 6
   },
   "current": {
     "singleOfTheDaySongId": "STRAYD-ID-001",
