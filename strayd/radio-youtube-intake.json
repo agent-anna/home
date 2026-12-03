@@ -29,11 +29,11 @@
       "songId": "STRAYD-ID-048",
       "matchedCatalogueTitle": "Paradise (Thailand)",
       "durationSeconds": null,
-      "contentType": "official-release-song-film-clip",
-      "status": "user-confirmed-match; duration-and-content-check-pending",
+      "contentType": "release-song-film-clip",
+      "status": "user-confirmed-song-and-match; duration-check-pending",
       "approved": false,
       "discoverySource": "YouTube search result",
-      "notes": "User confirmed this is the Paradise (Thailand) song film clip made for its release. Paradise Koh Lanta is a separate older demo and must not be substituted. Video duration still needs verification.",
+      "notes": "User confirms this is the Paradise (Thailand) song film clip made for its release. Do not map it to Paradise Koh Lanta (STRAYD-ID-081), which the user identifies as an old demo. Public YouTube description uses live-performance wording; preserve user's confirmation that this is the release film clip. Exact duration remains unverified.",
       "userConfirmed": true
     }
   ],
@@ -49,5 +49,12 @@
       "radioStatus": "manual-review-required",
       "reason": "Some early releases may be demos. Do not infer radio eligibility from release date, title, or sourceType. Require individual confirmation."
     }
-  ]
+  ],
+  "cataloguePolicy": {
+    "masterCatalogue": "core-catalog.json",
+    "totalCatalogueSongsAtReview": 121,
+    "approvalPolicy": "No catalogue promoStatus value is sufficient for Radio approval. Every song needs an exact YouTube video match, duration check, and explicit review.",
+    "defaultRadioState": "hold-until-reviewed",
+    "earlyReleasePolicy": "Treat early releases as unverified because some are demos; user confirmation is required where status is uncertain."
+  }
 }
