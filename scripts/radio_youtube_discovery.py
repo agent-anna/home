@@ -206,7 +206,7 @@ def main():
         q["title"] = song["title"]
         if sid in held_ids:
             q.update({"reviewStatus": "hold-demo", "approved": False, "youtubeVideoId": None, "durationSeconds": None})
-        elif not q.get("youtubeVideoId") and by_song.get(sid):
+        elif by_song.get(sid) and (not q.get("youtubeVideoId") or q.get("youtubeDiscoverySource") != "official-artist-channel-releases"):
             ranked_videos = sorted(
                 by_song[sid],
                 key=lambda pair: (
@@ -222,6 +222,7 @@ def main():
                 "durationSeconds": video["durationSeconds"],
                 "discoveredTitle": video["title"],
                 "matchScore": round(score, 3),
+                "youtubeDiscoverySource": video.get("discoverySource"),
                 "reviewStatus": "metadata-match-pending-content-review",
                 "approved": False,
                 "contentVerified": False,
