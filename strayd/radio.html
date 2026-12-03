@@ -434,7 +434,9 @@ function nextSupportSong(){
 function midShowIntro(nextSong){
  const heard=cyclePlayed.map(s=>s.title).join(", ");
  const recap=heard?"Here is your Daily Very Show mid-show recap. We have just heard "+heard+".":"Here is your Daily Very Show mid-show update.";
- const tikTok=promos.find(p=>p.platform==="TikTok");
+ const tikTokIndex=promos.findIndex(p=>p.platform==="TikTok");
+ const tikTok=tikTokIndex>=0?promos[tikTokIndex]:null;
+ if(tikTok)promoIndex=(tikTokIndex+1)%promos.length;
  const spotlight=tikTok?" Now the TikTok spotlight for today: "+tikTok.text:" Follow Daily Very Show on TikTok for the latest STRAYD music updates.";
  return recap+" Coming up next, song four, is "+nextSong.title+" by Martin Strayd."+spotlight+" Stay tuned. Here comes "+nextSong.title+".";
 }
