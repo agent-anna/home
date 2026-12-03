@@ -57,6 +57,7 @@ function setCountry(){
  const country=$("country").value,voice=countryVoices[country];
  $("voiceName").innerHTML=voice?'<option>'+voice+'</option>':'<option>Choose country first</option>';
  pack=(feed.packs||[]).find(p=>p.songId===campaign.catalog_id&&p.voice===voice)||null;
+ if(controls.radioEnabled!==true){promos=[];$("packState").textContent="STATION OFF AIR · Radio Operations master switch is disabled.";$("tune").disabled=true;return;}
  promos=pack?(pack.items||[]).filter(x=>x.kind==="social"&&x.audioUrl):[];
  if(pack){$("packState").textContent="VOICE PACK READY · "+pack.country+" · "+promos.length+" social promo spots."; $("tune").disabled=!tracks.length;}
  else{$("packState").innerHTML=country?"No voice pack published for "+country+". <a href=\"./radio-campaign.html\">Prepare the neural voice pack here.</a>":"Select a country to check its published voice pack.";$("tune").disabled=true;}
