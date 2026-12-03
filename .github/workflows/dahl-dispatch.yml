@@ -282,8 +282,8 @@ jobs:
               for entry in allow_data.get("entries", []):
                   control = (controls_data.get("tracks") or {}).get(entry.get("songId"), {})
                   if (entry.get("approved") is True and entry.get("contentVerified") is True
-                      and 60 <= int(entry.get("durationSeconds") or 0) <= 600
-                      and entry.get("youtubeVideoId")
+                      and 60 < int(entry.get("durationSeconds") or 0) < 480
+                      and (entry.get("youtubeVideoId") or control.get("mediaUrl") or control.get("audioUrl"))
                       and control.get("enabled") is True
                       and not control.get("hidden") and not control.get("hold")
                       and (not control.get("isDemo") or controls_data.get("allowDemos") is True)):
@@ -484,7 +484,7 @@ jobs:
               "campaignDateISO": date_key,
               "campaignSource": "manager-schedule" if planned_daily_id else "daily-auto"
           }
-          schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+          schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
           print("Wrote text-only dispatch:", out_path, "status:", api_status)
           print("Updated shared Radio schedule for", date_key, "with", payload["catalog_id"])
           PY
