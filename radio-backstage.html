@@ -62,7 +62,7 @@ function clone(x){return JSON.parse(JSON.stringify(x))}
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(controls));dirty=false;say("Saved in this browser. Download the controls file to publish these changes.");renderSummary()}
 function renderSummary(){
  const ids=Object.keys(controls.tracks||{}),on=ids.filter(id=>controls.tracks[id].enabled&&!controls.tracks[id].hold).length,held=ids.filter(id=>controls.tracks[id].hold).length;
- $("summary").textContent=ids.length+" approved releases · "+on+" enabled · "+(ids.length-on-heldCount())+" not in rotation · "+held+" on hold";
+ $("summary").textContent=ids.length+" approved releases · "+on+" in rotation · "+(ids.length-on)+" not in rotation · "+held+" on hold";
 }
 function onHeldCount(){return Object.keys(controls.tracks||{}).filter(id=>controls.tracks[id].hold).length}
 function markDirty(){dirty=true;renderSummary();say("Unsaved changes. Save in this browser, then download the controls file when ready.")}
