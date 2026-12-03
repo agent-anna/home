@@ -354,41 +354,70 @@ function stopDialStatic(){
 function startDialTune(index){
  const context=getRadioAudioContext();if(!context)return;
  const now=context.currentTime,ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- // A longer AM tuning glide: five neighbouring stations slide through the
- // receiver with overlapping carrier tails and narrow-band voice-like noise.
- // The constant receiver hiss remains underneath this station search.
- const total=0.98,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate),data=buffer.getChannelData(0);
+ // Analogue AM scan: continuous receiver hiss, a rising heterodyne whistle,
+ // then several narrow station signals that almost lock before sliding away.
+ // Keep tones sine-based and restrained; no birdlike chirps or outdoor ambience.
+ const total=1.72,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate),data=buffer.getChannelData(0);
  for(let i=0;i<data.length;i++){
-  const t=i/context.sampleRate,crackle=Math.random()<0.0012?(Math.random()*2-1)*0.8:0;
-  data[i]=(Math.random()*2-1)*0.42+crackle+Math.sin(2*Math.PI*(92+18*Math.sin(t*17))*t)*0.035;
+  const t=i/context.sampleRate;
+  const crackle=Math.random()<0.00075?(Math.random()*2-1)*0.9:0;
+  data[i]=(Math.random()*2-1)*0.48+crackle;
  }
- const noise=context.createBufferSource();noise.buffer=buffer;const passNodes=[];
- for(let station=0;station<5;station++){
-  const offset=station*0.174,duration=0.235,band=context.createBiquadFilter(),noiseGain=context.createGain();
-  const centre=430+ratio*1450+station*285+(Math.random()*90-45);
-  band.type="bandpass";band.frequency.setValueAtTime(centre*1.32,now+offset);
-  band.frequency.exponentialRampToValueAtTime(centre*0.76,now+offset+duration);band.Q.value=station===2?8:5.2;
-  noiseGain.gain.setValueAtTime(0.0001,now+offset);
-  noiseGain.gain.linearRampToValueAtTime(0.014,now+offset+0.035);
-  noiseGain.gain.setValueAtTime(0.010,now+offset+0.105);
-  noiseGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration);
-  noise.connect(band);band.connect(noiseGain);noiseGain.connect(context.destination);
-  const carrier=context.createOscillator(),carrierFilter=context.createBiquadFilter(),carrierGain=context.createGain();
-  const pitch=330+ratio*1120+station*205+(Math.random()*65-32);
-  carrier.type="sawtooth";carrier.frequency.setValueAtTime(pitch*1.28,now+offset);
-  carrier.frequency.exponentialRampToValueAtTime(pitch*0.74,now+offset+duration);
-  carrierFilter.type="bandpass";carrierFilter.frequency.setValueAtTime(900+station*210,now+offset);carrierFilter.Q.value=4.2;
+ const noise=context.createBufferSource();noise.buffer=buffer;
+ const scanFilter=context.createBiquadFilter(),scanGain=context.createGain();
+ scanFilter.type="bandpass";scanFilter.Q.value=1.15;
+ scanFilter.frequency.setValueAtTime(520,now);
+ scanFilter.frequency.exponentialRampToValueAtTime(2850,now+0.48);
+ scanFilter.frequency.exponentialRampToValueAtTime(680,now+1.12);
+ scanFilter.frequency.exponentialRampToValueAtTime(1550,now+1.68);
+ scanGain.gain.setValueAtTime(0.0001,now);
+ scanGain.gain.linearRampToValueAtTime(0.019,now+0.12);
+ scanGain.gain.setValueAtTime(0.013,now+0.95);
+ scanGain.gain.linearRampToValueAtTime(0.0001,now+1.7);
+ noise.connect(scanFilter);scanFilter.connect(scanGain);scanGain.connect(context.destination);
+ const whistle=context.createOscillator(),whistleFilter=context.createBiquadFilter(),whistleGain=context.createGain();
+ whistle.type="sine";whistle.frequency.setValueAtTime(1180+ratio*420,now);
+ whistle.frequency.exponentialRampToValueAtTime(2140+ratio*500,now+0.52);
+ whistle.frequency.exponentialRampToValueAtTime(760+ratio*180,now+1.22);
+ whistle.frequency.exponentialRampToValueAtTime(1320+ratio*250,now+1.68);
+ whistleFilter.type="bandpass";whistleFilter.frequency.value=1450;whistleFilter.Q.value=1.3;
+ whistleGain.gain.setValueAtTime(0.0001,now);
+ whistleGain.gain.linearRampToValueAtTime(0.007,now+0.24);
+ whistleGain.gain.setValueAtTime(0.004,now+0.82);
+ whistleGain.gain.linearRampToValueAtTime(0.0001,now+1.68);
+ whistle.connect(whistleFilter);whistleFilter.connect(whistleGain);whistleGain.connect(context.destination);
+ const stations=[];
+ for(let station=0;station<4;station++){
+  const offset=0.16+station*0.39,duration=0.31;
+  const band=context.createBiquadFilter(),stationGain=context.createGain();
+  const centre=560+ratio*1150+station*175+(Math.random()*36-18);
+  band.type="bandpass";band.frequency.setValueAtTime(centre*0.82,now+offset);
+  band.frequency.exponentialRampToValueAtTime(centre*1.12,now+offset+duration*0.55);
+  band.frequency.exponentialRampToValueAtTime(centre*0.91,now+offset+duration);band.Q.value=7.5;
+  stationGain.gain.setValueAtTime(0.0001,now+offset);
+  stationGain.gain.linearRampToValueAtTime(station===1?0.021:0.015,now+offset+0.07);
+  stationGain.gain.setValueAtTime(station===1?0.016:0.010,now+offset+0.17);
+  stationGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration);
+  noise.connect(band);band.connect(stationGain);stationGain.connect(context.destination);
+  // Brief AM carrier lock: warm, low sine tone rather than a harsh sawtooth.
+  const carrier=context.createOscillator(),carrierGain=context.createGain();
+  carrier.type="sine";carrier.frequency.setValueAtTime(690+ratio*230+station*115,now+offset);
+  carrier.frequency.linearRampToValueAtTime(640+ratio*190+station*105,now+offset+duration);
   carrierGain.gain.setValueAtTime(0.0001,now+offset);
-  carrierGain.gain.linearRampToValueAtTime(0.018,now+offset+0.045);
-  carrierGain.gain.setValueAtTime(0.013,now+offset+0.12);
-  carrierGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration+0.035);
-  carrier.connect(carrierFilter);carrierFilter.connect(carrierGain);carrierGain.connect(context.destination);
-  carrier.start(now+offset);carrier.stop(now+offset+duration+0.05);
-  passNodes.push({band,noiseGain,carrier,carrierFilter,carrierGain});
+  carrierGain.gain.linearRampToValueAtTime(0.0055,now+offset+0.09);
+  carrierGain.gain.setValueAtTime(0.0035,now+offset+0.18);
+  carrierGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration);
+  carrier.connect(carrierGain);carrierGain.connect(context.destination);
+  carrier.start(now+offset);carrier.stop(now+offset+duration+0.02);
+  stations.push({band,stationGain,carrier,carrierGain});
  }
  noise.start(now);noise.stop(now+total+0.04);
- const passNode={noise,passNodes};dialPassNodes.push(passNode);
- setTimeout(()=>{try{noise.disconnect();passNodes.forEach(n=>{n.band.disconnect();n.noiseGain.disconnect();n.carrier.disconnect();n.carrierFilter.disconnect();n.carrierGain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},1250);
+ whistle.start(now);whistle.stop(now+total+0.04);
+ const passNode={noise,scanFilter,scanGain,whistle,whistleFilter,whistleGain,stations};dialPassNodes.push(passNode);
+ setTimeout(()=>{try{
+  noise.disconnect();scanFilter.disconnect();scanGain.disconnect();whistle.disconnect();whistleFilter.disconnect();whistleGain.disconnect();
+  stations.forEach(n=>{n.band.disconnect();n.stationGain.disconnect();n.carrier.disconnect();n.carrierGain.disconnect();});
+ }catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},2050);
 }
 function stopDialTune(){
  // Let the short station fragments finish naturally instead of cutting them off.
