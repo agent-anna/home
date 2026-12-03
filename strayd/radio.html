@@ -290,7 +290,7 @@ async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
   const timer=setTimeout(()=>finish(Error('Microsoft Neural preview timed out after 25 seconds. No audio was returned.')),25000);
   ws.onopen=()=>{
    if(settled)return;
-   $('message').textContent='Microsoft connected. Generating the selected Neural voice…';
+   $('message').textContent='Microsoft connected. Generating selected Neural voice: '+voice+'…';
    ws.send(config);ws.send(content);
   };
   ws.onmessage=event=>{
@@ -341,11 +341,11 @@ async function speakLive(text,label,done){
   setMessage("Selected Neural voice audio is ready: "+voice+". Playing that voice now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){setStatus("NEURAL VOICE ACTIVE · "+voice);setMessage("Microsoft Neural voice "+voice+" is now speaking.");}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural audio could not play. Trying the phone or computer's built-in voice instead.");playDeviceSpeech(text,label,done,request);};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural audio could not play. Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  voiceBusy=false;if("speechSynthesis" in window){setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural could not connect ("+e.message+"). Trying the phone or computer's built-in voice instead.");playDeviceSpeech(text,label,done,request);}else{setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;}
+  voiceBusy=false;if("speechSynthesis" in window){setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural did not produce playable audio ("+e.message+"). Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);}else{setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;}
  }
 }
 function playDeviceSpeech(text,label,done,request){
