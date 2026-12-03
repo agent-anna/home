@@ -93,6 +93,7 @@ function populateCountries(){
  for(const item of countryRows){const pickerOption=document.createElement("option");pickerOption.value=item.code;pickerOption.textContent=item.name;$("countryPicker").append(pickerOption);const option=document.createElement("option");option.value=item.code;option.textContent=item.name;select.append(option);}
 }
 function englishLocaleForCountry(code){
+ if(code==="DE")return "de-DE";
  const available=new Set(voiceCatalogue.filter(v=>v.Locale?.startsWith("en-")).map(v=>v.Locale));
  const exact="en-"+code;
  if(available.has(exact))return exact;
