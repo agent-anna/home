@@ -86,7 +86,7 @@ function playSpot(item,done){
 }
 function stopMedia(){if(media){media.pause();media.onended=null;media.onerror=null;media=null;}if(ytReady&&ytPlayer)ytPlayer.stopVideo();}
 function playSong(song,label){
- if(!active)return;mode="music";current=song;stopMedia();
+ if(!active)return;mode="switching";stopMedia();mode="music";current=song;
  $("title").textContent=song.title;$("cover").src=art(song);$("cover").alt=song.title+" artwork";$("nowPlaying").textContent=label+" · "+song.title;
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
