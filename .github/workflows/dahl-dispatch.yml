@@ -265,6 +265,14 @@ jobs:
               except Exception:
                   songs = []
 
+          schedule_path = pathlib.Path("strayd/radio-schedule.json")
+          schedule_data = json.loads(schedule_path.read_text(encoding="utf-8-sig")) if schedule_path.exists() else {}
+          date_key = local_today.isoformat()
+          day_plan = (schedule_data.get("days") or {}).get(date_key) or {}
+          planned_daily_id = str(day_plan.get("singleOfTheDaySongId") or "").strip()
+          if raw_idx in ("", "auto") and planned_daily_id:
+              # The manager's dated launch plan is authoritative over campaign input.
+              campaign.pop("song", None)
           if idx is None and not isinstance(campaign.get("song"), dict):
               allow_path = pathlib.Path("strayd/radio-allowlist.json")
               controls_path = pathlib.Path("strayd/radio-controls.json")
@@ -283,8 +291,15 @@ jobs:
               songs = [song for song in songs if (song.get("id") or song.get("catalogCode")) in approved_ids]
               if not songs:
                   raise RuntimeError("No artist-approved and enabled Radio songs are available for the daily single.")
-              idx = local_today.toordinal() % len(songs)
-              print("Daily Radio campaign selected approved catalogue item", idx + 1, "of", len(songs))
+              if planned_daily_id:
+                  planned_matches = [i for i, song in enumerate(songs) if (song.get("id") or song.get("catalogCode")) == planned_daily_id]
+                  if not planned_matches:
+                      raise RuntimeError("Manager-planned Single of the Day is not in the currently eligible approved Radio pool: " + planned_daily_id)
+                  idx = planned_matches[0]
+                  print("Daily Radio campaign honoring manager-planned release:", planned_daily_id)
+              else:
+                  idx = local_today.toordinal() % len(songs)
+                  print("Daily Radio campaign automatically selected approved catalogue item", idx + 1, "of", len(songs))
           if idx is None:
               idx = 0
           track = campaign.get("song") if isinstance(campaign.get("song"), dict) else (songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {}))
@@ -455,13 +470,29 @@ jobs:
           out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+          schedule_data.setdefault("schemaVersion", 2)
+          schedule_data.setdefault("days", {})
+          next_change = datetime.datetime.combine(local_today + datetime.timedelta(days=1), datetime.time(12, 0), tzinfo=ZoneInfo("Asia/Bangkok"))
+          schedule_data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          schedule_data["timeZone"] = "Asia/Bangkok"
+          schedule_data["dailyBoundaryLocalTime"] = "12:00"
+          schedule_data["current"] = {
+              "singleOfTheDaySongId": payload["catalog_id"],
+              "activatedAt": datetime.datetime.now(ZoneInfo("Asia/Bangkok")).isoformat(),
+              "nextActivationAt": next_change.isoformat(),
+              "campaignDate": today,
+              "campaignDateISO": date_key,
+              "campaignSource": "manager-schedule" if planned_daily_id else "daily-auto"
+          }
+          schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
           print("Wrote text-only dispatch:", out_path, "status:", api_status)
+          print("Updated shared Radio schedule for", date_key, "with", payload["catalog_id"])
           PY
       - name: Commit generated dispatch JSON
         run: |
           git config user.name "agent-anna"
           git config user.email "agent-anna@users.noreply.github.com"
-          git add strayd/last-dahl-dispatch.json
+          git add strayd/last-dahl-dispatch.json strayd/radio-schedule.json
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
             git pull --rebase origin main --autostash
