@@ -1,11 +1,13 @@
 name: Agent Anna Groq Campaign Writer
 on:
+  schedule:
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       song_index:
-        description: "0-based fallback track index in strayd/core-catalog.json"
+        description: "Use auto for the next approved Radio single, or enter a 0-based catalogue index"
         required: false
-        default: "0"
+        default: "auto"
       angle:
         description: "Optional hook or story angle"
         required: false
@@ -39,7 +41,7 @@ jobs:
       - name: Generate campaign copy with Groq
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_KEY }}
-          SONG_INDEX: ${{ github.event.inputs.song_index || '0' }}
+          SONG_INDEX: ${{ github.event.inputs.song_index || 'auto' }}
           ANGLE: ${{ github.event.inputs.angle || '' }}
           TTS_VOICE: ${{ github.event.inputs.voice || 'en-US-LunaNeural' }}
           RUN_MODE: ${{ github.event.inputs.mode || 'text_only' }}
@@ -48,12 +50,14 @@ jobs:
         run: |
           python3 - << 'PY'
           import datetime, hashlib, json, os, pathlib, re, urllib.error, urllib.request
+          from zoneinfo import ZoneInfo
 
           key = (os.environ.get("GROQ_API_KEY") or "").strip()
+          raw_idx = (os.environ.get("SONG_INDEX") or "auto").strip().lower()
           try:
-              idx = int((os.environ.get("SONG_INDEX") or "0").strip() or "0")
+              idx = None if raw_idx in ("", "auto") else int(raw_idx)
           except Exception:
-              idx = 0
+              idx = None
           angle = (os.environ.get("ANGLE") or "").strip()
           try:
               campaign = json.loads(os.environ.get("CAMPAIGN_JSON") or "{}")
@@ -62,7 +66,8 @@ jobs:
           if not isinstance(campaign, dict):
               campaign = {}
           tts_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip() or "en-US-LunaNeural"
-          today = datetime.date.today().strftime("%B %d, %Y")
+          local_today = datetime.datetime.now(ZoneInfo("Asia/Bangkok")).date()
+          today = local_today.strftime("%B %d, %Y")
 
           def dash_clean(s):
               txt = str(s or "")
@@ -260,6 +265,28 @@ jobs:
               except Exception:
                   songs = []
 
+          if idx is None and not isinstance(campaign.get("song"), dict):
+              allow_path = pathlib.Path("strayd/radio-allowlist.json")
+              controls_path = pathlib.Path("strayd/radio-controls.json")
+              allow_data = json.loads(allow_path.read_text(encoding="utf-8-sig")) if allow_path.exists() else {}
+              controls_data = json.loads(controls_path.read_text(encoding="utf-8-sig")) if controls_path.exists() else {}
+              approved_ids = set()
+              for entry in allow_data.get("entries", []):
+                  control = (controls_data.get("tracks") or {}).get(entry.get("songId"), {})
+                  if (entry.get("approved") is True and entry.get("contentVerified") is True
+                      and 60 <= int(entry.get("durationSeconds") or 0) <= 600
+                      and entry.get("youtubeVideoId")
+                      and control.get("enabled") is True
+                      and not control.get("hidden") and not control.get("hold")
+                      and (not control.get("isDemo") or controls_data.get("allowDemos") is True)):
+                      approved_ids.add(entry.get("songId"))
+              songs = [song for song in songs if (song.get("id") or song.get("catalogCode")) in approved_ids]
+              if not songs:
+                  raise RuntimeError("No artist-approved and enabled Radio songs are available for the daily single.")
+              idx = local_today.toordinal() % len(songs)
+              print("Daily Radio campaign selected approved catalogue item", idx + 1, "of", len(songs))
+          if idx is None:
+              idx = 0
           track = campaign.get("song") if isinstance(campaign.get("song"), dict) else (songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {}))
           title = dash_clean(track.get("title") or track.get("name") or "")
           artist = dash_clean(campaign.get("artist") or track.get("artist") or "Martin Strayd")
