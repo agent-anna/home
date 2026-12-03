@@ -15,12 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "strayd" / "core-catalog.json"
 INTAKE = ROOT / "strayd" / "radio-youtube-intake.json"
+CONTROLS = ROOT / "strayd" / "radio-controls.json"
 CHANNEL_ID = "UCF_zAC8Wv-9Wqnyebh3W21g"
 PLAYLIST_ID = "UU" + CHANNEL_ID[2:]
 PLAYLIST_URL = f"https://www.youtube.com/playlist?list={PLAYLIST_ID}"
 RELEASES_URL = "https://www.youtube.com/@martinstrayd/releases"
 MIN_SECONDS = 60
-MAX_SECONDS = 600
+MAX_SECONDS = 480  # strict policy: > 60 seconds and < 8 minutes
 TIMEOUT = 55
 
 def run_ytdlp(args, timeout=TIMEOUT):
@@ -34,7 +35,7 @@ def clean_title(value):
     value = (value or "").lower()
     value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", value)
-    value = re.sub(r"\b(martin strayd|strayd|official music video|official video|official mv|music video|lyric video|visualizer|lyrics|4k|hd|remastered|live|audio|video|film clip|music clip)\b", " ", value)
+    value = re.sub(r"\b(martin strayd|strayd|official music video|official video|official mv|music video|lyric video|visualizer|lyrics|4k|hd|remastered|audio|video|film clip|music clip)\b", " ", value)
     value = re.sub(r"[^a-z0-9]+", " ", value)
     return " ".join(value.split())
 
@@ -135,6 +136,8 @@ def enrich(entry, discovery_source="uploads"):
 def main():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8-sig"))
     intake = json.loads(INTAKE.read_text(encoding="utf-8-sig"))
+    controls = json.loads(CONTROLS.read_text(encoding="utf-8-sig"))
+    permanent_exclusions = set(controls.get("permanentExclusions", []))
     songs = catalog.get("songs", [])
     old_queue = {q.get("songId"): q for q in intake.get("catalogueReviewQueue", [])}
     old_candidates = intake.get("candidates", [])
@@ -184,13 +187,36 @@ def main():
         match = None
         if best_song and best_score >= 0.76 and (best_score - second_score >= 0.045 or best_score >= 0.96):
             match = best_song
+        review_flags = [
+            flag.upper() for flag in ("demo", "outtake", "live")
+            if re.search(rf"\\b{flag}\\b", video.get("title") or "", re.IGNORECASE)
+        ]
+        duration = video.get("durationSeconds")
+        duration_eligible = duration is not None and MIN_SECONDS < duration < MAX_SECONDS
+        actual_live = bool(video.get("isLive") or video.get("wasLive") or
+                           str(video.get("liveStatus") or "").lower() in
+                           {"is_live", "is_upcoming", "was_live", "live", "upcoming"})
+        excluded = bool(match and match["id"] in permanent_exclusions)
+        eligible_for_review = duration_eligible and not actual_live
+        if match and eligible_for_review and not excluded:
             by_song.setdefault(match["id"], []).append((best_score, video))
+        status = (
+            "permanently-excluded" if excluded else
+            "live-stream-excluded" if actual_live else
+            "outside-duration-policy" if not duration_eligible else
+            "flagged-review-only" if review_flags else
+            "suggested-review-only" if match else "unmatched-needs-review"
+        )
         suggestions.append({
             **video,
             "matchedSongId": match["id"] if match else None,
             "matchedCatalogueTitle": match["title"] if match else None,
             "matchScore": round(best_score, 3) if match else None,
-            "matchStatus": "suggested-review-only" if match else "unmatched-needs-review",
+            "matchStatus": status,
+            "reviewFlags": review_flags,
+            "radioExcluded": excluded,
+            "durationEligible": duration_eligible,
+            "eligibleForRadioReview": eligible_for_review and not excluded,
             "approved": False
         })
 
@@ -206,6 +232,9 @@ def main():
         q["title"] = song["title"]
         if sid in held_ids:
             q.update({"reviewStatus": "hold-demo", "approved": False, "youtubeVideoId": None, "durationSeconds": None})
+        elif sid in permanent_exclusions:
+            q.update({"reviewStatus": "permanently-excluded", "approved": False, "youtubeVideoId": None, "durationSeconds": None,
+                      "userNote": "Artist permanently switched this song OFF in Radio Operations. A manual ON action is required to clear the exclusion."})
         elif by_song.get(sid) and (not q.get("youtubeVideoId") or q.get("youtubeDiscoverySource") != "official-artist-channel-releases"):
             ranked_videos = sorted(
                 by_song[sid],
@@ -259,6 +288,10 @@ def main():
             "isLive": s["isLive"],
             "playableInEmbed": s["playableInEmbed"],
             "matchScore": s.get("matchScore"),
+            "reviewFlags": s.get("reviewFlags", []),
+            "radioExcluded": bool(s.get("radioExcluded")),
+            "durationEligible": bool(s.get("durationEligible")),
+            "eligibleForRadioReview": bool(s.get("eligibleForRadioReview")),
             "status": "metadata-found-content-review-required",
             "approved": False,
             "discoverySource": s.get("discoverySource") or "automated-public-uploads-scan",
@@ -281,7 +314,7 @@ def main():
         "lastScanAt": datetime.now(timezone.utc).isoformat(),
         "scannedVideoCount": len(videos),
         "playlistTitle": playlist.get("title"),
-        "note": "Official Artist Channel Releases are the primary source; channel uploads are secondary. Metadata-only scan. No media downloaded. Matches are suggestions, never approvals."
+        "note": "Official Artist Channel Releases are the primary source; channel uploads are secondary. Metadata-only scan. No media downloaded. Radio eligibility is strictly > 60 seconds and < 480 seconds; actual live streams and permanently excluded song IDs are blocked. Demo, Outtake and Live titles are flagged for manual review. Matches are suggestions, never approvals."
     }
     intake["discoveredVideos"] = suggestions
     intake["candidates"] = list(merged_candidates.values())
@@ -295,6 +328,7 @@ def main():
     }
     INTAKE.write_text(json.dumps(intake, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Scanned {len(videos)} uploads; {len(suggestions)} metadata records; {intake['catalogueReviewQueueSummary']['matchedSuggestions']} song suggestions; 0 approvals.")
+    print(f"Permanent Radio exclusions enforced: {len(permanent_exclusions)}. Duration rule: > {MIN_SECONDS}s and < {MAX_SECONDS}s.")
     missing = sum(1 for v in videos if v["durationSeconds"] is None)
     print(f"Videos without duration metadata: {missing}. No media files were downloaded.")
 
