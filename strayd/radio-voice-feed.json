@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Published presenter MP3 feed produced by Social Studio 1/10. Radio reads these public URLs; it does not generate or modify them.",
+  "updatedAt": null,
+  "items": [],
+  "rotation": {
+    "platforms": [
+      "TikTok",
+      "Instagram",
+      "X",
+      "Facebook",
+      "YouTube"
+    ],
+    "advanceAfterEachSingleOfTheDayPlay": true
+  }
+}
