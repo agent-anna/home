@@ -129,6 +129,15 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .radio-socials a.messenger{background:#0866ff;border-color:#0866ff}
 .radio-socials a.messenger span{font-size:29px}
 @media(max-width:540px){.radio-socials{gap:8px}.radio-socials a.social-icon{flex-basis:38px;width:38px;height:38px;min-width:38px;max-width:38px}.country-readout{font-size:clamp(10px,3vw,13px)}}
+
+/* DVS RADIO — smooth broadcast arrival and station handoff */
+@keyframes dvsPageArrival{from{opacity:0}to{opacity:1}}
+body{animation:dvsPageArrival .85s ease-out both}
+.welcome-gate,.deck{transition:opacity .68s ease,filter .68s ease}
+.welcome-gate.radio-fade-out,.deck.radio-fade-out{opacity:0;filter:blur(5px);pointer-events:none}
+.deck.radio-fade-in{opacity:0;filter:blur(4px)}
+.deck.radio-fade-in.radio-visible,.welcome-gate.radio-visible{opacity:1;filter:blur(0)}
+@media(prefers-reduced-motion:reduce){body{animation:none}.welcome-gate,.deck{transition:none}}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY SHOW</div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="panel welcome welcome-gate" id="welcome">
@@ -227,9 +236,9 @@ function makeStaticSource(context){
 }
 function startDialStatic(index){
  const context=getRadioAudioContext();if(!context)return;
- if(!dialNoiseSource){const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;dialNoiseGain.gain.cancelScheduledValues(context.currentTime);dialNoiseGain.gain.setTargetAtTime(0.035,context.currentTime,0.035);}
+ if(!dialNoiseSource){const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;dialNoiseGain.gain.cancelScheduledValues(context.currentTime);dialNoiseGain.gain.setTargetAtTime(0.045,context.currentTime,0.08);}
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- dialNoiseFilter.frequency.setTargetAtTime(650+ratio*2700,context.currentTime,0.045);
+ dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);dialNoiseFilter.frequency.setTargetAtTime(520+ratio*3100,context.currentTime,0.075);
 }
 function stopDialStatic(){
  if(!radioAudioContext||!dialNoiseSource)return;
@@ -242,10 +251,12 @@ function startEntryStatic(){
  const context=getRadioAudioContext();if(!context)return;
  stopEntryStatic();
  const node=makeStaticSource(context);entryNoiseSource=node.source;entryNoiseFilter=node.filter;entryNoiseGain=node.gain;
- entryNoiseFilter.frequency.value=1450;
+ entryNoiseFilter.frequency.setValueAtTime(520,context.currentTime);
+ entryNoiseFilter.frequency.exponentialRampToValueAtTime(2600,context.currentTime+0.42);
+ entryNoiseFilter.frequency.exponentialRampToValueAtTime(1250,context.currentTime+0.9);
  entryNoiseGain.gain.setValueAtTime(0,context.currentTime);
- entryNoiseGain.gain.linearRampToValueAtTime(0.026,context.currentTime+0.18);
- entryNoiseGain.gain.setTargetAtTime(0.018,context.currentTime+0.18,0.3);
+ entryNoiseGain.gain.linearRampToValueAtTime(0.034,context.currentTime+0.2);
+ entryNoiseGain.gain.setTargetAtTime(0.021,context.currentTime+0.2,0.28);
 }
 function stopEntryStatic(){
  if(entryNoiseTimer){clearTimeout(entryNoiseTimer);entryNoiseTimer=null;}
@@ -737,7 +748,7 @@ const recapTranslations={
  ar:"استمعنا للتو إلى {played}. كانت الأغنية الأخيرة {previous}. والأغنية التالية هي {next}. ابقوا معنا للمزيد من الموسيقى الرائعة."
 };
 const singleTeaseTranslations={
- en:"Stay with us. Come with me now for today's new single: {title}.",
+ en:"And now, the new top hit on world radio — the DVS Single of the Day: {title}.",
  sv:"Stanna kvar. Följ med mig nu till dagens nya singel: {title}.",
  de:"Bleiben Sie dran. Kommen Sie jetzt mit mir zu unserer neuen Single des Tages: {title}.",
  fr:"Restez avec nous. Venez découvrir avec moi le nouveau single du jour : {title}.",
@@ -790,9 +801,12 @@ function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurre
 function enterConsole(){
  if(!openingSong||!tracks.length||controls.radioEnabled!==true||!$("country").value)return;
  stopDialStatic();
- $("welcome").hidden=true;$("deck").hidden=false;
+ const welcome=$("welcome"),deck=$("deck");
+ welcome.classList.add("radio-fade-out");
+ deck.hidden=false;deck.classList.remove("radio-fade-out");deck.classList.add("radio-fade-in");
+ requestAnimationFrame(()=>{deck.classList.add("radio-visible");window.scrollTo(0,0);});
+ setTimeout(()=>{welcome.hidden=true;welcome.classList.remove("radio-fade-out");deck.classList.remove("radio-fade-in","radio-visible");},720);
  window.scrollTo(0,0);
- requestAnimationFrame(()=>window.scrollTo(0,0));
  const first=openingSong||single;
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="READY TO TUNE IN · "+first.title;
  $("trackCount").textContent="FIRST TRACK · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
@@ -877,7 +891,7 @@ async function init(){
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
   $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0)setDialIndex(index);});
   document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0)setDialIndex(index);}));
-  $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialStatic();stopSpeech();stopMedia();mode="idle";$("deck").hidden=true;$("welcome").hidden=false;$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
+  $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialStatic();stopSpeech();stopMedia();mode="idle";const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
   $("countryDialShell").addEventListener("pointerdown",e=>{dialDragging=true;$("countryDialShell").classList.add("is-dragging");$("countryDialShell").setPointerCapture(e.pointerId);turnDialAt(e);});
   const endDialDrag=()=>{dialDragging=false;$("countryDialShell").classList.remove("is-dragging");};
   $("countryDialShell").addEventListener("pointermove",e=>{if(dialDragging)turnDialAt(e);});
