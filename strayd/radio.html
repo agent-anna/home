@@ -356,14 +356,27 @@ async function speakLive(text,label,done){
   voiceBusy=false;if("speechSynthesis" in window){setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural did not produce playable audio ("+e.message+"). Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);}else{setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;}
  }
 }
-function playDeviceSpeech(text,label,done,request){
+async function deviceVoicesReady(){
+ const current=speechSynthesis.getVoices();
+ if(current.length)return current;
+ return await new Promise(resolve=>{
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;speechSynthesis.removeEventListener?.("voiceschanged",finish);resolve(speechSynthesis.getVoices());};
+  speechSynthesis.addEventListener?.("voiceschanged",finish,{once:true});
+  setTimeout(finish,1200);
+ });
+}
+async function playDeviceSpeech(text,label,done,request){
  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setMessage("No speech engine is available in this browser.");if(active)done();return;}
  voiceBusy=true;pendingVoiceDone=done;
  speechSynthesis.cancel();
+ const native=await deviceVoicesReady();
+ if(request!==voiceRequest)return;
  const u=new SpeechSynthesisUtterance(spokenText(text));
- const locale=(voiceForCountry()||"en-US").split("-").slice(0,2).join("-");
+ const selected=voiceForCountry()||"en-US";
+ const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-US";
  u.lang=locale;
- const native=speechSynthesis.getVoices(),gender=$("voiceGender").value.toLowerCase(),language=locale.split("-")[0].toLowerCase();
+ const gender=$("voiceGender").value.toLowerCase(),language=locale.split("-")[0].toLowerCase();
  u.voice=native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase())&&v.name.toLowerCase().includes(gender))||native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase()))||native.find(v=>v.lang.toLowerCase().startsWith(language))||native.find(v=>v.lang.toLowerCase().startsWith("en-"))||native[0]||null;
  u.onstart=()=>{if(request!==voiceRequest)return;const actual=u.voice?(u.voice.name+" · "+u.voice.lang):("Browser default · "+u.lang);setStatus("DEVICE VOICE ACTIVE · "+actual);setMessage("This is the installed device voice, not Microsoft Neural: "+actual+".");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
