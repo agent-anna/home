@@ -26,15 +26,28 @@
       "youtubeUrl": "https://www.youtube.com/watch?v=pnTJfCgW8ds",
       "discoveredTitle": "PARADISE (Victoria, Australia) Unearthed Artist 3JJJ Independent 1985 - 2026",
       "discoveredChannel": "Martin Strayd",
-      "songId": null,
-      "matchedCatalogueTitle": null,
+      "songId": "STRAYD-ID-048",
+      "matchedCatalogueTitle": "Paradise (Thailand)",
       "durationSeconds": null,
       "contentType": "official-release-song-film-clip",
-      "status": "user-confirmed-song-film-clip; catalogue-match-and-duration-pending",
+      "status": "user-confirmed-match; duration-and-content-check-pending",
       "approved": false,
       "discoverySource": "YouTube search result",
-      "notes": "User confirmed this is a song film clip made for the release and that it can be used. Exact catalogue song match and video duration still need confirmation. Do not confuse it with a live concert recording.",
+      "notes": "User confirmed this is the Paradise (Thailand) song film clip made for its release. Paradise Koh Lanta is a separate older demo and must not be substituted. Video duration still needs verification.",
       "userConfirmed": true
+    }
+  ],
+  "catalogueReviewNotes": [
+    {
+      "songId": "STRAYD-ID-081",
+      "catalogueTitle": "Paradise Koh Lanta",
+      "radioStatus": "hold",
+      "reason": "User confirmed this is an old demo; do not approve for Radio."
+    },
+    {
+      "scope": "early-releases",
+      "radioStatus": "manual-review-required",
+      "reason": "Some early releases may be demos. Do not infer radio eligibility from release date, title, or sourceType. Require individual confirmation."
     }
   ]
 }
