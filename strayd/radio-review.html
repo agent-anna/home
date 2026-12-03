@@ -58,6 +58,12 @@ function render(){
   const title=document.createElement("div");title.innerHTML='<div class="songtitle"></div><div class="id"></div>';title.querySelector(".songtitle").textContent=q.title;title.querySelector(".id").textContent=q.songId;
   const state=document.createElement("div");state.className="state";state.textContent=eligible(q)?"APPROVED":statusOf(q).replaceAll("-"," ");
   head.append(title,state);card.append(head);
+  const searchLink=document.createElement("a");
+  searchLink.href="https://www.youtube.com/results?search_query="+encodeURIComponent("Martin Strayd "+q.title);
+  searchLink.target="_blank";searchLink.rel="noopener";
+  searchLink.textContent="Search this song on YouTube";
+  searchLink.setAttribute("aria-label","Search YouTube for Martin Strayd "+q.title);
+  card.append(searchLink);
   const fields=document.createElement("div");fields.className="fields";
   const video=makeField("YouTube video ID",q.youtubeVideoId||"","e.g. dQw4w9WgXcQ");
   const duration=makeField("Duration in seconds",q.durationSeconds??"","Must be 60–600 seconds");duration.input.type="number";duration.input.min="60";duration.input.max="600";
