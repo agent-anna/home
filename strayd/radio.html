@@ -90,7 +90,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">Martin Strayd</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
-<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" src="./ads/2027-hit-songs-greatest-hits-martin-strayd.webp" alt="ADVERTISE HERE — 2027 Hit Songs and Greatest Hits, Martin Strayd"></a>
+<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" src="./ads/2027-hit-songs-greatest-hits-martin-strayd.jpg" alt="ADVERTISE HERE — 2027 Hit Songs and Greatest Hits, Martin Strayd" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on Spotify in a new tab">🎧 Spotify</a>
@@ -272,10 +272,10 @@ function localeForCountry(code){
 }
 function voicesForCountry(){
  const code=$("country").value||"AU";
- const locale=localeForCountry(code);
+ const locale=localeForCountry(code),language=locale.split("-")[0].toLowerCase();
  const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase());
  if(exact.length)return exact;
- return voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()==="en-au");
+ return voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
@@ -290,7 +290,7 @@ function setCountry(){
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Please try again later.";
  else if(!country)$("packState").textContent="Turn the dial to choose your country.";
- else if(!ready)$("packState").textContent="Today's campaign song is not enabled, or no Neural voice is available for this region.";
+ else if(!ready)$("packState").textContent="No presenter voice is available in this country's language. Choose Australia for the English default.";
  else{
   const wanted=localeForCountry(country).split("-")[0].toLowerCase();
   const actual=String(found.Locale||"").split("-")[0].toLowerCase();
@@ -504,15 +504,36 @@ function clearVoice(){
  if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null;}
  voiceAudio.removeAttribute("src");voiceAudio.load();
 }
-let triviaIndex=0;
-const stationTrivia=[
- "You are listening to DVS Radio, the Daily Very Show — an independent radio window into the Martin Strayd catalogue.",
- "DVS Radio keeps the music moving: one daily single, six catalogue tracks between returns, and Anna returns with another short update.",
- "This is the Daily Very Show. Martin Strayd is an Australian songwriter and artist with a catalogue built across more than four decades.",
- "Stay with DVS Radio — the world famous Martin Strayd catalogue, broadcasting worldwide."
-];
+const radioTranslations={
+ en:["Welcome to DVS Radio, the Daily Very Show. I'm Anna. We begin our journey with {title} by Martin Strayd. Enjoy the music.","You're listening to DVS Radio. Next up is {title} by Martin Strayd. Stay with us.","And now, today's featured single: {title} by Martin Strayd."],
+ sv:["Välkommen till DVS Radio, Daily Very Show. Jag heter Anna. Vi börjar vår resa med {title} av Martin Strayd. Hoppas du tycker om musiken.","Du lyssnar på DVS Radio. Härnäst kommer {title} av Martin Strayd. Stanna kvar.","Och nu dagens utvalda singel: {title} av Martin Strayd."],
+ de:["Willkommen bei DVS Radio, der Daily Very Show. Ich bin Anna. Wir beginnen unsere Reise mit {title} von Martin Strayd. Viel Spaß mit der Musik.","Sie hören DVS Radio. Als Nächstes kommt {title} von Martin Strayd. Bleiben Sie dran.","Und jetzt die heutige ausgewählte Single: {title} von Martin Strayd."],
+ fr:["Bienvenue sur DVS Radio, le Daily Very Show. Je suis Anna. Nous commençons notre voyage avec {title} de Martin Strayd. Bonne écoute.","Vous écoutez DVS Radio. Ensuite, voici {title} de Martin Strayd. Restez avec nous.","Et maintenant, le single du jour : {title} de Martin Strayd."],
+ es:["Bienvenidos a DVS Radio, el Daily Very Show. Soy Anna. Comenzamos nuestro recorrido con {title} de Martin Strayd. Disfruten de la música.","Estás escuchando DVS Radio. A continuación, {title} de Martin Strayd. Quédate con nosotros.","Y ahora, el sencillo destacado de hoy: {title} de Martin Strayd."],
+ it:["Benvenuti su DVS Radio, il Daily Very Show. Sono Anna. Iniziamo il nostro viaggio con {title} di Martin Strayd. Buon ascolto.","State ascoltando DVS Radio. A seguire, {title} di Martin Strayd. Restate con noi.","E ora, il singolo di oggi: {title} di Martin Strayd."],
+ pt:["Bem-vindos à DVS Radio, o Daily Very Show. Eu sou Anna. Começamos nossa jornada com {title}, de Martin Strayd. Aproveitem a música.","Você está ouvindo a DVS Radio. A seguir, {title}, de Martin Strayd. Fique conosco.","E agora, o single em destaque de hoje: {title}, de Martin Strayd."],
+ nl:["Welkom bij DVS Radio, de Daily Very Show. Ik ben Anna. We beginnen onze reis met {title} van Martin Strayd. Veel luisterplezier.","Je luistert naar DVS Radio. Hierna hoor je {title} van Martin Strayd. Blijf luisteren.","En nu de single van vandaag: {title} van Martin Strayd."],
+ da:["Velkommen til DVS Radio, Daily Very Show. Jeg hedder Anna. Vi begynder vores rejse med {title} af Martin Strayd. God fornøjelse med musikken.","Du lytter til DVS Radio. Næste nummer er {title} af Martin Strayd. Bliv hos os.","Og nu dagens udvalgte single: {title} af Martin Strayd."],
+ nb:["Velkommen til DVS Radio, Daily Very Show. Jeg heter Anna. Vi begynner reisen vår med {title} av Martin Strayd. God lytting.","Du lytter til DVS Radio. Neste låt er {title} av Martin Strayd. Bli med videre.","Og nå, dagens utvalgte singel: {title} av Martin Strayd."],
+ fi:["Tervetuloa DVS Radioon ja Daily Very Show'hun. Olen Anna. Aloitamme matkamme kappaleella {title}, esittäjänä Martin Strayd. Mukavia kuunteluhetkiä.","Kuuntelet DVS Radiota. Seuraavaksi soi {title}, esittäjänä Martin Strayd. Pysy kuulolla.","Ja nyt päivän valittu single: {title}, esittäjänä Martin Strayd."],
+ pl:["Witamy w DVS Radio, Daily Very Show. Mam na imię Anna. Naszą muzyczną podróż zaczynamy od utworu {title} Martina Strayda. Miłego słuchania.","Słuchasz DVS Radio. Następny utwór to {title} Martina Strayda. Zostań z nami.","A teraz dzisiejszy wyróżniony singiel: {title} Martina Strayda."],
+ ru:["Добро пожаловать на DVS Radio, Daily Very Show. Я Анна. Мы начинаем наше путешествие с песни {title} Мартина Стрейда. Приятного прослушивания.","Вы слушаете DVS Radio. Далее — {title} Мартина Стрейда. Оставайтесь с нами.","А теперь сегодняшний избранный сингл: {title} Мартина Стрейда."],
+ ja:["DVSラジオ、デイリー・ベリー・ショーへようこそ。アンナです。マーティン・ストレイドの「{title}」から音楽の旅を始めましょう。どうぞお楽しみください。","DVSラジオをお聴きいただいています。次はマーティン・ストレイドの「{title}」です。引き続きお楽しみください。","それでは本日の注目シングル、マーティン・ストレイドの「{title}」です。"],
+ ko:["DVS 라디오 데일리 베리 쇼에 오신 것을 환영합니다. 저는 안나입니다. 마틴 스트레이드의 {title}로 음악 여행을 시작합니다. 즐겁게 들어주세요.","DVS 라디오를 듣고 계십니다. 다음 곡은 마틴 스트레이드의 {title}입니다. 계속 함께해 주세요.","이제 오늘의 추천 싱글, 마틴 스트레이드의 {title}입니다."],
+ zh:["欢迎收听 DVS 电台每日精选节目。我是安娜。我们的音乐之旅从 Martin Strayd 的《{title}》开始。祝您收听愉快。","您正在收听 DVS 电台。接下来是 Martin Strayd 的《{title}》。请继续收听。","现在为您带来今日精选单曲：Martin Strayd 的《{title}》。"],
+ th:["ยินดีต้อนรับสู่ DVS Radio รายการ Daily Very Show ฉันชื่อแอนนา เราจะเริ่มต้นการเดินทางทางดนตรีด้วยเพลง {title} โดย Martin Strayd ขอให้สนุกกับเสียงเพลงค่ะ","คุณกำลังฟัง DVS Radio เพลงต่อไปคือ {title} โดย Martin Strayd อย่าเพิ่งไปไหนนะคะ","และตอนนี้ ซิงเกิลเด่นประจำวันนี้ {title} โดย Martin Strayd"],
+ id:["Selamat datang di DVS Radio, Daily Very Show. Saya Anna. Perjalanan musik kita dimulai dengan {title} dari Martin Strayd. Selamat menikmati.","Anda mendengarkan DVS Radio. Berikutnya, {title} dari Martin Strayd. Tetap bersama kami.","Dan sekarang, single pilihan hari ini: {title} dari Martin Strayd."],
+ hi:["DVS रेडियो के डेली वेरी शो में आपका स्वागत है। मैं अन्ना हूँ। हमारी संगीत यात्रा मार्टिन स्ट्रेड के गीत {title} से शुरू होती है। संगीत का आनंद लें।","आप DVS रेडियो सुन रहे हैं। अगला गीत मार्टिन स्ट्रेड का {title} है। हमारे साथ बने रहें।","और अब, आज का विशेष सिंगल: मार्टिन स्ट्रेड का {title}।"],
+ ar:["مرحباً بكم في إذاعة DVS وبرنامج Daily Very Show. أنا آنا. نبدأ رحلتنا الموسيقية بأغنية {title} لمارتن سترايد. استمتعوا بالموسيقى.","أنتم تستمعون إلى إذاعة DVS. الأغنية التالية هي {title} لمارتن سترايد. ابقوا معنا.","والآن، أغنية اليوم المميزة: {title} لمارتن سترايد."],
+ tr:["DVS Radio ve Daily Very Show'a hoş geldiniz. Ben Anna. Müzik yolculuğumuza Martin Strayd'in {title} adlı şarkısıyla başlıyoruz. İyi dinlemeler.","DVS Radio dinliyorsunuz. Sırada Martin Strayd'den {title} var. Bizimle kalın.","Ve şimdi günün öne çıkan teklisi: Martin Strayd'den {title}."],
+ vi:["Chào mừng bạn đến với DVS Radio, chương trình Daily Very Show. Tôi là Anna. Hành trình âm nhạc bắt đầu với {title} của Martin Strayd. Chúc bạn nghe nhạc vui vẻ.","Bạn đang nghe DVS Radio. Tiếp theo là {title} của Martin Strayd. Hãy tiếp tục đồng hành cùng chúng tôi.","Và bây giờ là đĩa đơn nổi bật hôm nay: {title} của Martin Strayd."]
+};
+function radioLine(kind,title){
+ const language=localeForCountry($("country").value||"AU").split("-")[0].toLowerCase();
+ const lines=radioTranslations[language]||radioTranslations.en;
+ return lines[kind].replaceAll("{title}",String(title||"Martin Strayd"));
+}
 async function speakLive(text,label,done){
- text=spokenText(String(text||""))+" "+spokenText(stationTrivia[triviaIndex++%stationTrivia.length]);
  // Presenter speech is exclusive: destroy the YouTube iframe so adverts cannot continue underneath TTS.
  stopSpeech();mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
@@ -611,15 +632,7 @@ function nextSupportSong(){
  const id=state.queue.shift();state.played.push(id);saveRotation(state);
  return eligible.find(s=>s.id===id)||null;
 }
-function midShowIntro(nextSong){
- const heard=cyclePlayed.map(s=>s.title).join(", ");
- const recap=heard?"Here is your Daily Very Show mid-show recap. We have just heard "+heard+".":"Here is your Daily Very Show mid-show update.";
- const tikTokIndex=promos.findIndex(p=>p.platform==="TikTok");
- const tikTok=tikTokIndex>=0?promos[tikTokIndex]:null;
- if(tikTok)promoIndex=(tikTokIndex+1)%promos.length;
- const spotlight=tikTok?" Now the TikTok spotlight for today: "+tikTok.text:" Follow Daily Very Show on TikTok for the latest STRAYD music updates.";
- return recap+" Coming up next, song four, is "+nextSong.title+" by Martin Strayd."+spotlight+" Stay tuned. Here comes "+nextSong.title+".";
-}
+function midShowIntro(nextSong){return radioLine(1,nextSong.title);}
 function playNextSupport(){
  const song=nextSupportSong();
  if(song){if(supportCount===3)speakLive(midShowIntro(song),"MID-SHOW UPDATE · "+song.title,()=>playSong(song,"STRAYD CATALOGUE ROTATION"));else playSong(song,"STRAYD CATALOGUE ROTATION");return;}
@@ -628,8 +641,8 @@ function playNextSupport(){
 }
 function playPromoThenSingle(){
  const promo=promos.length?promos[promoIndex++%promos.length]:null;
- if(promo)speakLive(promo.text,"SINGLE OF THE DAY · "+promo.platform,()=>playSong(single,"SINGLE OF THE DAY"));
- else playSong(single,"SINGLE OF THE DAY");
+ $("nextPromo").textContent=promo?"Next up: "+promo.platform+" spotlight":"Daily single";
+ speakLive(radioLine(2,single?.title||"Martin Strayd"),"SINGLE OF THE DAY",()=>playSong(single,"SINGLE OF THE DAY"));
 }
 function afterCurrentSong(){
  if(!active)return;
@@ -668,7 +681,7 @@ function tuneIn(){
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="OPENING TRACK · "+first.title;
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · OPENING THE STRAYD CATALOGUE");
  setMessage("Anna is opening the STRAYD catalogue journey with "+first.title+".");
- const intro="Welcome to the Daily Very Show. This is Martin Strayd Radio. We begin our journey through the STRAYD catalogue with "+first.title+".";
+ const intro=radioLine(0,first.title);
  speakLive(intro,"WELCOME · FIRST CATALOGUE TRACK",()=>playSong(first,"STRAYD CATALOGUE · OPENING TRACK"));
 }
 let pausedFromMode="music";
