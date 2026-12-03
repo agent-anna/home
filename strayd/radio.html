@@ -105,7 +105,10 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .tune.red-tune{width:min(100%,430px);min-height:112px;margin-top:24px;font-size:clamp(30px,3.2vw,39px);letter-spacing:.2em}
 @media(max-width:760px){.gate-art{width:min(100%,min(82vw,440px));max-height:none}.country-dial{width:260px;height:260px}}
 
-/* Dial stability: one centred country label, no abbreviations or drag-transition wobble. */
+/* Dial stability: click-to-select only; no drag tracking, pointer jitter or shake. */
+.country-dial{touch-action:manipulation;cursor:pointer;outline-offset:7px}
+.dial-face,.dial-center{transition:transform .42s cubic-bezier(.2,.75,.25,1)!important;will-change:transform}
+@media(prefers-reduced-motion:reduce){.dial-face,.dial-center{transition:none!important}}
 .country-dial.is-dragging .dial-face,.country-dial.is-dragging .dial-center{transition:none!important}
 .dial-face{transition:transform .12s ease-out}
 .dial-center{display:grid;place-items:center;text-align:center;line-height:1.1;transform-origin:50% 50%;transition:transform .12s ease-out}
@@ -175,7 +178,7 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">SINGLE OF THE DAY</div><img class="gate-art" id="welcomeArt" alt="DVS Radio Single of the Day"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
-<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
+<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
 <select id="voiceGender" aria-hidden="true" tabindex="-1" hidden><option value="Female">Female</option><option value="Male">Male</option></select>
@@ -215,7 +218,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -307,6 +310,7 @@ function setDialIndex(value){
  $("country").value=item.code;$("countryPicker").value=item.code;
  const readout=$("countryReadout");readout.textContent=item.name.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
   const regionAnchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};document.querySelectorAll("[data-region]").forEach(btn=>{const selected=item.code===regionAnchors[btn.dataset.region];btn.classList.toggle("is-active",selected);btn.setAttribute("aria-pressed",String(selected));});
+ $("countryDialShell").setAttribute("aria-valuenow",String(index));$("countryDialShell").setAttribute("aria-valuetext",item.name);
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
  $("dialFace").style.transform="rotate("+dialAngle+"deg)";
  $("dialCenter").style.transform="rotate("+(-dialAngle)+"deg)";
@@ -328,6 +332,7 @@ function populateCountries(){
  select.replaceChildren(placeholder);
  countryRows=countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(x=>x.name&&x.name!==x.code).sort((a,b)=>a.name.localeCompare(b.name));
  $("countryDial").max=String(countryRows.length-1);
+ $("countryDialShell").setAttribute("aria-valuemin","0");$("countryDialShell").setAttribute("aria-valuemax",String(countryRows.length-1));
  $("countryPicker").innerHTML='<option value="">Choose your country…</option>';
  for(const item of countryRows){const pickerOption=document.createElement("option");pickerOption.value=item.code;pickerOption.textContent=item.name;$("countryPicker").append(pickerOption);const option=document.createElement("option");option.value=item.code;option.textContent=item.name;select.append(option);}
 }
@@ -419,11 +424,12 @@ function setCountry(){
  }
 }
 function renderWelcome(){
- const dailySongId=schedule?.current?.singleOfTheDaySongId;
- const catalogSingle=(catalog.songs||[]).find(s=>s.id===dailySongId)||null;
- const playableSingle=tracks.find(s=>s.id===dailySongId)||null;
- single=catalogSingle?{...catalogSingle,...(playableSingle||{})}:null;
- const featured=single;
+ const firstCatalogSong=(catalog.songs||[])[0]||null;
+ // TEST MODE: the first entry in core-catalog.json is the only Single of the Day source.
+ // If that exact entry is not cleared for playback, fail closed; never substitute another song.
+ single=firstCatalogSong?tracks.find(s=>s.id===firstCatalogSong.id)||null:null;
+ const featured=single||firstCatalogSong;
+ if(!single&&firstCatalogSong){$("welcomeTitle").textContent=firstCatalogSong.title+" · NOT CLEARED FOR RADIO";$("welcomeMeta").textContent="FIRST CATALOGUE ENTRY · PLAYBACK CHECK REQUIRED";$("welcomeArt").src="";$("welcomeArt").alt="Artwork unavailable until the first catalogue entry is cleared";return;}
  $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
  $("welcomeMeta").textContent=featured?"DVS RADIO · TODAY'S FEATURED SINGLE":"DVS RADIO";
  if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
@@ -909,13 +915,14 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json"];
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
-  const selectedDailyId=schedule?.current?.singleOfTheDaySongId;
-  if(campaign?.catalog_id!==selectedDailyId)campaign=null;
-  buildTracks();renderWelcome();buildPromos();rotateSponsorArtwork();
+  [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
+  buildTracks();renderWelcome();
+  // Never allow a stale Dahl dispatch for another song to leak into this radio test.
+  if(campaign?.catalog_id!==single?.id)campaign=null;
+  buildPromos();rotateSponsorArtwork();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
@@ -927,12 +934,9 @@ async function init(){
   $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0)setDialIndex(index);});
   document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0)setDialIndex(index);}));
   $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialStatic();stopSpeech();stopMedia();mode="idle";const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
-  $("countryDialShell").addEventListener("pointerdown",e=>{dialDragging=true;$("countryDialShell").classList.add("is-dragging");$("countryDialShell").setPointerCapture(e.pointerId);turnDialAt(e);});
-  const endDialDrag=()=>{dialDragging=false;$("countryDialShell").classList.remove("is-dragging");};
-  $("countryDialShell").addEventListener("pointermove",e=>{if(dialDragging)turnDialAt(e);});
-  $("countryDialShell").addEventListener("pointerup",endDialDrag);
-  $("countryDialShell").addEventListener("pointercancel",endDialDrag);
-  $("countryDialShell").addEventListener("lostpointercapture",endDialDrag);
+  // One deliberate click selects a country; no continuous pointer tracking or dragging.
+  $("countryDialShell").addEventListener("click",turnDialAt);
+  $("countryDialShell").addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();setDialIndex(next);});
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
