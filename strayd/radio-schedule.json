@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "purpose": "Shared Daily Very Show schedule state. Song references use IDs from core-catalog.json.",
-  "updatedAt": "2026-12-03T00:14:25Z",
+  "updatedAt": "2026-12-03T08:27:58.097Z",
   "timeZone": "Asia/Bangkok",
   "dailyBoundaryLocalTime": "12:00",
   "rotation": {
     "mode": "catalogue-order",
     "nextSingleIndex": 1,
     "avoidSingleOfTheDayInSupportingTracks": true,
-    "supportingTracksPerCycle": 3
+    "supportingTracksPerCycle": 6
   },
   "current": {
     "singleOfTheDaySongId": "STRAYD-ID-001",
