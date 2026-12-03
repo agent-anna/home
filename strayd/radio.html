@@ -49,7 +49,7 @@
 
 <div class="packstate" id="message" role="status" aria-live="polite">The Single of the Day intro plays first.</div>
 </section>
-<aside class="panel side"><div><div class="eyebrow">THE BROADCAST</div><h2>One single. A living catalogue.</h2><p>The daily introduction opens the programme. Six shuffled catalogue songs play between each return of the Single of the Day. A presenter update and TikTok spotlight introduce song four.</p><div class="console-controls" aria-label="Radio master controls"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control"><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap to start the broadcast">PLAY</button></div><div class="knoblabel">MASTER LEVEL · TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div><div class="transport-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div></div>
+<aside class="panel side"><div><div class="eyebrow">THE BROADCAST</div><h2>One single. A living catalogue.</h2><p>The daily introduction opens the programme. Six shuffled catalogue songs play between each return of the Single of the Day. A presenter update and TikTok spotlight introduce song four.</p><div class="console-controls" aria-label="Radio master controls"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Drag the outer dial to change music volume. Tap the centre to pause or play."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap to start the broadcast">PLAY</button></div><div class="knoblabel">MASTER LEVEL · TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div><div class="transport-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div></div>
 <div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
 <div class="ctas"><button type="button" id="changeCountry" class="secondary change-country" aria-label="Change broadcast country">CHANGE COUNTRY</button><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a><a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a><a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DVS TIKTOK</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 </aside></main>
@@ -62,7 +62,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -176,7 +176,7 @@ function renderWelcome(){
  }
 function setStatus(t){$("status").textContent=t;}
 function setMessage(t){$("message").textContent=t;}
-function setVolume(v){const n=Math.max(0,Math.min(100,Number(v)||0));voiceAudio.volume=n/100;if(ytReady&&ytPlayer)ytPlayer.setVolume(n);if(media&&"volume" in media)media.volume=n/100;$("volume").value=String(n);$("masterKnob").style.setProperty("--volume-angle",(-135+n*2.7)+"deg");$("masterKnob").setAttribute("aria-valuenow",String(n));$("volume").setAttribute("aria-valuenow",String(n));}
+function setVolume(v){const n=Math.max(0,Math.min(100,Number(v)||0));voiceAudio.volume=n/100;if(ytReady&&ytPlayer)ytPlayer.setVolume(n);if(media&&"volume" in media)media.volume=n/100;$("volume").value=String(n);$("masterKnob").style.setProperty("--volume-angle",(-135+n*2.7)+"deg");$("volume").setAttribute("aria-valuenow",String(n));}
 function spokenText(t){
  return String(t||"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\s+/g," ").trim()
  .replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,"Strayed").replace(/Strayd/gi,"Strayed");
@@ -341,6 +341,7 @@ async function speakLive(text,label,done){
  const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(deviceVoiceOnly){setStatus("DEVICE VOICE MODE · NEURAL CATALOGUE UNAVAILABLE");setMessage("Microsoft Neural voices could not be loaded. Using the selected country language from installed browser voices.");playDeviceSpeech(text,label,done,request);return;}
  if(mobileSpeech){setStatus("MOBILE DEVICE PRESENTER");setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
@@ -500,9 +501,21 @@ function skip(step){
  }
 }
 async function loadVoices(){
- const r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store"});
- if(!r.ok)throw Error("The Microsoft Neural voice catalogue could not be loaded.");
- voiceCatalogue=await r.json();
+ try{
+  const r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("The Microsoft Neural voice catalogue could not be loaded.");
+  voiceCatalogue=await r.json();
+  if(!Array.isArray(voiceCatalogue)||!voiceCatalogue.length)throw Error("The Microsoft Neural voice catalogue is empty.");
+  deviceVoiceOnly=false;
+ }catch(error){
+  deviceVoiceOnly=true;
+  const native=await deviceVoicesReady();
+  const byLocale=new Map();
+  native.forEach(v=>{if(v.lang&&!byLocale.has(v.lang))byLocale.set(v.lang,{ShortName:v.lang,FriendlyName:"Installed device voice · "+v.name,Locale:v.lang,Gender:"Unknown"});});
+  countryRows.forEach(row=>{const locale=englishLocaleForCountry(row.code);if(locale&&!byLocale.has(locale))byLocale.set(locale,{ShortName:locale,FriendlyName:"Browser voice · "+locale,Locale:locale,Gender:"Unknown"});});
+  voiceCatalogue=[...byLocale.values()];
+  if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-US",FriendlyName:"Browser default voice",Locale:"en-US",Gender:"Unknown"}];
+ }
 }
 async function init(){
  try{
