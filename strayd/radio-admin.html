@@ -18,7 +18,7 @@ function duration(n){n=Number(n)||0;return Math.floor(n/60)+":"+String(n%60).pad
 function entriesFor(id){return (allow.entries||[]).filter(e=>e.songId===id)}
 function playableEntry(id){return entriesFor(id).find(e=>e.approved===true&&e.contentVerified===true&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&e.youtubeVideoId&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase()))}
 function direct(c){return c.mediaUrl||c.audioUrl||""}
-function canPlay(song,c){const entry=playableEntry(song.id),directDuration=Number(c.durationSeconds);return !!entry||!!(direct(c)&&directDuration>60&&directDuration<480)&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true)}
+function canPlay(song,c){const entry=playableEntry(song.id),directDuration=Number(c.durationSeconds);return (!!entry||!!(direct(c)&&directDuration>60&&directDuration<480))&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true)}
 function titleWarnings(title){const found=String(title||"").match(/\b(demo|outtakes?|live)\b/gi)||[];return [...new Set(found.map(x=>x.toUpperCase()))]}
 function exclusions(){return new Set(controls.permanentExclusions||[])}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Your changes are saved in this browser. Download the controls file when ready to publish."}catch(e){$("feedback").textContent="Browser could not save a draft. Download the controls file to keep your changes."}}
