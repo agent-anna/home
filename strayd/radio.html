@@ -265,8 +265,7 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
-<a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
-<div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
+<a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE"></a>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a class="social-icon spotify" href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><span aria-hidden="true">≋</span></a>
 <a class="social-icon facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span aria-hidden="true">f</span></a>
@@ -301,7 +300,7 @@ let history=[],cyclePlayed=[],lastCountryCode="";
 const voiceAudio=$("voiceAudio");
 const sponsorArtwork=[
  "./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg",
- "./ads/2027-GOLD-songs-greatest%20hits-martin-strayd.jpg",
+ "./ads/2027-GOLD-songs-greatest%20hits-martin-strayd.png",
  "./ads/2027-XMAS-greatest%20hits-martin-strayd.jpg",
  "./ads/2027-NYE-songs-greatest%20hits-martin-strayd.jpg"
 ];
@@ -885,7 +884,7 @@ function stopMedia(){if(media){media.pause();media.onended=null;media.onerror=nu
 function playSong(song,label){
  if(!active)return;mode="switching";$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");stopSpeech();stopMedia();mode="music";current=song;
  if(song.id===single.id)cyclePlayed=[];else if(!cyclePlayed.some(x=>x.id===song.id))cyclePlayed.push(song);
- $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;rotateSponsorArtwork();
+ $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -1091,7 +1090,7 @@ async function init(){
   const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
   supportPlanQueue=planned.slice();
   renderWelcome();
-  buildPromos();rotateSponsorArtwork();
+  buildPromos();rotateSponsorArtwork();setInterval(rotateSponsorArtwork,15000);
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
