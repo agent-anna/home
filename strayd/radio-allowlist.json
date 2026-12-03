@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Radio-only approval records. References core-catalog.json by songId; does not duplicate song metadata.",
+  "updatedAt": null,
+  "rules": {
+    "minimumDurationSeconds": 60,
+    "maximumDurationSeconds": 600,
+    "requireExactYouTubeVideoId": true,
+    "requireManualApproval": true,
+    "rejectShortsAndClips": true,
+    "rejectDemosChatsAndUnverifiedLiveRecordings": true
+  },
+  "entries": []
+}
