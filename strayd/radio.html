@@ -22,7 +22,7 @@
 <header><div><div class="brand">STRAYD<span> / RADIO</span></div><div class="tag">THE LIVING MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>INDEPENDENT RADIO · MARTIN STRAYD · WORLDWIDE</p></section>
 <section class="panel welcome" id="welcome">
-<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2><div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country…</option><option>Australia</option><option>Thailand</option><option>Sweden</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>New Zealand</option><option>Philippines</option><option>Singapore</option><option>India</option><option>Malaysia</option><option>Indonesia</option><option>Japan</option><option>South Korea</option><option>Vietnam</option><option>China</option><option>France</option><option>Germany</option><option>Brazil</option></select></div><div class="field"><label>FEMALE NEURAL PRESENTER</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div><p class="muted">Country selects a regional Microsoft Neural English presenter. Speech is generated live in your browser; no MP3 is saved or published.</p>
+<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2><div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country…</option><option>Australia</option><option>Thailand</option><option>Sweden</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>New Zealand</option><option>Philippines</option><option>Singapore</option><option>India</option><option>Malaysia</option><option>Indonesia</option><option>Japan</option><option>South Korea</option><option>Vietnam</option><option>China</option><option>France</option><option>Germany</option><option>Brazil</option></select></div><div class="field"><label for="voiceGender">PRESENTER</label><select id="voiceGender"><option value="Female">Female voice</option><option value="Male">Male voice</option></select></div><div class="field"><label>MICROSOFT NEURAL VOICE</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div><p class="muted">Country selects a regional Microsoft Neural English presenter. Speech is generated live in your browser; no MP3 is saved or published.</p>
 <div class="songhead"><img class="cover" id="welcomeArt" alt="Single of the Day artwork"><div><div class="eyebrow">SINGLE OF THE DAY</div><div class="songtitle" id="welcomeTitle">Loading today’s single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div></div>
 <div class="intro"><strong>DJ ANNA · TODAY'S ON-AIR INTRO</strong><p id="introText">Loading the latest Social Studio campaign…</p></div>
 
@@ -51,7 +51,7 @@ const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Faceb
 const ROTATION_KEY="strayd_radio_shuffle_v1";
 let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0;
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
-let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false;
+let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null;
 let history=[];
 const voiceAudio=$("voiceAudio");
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
@@ -66,8 +66,14 @@ function buildPromos(){
  const d=campaign.dispatch||{};
  promos=promoKeys.map(([platform,key])=>({platform,text:d[key]||""})).filter(x=>x.text.trim());
 }
+function voiceForCountry(){
+ const country=$("country").value,preferred=countryVoices[country];if(!preferred)return "";
+ if($("voiceGender").value==="Female")return preferred;
+ const locale=preferred.split("-").slice(0,2).join("-");
+ return voiceCatalogue.find(v=>v.Locale===locale&&v.Gender==="Male")?.ShortName||voiceCatalogue.find(v=>v.Locale==="en-US"&&v.Gender==="Male")?.ShortName||preferred;
+}
 function setCountry(){
- const country=$("country").value,voice=countryVoices[country];
+ const country=$("country").value,voice=voiceForCountry();
  const found=voiceCatalogue.find(v=>v.ShortName===voice);
  $("voiceName").innerHTML=found?'<option>'+found.ShortName+' · '+(found.LocaleName||found.Locale)+'</option>':'<option>Choose country first</option>';
  const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
@@ -120,7 +126,7 @@ async function edgeSecMsGec(){
 }
 function edgeXml(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
 function edgeFrame(headers,body){return Object.entries(headers).map(([k,v])=>k+":"+v).join("\r\n")+"\r\n\r\n"+body;}
-async function synthesizeEdgeMp3(text,voice,isCancelled=()=>false){
+async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
  const clean=spokenText(text);if(!clean)throw Error("There is no campaign text to speak.");if(clean.length>60000)throw Error("The campaign speech is too long for one Neural request.");
  if(!window.isSecureContext||!window.WebSocket)throw Error("Secure Neural audio is unavailable. Open the public Radio page over HTTPS.");
  $("message").textContent="Preparing the live Microsoft Neural presenter…";
@@ -136,9 +142,9 @@ async function synthesizeEdgeMp3(text,voice,isCancelled=()=>false){
   const ws=new WebSocket(url);ws.binaryType="arraybuffer";
   const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);try{ws.close();}catch{}if(err){reject(err);return;}const audio=new Uint8Array(total);let offset=0;for(const part of parts){audio.set(part,offset);offset+=part.length;}if(audio.length<1000){reject(Error("Microsoft returned no playable speech audio."));return;}resolve(new Blob([audio],{type:"audio/mpeg"}));};
   const timer=setTimeout(()=>finish(Error("Microsoft Neural speech timed out after 60 seconds.")),60000);
-  ws.onopen=()=>{if(!settled){ws.send(config);ws.send(content);}};
+  ws.onopen=()=>{if(isCancelled()){finish(Error("Speech cancelled."));return;}if(!settled){ws.send(config);ws.send(content);}};
   ws.onmessage=event=>{
-   if(settled)return;
+   if(settled)return;if(isCancelled()){finish(Error("Speech cancelled."));return;}
    if(typeof event.data==="string"){if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data))finish();return;}
    if(event.data instanceof ArrayBuffer){const data=new DataView(event.data);if(event.data.byteLength<2)return;const start=2+data.getUint16(0,false);if(start<event.data.byteLength){const body=new Uint8Array(event.data.slice(start));parts.push(body);total+=body.length;}}
    else if(event.data instanceof Blob){event.data.arrayBuffer().then(buffer=>{if(settled)return;const data=new DataView(buffer),start=2+data.getUint16(0,false);if(start<buffer.byteLength){const body=new Uint8Array(buffer.slice(start));parts.push(body);total+=body.length;}}).catch(()=>finish(Error("Could not read Neural speech audio.")));}
@@ -154,20 +160,20 @@ function clearVoice(){
 }
 async function speakLive(text,label,done){
  mode="voice";if(ytReady&&ytPlayer)ytPlayer.pauseVideo();if(media)media.pause();
- clearVoice();const request=++voiceRequest,voice=countryVoices[$("country").value];voiceBusy=true;
+ clearVoice();const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Generating live Neural speech. No file is being saved.");
  try{
   const blob=await synthesizeEdgeMp3(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
-  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setMessage("Presenter audio failed. Continuing the broadcast.");if(active)done();};
+  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setMessage("Presenter audio failed. Continuing the broadcast.");if(active){pendingVoiceDone=null;done();}};
   if(active)await voiceAudio.play();
  }catch(e){
-  if(request!==voiceRequest)return;voiceBusy=false;setMessage("NEURAL VOICE ERROR · "+(e.message||String(e)));if(active)done();
+  if(request!==voiceRequest)return;voiceBusy=false;setMessage("NEURAL VOICE ERROR · "+(e.message||String(e)));if(active){pendingVoiceDone=null;done();}
  }
 }
-function stopSpeech(){voiceRequest++;voiceBusy=false;clearVoice();}
+function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();}
 function showImage(song){
  const root=$("visual");root.replaceChildren();const img=document.createElement("img");img.src=art(song)||"";img.alt=song.title+" artwork";img.onerror=()=>{root.innerHTML='<div class="placeholder">STRAYD RADIO</div>';};root.append(img);
 }
@@ -177,6 +183,7 @@ function playSong(song,label){
  $("title").textContent=song.title;$("cover").src=art(song);$("cover").alt=song.title+" artwork";$("nowPlaying").textContent=label+" · "+song.title;
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
+ if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
  if(song.mediaUrl){
   const ext=song.mediaUrl.split("?")[0].split(".").pop().toLowerCase();
   if(["mp4","m4v","webm"].includes(ext)){media=document.createElement("video");media.controls=true;media.playsInline=true;}
@@ -238,7 +245,7 @@ function pauseResume(){
   $("pause").textContent="RESUME";setStatus("PAUSED");
  }else{
   active=true;$("pause").textContent="PAUSE";
-  if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else setMessage("The Neural presenter is preparing speech…");}
+  if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else if(pendingVoiceDone){const done=pendingVoiceDone;pendingVoiceDone=null;done();}else setMessage("The Neural presenter is preparing speech…");}
   else if(mode==="music"){if(media)media.play().catch(()=>{});if(ytPlayer)ytPlayer.playVideo();}
   else tuneIn();
  }
@@ -265,7 +272,7 @@ async function init(){
   [catalog,allow,controls,campaign]=await Promise.all(rs.map(r=>r.json()));
   await loadVoices();buildTracks();renderWelcome();buildPromos();
   if(!single||!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
-  $("country").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
+  $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
   $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));
   $("volume").addEventListener("input",e=>setVolume(e.target.value));setCountry();
  }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
