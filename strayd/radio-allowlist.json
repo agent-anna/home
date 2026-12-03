@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio production-approved song IDs and exact YouTube video references. Playback is separately controlled by radio-controls.json; master catalogue remains untouched.",
-  "updatedAt": "2026-12-03T07:00:38.011Z",
+  "updatedAt": "2026-12-03T15:34:29.443Z",
   "rules": {
     "minimumDurationSeconds": 60,
     "maximumDurationSeconds": 600,
@@ -250,7 +250,7 @@
       "holdReason": ""
     },
     {
-      "songId": "STRAYD-ID-023",
+      "songId": "STRAYD-ID-102",
       "youtubeVideoId": "UfuoAJ10pps",
       "youtubeUrl": "https://www.youtube.com/watch?v=UfuoAJ10pps",
       "durationSeconds": 123,
@@ -432,7 +432,7 @@
       "holdReason": ""
     },
     {
-      "songId": "STRAYD-ID-036",
+      "songId": "STRAYD-ID-096",
       "youtubeVideoId": "lTrxolyf5G0",
       "youtubeUrl": "https://www.youtube.com/watch?v=lTrxolyf5G0",
       "durationSeconds": 118,
