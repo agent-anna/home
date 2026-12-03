@@ -15,7 +15,7 @@
 <p class="notice">Turning a song OFF removes it from the public rotation. HIDE removes it from the public-facing catalogue display and rotation. DEMO marks its editorial type; it still needs an approved video before it can play. HOLD is an immediate editorial safety stop. The old Paradise Koh Lanta demo remains held.</p>
 </section>
 <section class="panel">
-<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Enabled for radio</option><option value="off">Switched off</option><option value="approved">Approved video available</option><option value="unmatched">No approved video yet</option><option value="held">On editorial hold</option><option value="demo">Marked as demo</option></select></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Enabled for radio</option><option value="off">Switched off</option><option value="approved">Approved video available</option><option value="unmatched">No approved video yet</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
 <div class="stats" id="stats" role="status" aria-live="polite">Loading controls…</div>
 </section>
 <section id="list" aria-label="Song controls"></section>
@@ -38,7 +38,7 @@ function render(){
  const visible=catalog.filter(s=>{
   const c=controls.tracks[s.id]||{},isApproved=ids.has(s.id);
   const text=(s.title+" "+s.id).toLowerCase();
-  return (!term||text.includes(term))&&(filter==="all"||(filter==="enabled"&&c.enabled)||(filter==="off"&&!c.enabled)||(filter==="approved"&&isApproved)||(filter==="unmatched"&&!isApproved)||(filter==="held"&&c.hold)||(filter==="demo"&&c.isDemo));
+  return (!term||text.includes(term))&&(filter==="all"||(filter==="enabled"&&c.enabled)||(filter==="off"&&!c.enabled)||(filter==="approved"&&isApproved)||(filter==="unmatched"&&!isApproved)||(filter==="held"&&c.hold)||(filter==="hidden"&&c.hidden)||(filter==="demo"&&c.isDemo));
  });
  const enabled=catalog.filter(s=>controls.tracks[s.id]?.enabled&&ids.has(s.id)&&!controls.tracks[s.id]?.hidden&&!controls.tracks[s.id]?.hold).length;
  $("stats").textContent=catalog.length+" catalogue songs · "+ids.size+" approved videos · "+enabled+" currently playable · "+catalog.filter(s=>controls.tracks[s.id]?.hold).length+" held";
