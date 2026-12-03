@@ -252,6 +252,7 @@ function voicesForCountry(){
  let matches=voiceCatalogue.filter(v=>v.Locale===locale);
  if(!matches.length)matches=voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
  if(!matches.length)matches=voiceCatalogue.filter(v=>v.Locale===englishLocaleForCountry(code));
+ if(!matches.length)matches=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase().startsWith("en-"));
  const genderMatches=matches.filter(v=>v.Gender===gender);
  return genderMatches.length?genderMatches:matches;
 }
@@ -680,7 +681,7 @@ async function loadVoices(){
   const native=await deviceVoicesReady();
   const byLocale=new Map();
   native.forEach(v=>{if(v.lang&&!byLocale.has(v.lang))byLocale.set(v.lang,{ShortName:v.lang,FriendlyName:"Installed device voice · "+v.name,Locale:v.lang,Gender:"Unknown"});});
-  countryRows.forEach(row=>{const locale=localeForCountry(row.code);if(locale&&!byLocale.has(locale))byLocale.set(locale,{ShortName:locale,FriendlyName:"Browser voice · "+locale,Locale:locale,Gender:"Unknown"});});
+  // Only expose voices that are genuinely installed on this device; never invent a locale.
   voiceCatalogue=[...byLocale.values()];
   if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-US",FriendlyName:"Browser default voice",Locale:"en-US",Gender:"Unknown"}];
  }
