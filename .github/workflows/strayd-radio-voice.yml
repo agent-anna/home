@@ -62,7 +62,7 @@ jobs:
           country = os.environ["COUNTRY"].strip()
           voice = os.environ["TTS_VOICE"].strip()
           jobs = json.loads(os.environ["BATCH_JSON"])
-          if not re.fullmatch(r"STRAYD-ID-\\d{3}", song_id):
+          if not re.fullmatch(r"STRAYD-ID-\d{3}", song_id):
               raise SystemExit("Invalid catalogue ID.")
           if not re.fullmatch(r"[A-Za-z]{2,3}-[A-Za-z]{2,4}-[A-Za-z0-9]+", voice):
               raise SystemExit("Invalid neural voice identifier.")
@@ -82,7 +82,7 @@ jobs:
                       continue
                   if len(text) > 60000:
                       raise SystemExit(f"{filename}: text exceeds 60,000 characters.")
-                  text = re.sub(r"\\bSTRAYD\\b", "Strayed", text, flags=re.IGNORECASE)
+                  text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
                   target = output_dir / (filename + ".mp3")
                   delays = [8, 20, 40]
                   for attempt in range(4):
@@ -133,7 +133,7 @@ jobs:
           }
           packs[:] = [p for p in packs if not (p.get("songId") == song_id and p.get("voice") == voice)]
           packs.append(pack)
-          feed_path.write_text(json.dumps(feed, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          feed_path.write_text(json.dumps(feed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(f"Voice pack ready: {song_id} / {country} / {voice} / {len(published)} MP3 files.")
           PY
 
