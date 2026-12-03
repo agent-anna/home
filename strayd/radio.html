@@ -260,13 +260,13 @@ function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOIC
 function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"Presenter audio is playing.":s;}
 function pressFilename(ext){
  const title=String(campaign?.track||single?.title||"Single of the Day");
- const slug=title.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"single-of-the-day";
+ const slug=title.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"single-of-the-day";
  return "MARTIN_STRAYD_"+slug+"_PRESS_RELEASE."+ext;
 }
 function downloadPressText(){
  const press=campaign?.dispatch?.press;
  if(!press){$("pressDownloadStatus").textContent="The current campaign press release is not available yet.";return;}
- const blob=new Blob([String(press).trim()+"\\n"],{type:"text/plain;charset=utf-8"});
+ const blob=new Blob([String(press).trim()+"\n"],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=pressFilename("txt");document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -304,10 +304,6 @@ function updateFullscreenButton(){
 function setVolume(v){const n=Math.max(0,Math.min(100,Number(v)||0));const level=n/100;voiceAudio.volume=level;if(ytReady&&ytPlayer){try{ytPlayer.setVolume(n);}catch{}}if(media&&"volume" in media)media.volume=level;$("volume").value=String(n);$("masterKnob").style.setProperty("--volume-angle",(-135+n*2.7)+"deg");$("masterKnob").style.setProperty("--volume-sweep",(n*2.7)+"deg");$("volume").setAttribute("aria-valuenow",String(n));$("volume").setAttribute("aria-valuetext",n+" percent");$("volumeReadout").textContent="MASTER LEVEL · "+n+"%";}
 function spokenText(t){
  return String(t||"")
- .replace(/🎤/gu," microphone ").replace(/🎙️?/gu," microphone ")
- .replace(/📻/gu," radio ").replace(/🎧/gu," headphones ")
- .replace(/🎸/gu," guitar ").replace(/🎵|🎶/gu," music ")
- .replace(/📢/gu," announcement ")
  .replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"")
  .replace(/\p{Extended_Pictographic}/gu," ")
  .replace(/[\uFE0F\u200D]/g," ")
