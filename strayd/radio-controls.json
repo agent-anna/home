@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
-  "updatedAt": "2026-12-03T06:43:04.567Z",
+  "updatedAt": "2026-12-03T06:46:06.209Z",
   "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
@@ -716,10 +716,11 @@
     "STRAYD-ID-089": {
       "enabled": false,
       "hidden": false,
-      "hold": true,
-      "holdReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00.",
+      "hold": false,
+      "holdReason": "",
       "isDemo": false,
-      "trackType": "official-release"
+      "trackType": "official-release",
+      "exclusionReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00."
     },
     "STRAYD-ID-090": {
       "enabled": true,
@@ -956,10 +957,11 @@
     "STRAYD-ID-119": {
       "enabled": false,
       "hidden": false,
-      "hold": true,
-      "holdReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00.",
+      "hold": false,
+      "holdReason": "",
       "isDemo": false,
-      "trackType": "official-release"
+      "trackType": "official-release",
+      "exclusionReason": "Outside station duration policy: music must be longer than 1:00 and shorter than 8:00."
     },
     "STRAYD-ID-120": {
       "enabled": true,
