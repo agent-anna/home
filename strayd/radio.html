@@ -328,7 +328,9 @@ function clearVoice(){
 async function speakLive(text,label,done){
  mode="voice";if(ytReady&&ytPlayer)ytPlayer.pauseVideo();if(media)media.pause();
  clearVoice();const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
- $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing live Neural speech. No audio file is saved.");
+ $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
+ const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(mobileSpeech){setStatus("MOBILE DEVICE PRESENTER");setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
