@@ -1029,7 +1029,7 @@ async function init(){
   [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
   buildTracks();
   const todayPlan=getDailyPlan();
-  if(campaign?.catalog_id!==todayPlan.id)campaign=null;
+  if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
   const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
   supportPlanQueue=planned.slice();
   renderWelcome();
