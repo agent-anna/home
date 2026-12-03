@@ -105,7 +105,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <main class="deck" id="deck" hidden>
 <section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Switch to full screen" aria-pressed="false">FULL SCREEN</button></div>
 <div class="visual" id="visual"><div class="placeholder">DVS RADIO</div></div>
-<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">Martin Strayd</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
+<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
 <a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" src="./ads/2027-hit-songs-greatest-hits-martin-strayd.jpg" alt="ADVERTISE HERE — 2027 Hit Songs and Greatest Hits, Martin Strayd" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
@@ -560,8 +560,13 @@ async function speakLive(text,label,done){
  const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(deviceVoiceOnly){setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Microsoft Neural voices could not be loaded. Using the selected country language from installed browser voices.");playDeviceSpeech(text,label,done,request);return;}
- if(mobileSpeech){setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
+ if(deviceVoiceOnly||mobileSpeech){
+  voiceBusy=false;pendingVoiceDone=null;
+  setStatus("DVS RADIO · SELECTED VOICE UNAVAILABLE");
+  setMessage("The selected Neural presenter voice is unavailable on this device. No substitute voice will be used. Try a desktop browser with the voice catalogue available.");
+  if(active)done();
+  return;
+ }
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
