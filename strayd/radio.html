@@ -37,7 +37,7 @@ button.secondary:not(.knob-action),button.skip-control:not(.knob-action){backgro
 .player-links a,.ctas a{border:1px solid #ff9ad1;border-radius:10px;background:linear-gradient(180deg,#ff9bd2 0%,#ff1e9c 48%,#a90061 100%);color:#190714;text-shadow:0 1px 1px #ffffff80;box-shadow:inset 0 2px 4px #ffffffb8,inset 0 -5px 9px #65003999,0 5px 0 #57002f,0 9px 16px #000b}
 .player-links a.secondary,.ctas a.secondary{background:linear-gradient(180deg,#594456 0%,#302131 48%,#100c14 100%);color:#fff;border-color:#b66b9a;text-shadow:0 1px 2px #000}
 .screenhead{align-items:center;flex-wrap:wrap}
-.screen-toggle{padding:9px 13px;font-size:11px;letter-spacing:.1em}
+.header-actions{display:flex;align-items:center;gap:12px}.screen-toggle{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;border:1px solid #5a5360;border-radius:8px;background:linear-gradient(180deg,#302d35,#17151b);color:#eee;font-size:21px;line-height:1;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008}.screen-toggle:hover{border-color:#aaa2b1;color:#fff;background:linear-gradient(180deg,#48464f,#2b2931)}.side .track-select-row{margin:18px 0 12px;padding:12px 8px;border:1px solid #39363f;border-radius:12px;background:linear-gradient(145deg,#17171c,#0b0b0f)}.side .master-volume-panel{margin:0 0 18px;padding:14px 8px}.side .master-volume-panel .jumbo-knob{width:clamp(164px,16vw,208px);height:clamp(164px,16vw,208px)}
 .download-title{margin:14px 0 7px;color:var(--pink);font-size:10px;font-weight:950;letter-spacing:.18em}
 .radio-downloads{margin:0 0 3px}
 .player-links button{min-width:0;padding:12px 10px;font-size:11px;letter-spacing:.07em}
@@ -45,7 +45,7 @@ button.secondary:not(.knob-action),button.skip-control:not(.knob-action){backgro
 body.radio-expanded .shell{max-width:none;width:100%;padding:12px}
 body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8fr);gap:12px}
 @media(max-width:820px){body.radio-expanded .deck{grid-template-columns:1fr}}
-@media(max-width:540px){.radio-downloads{grid-template-columns:1fr}.screen-toggle{margin-left:auto}}
+@media(max-width:540px){.radio-downloads{grid-template-columns:1fr}.header-actions{gap:7px}.screen-toggle{width:34px;height:34px;min-width:34px}.side .master-volume-panel .jumbo-knob{width:clamp(150px,46vw,190px);height:clamp(150px,46vw,190px)}}
 
 /* DVS RADIO — restrained studio finish */
 .radio-downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
@@ -215,10 +215,11 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 @media(max-width:380px){
  .player-links{grid-template-columns:1fr}
  .screenhead{gap:7px}
+ .header-actions{gap:6px}
  .frequency{font-size:10px}
 }
 </style></head><body><div class="shell">
-<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
+<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="header-actions"><div class="live">● DAILY VERY SHOW</div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
@@ -230,10 +231,10 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 <select id="voiceName" aria-hidden="true" tabindex="-1" hidden><option value="">Automatic presenter</option></select>
 </section>
 <main class="deck" id="deck" hidden>
-<section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Switch to full screen" aria-pressed="false" title="Full screen">⛶</button></div>
+<section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span></div>
 <div class="visual" id="visual"><div class="placeholder">DVS RADIO</div></div>
-<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div><div class="transport-row track-select-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div>
-<div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div><div class="console-controls master-volume-panel" aria-label="Radio master volume and playback"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Turn the outer dial to change volume. Tap the centre to play or pause."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap the centre to start or pause the broadcast">PLAY</button></div><div class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</div><div class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div></div>
+<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
+<div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
 <a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
@@ -252,6 +253,8 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 </section>
 <aside class="panel side"><div><div class="eyebrow">DAILY VERY SHOW · DVS RADIO</div><h2>New Singles. No gatekeepers.</h2><p>DVS Radio is the broadcast home of Martin Strayd — Australian songwriter, producer and independent artist.</p>
 </div>
+<div class="transport-row track-select-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div>
+<div class="console-controls master-volume-panel" aria-label="Radio master volume and playback"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Turn the outer dial to change volume. Tap the centre to play or pause."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap the centre to start or pause the broadcast">PLAY</button></div><div class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</div><div class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div></div>
 <div class="ctas"><button type="button" id="changeCountry" class="secondary change-country" aria-label="Change broadcast country">CHANGE COUNTRY</button><div class="side-downloads"><div class="download-title">SINGLE OF THE DAY</div><div class="radio-downloads" aria-label="Download the current Single of the Day press release"><button type="button" id="downloadPressTxt">PRESS RELEASE · TXT</button><button type="button" id="downloadPressPdf">SAVE AS PDF</button></div><div class="download-note" id="pressDownloadStatus" role="status" aria-live="polite">Press release downloads</div></div><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a><a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a><a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DVS TIKTOK</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 </aside></main>
 <footer class="foot"><span>© Martin Strayd — All music written and owned by the artist.</span></footer>
@@ -523,8 +526,8 @@ async function toggleFullscreen(){
 function updateFullscreenButton(){
  const btn=$("fullscreenToggle");if(!btn)return;
  const on=!!document.fullscreenElement||document.body.classList.contains("radio-expanded");
- btn.textContent=on?"NORMAL SCREEN":"FULL SCREEN";
- btn.setAttribute("aria-label",on?"Return to normal screen":"Switch to full screen");
+ btn.textContent="⛶";
+ btn.setAttribute("aria-label",on?"Exit full screen":"Enter full screen");
  btn.setAttribute("aria-pressed",String(on));
 }
 function setVolume(v){const n=Math.max(0,Math.min(100,Number(v)||0));const level=n/100;voiceAudio.volume=level;if(ytReady&&ytPlayer){try{ytPlayer.setVolume(n);}catch{}}if(media&&"volume" in media)media.volume=level;$("volume").value=String(n);$("masterKnob").style.setProperty("--volume-angle",(-135+n*2.7)+"deg");$("masterKnob").style.setProperty("--volume-sweep",(n*2.7)+"deg");$("volume").setAttribute("aria-valuenow",String(n));$("volume").setAttribute("aria-valuetext",n+" percent");$("volumeReadout").textContent="MASTER LEVEL · "+n+"%";}
