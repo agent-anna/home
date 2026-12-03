@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "purpose": "Discovery queue only. Candidates are not playable until matched to a core-catalog song ID, duration-checked, and explicitly approved in radio-allowlist.json.",
-  "updatedAt": "2026-12-03T01:34:12.420534+00:00",
+  "updatedAt": "2026-12-03T01:40:12.239889+00:00",
   "durationRules": {
     "minimumSeconds": 60,
     "maximumSeconds": 600
@@ -3821,7 +3821,7 @@
     "uploadsPlaylistUrl": "https://www.youtube.com/playlist?list=UUF_zAC8Wv-9Wqnyebh3W21g",
     "studioUrl": "https://studio.youtube.com/channel/UCF_zAC8Wv-9Wqnyebh3W21g/videos/upload",
     "discoveryStatus": "scan-complete",
-    "lastScanAt": "2026-12-03T01:34:12.420554+00:00",
+    "lastScanAt": "2026-12-03T01:40:12.239907+00:00",
     "scannedVideoCount": 151,
     "playlistTitle": "Uploads from Martin Strayd 🦘",
     "note": "Metadata-only scan. No media downloaded. Matches are suggestions, never approvals."
