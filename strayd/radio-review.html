@@ -96,15 +96,25 @@ async function init(){
  const cat=await c.json();intake=await i.json();songs=cat.songs||[];
  const old=intake.catalogueReviewQueue||[],byId=new Map(old.map(x=>[x.songId,x]));
  const draft=loadDraft();
- queue=songs.map(s=>({...({songId:s.id,title:s.title,reviewStatus:"needs-youtube-video-match",approved:false}),...(byId.get(s.id)||{}),...(draft[s.id]||{})}));
+ queue=songs.map(s=>{
+  const remote=byId.get(s.id)||{};
+  const local=draft[s.id]||{};
+  const q={songId:s.id,title:s.title,reviewStatus:"needs-youtube-video-match",approved:false,...remote,...local};
+  // A fresh automatic discovery must fill a blank local draft, not be hidden by stale empty fields.
+  if(remote.youtubeVideoId&&!local.youtubeVideoId){
+   for(const k of ["youtubeVideoId","youtubeUrl","durationSeconds","discoveredTitle","matchScore","reviewStatus"]) q[k]=remote[k];
+  }
+  return q;
+ });
  const candidates=intake.candidates||[];
  candidates.forEach(v=>{if(v.songId&&byId.has(v.songId)){const q=queue.find(x=>x.songId===v.songId);if(q&&!q.youtubeVideoId){q.youtubeVideoId=v.youtubeVideoId;q.youtubeUrl=v.youtubeUrl;q.durationSeconds=v.durationSeconds??null;q.reviewStatus=v.status||q.reviewStatus;}}});
  render();
 }
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);
 $("export").addEventListener("click",()=>{
- const approved=queue.filter(eligible).map(q=>({songId:q.songId,title:q.title,youtubeVideoId:q.youtubeVideoId,youtubeUrl:q.youtubeUrl,durationSeconds:Number(q.durationSeconds),contentVerified:true,userApproved:true,approved:true}));
- const intakeOut={...intake,catalogueReviewQueue:queue,catalogueReviewQueueSummary:{totalSongs:queue.length,approved:approved.length,held:queue.filter(q=>statusOf(q)==="hold-demo").length,pending:queue.filter(q=>!eligible(q)&&statusOf(q)!=="hold-demo").length}};
+ const keptQueue=queue.filter(q=>q.candidateKept!==false);
+ const approved=keptQueue.filter(eligible).map(q=>({songId:q.songId,title:q.title,youtubeVideoId:q.youtubeVideoId,youtubeUrl:q.youtubeUrl,durationSeconds:Number(q.durationSeconds),contentVerified:true,userApproved:true,approved:true}));
+ const intakeOut={...intake,catalogueReviewQueue:keptQueue,catalogueReviewQueueSummary:{totalSongs:keptQueue.length,approved:approved.length,held:keptQueue.filter(q=>statusOf(q)==="hold-demo").length,pending:keptQueue.filter(q=>!eligible(q)&&statusOf(q)!=="hold-demo").length}};
  const allow={version:1,updatedAt:new Date().toISOString(),rules:{minDurationSeconds:60,maxDurationSeconds:600,manualApprovalRequired:true},approvedTracks:approved};
  download("radio-youtube-intake.json",intakeOut);download("radio-allowlist.json",allow);
 });
