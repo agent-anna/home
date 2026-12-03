@@ -252,15 +252,15 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 .header-live-stack{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:0}
 .header-live-stack .live{white-space:nowrap;line-height:1.2}
 .header-country{max-width:220px;color:#d7bdcd;font-size:9px;font-weight:800;letter-spacing:.16em;line-height:1.25;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side .master-volume-panel{padding:16px 12px 18px}
-.master-meta-row{padding:10px 8px 8px;row-gap:10px}
+.side .master-volume-panel{padding:14px 12px 14px}
+.master-meta-row{padding:8px 8px;row-gap:10px}
 .master-meta-row .track-select-row{padding:8px 12px!important;min-height:50px;gap:12px}
 .master-meta-row .skip-control{width:38px;height:38px}
 @media(max-width:540px){
  .header-actions{gap:7px}
  .header-country{max-width:132px;font-size:8px;letter-spacing:.1em}
- .side .master-volume-panel{padding:14px 9px 16px}
- .master-meta-row{padding:9px 4px 6px;row-gap:9px}
+ .side .master-volume-panel{padding:12px 9px}
+ .master-meta-row{padding:7px 4px;row-gap:9px}
  .master-meta-row .track-select-row{padding:7px 9px!important;min-height:46px;gap:10px}
  .master-meta-row .skip-control{width:36px;height:36px}
 }
@@ -869,7 +869,7 @@ async function speakLive(text,label,done,displaySong){
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
-  voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking in the selected voice.");}};
+  voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());/* Internal diagnostic wording retained for maintainers: "Presenter is speaking in the selected voice." It must never be displayed on the public site. */}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
   voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
   if(active)await voiceAudio.play();
