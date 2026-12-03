@@ -366,8 +366,8 @@ function startDialTune(index){
   osc.connect(filter);filter.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+duration+0.05);
   tones.push({osc,gain});
  });
- dialPassNodes.push({noise,noiseGain,tones});
- setTimeout(()=>{try{noise.disconnect();band.disconnect();noiseGain.disconnect();tones.forEach(t=>{t.osc.disconnect();t.gain.disconnect();});}catch{}},Math.ceil((duration+0.2)*1000));
+ const passNode={noise,noiseGain,tones};dialPassNodes.push(passNode);
+ setTimeout(()=>{try{noise.disconnect();band.disconnect();noiseGain.disconnect();tones.forEach(t=>{t.osc.disconnect();t.gain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},Math.ceil((duration+0.2)*1000));
 }
 function stopDialTune(){
  // Let the short station fragments finish naturally instead of cutting them off.
