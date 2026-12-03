@@ -145,7 +145,7 @@ function onPlayerError(event){
 }
 window.onYouTubeIframeAPIReady=function(){
  apiReady=true;
- player=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:"",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{onReady:function(){playerReady=true;note("Ready. Press ACTIVATE to start continuous radio.");},onStateChange:onPlayerState,onError:onPlayerError}});
+ player=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:"",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{onReady:function(){playerReady=true;player.setVolume(Number($("volume").value));note("Ready. Press ACTIVATE to start continuous radio.");},onStateChange:onPlayerState,onError:onPlayerError}});
 };
 function loadAPI(){
  if(window.YT&&window.YT.Player){window.onYouTubeIframeAPIReady();return}
@@ -164,6 +164,7 @@ async function init(){
   const [a,c,k]=await Promise.all(["radio-allowlist.json","core-catalog.json","radio-controls.json"].map(f=>fetch(BASE+f,{cache:"no-store"})));
   if(!a.ok||!c.ok||!k.ok)throw Error("Radio data files could not be loaded.");
   const [allow,cat,controls]=await Promise.all([a.json(),c.json(),k.json()]);
+  if(controls.radioEnabled!==true){status("STATION OFF AIR");note("The station has been switched off by the artist.");return;}
   tracks=eligible(allow,controls,cat);
   if(!tracks.length){status("STATION ON HOLD");note("There are currently no approved tracks enabled for broadcast.");return}
   render();status("READY TO BROADCAST");note(tracks.length+" artist-approved songs are enabled. Press ACTIVATE to begin.");
