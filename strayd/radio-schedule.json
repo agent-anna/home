@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Shared Daily Very Show schedule state. Song references use IDs from core-catalog.json.",
+  "updatedAt": null,
+  "timeZone": "Asia/Bangkok",
+  "dailyBoundaryLocalTime": "12:00",
+  "rotation": {
+    "mode": "catalogue-order",
+    "nextSingleIndex": 0,
+    "avoidSingleOfTheDayInSupportingTracks": true,
+    "supportingTracksPerCycle": 3
+  },
+  "current": {
+    "singleOfTheDaySongId": null,
+    "activatedAt": null,
+    "nextActivationAt": null
+  },
+  "status": "not-activated"
+}
