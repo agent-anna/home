@@ -21,7 +21,7 @@
 .tune{display:block;width:min(100%,360px);margin:18px auto 0;padding:18px;border:4px solid #ff9ad1;border-radius:999px;background:var(--pink);color:#190815;font-weight:950;letter-spacing:.2em;box-shadow:0 0 30px #ff1e9c55}.tune:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}.packstate{text-align:center;color:var(--muted);font-size:12px;margin-top:9px;min-height:20px}
 .deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px}.tuner{padding:18px}.screenhead{display:flex;justify-content:space-between;gap:10px;margin-bottom:13px}.frequency{font-size:12px;letter-spacing:.15em}.visual{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid #3d2638;background:#000;overflow:hidden;display:grid;place-items:center}.visual iframe,.visual video,.visual img{width:100%;height:100%;border:0;object-fit:contain;background:#000}.placeholder{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#32132b,#08080b 70%);color:var(--pink);font-size:clamp(24px,4vw,42px);font-weight:950;letter-spacing:.2em}
 .track{display:flex;align-items:center;gap:14px;padding:15px 0}.track .cover{width:80px;height:80px}.track h2{font-size:clamp(19px,3vw,26px);margin:0 0 4px}.state{color:var(--pink);font-size:12px;font-weight:900;letter-spacing:.08em}
-.transport{display:flex;align-items:center;justify-content:center;gap:12px}.transport button{width:52px;height:52px;border-radius:50%;background:#201522;color:#fff;border:1px solid #54304a;font-size:18px}.transport .big{width:84px;height:84px;background:var(--pink);color:#170713;border:5px solid #ff9ad1;font-size:12px;font-weight:950}.transport .continue{width:auto;min-width:126px;padding:0 15px;border-radius:999px;background:#ff1e9c;color:#170713;border:2px solid #ff9ad1;font-size:11px;font-weight:950;letter-spacing:.08em}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px}.transport button{width:52px;height:52px;border-radius:50%;background:#201522;color:#fff;border:1px solid #54304a;font-size:18px}.transport .big{width:84px;height:84px;background:var(--pink);color:#170713;border:5px solid #ff9ad1;font-size:12px;font-weight:950}
 .knobrow{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:18px}.knob{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(from 225deg,var(--pink) 0 72%,#382536 72% 75%,#211923 75% 100%);box-shadow:inset 0 0 0 8px #09080c,0 0 26px #ff1e9c22}.knob:before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a3a4b,#17131c 52%,#08080b 78%);border:1px solid #64415b}.knob input{position:relative;z-index:2;width:95px;transform:rotate(-90deg);accent-color:var(--pink)}.knoblabel{text-align:center;font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:6px}
 .side{padding:22px;display:flex;flex-direction:column;justify-content:space-between}.side h2{margin:7px 0}.side p{font-size:13px;color:var(--muted)}.onair,.nextpromo{border:1px solid #44283e;border-radius:11px;background:#130e15;padding:13px;margin:14px 0}.onair strong,.nextpromo strong{display:block;color:var(--pink);font-size:11px;letter-spacing:.17em}.onair span,.nextpromo span{font-size:13px}.ctas{display:grid;gap:9px;margin-top:15px}.ctas a{text-align:center;text-decoration:none;background:var(--pink);color:#170713;padding:12px;border-radius:9px;font-size:12px;font-weight:900;letter-spacing:.1em}.ctas a.secondary{background:#201722;color:#fff;border:1px solid #54304a}
 .notice{font-size:12px;color:var(--muted);border-left:3px solid var(--pink);padding:10px 12px;background:#1b111a;margin-top:14px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:18px 2px}.foot a{color:var(--muted)}
@@ -171,8 +171,7 @@ function renderWelcome(){
  $("welcomeTitle").textContent=campaign.track||single?.title||"Single of the Day";
  $("welcomeMeta").textContent=(campaign.artist||"Martin Strayd")+" · "+(campaign.date||"");
  if(single)setArtwork($("welcomeArt"),single);else $("welcomeArt").src="";
- $("introText").textContent=campaign.dispatch?.djIntro||"Today's Single of the Day campaign is ready.";
-}
+ }
 function setStatus(t){$("status").textContent=t;}
 function setMessage(t){$("message").textContent=t;}
 function setVolume(v){const n=Number(v);voiceAudio.volume=n/100;if(ytReady&&ytPlayer)ytPlayer.setVolume(n);if(media&&"volume" in media)media.volume=n/100;}
@@ -332,11 +331,11 @@ async function speakLive(text,label,done){
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("SELECTED NEURAL VOICE FAILED");setMessage("The selected Microsoft Neural voice failed. No default voice will be substituted. Press CONTINUE to skip this announcement, or reload and try again.");};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("SELECTED NEURAL VOICE FAILED");setMessage("The selected Microsoft Neural voice failed. No default voice will be substituted. The broadcast will move on to the music if the presenter cannot connect.");};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  voiceBusy=false;setStatus("SELECTED NEURAL VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". No default voice will be substituted. Press CONTINUE to carry on.");
+  voiceBusy=false;setStatus("SELECTED NEURAL VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". No default voice will be substituted. The broadcast will move on to the music if the presenter cannot connect.");
  }
 }
 function playDeviceSpeech(text,label,done,request){
@@ -370,7 +369,7 @@ function playSong(song,label){
  }
  if(!song.youtubeVideoId){showImage(song);setStatus("NO VIDEO / PLACEHOLDER");setMessage("This release has no playable video source.");return;}
  root.innerHTML='<div id="ytplayer" style="width:100%;height:100%"></div>';
- if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===2&&active){setStatus("PLAYBACK PAUSED");setMessage("If an advert or interruption has stopped the song, press CONTINUE to request playback again. YouTube controls the advert itself.");}if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
+ if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===2&&active){setStatus("PLAYBACK PAUSED");setMessage("If a YouTube advert is playing, let it finish. If the song does not resume, press PLAY in the video window.");}if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
  else{pendingVideo={song,label};setStatus("LOADING YOUTUBE PLAYER");}
 }
 function onSongError(code){
