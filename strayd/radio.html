@@ -94,7 +94,7 @@ function playSong(song,label){
  if(song.mediaUrl){
   const ext=song.mediaUrl.split("?")[0].split(".").pop().toLowerCase();
   if(["mp4","m4v","webm"].includes(ext)){media=document.createElement("video");media.controls=true;media.playsInline=true;}
-  else{showImage(song);media=document.createElement("audio");media.controls=true;}
+  else{const img=document.createElement("img");img.src=art(song)||"";img.alt=song.title+" artwork";img.onerror=()=>{img.style.display="none";};img.style.maxHeight="70%";img.style.objectFit="contain";root.append(img);media=document.createElement("audio");media.controls=true;media.style.width="92%";root.append(media);}
   media.src=song.mediaUrl;media.onended=onSongEnd;media.onerror=()=>onSongError();if(media.tagName==="VIDEO")root.append(media);setVolume($("volume").value);media.play().catch(()=>setMessage("Press PLAY in the media controls if autoplay is blocked."));setStatus("ON AIR · "+label);return;
  }
  if(!song.youtubeVideoId){showImage(song);setStatus("NO VIDEO / PLACEHOLDER");setMessage("This song needs an artist-supplied MP3 or MP4 to play without a YouTube video.");return;}
