@@ -29,11 +29,12 @@
       "songId": null,
       "matchedCatalogueTitle": null,
       "durationSeconds": null,
-      "contentType": "live-performance-video",
-      "status": "unmatched-catalogue-record-and-duration-review",
+      "contentType": "official-release-song-film-clip",
+      "status": "user-confirmed-song-film-clip; catalogue-match-and-duration-pending",
       "approved": false,
       "discoverySource": "YouTube search result",
-      "notes": "Video description says captured live in Victoria in June 2026. Do not assume this maps to Paradise (Thailand) or Paradise Koh Lanta without confirmation."
+      "notes": "User confirmed this is a song film clip made for the release and that it can be used. Exact catalogue song match and video duration still need confirmation. Do not confuse it with a live concert recording.",
+      "userConfirmed": true
     }
   ]
 }
