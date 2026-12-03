@@ -164,6 +164,31 @@ header{border:0;padding:0 0 12px;align-items:flex-end}
  .dial-center{width:116px;height:116px;font-size:15px}
  .tune.red-tune{min-height:88px;width:100%;font-size:clamp(27px,8vw,34px);border-radius:15px;margin-top:16px}
 }
+
+/* Dial stability: one centred country label, no abbreviations or drag-transition wobble. */
+.country-dial.is-dragging .dial-face,.country-dial.is-dragging .dial-center{transition:none!important}
+.dial-face{transition:transform .12s ease-out}
+.dial-center{display:grid;place-items:center;text-align:center;line-height:1.1;transform-origin:50% 50%;transition:transform .12s ease-out}
+.country-readout{display:block;width:min(100%,430px);max-width:430px;min-height:24px;height:24px;margin:9px auto 5px;padding:0 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:clamp(11px,1.25vw,15px);line-height:24px;letter-spacing:.025em;font-weight:850}
+.radio-socials{gap:9px;margin:8px 0 16px}
+.radio-socials a.social-icon{flex:0 0 42px;width:42px;height:42px;max-width:42px;min-width:42px;padding:0;border:1px solid #ffffff20;border-radius:50%;background:#17131d;color:#fff;box-shadow:0 4px 12px #0008;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.radio-socials a.social-icon span{display:grid;place-items:center;width:100%;height:100%;font-family:Arial,sans-serif;font-size:25px;font-weight:900;line-height:1}
+.radio-socials a.social-icon:hover{transform:translateY(-3px) scale(1.06);filter:brightness(1.15);box-shadow:0 0 18px #ff1e9c35}
+.radio-socials a.facebook{background:#1877f2;border-color:#1877f2}
+.radio-socials a.instagram{background:linear-gradient(135deg,#7552d8,#e1306c 58%,#f7a33b);border-color:#d94c8b}
+.radio-socials a.instagram span{font-size:34px;font-weight:500}
+.radio-socials a.youtube{background:#ff0033;border-color:#ff0033}
+.radio-socials a.youtube span{font-size:21px}
+.radio-socials a.x-social{background:#050505;border-color:#555}
+.radio-socials a.tiktok{background:#080808;border-color:#444;text-shadow:2px 1px #25f4ee,-2px -1px #fe2c55}
+.radio-socials a.spotify{background:#1ed760;border-color:#1ed760;color:#07180d}
+.radio-socials a.spotify span{font-size:32px}
+.radio-socials a.gmail{background:#fff;color:#d93025;border-color:#ddd}
+.radio-socials a.whatsapp{background:#25d366;color:#052b16;border-color:#25d366}
+.radio-socials a.whatsapp span{font-size:31px}
+.radio-socials a.messenger{background:#0866ff;border-color:#0866ff}
+.radio-socials a.messenger span{font-size:29px}
+@media(max-width:540px){.radio-socials{gap:8px}.radio-socials a.social-icon{flex-basis:38px;width:38px;height:38px;min-width:38px;max-width:38px}.country-readout{font-size:clamp(10px,3vw,13px)}}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY SHOW</div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="panel welcome welcome-gate" id="welcome">
@@ -185,15 +210,15 @@ header{border:0;padding:0 0 12px;align-items:flex-end}
 <a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
-<a href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on Spotify in a new tab">🎧 Spotify</a>
-<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Share DVS Radio on Facebook">📘 Facebook</a>
-<a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram to share DVS Radio">📸 Instagram</a>
-<a href="https://www.youtube.com/@martinstrayd" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on YouTube">▶️ YouTube</a>
-<a href="https://twitter.com/intent/tweet?text=Tune%20in%20to%20DVS%20Radio%20%E2%80%94%20hit%20songs%20and%20new%20singles%20from%20Martin%20Strayd.%20&url=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Share DVS Radio on X">𝕏 X</a>
-<a href="https://www.tiktok.com/@martinstrayd" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on TikTok">🎵 TikTok</a>
-<a href="https://mail.google.com/mail/?view=cm&fs=1&su=DVS%20Radio%20-%20Martin%20Strayd&body=Listen%20to%20DVS%20Radio%20%E2%80%94%20hit%20songs%20and%20new%20singles%20from%20Martin%20Strayd%3A%0Ahttps%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Email DVS Radio using Gmail">✉️ Gmail</a>
-<a href="https://wa.me/?text=Listen%20to%20DVS%20Radio%20%E2%80%94%20Martin%20Strayd%3A%20https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Share DVS Radio on WhatsApp">💬 WhatsApp</a>
-<a href="https://www.messenger.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Messenger to share DVS Radio"> Messenger</a>
+<a class="social-icon spotify" href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><span aria-hidden="true">≋</span></a>
+<a class="social-icon facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span aria-hidden="true">f</span></a>
+<a class="social-icon instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span aria-hidden="true">◎</span></a>
+<a class="social-icon youtube" href="https://www.youtube.com/@martinstrayd" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span aria-hidden="true">▶</span></a>
+<a class="social-icon x-social" href="https://twitter.com/intent/tweet?text=Tune%20in%20to%20DVS%20Radio%20%E2%80%94%20hit%20songs%20and%20new%20singles%20from%20Martin%20Strayd.%20&url=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="X"><span aria-hidden="true">𝕏</span></a>
+<a class="social-icon tiktok" href="https://www.tiktok.com/@martinstrayd" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span aria-hidden="true">♪</span></a>
+<a class="social-icon gmail" href="https://mail.google.com/mail/?view=cm&fs=1&su=DVS%20Radio%20-%20Martin%20Strayd&body=Listen%20to%20DVS%20Radio%20%E2%80%94%20hit%20songs%20and%20new%20singles%20from%20Martin%20Strayd%3A%0Ahttps%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Gmail"><span aria-hidden="true">✉</span></a>
+<a class="social-icon whatsapp" href="https://wa.me/?text=Listen%20to%20DVS%20Radio%20%E2%80%94%20Martin%20Strayd%3A%20https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><span aria-hidden="true">◔</span></a>
+<a class="social-icon messenger" href="https://www.messenger.com/" target="_blank" rel="noopener noreferrer" aria-label="Messenger"><span aria-hidden="true">ϟ</span></a>
 </div>
 <div class="packstate" id="message" role="status" aria-live="polite">The Single of the Day intro plays first.</div>
 </section>
@@ -241,8 +266,7 @@ function dialCountryLabel(item){
   "MK":"N. Macedonia", "PS":"Palestine", "RU":"Russia", "SZ":"Eswatini",
   "US":"U.S.", "VA":"Vatican", "VG":"B. Virgin Is.", "VI":"U.S. Virgin Is."
  };
- const label=shortNames[item.code]||item.name;
- return label.length>19?label.slice(0,17).trimEnd()+"…":label;
+ return shortNames[item.code]||item.name;
 }
 let radioAudioContext=null,dialNoiseSource=null,dialNoiseGain=null,dialNoiseFilter=null,entryNoiseSource=null,entryNoiseGain=null,entryNoiseFilter=null,entryNoiseTimer=null;
 function getRadioAudioContext(){
@@ -291,15 +315,19 @@ function stopEntryStatic(){
  gain.gain.cancelScheduledValues(context.currentTime);gain.gain.setTargetAtTime(0,context.currentTime,0.62);
  setTimeout(()=>{try{source.stop();source.disconnect();}catch{}},2200);
 }
+let dialCurrentIndex=-1;
 function setDialIndex(value){
  const index=Math.max(0,Math.min(countryRows.length-1,Number(value)||0));
  $("countryDial").value=String(index);
  const item=countryRows[index];if(!item)return;
+ const changed=index!==dialCurrentIndex;
+ dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
- const readout=$("countryReadout");readout.textContent=dialCountryLabel(item).toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
- const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;$("dialFace").style.transform="rotate("+dialAngle+"deg)";$("dialCenter").style.transform="rotate("+(-dialAngle)+"deg)";
- startDialStatic(index);
- setCountry();
+ const readout=$("countryReadout");readout.textContent=item.name.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
+ const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
+ $("dialFace").style.transform="rotate("+dialAngle+"deg)";
+ $("dialCenter").style.transform="rotate("+(-dialAngle)+"deg)";
+ if(changed){startDialStatic(index);setCountry();}
 }
 function turnDialAt(event){
  const shell=$("countryDialShell"),rect=shell.getBoundingClientRect();
@@ -310,7 +338,6 @@ function turnDialAt(event){
  angle=Math.max(-135,Math.min(135,angle));
  const ratio=(angle+135)/270;
  const index=Math.round(ratio*Math.max(0,countryRows.length-1));
- startDialStatic(index);
  setDialIndex(index);
 }
 function populateCountries(){
@@ -911,11 +938,12 @@ async function init(){
   $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0)setDialIndex(index);});
   document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0)setDialIndex(index);}));
   $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialStatic();stopSpeech();stopMedia();mode="idle";$("deck").hidden=true;$("welcome").hidden=false;$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
-  $("countryDialShell").addEventListener("pointerdown",e=>{dialDragging=true;$("countryDialShell").setPointerCapture(e.pointerId);turnDialAt(e);});
+  $("countryDialShell").addEventListener("pointerdown",e=>{dialDragging=true;$("countryDialShell").classList.add("is-dragging");$("countryDialShell").setPointerCapture(e.pointerId);turnDialAt(e);});
+  const endDialDrag=()=>{dialDragging=false;$("countryDialShell").classList.remove("is-dragging");};
   $("countryDialShell").addEventListener("pointermove",e=>{if(dialDragging)turnDialAt(e);});
-  $("countryDialShell").addEventListener("pointerup",()=>{dialDragging=false;});
-  $("countryDialShell").addEventListener("pointercancel",()=>{dialDragging=false;});
-  $("countryDialShell").addEventListener("lostpointercapture",()=>{dialDragging=false;});
+  $("countryDialShell").addEventListener("pointerup",endDialDrag);
+  $("countryDialShell").addEventListener("pointercancel",endDialDrag);
+  $("countryDialShell").addEventListener("lostpointercapture",endDialDrag);
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
