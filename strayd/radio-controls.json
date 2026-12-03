@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
-  "purpose": "STRAYD Radio operating controls. Toggle approved songs on/off and place songs on hold without editing the master catalogue or approval records.",
-  "updatedAt": "2026-12-03T01:59:38.874Z",
-  "radioEnabled": false,
+  "schemaVersion": 2,
+  "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
+  "updatedAt": "2026-12-03T02:03:35.527Z",
+  "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
     "officialReleasesEnabled": true,
@@ -11,525 +11,971 @@
   "tracks": {
     "STRAYD-ID-001": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-002": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-003": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-004": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-005": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-006": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-007": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-008": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-009": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-010": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-011": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-012": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-013": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-014": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-015": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-016": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-017": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-018": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-019": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-020": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-021": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-022": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-023": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-024": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-025": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-026": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-027": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-028": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-029": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-030": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-031": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-032": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-033": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-034": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-035": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-036": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-037": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-038": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-039": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-040": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-041": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-042": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-043": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-044": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-045": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-046": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-047": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-048": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-049": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-050": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-051": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-052": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-053": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-054": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-055": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-056": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-057": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-058": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-059": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-060": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-061": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-062": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-063": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-064": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-065": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-066": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-067": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-068": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-069": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-070": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-071": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-072": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-073": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-074": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-075": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-076": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-077": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-078": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-079": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-080": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-081": {
+      "enabled": false,
+      "hidden": true,
+      "hold": true,
+      "holdReason": "User confirmed this is an old demo. Excluded from Radio.",
+      "isDemo": true,
+      "trackType": "demo"
     },
     "STRAYD-ID-082": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-083": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-084": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-085": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-086": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-087": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-088": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-089": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-090": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-091": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-092": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-093": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-094": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-095": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-096": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-097": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-098": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-099": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-100": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-101": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-102": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-103": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-104": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-105": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-106": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-107": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-108": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-109": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-110": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-111": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-112": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-113": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-114": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-115": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-116": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
+    },
+    "STRAYD-ID-117": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     },
     "STRAYD-ID-118": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-119": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
     },
     "STRAYD-ID-120": {
       "enabled": true,
+      "hidden": false,
       "hold": false,
       "holdReason": "",
+      "isDemo": false,
       "trackType": "official-release"
+    },
+    "STRAYD-ID-122": {
+      "enabled": false,
+      "hidden": false,
+      "hold": false,
+      "holdReason": "",
+      "isDemo": false,
+      "trackType": "unmatched"
     }
   }
 }
