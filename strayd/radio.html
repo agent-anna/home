@@ -279,7 +279,7 @@ let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoic
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
-let history=[],cyclePlayed=[];
+let history=[],cyclePlayed=[],lastCountryCode="";
 const voiceAudio=$("voiceAudio");
 const sponsorArtwork=[
  "./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg",
@@ -333,7 +333,7 @@ function makeStaticSource(context){
 }
 function startDialStatic(index){
  const context=getRadioAudioContext();if(!context)return;
- if(!dialNoiseSource){const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;dialNoiseGain.gain.cancelScheduledValues(context.currentTime);dialNoiseGain.gain.setTargetAtTime(0.045,context.currentTime,0.08);}
+ if(!dialNoiseSource){const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;dialNoiseGain.gain.cancelScheduledValues(context.currentTime);dialNoiseGain.gain.setTargetAtTime(0.009,context.currentTime,0.08);}
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
  dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);dialNoiseFilter.frequency.setTargetAtTime(520+ratio*3100,context.currentTime,0.075);
 }
@@ -347,27 +347,28 @@ function stopDialStatic(){
 function startDialTune(index){
  const context=getRadioAudioContext();if(!context)return;
  const now=context.currentTime,ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- // A short AM station crossing: filtered noise, shifting carrier whistles and deliberate gaps.
- const duration=0.24+Math.random()*0.12;
- const noiseBuffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
- const noiseData=noiseBuffer.getChannelData(0);
- for(let i=0;i<noiseData.length;i++)noiseData[i]=(Math.random()*2-1)*0.42;
- const noise=context.createBufferSource();noise.buffer=noiseBuffer;
- const band=context.createBiquadFilter();band.type="bandpass";band.frequency.setValueAtTime(650+ratio*1750,now);band.frequency.exponentialRampToValueAtTime(1250+Math.random()*900,now+duration);band.Q.value=2.8;
- const noiseGain=context.createGain();noiseGain.gain.setValueAtTime(0.0001,now);noiseGain.gain.linearRampToValueAtTime(0.012,now+0.025);noiseGain.gain.setTargetAtTime(0.0001,now+duration*0.58,0.035);
- noise.connect(band);band.connect(noiseGain);noiseGain.connect(context.destination);noise.start(now);noise.stop(now+duration+0.04);
- const tones=[];
- [0,1].forEach(n=>{
-  const osc=context.createOscillator(),filter=context.createBiquadFilter(),gain=context.createGain();
-  const base=330+ratio*1150+(n?175:0)+(Math.random()*90-45);
-  osc.type=n?"triangle":"sine";filter.type="bandpass";filter.frequency.setValueAtTime(780+n*430,now);filter.Q.value=5;
-  osc.frequency.setValueAtTime(base,now);osc.frequency.exponentialRampToValueAtTime(base*(n?0.72:1.28),now+duration*0.72);
-  gain.gain.setValueAtTime(0.0001,now);gain.gain.linearRampToValueAtTime(n?0.0028:0.0045,now+0.035);gain.gain.setTargetAtTime(0.0001,now+duration*0.48,0.045);
-  osc.connect(filter);filter.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+duration+0.05);
-  tones.push({osc,gain});
- });
- const passNode={noise,noiseGain,tones};dialPassNodes.push(passNode);
- setTimeout(()=>{try{noise.disconnect();band.disconnect();noiseGain.disconnect();tones.forEach(t=>{t.osc.disconnect();t.gain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},Math.ceil((duration+0.2)*1000));
+ // Three distinct AM stations sweep past the tuner, with carrier peaks and deliberate gaps.
+ const total=0.39,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.34;
+ const noise=context.createBufferSource();noise.buffer=buffer;const passNodes=[];
+ for(let station=0;station<3;station++){
+  const offset=station*0.125,duration=0.105,band=context.createBiquadFilter(),noiseGain=context.createGain();
+  const centre=520+ratio*1850+station*310+(Math.random()*100-50);
+  band.type="bandpass";band.frequency.setValueAtTime(centre,now+offset);band.frequency.exponentialRampToValueAtTime(centre*(station%2?0.72:1.42),now+offset+duration);band.Q.value=5.5;
+  noiseGain.gain.setValueAtTime(0.0001,now+offset);noiseGain.gain.linearRampToValueAtTime(0.007,now+offset+0.018);noiseGain.gain.setTargetAtTime(0.0001,now+offset+0.055,0.012);
+  noise.connect(band);band.connect(noiseGain);noiseGain.connect(context.destination);
+  const carrier=context.createOscillator(),carrierFilter=context.createBiquadFilter(),carrierGain=context.createGain();
+  const pitch=390+ratio*1280+station*245+(Math.random()*70-35);
+  carrier.type="sawtooth";carrier.frequency.setValueAtTime(pitch,now+offset);carrier.frequency.exponentialRampToValueAtTime(pitch*(station%2?0.68:1.36),now+offset+duration);
+  carrierFilter.type="bandpass";carrierFilter.frequency.setValueAtTime(1050+station*260,now+offset);carrierFilter.Q.value=3.8;
+  carrierGain.gain.setValueAtTime(0.0001,now+offset);carrierGain.gain.linearRampToValueAtTime(0.012,now+offset+0.02);carrierGain.gain.setTargetAtTime(0.0001,now+offset+0.058,0.012);
+  carrier.connect(carrierFilter);carrierFilter.connect(carrierGain);carrierGain.connect(context.destination);
+  carrier.start(now+offset);carrier.stop(now+offset+duration+0.015);
+  passNodes.push({band,noiseGain,carrier,carrierFilter,carrierGain});
+ }
+ noise.start(now);noise.stop(now+total+0.02);
+ const passNode={noise,passNodes};dialPassNodes.push(passNode);
+ setTimeout(()=>{try{noise.disconnect();passNodes.forEach(n=>{n.band.disconnect();n.noiseGain.disconnect();n.carrier.disconnect();n.carrierFilter.disconnect();n.carrierGain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},550);
 }
 function stopDialTune(){
  // Let the short station fragments finish naturally instead of cutting them off.
@@ -513,11 +514,11 @@ function voicesForCountry(){
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
- const country=$("country").value,select=$("voiceName"),gender=$("voiceGender").value;
- const previous=select.value,choices=voicesForCountry();
+ const country=$("country").value,select=$("voiceName"),previous=select.value,choices=voicesForCountry();
+ const countryChanged=country!==lastCountryCode;lastCountryCode=country;
  select.replaceChildren();
  for(const v of choices){const o=document.createElement("option");o.value=v.ShortName;o.textContent=(v.FriendlyName||v.ShortName)+" · "+v.ShortName;select.append(o);}
- selectedVoice=choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||"");
+ selectedVoice=countryChanged?(choices[0]?.ShortName||""):(choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||""));
  select.value=selectedVoice;select.disabled=!choices.length;
  const found=voiceCatalogue.find(v=>v.ShortName===selectedVoice);
  const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&!!single.youtubeVideoId&&tracks.some(t=>t.id===single.id);
@@ -526,8 +527,7 @@ function setCountry(){
  else if(!country)$("packState").textContent="Turn the dial to choose your country.";
  else if(!ready)$("packState").textContent="No presenter voice is available in this country's language. Choose Australia for the English default.";
  else{
-  const wanted=localeForCountry(country).split("-")[0].toLowerCase();
-  const actual=String(found.Locale||"").split("-")[0].toLowerCase();
+  const wanted=localeForCountry(country).split("-")[0].toLowerCase(),actual=String(found.Locale||"").split("-")[0].toLowerCase();
   const languageName=found.LocaleName||found.Locale||"selected language";
   $("packState").textContent=(wanted===actual?"STATION READY · ":"AUSTRALIAN ENGLISH · ")+countryNames.of(country)+" · "+languageName+" · Press TUNE IN.";
  }
@@ -788,7 +788,7 @@ async function speakLive(text,label,done,displaySong){
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  if(deviceVoiceOnly||mobileSpeech){
-  continueBroadcast("Presenter voice is unavailable here.");
+  playDeviceSpeech(text,label,done,request);
   return;
  }
  try{
@@ -826,7 +826,7 @@ async function playDeviceSpeech(text,label,done,request){
  const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
  u.lang=locale;
  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
- u.voice=native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||null;
+ u.voice=native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||native.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===locale.split("-")[0].toLowerCase())||null;
  if(!u.voice){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · SELECTED VOICE UNAVAILABLE");setMessage("This device does not have the selected "+locale+" voice installed. No different voice will be substituted.");if(active)done();return;}
  u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking.");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
@@ -881,26 +881,26 @@ function nextSupportSong(){
  return eligible.find(s=>s.id===id)||null;
 }
 const recapTranslations={
- en:"We have just heard {played}. That last track was {previous}. Next up is {next}. Stay with us for more great music.",
- sv:"Vi har just hört {played}. Den senaste låten var {previous}. Nästa låt är {next}. Stanna kvar för mer fantastisk musik.",
- de:"Wir haben gerade {played} gehört. Der letzte Titel war {previous}. Als Nächstes kommt {next}. Bleiben Sie dran und genießen Sie weitere großartige Musik.",
- fr:"Nous venons d'écouter {played}. Le dernier titre était {previous}. Ensuite, voici {next}. Restez avec nous pour encore plus de musique.",
- es:"Acabamos de escuchar {played}. La última canción fue {previous}. A continuación viene {next}. Quédate con nosotros para disfrutar de más música.",
- it:"Abbiamo appena ascoltato {played}. L'ultimo brano era {previous}. Ora arriva {next}. Restate con noi per altra grande musica.",
- pt:"Acabamos de ouvir {played}. A última música foi {previous}. A seguir vem {next}. Fique connosco para ouvir mais boa música.",
- nl:"We hebben net {played} gehoord. Het laatste nummer was {previous}. Hierna komt {next}. Blijf luisteren voor meer geweldige muziek.",
- da:"Vi har lige hørt {played}. Det seneste nummer var {previous}. Næste nummer er {next}. Bliv hos os for mere fantastisk musik.",
- nb:"Vi har nettopp hørt {played}. Den siste låten var {previous}. Neste låt er {next}. Bli med videre for mer flott musikk.",
- fi:"Olemme juuri kuulleet kappaleet {played}. Viimeisin kappale oli {previous}. Seuraavaksi soi {next}. Pysy mukana ja kuuntele lisää hyvää musiikkia.",
- pl:"Właśnie usłyszeliśmy {played}. Ostatni utwór to {previous}. Następny będzie {next}. Zostań z nami po więcej świetnej muzyki.",
- ru:"Мы только что услышали {played}. Последняя песня — {previous}. Далее прозвучит {next}. Оставайтесь с нами — впереди ещё отличная музыка.",
- ja:"ここまでにお届けした曲は {played} です。直前の曲は {previous} でした。次は {next} です。これからも素敵な音楽をお楽しみください。",
- ko:"지금까지 {played}를 들으셨습니다. 마지막 곡은 {previous}였습니다. 다음 곡은 {next}입니다. 계속 함께해 주세요.",
- zh:"刚刚为您播放了 {played}。上一首是 {previous}。接下来是 {next}。请继续收听更多精彩音乐。",
- th:"เมื่อสักครู่เราได้ฟัง {played} เพลงล่าสุดคือ {previous} เพลงต่อไปคือ {next} อยู่ฟังเพลงดี ๆ กับเราต่อนะคะ",
- id:"Kita baru saja mendengarkan {played}. Lagu terakhir adalah {previous}. Berikutnya {next}. Tetap bersama kami untuk musik hebat lainnya.",
- hi:"अभी हमने {played} सुने। पिछला गाना {previous} था। अब अगला गाना {next} है। और शानदार संगीत के लिए हमारे साथ बने रहें।",
- ar:"استمعنا للتو إلى {played}. كانت الأغنية الأخيرة {previous}. والأغنية التالية هي {next}. ابقوا معنا للمزيد من الموسيقى الرائعة."
+ en:"We have just heard {played}. Next up is {next}. Stay with us for more great music.",
+ sv:"Vi har just hört {played}. Nästa låt är {next}. Stanna kvar för mer fantastisk musik.",
+ de:"Wir haben gerade {played} gehört. Als Nächstes kommt {next}. Bleiben Sie dran und genießen Sie weitere großartige Musik.",
+ fr:"Nous venons d'écouter {played}. Ensuite, voici {next}. Restez avec nous pour encore plus de musique.",
+ es:"Acabamos de escuchar {played}. A continuación viene {next}. Quédate con nosotros para disfrutar de más música.",
+ it:"Abbiamo appena ascoltato {played}. Ora arriva {next}. Restate con noi per altra grande musica.",
+ pt:"Acabamos de ouvir {played}. A seguir vem {next}. Fique connosco para ouvir mais boa música.",
+ nl:"We hebben net {played} gehoord. Hierna komt {next}. Blijf luisteren voor meer geweldige muziek.",
+ da:"Vi har lige hørt {played}. Næste nummer er {next}. Bliv hos os for mere fantastisk musik.",
+ nb:"Vi har nettopp hørt {played}. Neste låt er {next}. Bli med videre for mer flott musikk.",
+ fi:"Olemme juuri kuulleet {played}. Seuraavaksi soi {next}. Pysy mukana ja kuuntele lisää hyvää musiikkia.",
+ pl:"Właśnie usłyszeliśmy {played}. Następny utwór to {next}. Zostań z nami po więcej świetnej muzyki.",
+ ru:"Мы только что услышали {played}. Далее прозвучит {next}. Оставайтесь с нами — впереди ещё отличная музыка.",
+ ja:"ここまでにお届けした曲は {played} です。次は {next} です。これからも素敵な音楽をお楽しみください。",
+ ko:"지금까지 {played}를 들으셨습니다. 다음 곡은 {next}입니다. 계속 함께해 주세요.",
+ zh:"刚刚为您播放了 {played}。接下来是 {next}。请继续收听更多精彩音乐。",
+ th:"เมื่อสักครู่เราได้ฟัง {played} เพลงต่อไปคือ {next} อยู่ฟังเพลงดี ๆ กับเราต่อนะคะ",
+ id:"Kita baru saja mendengarkan {played}. Berikutnya {next}. Tetap bersama kami untuk musik hebat lainnya.",
+ hi:"अभी हमने {played} सुने। अब अगला गाना {next} है। और शानदार संगीत के लिए हमारे साथ बने रहें।",
+ ar:"استمعنا للتو إلى {played}. والأغنية التالية هي {next}. ابقوا معنا للمزيد من الموسيقى الرائعة."
 };
 const singleTeaseTranslations={
  en:"And now, the new top hit on world radio — the DVS Single of the Day: {title}.",
@@ -1088,7 +1088,7 @@ async function init(){
   dial.addEventListener("pointercancel",finishDialDrag);
   dial.addEventListener("lostpointercapture",()=>finishDialDrag());
   dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();stopDialStatic();});
-  $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
+  $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
   const knob=$("masterKnob");
