@@ -225,7 +225,7 @@ html{scrollbar-color:#76536a #09080d;scrollbar-width:thin}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8a647b,#4a3547 55%,#2b202c);border:2px solid #09080d;border-radius:10px}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#b18aa3,#71546a 55%,#493446)}
 ::-webkit-scrollbar-corner{background:#09080d}
-</style></head><body><div class="shell">
+.brand{font-size:clamp(20px,3vw,32px)}.live{font-size:10px}</style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="header-actions"><div class="live">● DAILY VERY SHOW</div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
@@ -275,7 +275,7 @@ const ROTATION_KEY="strayd_radio_shuffle_v1";
 let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
-let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
+let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
 let history=[],cyclePlayed=[];
 const voiceAudio=$("voiceAudio");
 const sponsorArtwork=[
@@ -734,33 +734,33 @@ function radioLine(kind,title){
  return lines[kind].replaceAll("{title}",String(title||"Martin Strayd"));
 }
 async function speakLive(text,label,done,displaySong){
- // Presenter speech is exclusive: destroy the YouTube iframe so adverts cannot continue underneath TTS.
  stopSpeech();mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
  const visual=$("visual");if(visual)visual.replaceChildren();showImage(displaySong||current||single);
  const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
- $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
+ voiceRetry={text,label,done,displaySong};
+ $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the selected presenter voice: "+voice+".");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  if(deviceVoiceOnly||mobileSpeech){
-  voiceBusy=false;pendingVoiceDone=null;
-  setStatus("DVS RADIO · SELECTED VOICE UNAVAILABLE");
-  setMessage("The selected Neural presenter voice is unavailable on this device. No substitute voice will be used. Try a desktop browser with the voice catalogue available.");
-  if(active)done();
-  return;
+  voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · SELECTED VOICE UNAVAILABLE");
+  setMessage("The selected presenter voice is unavailable on this device. The introduction is held, not skipped. Use Microsoft Edge on desktop, then retry.");
+  $("playToggle").textContent="RETRY INTRO";$("playToggle").setAttribute("aria-label","Retry presenter introduction");return;
  }
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
-  setMessage("Selected Neural voice audio is ready: "+voice+". Playing that voice now.");
-  voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking.");}};
-  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not play this announcement. DVS Radio will not substitute a different voice.");if(active)done();};
+  setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
+  voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking in the selected voice.");}};
+  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("The selected voice ("+voice+") could not play. The introduction is held. Press RETRY INTRO; no other voice will be substituted.");$("playToggle").textContent="RETRY INTRO";$("playToggle").setAttribute("aria-label","Retry presenter introduction");};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  voiceBusy=false;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". DVS Radio will not substitute a different voice.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;
+  voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");
+  setMessage("The selected voice ("+voice+") could not connect: "+e.message+". The introduction is held rather than skipped. Press RETRY INTRO to try again.");
+  $("playToggle").textContent="RETRY INTRO";$("playToggle").setAttribute("aria-label","Retry presenter introduction");
  }
 }
 async function deviceVoicesReady(){
@@ -791,7 +791,7 @@ async function playDeviceSpeech(text,label,done,request){
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Presenter is speaking.");if(active)done();};
  if(active)speechSynthesis.speak(u);
 }
-function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
+function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
 function showImage(song){
  const root=$("visual");root.replaceChildren();const img=document.createElement("img");setArtwork(img,song);root.append(img);
 }
@@ -950,6 +950,7 @@ function tuneIn(){
 let pausedFromMode="music";
 function toggleRadioPlayback(){
  const button=$("playToggle");
+ if(voiceRetry&&!voiceBusy){const retry=voiceRetry;speakLive(retry.text,retry.label,retry.done,retry.displaySong);return;}
  if(!active){tuneIn();return;}
  if(mode==="paused"){
   mode=pausedFromMode||"music";
