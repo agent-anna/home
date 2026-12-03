@@ -22,7 +22,7 @@
 <header><div><div class="brand">STRAYD<span> / RADIO</span></div><div class="tag">THE LIVING MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>INDEPENDENT RADIO · MARTIN STRAYD · WORLDWIDE</p></section>
 <section class="panel welcome" id="welcome">
-<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2><div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country…</option><option>Australia</option><option>Thailand</option><option>Sweden</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>New Zealand</option><option>Philippines</option><option>Singapore</option><option>India</option><option>Malaysia</option><option>Indonesia</option><option>Japan</option><option>South Korea</option><option>Vietnam</option><option>China</option><option>France</option><option>Germany</option><option>Brazil</option></select></div><div class="field"><label for="voiceGender">PRESENTER</label><select id="voiceGender"><option value="Female">Female voice</option><option value="Male">Male voice</option></select></div><div class="field"><label>MICROSOFT NEURAL VOICE</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div><p class="muted">Country selects a regional Microsoft Neural English presenter. Speech is generated live in your browser; no MP3 is saved or published.</p>
+<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2><div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country or territory…</option></select></div><div class="field"><label for="voiceGender">PRESENTER</label><select id="voiceGender"><option value="Female">Female voice</option><option value="Male">Male voice</option></select></div><div class="field"><label>MICROSOFT NEURAL VOICE</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div><p class="muted">Country selects a regional Microsoft Neural English presenter. Speech is generated live in your browser; no MP3 is saved or published.</p>
 <div class="songhead"><img class="cover" id="welcomeArt" alt="Single of the Day artwork"><div><div class="eyebrow">SINGLE OF THE DAY</div><div class="songtitle" id="welcomeTitle">Loading today’s single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div></div>
 <div class="intro"><strong>DJ ANNA · TODAY'S ON-AIR INTRO</strong><p id="introText">Loading the latest Social Studio campaign…</p></div>
 
@@ -55,6 +55,53 @@ let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest
 let history=[];
 const voiceAudio=$("voiceAudio");
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
+const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
+function populateCountries(){
+ const select=$("country"),placeholder=select.options[0];
+ select.replaceChildren(placeholder);
+ const rows=countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(x=>x.name&&x.name!==x.code).sort((a,b)=>a.name.localeCompare(b.name));
+ for(const item of rows){const option=document.createElement("option");option.value=item.code;option.textContent=item.name;select.append(option);}
+}
+function englishLocaleForCountry(code){
+ const available=new Set(voiceCatalogue.filter(v=>v.Locale?.startsWith("en-")).map(v=>v.Locale));
+ const exact="en-"+code;
+ if(available.has(exact))return exact;
+ const africa=new Set("AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM".split(" "));
+ const asia=new Set("AE AF AM AZ BD BH BN BT CN GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE".split(" "));
+ const americas=new Set("AG AI AR AW BB BL BM BO BQ BR BS BZ CA CL CO CR CU CW DM DO EC FK GD GF GL GP GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PE PM PR PY SR SV SX TC TT US UY VC VE VG VI".split(" "));
+ const oceania=new Set("AS AU CC CK CX FJ FM GU HM KI MH MP NC NF NR NU NZ PF PG PN PW SB TK TL TO TV UM VU WF WS".split(" "));
+ if(code==="IE")return available.has("en-IE")?"en-IE":"en-GB";
+ if(code==="CA")return "en-CA";
+ if(code==="AU")return "en-AU";
+ if(code==="NZ")return "en-NZ";
+ if(code==="PH")return "en-PH";
+ if(code==="IN")return "en-IN";
+ if(code==="SG")return "en-SG";
+ if(code==="ZA")return "en-ZA";
+ if(code==="NG")return "en-NG";
+ if(code==="KE")return "en-KE";
+ if(code==="TZ")return "en-TZ";
+ if(code==="HK")return "en-HK";
+ if(africa.has(code))return available.has("en-ZA")?"en-ZA":"en-GB";
+ if(asia.has(code))return available.has("en-SG")?"en-SG":"en-IN";
+ if(americas.has(code))return available.has("en-US")?"en-US":"en-CA";
+ if(oceania.has(code))return available.has("en-AU")?"en-AU":"en-NZ";
+ if(available.has("en-GB"))return "en-GB";
+ return "en-US";
+}
+function setArtwork(img,song){
+ const candidates=[];
+ const primary=art(song);
+ if(primary)candidates.push(encodeURI(primary));
+ if(song.youtubeVideoId)candidates.push("https://i.ytimg.com/vi/"+song.youtubeVideoId+"/hqdefault.jpg");
+ const fallback='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#100b12"/><text x="50%" y="47%" text-anchor="middle" fill="#ff1e9c" font-family="Arial" font-size="58" font-weight="bold">STRAYD</text><text x="50%" y="58%" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">RADIO</text></svg>');
+ let index=0;
+ img.alt=song.title+" artwork";
+ img.onerror=()=>{index++;img.src=candidates[index]||fallback;};
+ img.src=candidates[0]||candidates[1]||fallback;
+ if(!candidates.length)img.src=fallback;
+}
 function buildTracks(){
  const byId=new Map((catalog.songs||[]).map((s,i)=>[s.id,{...s,_i:i}]));
  tracks=(allow.entries||[]).filter(e=>{
@@ -67,10 +114,12 @@ function buildPromos(){
  promos=promoKeys.map(([platform,key])=>({platform,text:d[key]||""})).filter(x=>x.text.trim());
 }
 function voiceForCountry(){
- const country=$("country").value,preferred=countryVoices[country];if(!preferred)return "";
- if($("voiceGender").value==="Female")return preferred;
- const locale=preferred.split("-").slice(0,2).join("-");
- return voiceCatalogue.find(v=>v.Locale===locale&&v.Gender==="Male")?.ShortName||voiceCatalogue.find(v=>v.Locale==="en-US"&&v.Gender==="Male")?.ShortName||preferred;
+ const code=$("country").value;if(!code)return "";
+ const locale=englishLocaleForCountry(code),gender=$("voiceGender").value;
+ return voiceCatalogue.find(v=>v.Locale===locale&&v.Gender===gender)?.ShortName
+  ||voiceCatalogue.find(v=>v.Locale===locale)?.ShortName
+  ||voiceCatalogue.find(v=>v.Locale==="en-US"&&v.Gender===gender)?.ShortName
+  ||voiceCatalogue.find(v=>v.Locale==="en-US")?.ShortName||"en-US-AriaNeural";
 }
 function setCountry(){
  const country=$("country").value,voice=voiceForCountry();
@@ -87,7 +136,7 @@ function renderWelcome(){
  single=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
  $("welcomeTitle").textContent=campaign.track||single?.title||"Single of the Day";
  $("welcomeMeta").textContent=(campaign.artist||"Martin Strayd")+" · "+(campaign.date||"");
- $("welcomeArt").src=single?art(single):"";
+ if(single)setArtwork($("welcomeArt"),single);else $("welcomeArt").src="";
  $("introText").textContent=campaign.dispatch?.djIntro||"Today's Single of the Day campaign is ready.";
 }
 function setStatus(t){$("status").textContent=t;}
@@ -271,12 +320,12 @@ function playDeviceSpeech(text,label,done,request){
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();}
 function showImage(song){
- const root=$("visual");root.replaceChildren();const img=document.createElement("img");img.src=art(song)||"";img.alt=song.title+" artwork";img.onerror=()=>{root.innerHTML='<div class="placeholder">STRAYD RADIO</div>';};root.append(img);
+ const root=$("visual");root.replaceChildren();const img=document.createElement("img");setArtwork(img,song);root.append(img);
 }
 function stopMedia(){if(media){media.pause();media.onended=null;media.onerror=null;media=null;}if(ytPlayer){try{ytPlayer.stopVideo();}catch{}}}
 function playSong(song,label){
  if(!active)return;mode="switching";stopSpeech();stopMedia();mode="music";current=song;
- $("title").textContent=song.title;$("cover").src=art(song);$("cover").alt=song.title+" artwork";$("nowPlaying").textContent=label+" · "+song.title;
+ $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -343,8 +392,10 @@ function tuneIn(){
  // before the live presenter and YouTube player are started.
  $("tune").disabled=true;
  active=true;$("welcome").hidden=true;$("deck").hidden=false;$("pause").textContent="PAUSE";
- setMessage("Broadcast starting · live presenter first, then the Single of the Day.");
- speakLive(campaign.dispatch?.djIntro||"Welcome to the Daily Very Show. This is Martin Strayd Radio.","DAILY VERY SHOW INTRO",()=>playPromoThenSingle());
+ $("title").textContent=single.title;setArtwork($("cover"),single);$("nowPlaying").textContent="DAILY VERY SHOW INTRO · "+single.title;
+ $("trackCount").textContent="SINGLE OF THE DAY";showImage(single);setStatus("DJ ANNA · INTRODUCING TODAY'S SINGLE");
+ setMessage("Anna is introducing today's single. The YouTube video starts as soon as her introduction finishes.");
+ speakLive(campaign.dispatch?.djIntro||"Welcome to the Daily Very Show. This is Martin Strayd Radio.","DAILY VERY SHOW INTRO",()=>playSong(single,"SINGLE OF THE DAY"));
 }
 function pauseResume(){
  if(active){
@@ -382,6 +433,7 @@ async function init(){
   buildTracks();renderWelcome();buildPromos();
   if(!single)throw Error("Today's campaign song ID is missing from the master catalogue.");
   if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
+  populateCountries();
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
   $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
