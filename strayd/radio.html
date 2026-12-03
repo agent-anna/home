@@ -869,7 +869,7 @@ function tuneIn(){
  if(!first){$("tune").disabled=false;setMessage("No approved opening track is available.");return;}
  active=true;supportCount=0;history=[];cyclePlayed=[first];
  const todayPlan=getDailyPlan();supportPlanQueue=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&id!==first.id));
- saveRotation({played:[first.id],queue:[]});
+ const supportIds=new Set(tracks.filter(t=>t.id!==first.id).map(t=>t.id));const rotationState=readRotation();rotationState.played=(rotationState.played||[]).filter(id=>supportIds.has(id));rotationState.queue=(rotationState.queue||[]).filter(id=>supportIds.has(id)&&!rotationState.played.includes(id));saveRotation(rotationState);
  $("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · SINGLE OF THE DAY");
