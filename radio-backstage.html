@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRAYD // RADIO BACKSTAGE CONTROLS</title>
+<style>
+:root{color-scheme:dark;--pink:#ff1e9c;--bg:#08080b;--panel:#17151c;--line:#39313b;--muted:#b9b2bf;--white:#fff;--green:#5de0a5;--amber:#ffcb69}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:17px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}.brand{font-size:clamp(25px,5vw,42px);font-weight:900;letter-spacing:.06em;color:var(--pink)}
+.panel,.track{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+p,.muted{color:var(--muted)}button,input,select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px;background:#29242f;color:#fff}
+button{font-weight:800;cursor:pointer}button.primary{background:var(--pink);color:#180812;border-color:var(--pink)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+a{color:var(--pink)}.topgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.toggle{display:flex;gap:12px;align-items:center;font-weight:750}.toggle input,.track input[type=checkbox]{width:24px;height:24px;accent-color:var(--pink)}
+.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:10px}.toolbar input{width:100%}.trackhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.tracktitle{font-weight:850;font-size:19px}.id{font-size:13px;color:var(--muted)}.state{font-size:13px;font-weight:900;color:var(--green)}.hold{color:var(--amber)}
+.trackgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.reason{width:100%;margin-top:10px}.actions{display:flex;flex-wrap:wrap;gap:10px}.count{color:var(--pink);font-weight:850}#status{padding:12px;background:#241b27;border-left:4px solid var(--pink);margin-top:12px}
+.small{font-size:14px}.danger{border-color:#8a4b4b}.file{display:none}
+@media(max-width:650px){main{padding:12px}.topgrid,.toolbar,.trackgrid{grid-template-columns:1fr}.panel,.track{padding:13px}}
+</style>
+</head>
+<body><main>
+<div class="brand">STRAYD // RADIO BACKSTAGE</div>
+<div class="muted">ARTIST CONTROL ROOM · PRIVATE · PUBLIC RADIO NOT ACTIVATED</div>
+<section class="panel">
+<h2>Station safety switches</h2>
+<div class="topgrid">
+<label class="toggle"><input id="radioEnabled" type="checkbox"> Activate public radio</label>
+<label class="toggle"><input id="allowDemos" type="checkbox"> Allow approved demos</label>
+</div>
+<p class="small">Public radio starts OFF. Demos start OFF. Turning on the demo switch does not automatically approve a demo: each demo must first have its own verified video and approval record.</p>
+<div class="count" id="summary">Loading controls…</div>
+<div id="status" role="status" aria-live="polite">Loading artist controls…</div>
+</section>
+<section class="panel">
+<h2>Song controls</h2>
+<p class="small">Every approved release can be switched ON/OFF independently. Use HOLD for a temporary safety pause, for example because of a title, sensitive subject, current event or artist concern. HOLD always overrides ON.</p>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Find a song or catalogue ID">
+<select id="filter" aria-label="Filter songs"><option value="all">All approved songs</option><option value="on">Enabled</option><option value="off">Disabled</option><option value="hold">On hold</option></select>
+<button id="offAll" class="danger">Turn all OFF</button>
+</div>
+<div id="list" aria-label="Approved song controls"></div>
+</section>
+<section class="panel">
+<h2>Save your changes</h2>
+<p class="small">Changes are kept in this browser while you work. Download the updated controls file when finished. The public station will only use changes after that file is published in the GitHub project. This keeps the controls private and prevents accidental public changes.</p>
+<div class="actions">
+<button id="save" class="primary">SAVE IN THIS BROWSER</button>
+<button id="download">DOWNLOAD UPDATED CONTROLS</button>
+<button id="reset" class="secondary">Reload published settings</button>
+<label for="importFile" class="buttonlike"><span>LOAD A CONTROLS FILE</span></label><input id="importFile" class="file" type="file" accept=".json,application/json">
+</div>
+<p class="small"><a href="https://agent-anna.github.io/home/radio-test.html">Open the 87-song playback test</a> · <a href="https://agent-anna.github.io/home/strayd/radio-review.html">Open discovery and demo review</a></p>
+</section>
+</main>
+<script>
+const BASE="./strayd/";
+const $=id=>document.getElementById(id);
+let controls=null,allow=null,catalog=null,dirty=false;
+const KEY="strayd_radio_controls_draft_v1";
+function say(s){$("status").textContent=s}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify(controls));dirty=false;say("Saved in this browser. Download the controls file to publish these changes.");renderSummary()}
+function renderSummary(){
+ const ids=Object.keys(controls.tracks||{}),on=ids.filter(id=>controls.tracks[id].enabled&&!controls.tracks[id].hold).length,held=ids.filter(id=>controls.tracks[id].hold).length;
+ $("summary").textContent=ids.length+" approved releases · "+on+" enabled · "+(ids.length-on-heldCount())+" not in rotation · "+held+" on hold";
+}
+function onHeldCount(){return Object.keys(controls.tracks||{}).filter(id=>controls.tracks[id].hold).length}
+function markDirty(){dirty=true;renderSummary();say("Unsaved changes. Save in this browser, then download the controls file when ready.")}
+function render(){
+ const term=$("search").value.toLowerCase(),filter=$("filter").value,list=$("list");list.replaceChildren();
+ const entries=allow.entries||[];
+ const visible=entries.filter(e=>{
+  const c=controls.tracks[e.songId]||{enabled:false,hold:false,holdReason:""};
+  const title=(catalog.songs.find(s=>s.id===e.songId)||{}).title||e.songId;
+  return (!term||(title+" "+e.songId).toLowerCase().includes(term))&&(filter==="all"||(filter==="on"&&c.enabled&&!c.hold)||(filter==="off"&&!c.enabled&&!c.hold)||(filter==="hold"&&c.hold));
+ });
+ visible.forEach(e=>{
+  const c=controls.tracks[e.songId]||(controls.tracks[e.songId]={enabled:false,hold:false,holdReason:"",trackType:e.trackType||"official-release"});
+  const title=(catalog.songs.find(s=>s.id===e.songId)||{}).title||e.songId;
+  const card=document.createElement("article");card.className="track";
+  const head=document.createElement("div");head.className="trackhead";
+  const name=document.createElement("div");const h=document.createElement("div");h.className="tracktitle";h.textContent=title;const id=document.createElement("div");id.className="id";id.textContent=e.songId+" · "+Math.floor(e.durationSeconds/60)+":"+String(e.durationSeconds%60).padStart(2,"0");name.append(h,id);
+  const state=document.createElement("div");state.className="state"+(c.hold?" hold":"");state.textContent=c.hold?"ON HOLD":c.enabled?"ON":"OFF";head.append(name,state);card.append(head);
+  const grid=document.createElement("div");grid.className="trackgrid";
+  const en=makeToggle("Include this song in radio rotation",c.enabled);const hold=makeToggle("Put this song on HOLD",c.hold);
+  grid.append(en,hold);card.append(grid);
+  const reason=document.createElement("input");reason.className="reason";reason.type="text";reason.maxLength=240;reason.placeholder="Optional hold reason (title / world event / artist safety)";reason.setAttribute("aria-label","Hold reason for "+title);reason.value=c.holdReason||"";card.append(reason);
+  const yt=document.createElement("a");yt.href=e.youtubeUrl;yt.target="_blank";yt.rel="noopener";yt.textContent="Open this exact YouTube release";card.append(yt);
+  en.querySelector("input").addEventListener("change",ev=>{c.enabled=ev.target.checked;markDirty();render()});
+  hold.querySelector("input").addEventListener("change",ev=>{c.hold=ev.target.checked;markDirty();render()});
+  reason.addEventListener("change",()=>{c.holdReason=reason.value;markDirty()});
+  list.append(card);
+ });
+ if(!visible.length){const p=document.createElement("p");p.textContent="No songs match this filter.";list.append(p)}
+}
+function makeToggle(label,checked){const l=document.createElement("label");l.className="toggle";const i=document.createElement("input");i.type="checkbox";i.checked=checked;const s=document.createElement("span");s.textContent=label;l.append(i,s);return l}
+async function load(){
+ const [a,c]=await Promise.all([fetch(BASE+"radio-allowlist.json",{cache:"no-store"}),fetch(BASE+"core-catalog.json",{cache:"no-store"})]);
+ if(!a.ok||!c.ok)throw Error("Could not load published Radio data.");
+ allow=await a.json();catalog=await c.json();
+ const r=await fetch(BASE+"radio-controls.json",{cache:"no-store"});if(!r.ok)throw Error("Could not load radio-controls.json.");
+ const remote=await r.json();controls=clone(remote);
+ try{const draft=localStorage.getItem(KEY);if(draft)controls=JSON.parse(draft)}catch(e){}
+ $("radioEnabled").checked=!!controls.radioEnabled;$("allowDemos").checked=!!controls.allowDemos;
+ $("radioEnabled").addEventListener("change",e=>{controls.radioEnabled=e.target.checked;markDirty()});
+ $("allowDemos").addEventListener("change",e=>{controls.allowDemos=e.target.checked;markDirty()});
+ render();renderSummary();say("Controls loaded. Public radio is "+(controls.radioEnabled?"ON":"OFF")+".");
+}
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("offAll").addEventListener("click",()=>{Object.values(controls.tracks).forEach(c=>c.enabled=false);render();markDirty()});
+$("save").addEventListener("click",saveLocal);
+$("download").addEventListener("click",()=>{saveLocal();controls.updatedAt=new Date().toISOString();const b=new Blob([JSON.stringify(controls,null,2)+"\n"],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);say("Downloaded radio-controls.json. Publish this file to GitHub to apply the changes to public radio.")});
+$("reset").addEventListener("click",()=>{if(confirm("Discard browser changes and reload the published settings?")){localStorage.removeItem(KEY);location.reload()}});
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.tracks||typeof x.radioEnabled!=="boolean")throw Error("This is not a STRAYD Radio controls file.");controls=x;$("radioEnabled").checked=!!x.radioEnabled;$("allowDemos").checked=!!x.allowDemos;render();renderSummary();markDirty()}catch(err){say("Could not load file: "+err.message)}e.target.value=""});
+load().catch(e=>say("SETUP ERROR: "+e.message));
+</script></body></html>
