@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio production-approved song IDs and exact YouTube video references. Playback is separately controlled by radio-controls.json; master catalogue remains untouched.",
-  "updatedAt": "2026-12-03T01:59:36.206Z",
+  "updatedAt": "2026-12-03T07:00:38.011Z",
   "rules": {
     "minimumDurationSeconds": 60,
     "maximumDurationSeconds": 600,
@@ -44,6 +44,20 @@
       "youtubeVideoId": "NZF_4nMSlFU",
       "youtubeUrl": "https://www.youtube.com/watch?v=NZF_4nMSlFU",
       "durationSeconds": 232,
+      "approvalStatus": "artist-approved",
+      "approved": true,
+      "source": "official-artist-channel-releases",
+      "trackType": "official-release",
+      "contentVerified": true,
+      "enabled": true,
+      "hold": false,
+      "holdReason": ""
+    },
+    {
+      "songId": "STRAYD-ID-004",
+      "youtubeVideoId": "SsB9GztR35I",
+      "youtubeUrl": "https://www.youtube.com/watch?v=SsB9GztR35I",
+      "durationSeconds": 252,
       "approvalStatus": "artist-approved",
       "approved": true,
       "source": "official-artist-channel-releases",
