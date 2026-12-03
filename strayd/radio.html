@@ -172,6 +172,51 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 @media(max-width:760px){.shell{width:calc(100% - 24px);padding:16px 0 32px}header{align-items:flex-start}.brand{font-size:clamp(25px,6vw,36px);white-space:normal}.tag{font-size:9px;letter-spacing:.13em}.live{display:none}.welcome-gate{padding:20px 14px}.welcome-gate>.eyebrow{margin-bottom:15px}.gate-layout{grid-template-columns:1fr;gap:18px}.gate-single{width:100%;max-width:600px;margin:0 auto;padding:16px}.gate-art{width:min(100%,min(78vw,420px));max-height:none;padding:9px}.gate-controls{padding:8px 3px 2px}.preset-row{max-width:520px;gap:7px;margin-bottom:18px}.preset-row button{padding:11px 4px;font-size:10px}.gate-controls select{max-width:520px}.country-dial{width:250px;height:250px}.tune.red-tune{min-height:82px;font-size:27px}}
 @media(max-width:420px){.brand{font-size:24px}.tag{font-size:8px}.preset-row{gap:5px}.preset-row button{font-size:9px;letter-spacing:.035em;padding:10px 2px}.gate-single .songtitle{font-size:22px}}
 
+
+/* DEC 2026 — compact studio controls and restrained link treatment */
+.brand{font-size:clamp(24px,2.65vw,37px);letter-spacing:.055em}
+.hero h1{font-size:clamp(25px,3.2vw,40px)}
+.screen-toggle{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:23px;line-height:1;border-radius:9px}
+.track-select-row{margin:2px 0 16px;padding:9px 0 12px;border-top:1px solid #343039;border-bottom:1px solid #343039}
+.track-select-row .transport-caption{font-size:11px;letter-spacing:.2em}
+.track-select-row .skip-control{width:42px;height:42px;flex-basis:42px}
+.player-links{margin:0 0 14px}
+.player-links a,.ctas a,.player-links a.secondary,.ctas a.secondary{
+ background:linear-gradient(180deg,#34343b 0%,#222229 100%);color:#f3f1f4;
+ border:1px solid #55515c;border-radius:8px;text-shadow:none;
+ box-shadow:inset 0 1px 0 #ffffff16,0 3px 8px #0008;
+ font-size:11px;letter-spacing:.07em;padding:11px 12px
+}
+.player-links a:hover,.ctas a:hover,.player-links a:focus-visible,.ctas a:focus-visible{
+ background:linear-gradient(180deg,#48464f,#2b2931);border-color:#aaa2b1;
+ box-shadow:0 0 0 1px #aaa2b144,0 5px 14px #0009;transform:translateY(-2px)
+}
+.master-volume-panel{margin:15px 0 18px;padding:16px 10px;background:linear-gradient(145deg,#17171c,#0b0b0f);border-color:#39363f}
+.master-volume-panel .jumbo-knob{
+ background:repeating-conic-gradient(from 225deg,#c4a9b9 0deg 2deg,transparent 2deg 9deg),radial-gradient(circle at 35% 28%,#574d58,#211e26 55%,#09080c 76%);
+ box-shadow:inset 0 0 0 4px #08070a,inset 0 0 0 7px #786b79,0 9px 20px #000,0 0 22px #ffffff0b
+}
+.master-volume-panel .jumbo-knob:after{background:conic-gradient(from 225deg,#c4a9b9 0deg var(--volume-sweep),#302d35 var(--volume-sweep) 270deg,transparent 270deg 360deg);filter:drop-shadow(0 0 5px #c4a9b944)}
+.master-volume-panel .knob-pointer{background:#e4c8d7;box-shadow:0 0 7px #e4c8d7}
+.master-volume-panel .knob-action{border-color:#d7c4d0;background:radial-gradient(circle at 32% 25%,#77717c,#403a46 60%,#211d27);color:#fff}
+.side h2{font-size:clamp(20px,2vw,25px);line-height:1.2}
+@media(max-width:760px){
+ .brand{font-size:clamp(22px,5.5vw,31px)}
+ .deck{gap:12px}
+ .tuner{padding:13px}
+ .track-select-row{margin:0 0 13px}
+ .track-select-row .skip-control{width:46px;height:46px;flex-basis:46px}
+ .master-volume-panel{margin:14px 0;padding:13px 8px}
+ .master-volume-panel .jumbo-knob{width:clamp(154px,48vw,190px);height:clamp(154px,48vw,190px)}
+ .master-volume-panel .knob-action{width:78px;height:78px;font-size:15px}
+ .player-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .player-links a{padding:10px 6px;font-size:10px;letter-spacing:.035em}
+}
+@media(max-width:380px){
+ .player-links{grid-template-columns:1fr}
+ .screenhead{gap:7px}
+ .frequency{font-size:10px}
+}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="panel welcome welcome-gate" id="welcome">
@@ -185,10 +230,10 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 <select id="voiceName" aria-hidden="true" tabindex="-1" hidden><option value="">Automatic presenter</option></select>
 </section>
 <main class="deck" id="deck" hidden>
-<section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Switch to full screen" aria-pressed="false">FULL SCREEN</button></div>
+<section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Switch to full screen" aria-pressed="false" title="Full screen">⛶</button></div>
 <div class="visual" id="visual"><div class="placeholder">DVS RADIO</div></div>
-<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
-<div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
+<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div><div class="transport-row track-select-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div>
+<div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div><div class="console-controls master-volume-panel" aria-label="Radio master volume and playback"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Turn the outer dial to change volume. Tap the centre to play or pause."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap the centre to start or pause the broadcast">PLAY</button></div><div class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</div><div class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
 <a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
@@ -205,7 +250,7 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 </div>
 <div class="packstate" id="message" role="status" aria-live="polite">The Single of the Day intro plays first.</div>
 </section>
-<aside class="panel side"><div><div class="eyebrow">THE BROADCAST · DVS RADIO</div><h2>New Singles. No gatekeepers.</h2><p>DVS Radio is the broadcast home of Martin Strayd — Australian songwriter, producer and independent artist.</p><div class="console-controls" aria-label="Radio master controls"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Drag the outer dial to change music volume. Tap the centre to pause or play."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap to start the broadcast">PLAY</button></div><div class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</div><div class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div><div class="transport-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div></div>
+<aside class="panel side"><div><div class="eyebrow">DAILY VERY SHOW · DVS RADIO</div><h2>New Singles. No gatekeepers.</h2><p>DVS Radio is the broadcast home of Martin Strayd — Australian songwriter, producer and independent artist.</p>
 </div>
 <div class="ctas"><button type="button" id="changeCountry" class="secondary change-country" aria-label="Change broadcast country">CHANGE COUNTRY</button><div class="side-downloads"><div class="download-title">SINGLE OF THE DAY</div><div class="radio-downloads" aria-label="Download the current Single of the Day press release"><button type="button" id="downloadPressTxt">PRESS RELEASE · TXT</button><button type="button" id="downloadPressPdf">SAVE AS PDF</button></div><div class="download-note" id="pressDownloadStatus" role="status" aria-live="polite">Press release downloads</div></div><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a><a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a><a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DVS TIKTOK</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 </aside></main>
