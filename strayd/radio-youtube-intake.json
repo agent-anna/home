@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Discovery queue only. Candidates are not playable until matched to a core-catalog song ID, duration-checked, and explicitly approved in radio-allowlist.json.",
+  "updatedAt": "2026-12-03",
+  "durationRules": {
+    "minimumSeconds": 60,
+    "maximumSeconds": 600
+  },
+  "candidates": [
+    {
+      "youtubeVideoId": "PTy9GFdZkLg",
+      "youtubeUrl": "https://www.youtube.com/watch?v=PTy9GFdZkLg",
+      "discoveredTitle": "Forgot (About You) Official MV",
+      "discoveredChannel": "Martin Strayd",
+      "songId": "STRAYD-ID-021",
+      "matchedCatalogueTitle": "Forgot (About You)",
+      "durationSeconds": null,
+      "contentType": "official-music-video",
+      "status": "pending-duration-and-content-review",
+      "approved": false,
+      "discoverySource": "YouTube search result",
+      "notes": "Search result identifies this as an Official Artist Channel upload. Duration and full video content have not yet been independently verified."
+    },
+    {
+      "youtubeVideoId": "pnTJfCgW8ds",
+      "youtubeUrl": "https://www.youtube.com/watch?v=pnTJfCgW8ds",
+      "discoveredTitle": "PARADISE (Victoria, Australia) Unearthed Artist 3JJJ Independent 1985 - 2026",
+      "discoveredChannel": "Martin Strayd",
+      "songId": null,
+      "matchedCatalogueTitle": null,
+      "durationSeconds": null,
+      "contentType": "live-performance-video",
+      "status": "unmatched-catalogue-record-and-duration-review",
+      "approved": false,
+      "discoverySource": "YouTube search result",
+      "notes": "Video description says captured live in Victoria in June 2026. Do not assume this maps to Paradise (Thailand) or Paradise Koh Lanta without confirmation."
+    }
+  ]
+}
