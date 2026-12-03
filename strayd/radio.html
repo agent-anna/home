@@ -58,6 +58,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .sponsor-placeholder span{color:#fff;font-size:clamp(14px,2vw,20px);font-weight:850;letter-spacing:.22em;text-shadow:0 0 12px #ff1e9c66}
 .sponsor-placeholder small{color:#c9a9bc;font-size:9px;letter-spacing:.2em}
 @media(max-width:540px){.radio-downloads{grid-template-columns:repeat(2,minmax(0,1fr))}.radio-downloads button{font-size:9px;padding:9px 4px}}
+.tune.red-tune{min-height:58px;padding:17px 30px;font-size:18px;letter-spacing:.18em;font-weight:950}
 .radio-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px}.radio-socials a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:100px;padding:8px 13px;border:1px solid #63334f;border-radius:999px;background:linear-gradient(145deg,#211722,#100d13);color:#fff;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.04em;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008}.radio-socials a:hover,.radio-socials a:focus-visible{border-color:#ff1e9c;color:#ff9ad1;transform:translateY(-2px);box-shadow:0 0 14px #ff1e9c33}.radio-socials a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> STRAYD<span> / DVS RADIO</span></div><div class="tag">THE WORLD FAMOUS MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
@@ -633,6 +634,8 @@ function tuneIn(){
  if(!tracks.some(s=>s.id===single.id)){
   $("tune").disabled=false;setMessage("Today's campaign single is not enabled in Radio Operations.");return;
  }
+ // Reveal the radio console on this same click, before the presenter starts.
+ enterConsole();
  // All campaign data is loaded during page initialization. Do not await a fetch
  // after the listener's Tune In click: that discards the browser's media gesture
  // before the live presenter and YouTube player are started.
