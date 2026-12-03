@@ -256,7 +256,7 @@ async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
  if(!clean)throw Error('There is no text to speak.');
  if(clean.length>60000)throw Error('This text is too long for one preview. Split it into shorter pieces.');
  if(!window.isSecureContext||!window.WebSocket)throw Error('Secure browser audio connection is unavailable. Open this GitHub Pages address in Microsoft Edge.');
- $('message').textContent='Preparing direct Microsoft Neural connection…';
+ $('message').textContent='...';
  const version=await edgeFullVersion();
  if(isCancelled())throw Error('Preview stopped.');
  const gec=await edgeSecMsGec();
@@ -274,7 +274,7 @@ async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
  const config=edgeFrame({'X-Timestamp':now,'Content-Type':'application/json; charset=utf-8','Path':'speech.config'},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:'audio-24khz-48kbitrate-mono-mp3'}}}}));
  const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+locale+'"><voice name="'+voice+'"><prosody rate="+0%" pitch="+0Hz">'+edgeXml(clean)+'</prosody></voice></speak>';
  const content=edgeFrame({'X-Timestamp':now,'Content-Type':'application/ssml+xml','Path':'ssml','X-RequestId':connectionId},ssml);
- $('message').textContent='Connecting to Microsoft Neural voice…';
+ $('message').textContent='...';
  return await new Promise((resolve,reject)=>{
   let settled=false,parts=[],total=0;
   const ws=new WebSocket(url);activeRadioSocket=ws;ws.binaryType='arraybuffer';
@@ -291,7 +291,7 @@ async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
   const timer=setTimeout(()=>finish(Error('Microsoft Neural preview timed out after 25 seconds. No audio was returned.')),25000);
   ws.onopen=()=>{
    if(settled)return;
-   $('message').textContent='Microsoft connected. Generating selected Neural voice: '+voice+'…';
+   $('message').textContent='...';
    ws.send(config);ws.send(content);
   };
   ws.onmessage=event=>{
