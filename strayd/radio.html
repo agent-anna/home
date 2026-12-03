@@ -90,7 +90,7 @@ function populateCountries(){
  countryRows=countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(x=>x.name&&x.name!==x.code).sort((a,b)=>a.name.localeCompare(b.name));
  $("countryDial").max=String(countryRows.length-1);
  $("countryPicker").innerHTML='<option value="">Choose your country…</option>';
- for(const item of countryRows){const option=document.createElement("option");option.value=item.code;option.textContent=item.name;$("countryPicker").append(option);const option=document.createElement("option");option.value=item.code;option.textContent=item.name;select.append(option);}
+ for(const item of countryRows){const pickerOption=document.createElement("option");pickerOption.value=item.code;pickerOption.textContent=item.name;$("countryPicker").append(pickerOption);const option=document.createElement("option");option.value=item.code;option.textContent=item.name;select.append(option);}
 }
 function englishLocaleForCountry(code){
  const available=new Set(voiceCatalogue.filter(v=>v.Locale?.startsWith("en-")).map(v=>v.Locale));
