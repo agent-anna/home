@@ -189,7 +189,7 @@ def main():
             match = best_song
         review_flags = [
             flag.upper() for flag in ("demo", "outtake", "live")
-            if re.search(rf"\\b{flag}\\b", video.get("title") or "", re.IGNORECASE)
+            if re.search(rf"\b{flag}\b", video.get("title") or "", re.IGNORECASE)
         ]
         duration = video.get("durationSeconds")
         duration_eligible = duration is not None and MIN_SECONDS < duration < MAX_SECONDS
