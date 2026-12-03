@@ -798,11 +798,12 @@ async function speakLive(text,label,done,displaySong){
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking in the selected voice.");}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
-  voiceAudio.onerror=()=>continueBroadcast("The selected presenter voice could not play.");
+  voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  continueBroadcast("Veg Anna voice could not connect: "+e.message+".");
+  setMessage("Neural voice connection failed; trying the selected country voice on this device.");
+  playDeviceSpeech(text,label,done,request);
  }
 }
 async function deviceVoicesReady(){
