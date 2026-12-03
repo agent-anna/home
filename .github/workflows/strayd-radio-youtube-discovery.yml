@@ -2,6 +2,10 @@ name: STRAYD Radio YouTube Discovery
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/strayd-radio-youtube-discovery.yml"
+      - "scripts/radio_youtube_discovery.py"
   schedule:
     - cron: "17 5 * * *"
 
