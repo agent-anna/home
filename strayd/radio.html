@@ -54,11 +54,18 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .side-downloads{margin:2px 0 5px;padding:9px 10px 8px;border:1px solid #493044;border-radius:9px;background:linear-gradient(145deg,#17131b,#0b090e)}
 .side-downloads .download-title{margin:0 0 7px;font-size:9px;letter-spacing:.14em}
 .side-downloads .download-note{font-size:9px;margin:5px 0 0;min-height:0}
+.sponsor-art-link{display:block;width:100%;margin:0 0 12px;border:1px solid #8c5577;border-radius:10px;overflow:hidden;box-shadow:0 5px 14px #0008}
+.sponsor-art{display:block;width:100%;height:auto;aspect-ratio:16/3;object-fit:cover}
 .sponsor-placeholder{width:100%;min-height:100px;aspect-ratio:16/3;margin:0 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #8c5577;border-radius:10px;background:linear-gradient(135deg,#17121a,#09080d 55%,#1b1019);box-shadow:inset 0 0 0 2px #fff1,inset 0 0 0 4px #ff1e9c18,0 5px 14px #0008;text-align:center}
 .sponsor-placeholder span{color:#fff;font-size:clamp(14px,2vw,20px);font-weight:850;letter-spacing:.22em;text-shadow:0 0 12px #ff1e9c66}
 .sponsor-placeholder small{color:#c9a9bc;font-size:9px;letter-spacing:.2em}
 @media(max-width:540px){.radio-downloads{grid-template-columns:repeat(2,minmax(0,1fr))}.radio-downloads button{font-size:9px;padding:9px 4px}}
-.tune.red-tune{min-height:58px;padding:17px 30px;font-size:18px;letter-spacing:.18em;font-weight:950}
+.tune.red-tune{min-height:86px;min-width:min(100%,310px);padding:22px 42px;font-size:26px;letter-spacing:.22em;font-weight:1000;border:3px solid #ffb5d9;border-radius:18px;background:linear-gradient(180deg,#ff69b4 0%,#ff1e9c 38%,#a90058 100%);color:#fff;text-shadow:0 2px 2px #69002e,0 0 12px #fff8;box-shadow:inset 0 4px 5px #fff9,inset 0 -8px 12px #54002d99,0 8px 0 #650036,0 13px 22px #000b,0 0 22px #ff1e9c88;transform:translateY(0);animation:tunePulse 1.8s ease-in-out infinite;cursor:pointer}
+.tune.red-tune:hover{filter:brightness(1.13);transform:translateY(-2px)}
+.tune.red-tune:active{transform:translateY(6px);box-shadow:inset 0 4px 8px #54002d99,0 2px 0 #650036,0 5px 12px #000b}
+.tune.red-tune:disabled{opacity:.48;filter:saturate(.55);animation:none;cursor:not-allowed;box-shadow:inset 0 4px 5px #fff5,0 4px 0 #650036}
+@keyframes tunePulse{0%,100%{box-shadow:inset 0 4px 5px #fff9,inset 0 -8px 12px #54002d99,0 8px 0 #650036,0 13px 22px #000b,0 0 18px #ff1e9c66}50%{box-shadow:inset 0 4px 5px #fff9,inset 0 -8px 12px #54002d99,0 8px 0 #650036,0 13px 22px #000b,0 0 34px #ff1e9cdd}}
+@media(prefers-reduced-motion:reduce){.tune.red-tune{animation:none}}
 .radio-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;width:100%}
 .radio-socials a{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 82px;max-width:150px;min-width:0;padding:7px 8px;border:1px solid #63334f;border-radius:999px;background:linear-gradient(145deg,#211722,#100d13);color:#fff;text-decoration:none;font-size:10px;line-height:1.2;font-weight:850;letter-spacing:.025em;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008;transition:border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 .radio-socials a:hover,.radio-socials a:focus-visible{border-color:#ff1e9c;color:#ff9ad1;transform:translateY(-1px);box-shadow:0 0 12px #ff1e9c33}
@@ -83,7 +90,9 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <div class="visual" id="visual"><div class="placeholder">STRAYD RADIO</div></div>
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">Martin Strayd</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
-<div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div><div class="sponsor-placeholder" role="complementary" aria-label="DVS Radio advertising space"><span>ADVERTISE HERE</span><small>DVS RADIO · SPONSOR SPACE</small></div>
+<div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
+<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" src="./ads/2027-hit-songs-greatest-hits-martin-strayd.webp" alt="ADVERTISE HERE — 2027 Hit Songs and Greatest Hits, Martin Strayd"></a>
+<div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on Spotify in a new tab">🎧 Spotify</a>
 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fagent-anna.github.io%2Fhome%2Fstrayd%2Fradio.html" target="_blank" rel="noopener noreferrer" aria-label="Share DVS Radio on Facebook">📘 Facebook</a>
@@ -263,14 +272,11 @@ function localeForCountry(code){
  }catch{return englishLocaleForCountry(code);}
 }
 function voicesForCountry(){
- const code=$("country").value;if(!code)return [];
- const locale=localeForCountry(code),language=locale.split("-")[0].toLowerCase(),gender=$("voiceGender").value;
- let matches=voiceCatalogue.filter(v=>v.Locale===locale);
- if(!matches.length)matches=voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
- if(!matches.length)matches=voiceCatalogue.filter(v=>v.Locale===englishLocaleForCountry(code));
- if(!matches.length)matches=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase().startsWith("en-"));
- const genderMatches=matches.filter(v=>v.Gender===gender);
- return genderMatches.length?genderMatches:matches;
+ const code=$("country").value||"AU";
+ const locale=localeForCountry(code);
+ const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase());
+ if(exact.length)return exact;
+ return voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()==="en-au");
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
@@ -281,7 +287,7 @@ function setCountry(){
  selectedVoice=choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||"");
  select.value=selectedVoice;select.disabled=!choices.length;
  const found=voiceCatalogue.find(v=>v.ShortName===selectedVoice);
- const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
+ const ready=!!country&&!!found&&controls.radioEnabled===true&&!!openingSong;
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Please try again later.";
  else if(!country)$("packState").textContent="Turn the dial to choose your country.";
@@ -290,7 +296,7 @@ function setCountry(){
   const wanted=localeForCountry(country).split("-")[0].toLowerCase();
   const actual=String(found.Locale||"").split("-")[0].toLowerCase();
   const languageName=found.LocaleName||found.Locale||"selected language";
-  $("packState").textContent=(wanted===actual?"STATION READY · ":"LANGUAGE FALLBACK · ")+countryNames.of(country)+" · "+languageName+" · Press TUNE IN.";
+  $("packState").textContent=(wanted===actual?"STATION READY · ":"AUSTRALIAN ENGLISH · ")+countryNames.of(country)+" · "+languageName+" · Press TUNE IN.";
  }
 }
 function renderWelcome(){
@@ -549,13 +555,12 @@ async function playDeviceSpeech(text,label,done,request){
  const native=await deviceVoicesReady();
  if(request!==voiceRequest)return;
  const u=new SpeechSynthesisUtterance(spokenText(text));
- const selected=voiceForCountry()||"en-US";
- const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-US";
+ const selected=voiceForCountry()||"en-AU";
+ const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
  u.lang=locale;
- const gender=$("voiceGender").value.toLowerCase(),language=locale.split("-")[0].toLowerCase();
- const neuralName=selected.split("-").slice(2).join("-").replace(/Neural$/i,"").toLowerCase();
  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
- u.voice=(neuralName?native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase())&&v.name.toLowerCase().includes(neuralName)):null)||native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase())&&v.name.toLowerCase().includes(gender))||native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase()))||native.find(v=>v.lang.toLowerCase().startsWith(language))||native.find(v=>v.lang.toLowerCase().startsWith("en-"))||native[0]||null;
+ u.voice=native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||null;
+ if(!u.voice){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · SELECTED VOICE UNAVAILABLE");setMessage("This device does not have the selected "+locale+" voice installed. No different voice will be substituted.");if(active)done();return;}
  u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking.");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Presenter is speaking.");if(active)done();};
@@ -636,7 +641,7 @@ function afterCurrentSong(){
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
 function enterConsole(){
- if(!single||!tracks.length||controls.radioEnabled!==true||!$("country").value)return;
+ if(!openingSong||!tracks.length||controls.radioEnabled!==true||!$("country").value)return;
  stopDialStatic();
  $("welcome").hidden=true;$("deck").hidden=false;
  window.scrollTo(0,0);
@@ -647,10 +652,7 @@ function enterConsole(){
  setMessage("The journey begins with "+first.title+". Press TUNE IN to start DVS Radio.");
 }
 function tuneIn(){
- if(!single||!tracks.length||controls.radioEnabled!==true)return;
- if(!tracks.some(s=>s.id===single.id)){
-  $("tune").disabled=false;setMessage("Today's campaign single is not enabled in Radio Operations.");return;
- }
+ if(!openingSong||!tracks.length||controls.radioEnabled!==true)return;
  // Reveal the radio console on this same click, before the presenter starts.
  enterConsole();
  // All campaign data is loaded during page initialization. Do not await a fetch
@@ -718,9 +720,10 @@ async function init(){
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
   [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
   buildTracks();renderWelcome();buildPromos();
-  if(!single)throw Error("Today's campaign song ID is missing from the master catalogue.");
-  if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
   populateCountries();
+  $("country").value="AU";$("countryPicker").value="AU";
+  const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
+  if(australiaIndex>=0)setDialIndex(australiaIndex);
   startDialStatic(0);
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
   $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0)setDialIndex(index);});
