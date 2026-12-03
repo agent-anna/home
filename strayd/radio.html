@@ -1,427 +1,176 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Veg Anna Radio — Martin Strayd Daily Singles &amp; MP3 Packs</title>
-  <style>
-    :root {
-      --bg: #111315;
-      --card: #181b1f;
-      --border: #282d33;
-      --text: #eef1f4;
-      --muted: #9aa4b0;
-      --accent: #c9a86a;
-      --accent-text: #111315;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .player-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #14171a;
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .art-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0d0f11;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-    .art-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .track-meta {
-      margin-bottom: 16px;
-    }
-    .track-title {
-      margin: 0 0 4px 0;
-      font-size: 20px;
-      line-height: 1.3;
-      font-weight: 700;
-    }
-    .track-sub {
-      margin: 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .status-line {
-      margin: 10px 0 0 0;
-      font-size: 13px;
-      color: var(--accent);
-    }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #20252b;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      min-width: 112px;
-    }
-    button:hover { opacity: 0.92; }
-    .vol-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    input[type="range"] {
-      width: 96px;
-      accent-color: var(--accent);
-    }
-    .cta-box {
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .cta-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-weight: 700;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 15px;
-    }
-    .cta-note {
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 13px;
-    }
-    .links-row a {
-      color: var(--text);
-      text-decoration: underline;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08080b">
+<title>STRAYD RADIO — DAILY VERY SHOW</title>
+<meta name="description" content="STRAYD Radio. The living catalogue of Martin Strayd.">
+<style>
+:root{--bg:#07070a;--panel:#111116;--panel2:#191921;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#302431;--green:#70e0b0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#351027 0%,#120b14 32%,var(--bg) 70%);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+a{color:var(--pink)}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.shell{max-width:1180px;margin:auto;padding:28px 22px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:clamp(25px,4vw,42px);font-weight:950;letter-spacing:.12em;color:#fff}
+.brand span{color:var(--pink)}
+.tag{font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.live{display:flex;align-items:center;gap:8px;color:var(--pink);font-weight:800;font-size:12px;letter-spacing:.16em}
+.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 15px var(--pink)}
+.hero{text-align:center;padding:28px 0 22px}
+.hero h1{margin:0;font-size:clamp(27px,5vw,54px);line-height:1.05;letter-spacing:.06em}
+.hero h1 em{font-style:normal;color:var(--pink)}
+.hero p{color:var(--muted);letter-spacing:.18em;text-transform:uppercase;font-size:11px;margin:12px 0 0}
+.deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#17131b,#0d0d12 70%);border:1px solid #42223a;border-radius:20px;box-shadow:0 20px 70px #0009}
+.tuner{padding:18px}
+.screenhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.eyebrow{color:var(--pink);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.frequency{font-variant-numeric:tabular-nums;color:#fff;font-size:13px;letter-spacing:.14em}
+.video{aspect-ratio:16/9;width:100%;background:#000;border:1px solid #3d2638;border-radius:13px;overflow:hidden}
+#ytplayer{width:100%;height:100%}
+.track{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;padding:17px 2px 8px}
+.cover{width:92px;height:92px;object-fit:cover;border-radius:10px;background:#211522;border:1px solid #4a2942}
+.track h2{font-size:clamp(19px,3vw,27px);line-height:1.15;margin:0 0 5px}
+.track p{margin:0;color:var(--muted);font-size:13px}
+.state{margin-top:8px!important;color:var(--pink)!important;font-weight:800;letter-spacing:.07em}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0 4px}
+.transport button{border:1px solid #54304a;background:#201522;color:#fff;border-radius:50%;width:52px;height:52px;font-size:18px}
+.transport .activate{width:86px;height:86px;background:var(--pink);color:#170713;border:5px solid #ff9ad1;box-shadow:0 0 0 7px #ff1e9c20,0 0 34px #ff1e9c66;font-size:12px;font-weight:950;letter-spacing:.08em}
+.transport button:hover{filter:brightness(1.15)}
+.controlsline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin-top:10px}
+.knobrow{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0 4px}
+.knob{width:142px;height:142px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(from 225deg,var(--pink) 0 72%,#382536 72% 75%,#211923 75% 100%);box-shadow:0 0 28px #ff1e9c22,inset 0 0 0 8px #09080c}
+.knob:before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a3a4b,#17131c 52%,#08080b 78%);border:1px solid #64415b;box-shadow:inset 0 5px 15px #000}
+.knob input{position:absolute;z-index:2;width:105px;accent-color:var(--pink);transform:rotate(-90deg);cursor:pointer}
+.knoblabel{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:7px}
+.dialnote{max-width:170px;color:var(--muted);font-size:12px}
+.side{padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+.side h2{font-size:22px;letter-spacing:.04em;margin:0 0 10px}
+.side p{color:var(--muted);font-size:13px}
+.onair{border:1px solid #44283e;border-radius:12px;padding:14px;background:#130e15;margin:16px 0}
+.onair strong{display:block;color:var(--pink);font-size:11px;letter-spacing:.2em}
+.onair span{font-size:14px}
+.ctas{display:grid;gap:9px;margin-top:16px}
+.ctas a{display:block;text-align:center;text-decoration:none;padding:12px 14px;border-radius:9px;font-weight:900;font-size:12px;letter-spacing:.1em;background:var(--pink);color:#170713}
+.ctas a.secondary{background:#201722;color:#fff;border:1px solid #54304a}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:18px 2px;color:var(--muted);font-size:11px}
+.foot a{color:var(--muted)}
+.message{min-height:22px;color:var(--muted);font-size:12px;text-align:center;margin:8px 0}
+@media(max-width:820px){.deck{grid-template-columns:1fr}.side{gap:15px}.shell{padding:18px 12px 30px}}
+@media(max-width:480px){header{align-items:flex-start}.tag{display:none}.tuner{padding:12px}.track{grid-template-columns:70px 1fr;gap:11px}.cover{width:70px;height:70px}.transport{gap:8px}.transport button{width:46px;height:46px}.transport .activate{width:76px;height:76px}.knob{width:122px;height:122px}}
+</style>
 </head>
 <body>
-  <main class="player-card" aria-label="Veg Anna Radio Player">
-    <div class="top-bar">
-      <span>Veg Anna Radio &bull; Daily Very Show</span>
-      <span class="badge" id="slotBadge">Loading</span>
-    </div>
-
-    <div class="art-wrap">
-      <img id="coverArt" src="" alt="Album Cover Artwork" />
-    </div>
-
-    <div class="track-meta">
-      <h1 class="track-title" id="songTitle">Loading catalog...</h1>
-      <p class="track-sub" id="songArtist">Martin Strayd</p>
-      <p class="status-line" id="statusLine" aria-live="polite">Press Play to start the 3-song rotation + Single of the Day broadcast.</p>
-    </div>
-
-    <div class="controls">
-      <button type="button" class="primary" id="playBtn">Play Radio</button>
-      <button type="button" id="nextBtn">Next</button>
-      <label class="vol-wrap" for="volSlider">
-        <span>Vol</span>
-        <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.85" aria-label="Volume" />
-      </label>
-    </div>
-
-    <section class="cta-box" aria-label="Download MP3 and Cover Art Pack">
-      <a class="cta-btn" id="buyPackLink" href="https://tinyurl.com/martinstrayd" target="_blank" rel="noopener">
-        Get MP3 + CD Artwork Pack (.zip &bull; 5-10 MB)
-      </a>
-      <p class="cta-note">
-        Direct ownership bundle: includes high-quality MP3 + CD cover artwork (.zip). Share freely with friends for non-commercial listening; commercial resale prohibited.
-      </p>
-      <nav class="links-row" aria-label="Artist Links">
-        <a id="portalLink" href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">Artist Store</a>
-        <a href="https://strayd.com" target="_blank" rel="noopener">strayd.com</a>
-        <a id="appleLink" href="https://www.youtube.com/@martinstrayd" target="_blank" rel="noopener">Listen / Watch</a>
-      </nav>
-    </section>
-  </main>
-
-  <audio id="audioEl" preload="none"></audio>
-
-  <script>
-    (function () {
-      const SONGS_URL = "./songs-db.json";
-      const DISPATCH_URL = "./last-dahl-dispatch.json";
-      const SONGS_PER_BREAK = 3;
-      const PITCH_ORDER = ["press", "x", "tiktok", "instagram", "facebook", "ytDesc"];
-      const PITCH_LABELS = {
-        press: "Single of the Day: Press Release",
-        x: "Single of the Day: On-Air Spotlight (X)",
-        tiktok: "Single of the Day: Studio Note (TikTok)",
-        instagram: "Single of the Day: Feature Story (Instagram)",
-        facebook: "Single of the Day: Listener Dispatch (Facebook)",
-        ytDesc: "Single of the Day: Full Liner Notes"
-      };
-
-      const elArt = document.getElementById("coverArt");
-      const elTitle = document.getElementById("songTitle");
-      const elArtist = document.getElementById("songArtist");
-      const elStatus = document.getElementById("statusLine");
-      const elBadge = document.getElementById("slotBadge");
-      const elPlay = document.getElementById("playBtn");
-      const elNext = document.getElementById("nextBtn");
-      const elVol = document.getElementById("volSlider");
-      const elBuy = document.getElementById("buyPackLink");
-      const elPortal = document.getElementById("portalLink");
-      const elApple = document.getElementById("appleLink");
-      const audio = document.getElementById("audioEl");
-
-      let playlist = [];
-      let catalogIdx = 0;
-      let songsPlayedSinceBreak = 0;
-      let pitchIdx = 0;
-      let isPlaying = false;
-      let inPitchBreak = false;
-      let singleSong = null;
-      let dispatchData = null;
-
-      audio.volume = parseFloat(elVol.value);
-
-      function pickVoice() {
-        const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-        return (
-          voices.find(v => /en-(US|GB|AU)/i.test(v.lang) && /(Jenny|Aria|Ava|Emma|Sonia|Natasha|Luna|Female)/i.test(v.name)) ||
-          voices.find(v => /en/i.test(v.lang)) ||
-          null
-        );
-      }
-
-      function renderTrack(song, badgeText, statusText) {
-        if (!song) return;
-        const art = song.artUrl || (song.platforms && song.platforms.appleMusic && song.platforms.appleMusic.artworkUrlHighRes) || "";
-        if (art) {
-          elArt.src = art;
-          elArt.alt = `${song.title} cover artwork`;
-        }
-        elTitle.textContent = song.title || "Untitled Single";
-        elArtist.textContent = song.artist || "Martin Strayd";
-        elBadge.textContent = badgeText;
-        elStatus.textContent = statusText;
-
-        const packHref = song.portalUrl || "https://tinyurl.com/martinstrayd";
-        elBuy.href = packHref;
-        elPortal.href = packHref;
-        const streamHref = (song.platforms && song.platforms.appleMusic && song.platforms.appleMusic.url) || "https://www.youtube.com/@martinstrayd";
-        elApple.href = streamHref;
-      }
-
-      function stopAllAudio() {
-        audio.pause();
-        if (window.speechSynthesis) {
-          window.speechSynthesis.cancel();
-        }
-      }
-
-      function playNextCatalogSong() {
-        if (!playlist.length) return;
-        inPitchBreak = false;
-        const song = playlist[catalogIdx % playlist.length];
-        catalogIdx = (catalogIdx + 1) % playlist.length;
-        songsPlayedSinceBreak += 1;
-
-        renderTrack(
-          song,
-          `Track ${songsPlayedSinceBreak} of ${SONGS_PER_BREAK}`,
-          `Now spinning (${songsPlayedSinceBreak}/${SONGS_PER_BREAK} before Single of the Day feature)`
-        );
-
-        audio.src = song.platforms.appleMusic.previewUrl;
-        audio.play().catch(() => {
-          elStatus.textContent = "Click Play Radio to enable audio playback.";
-          isPlaying = false;
-          elPlay.textContent = "Play Radio";
-        });
-      }
-
-      function getNextPitchSlot() {
-        const d = (dispatchData && dispatchData.dispatch) || {};
-        for (let i = 0; i < PITCH_ORDER.length; i++) {
-          const key = PITCH_ORDER[(pitchIdx + i) % PITCH_ORDER.length];
-          const text = (d[key] || "").trim();
-          if (text) {
-            pitchIdx = (pitchIdx + i + 1) % PITCH_ORDER.length;
-            return { key, text };
-          }
-        }
-        return {
-          key: "press",
-          text: `Single of the Day: ${singleSong ? singleSong.title : "Martin Strayd"}. Available now as a direct MP3 and CD artwork bundle.`
-        };
-      }
-
-      function playDailySinglePitch() {
-        inPitchBreak = true;
-        songsPlayedSinceBreak = 0;
-        const slot = getNextPitchSlot();
-        const label = PITCH_LABELS[slot.key] || "Single of the Day";
-
-        renderTrack(
-          singleSong || playlist[0],
-          "Single of the Day",
-          `${label} — playing pitch loop`
-        );
-
-        if (!window.speechSynthesis) {
-          playNextCatalogSong();
-          return;
-        }
-
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(slot.text.replace(/https?:\/\/\S+/g, ""));
-        const v = pickVoice();
-        if (v) utter.voice = v;
-        utter.volume = parseFloat(elVol.value);
-        utter.rate = 0.98;
-        utter.onend = () => {
-          if (isPlaying) playNextCatalogSong();
-        };
-        utter.onerror = () => {
-          if (isPlaying) playNextCatalogSong();
-        };
-        window.speechSynthesis.speak(utter);
-      }
-
-      function advanceRotation() {
-        if (!isPlaying) return;
-        if (!inPitchBreak && songsPlayedSinceBreak >= SONGS_PER_BREAK) {
-          playDailySinglePitch();
-        } else {
-          playNextCatalogSong();
-        }
-      }
-
-      audio.addEventListener("ended", advanceRotation);
-      audio.addEventListener("error", () => {
-        if (isPlaying) playNextCatalogSong();
-      });
-
-      elPlay.addEventListener("click", () => {
-        if (isPlaying) {
-          isPlaying = false;
-          stopAllAudio();
-          elPlay.textContent = "Play Radio";
-          elStatus.textContent = "Paused.";
-        } else {
-          isPlaying = true;
-          elPlay.textContent = "Pause";
-          advanceRotation();
-        }
-      });
-
-      elNext.addEventListener("click", () => {
-        stopAllAudio();
-        isPlaying = true;
-        elPlay.textContent = "Pause";
-        advanceRotation();
-      });
-
-      elVol.addEventListener("input", () => {
-        audio.volume = parseFloat(elVol.value);
-      });
-
-      async function init() {
-        try {
-          const [songsRes, dispRes] = await Promise.all([
-            fetch(SONGS_URL, { cache: "no-store" }),
-            fetch(DISPATCH_URL, { cache: "no-store" }).catch(() => null)
-          ]);
-          const rawSongs = await songsRes.json();
-          const all = Array.isArray(rawSongs) ? rawSongs : (rawSongs.songs || []);
-          playlist = all.filter(s => s && s.platforms && s.platforms.appleMusic && s.platforms.appleMusic.previewUrl);
-
-          if (dispRes && dispRes.ok) {
-            dispatchData = await dispRes.json();
-          }
-
-          const targetTitle = dispatchData && dispatchData.track ? dispatchData.track.toLowerCase() : "";
-          singleSong =
-            all.find(s => s.title && s.title.toLowerCase() === targetTitle) ||
-            playlist[0] ||
-            all[0];
-
-          if (singleSong) {
-            renderTrack(
-              singleSong,
-              "Single of the Day",
-              `Ready (${playlist.length} tracks in rotation). Press Play Radio to listen.`
-            );
-          }
-        } catch (err) {
-          elTitle.textContent = "Catalog unavailable";
-          elStatus.textContent = "Could not load songs-db.json.";
-        }
-      }
-
-      if (window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = () => {};
-      }
-      init();
-    })();
-  </script>
-</body>
-</html>
+<div class="shell">
+<header><div><div class="brand">STRAYD<span>®</span></div><div class="tag">The living music catalogue</div></div><div class="live"><i></i> ON AIR</div></header>
+<section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>Independent radio · Martin Strayd · Worldwide</p></section>
+<main class="deck">
+<section class="panel tuner" aria-label="STRAYD radio player">
+<div class="screenhead"><span class="eyebrow">STRAYD RADIO / 001</span><span class="frequency" id="trackCount">LOADING THE LIBRARY</span></div>
+<div class="video"><div id="ytplayer"></div></div>
+<div class="track"><img class="cover" id="cover" alt="Current track artwork" src=""><div><h2 id="title">Loading STRAYD Radio…</h2><p id="artist">Martin Strayd</p><p class="state" id="status" aria-live="polite">Preparing the broadcast</p></div></div>
+<div class="transport">
+<button id="previous" aria-label="Previous track" title="Previous track">|◀</button>
+<button class="activate" id="activate" aria-label="Activate or pause radio">ACTIVATE</button>
+<button id="next" aria-label="Next track" title="Next track">▶|</button>
+</div>
+<div class="message" id="message" role="status" aria-live="polite">Press ACTIVATE once. Tracks will then advance automatically.</div>
+<div class="knobrow">
+<div><div class="knob"><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume"></div><div class="knoblabel">MASTER LEVEL</div></div>
+<div class="dialnote">Turn the level control to set your listening volume. Use the transport controls to skip or return to a track.</div>
+</div>
+<div class="controlsline"><span id="position">STANDBY</span><span>OFFICIAL STRAYD RELEASES</span></div>
+</section>
+<aside class="panel side">
+<div><div class="eyebrow">THE BROADCAST</div><h2>Music without the noise.</h2><p>A continuous rotation through the STRAYD catalogue. The station plays only tracks approved and enabled by the artist. Editorial holds can take a song off air without deleting it.</p><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting for you to tune in</span></div><p>For the best experience, keep this page open while listening. Your first click starts the player; the next track follows automatically.</p></div>
+<div class="ctas">
+<a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a>
+<a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a>
+<a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a>
+<a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON TIKTOK</a>
+<a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a>
+</div>
+</aside>
+</main>
+<footer class="foot"><span>© Martin Strayd — All music written and owned by the artist.</span><span><a href="./radio-admin.html">Radio operations</a> · <a href="https://www.youtube.com/@martinstrayd" target="_blank" rel="noopener">YouTube channel</a></span></footer>
+</div>
+<script>
+(function(){
+const BASE="./",API="https://www.youtube.com/iframe_api";
+const $=id=>document.getElementById(id);
+let tracks=[],index=0,player=null,apiReady=false,playerReady=false,active=false,skipGuard=false;
+const status=(s)=>$("status").textContent=s;
+const note=(s)=>$("message").textContent=s;
+function getTrack(){return tracks[index]||null}
+function render(){
+ const t=getTrack();if(!t)return;
+ $("title").textContent=t.title;$("artist").textContent="Martin Strayd";
+ $("nowPlaying").textContent=t.title;
+ $("cover").src=t.art||"";$("cover").alt=t.title+" cover artwork";
+ $("trackCount").textContent=String(index+1).padStart(2,"0")+" / "+String(tracks.length).padStart(2,"0");
+ $("position").textContent=t.durationSeconds?Math.floor(t.durationSeconds/60)+":"+String(t.durationSeconds%60).padStart(2,"0")+" RELEASE": "STRAYD RELEASE";
+}
+function eligible(allow,controls,cat){
+ const map=new Map((cat.songs||[]).map(s=>[s.id,s]));
+ return (allow.entries||[]).filter(e=>{
+  const ctl=(controls.tracks||{})[e.songId]||{};
+  const song=map.get(e.songId);
+  return e.approved===true&&e.contentVerified===true&&e.youtubeVideoId&&Number(e.durationSeconds)>=60&&Number(e.durationSeconds)<=600&&ctl.enabled===true&&ctl.hidden!==true&&ctl.hold!==true&&(!ctl.isDemo||controls.allowDemos===true)&&song;
+ }).map(e=>{const s=map.get(e.songId);return{songId:e.songId,title:s.title,art:s.art||"",youtubeVideoId:e.youtubeVideoId,durationSeconds:Number(e.durationSeconds)}});
+}
+function playCurrent(){
+ if(!playerReady||!active)return;
+ const t=getTrack();if(!t){status("No songs are enabled");note("Ask the station operator to enable approved tracks.");return}
+ render();status("TUNING IN");note("Now playing: "+t.title);
+ player.loadVideoById({videoId:t.youtubeVideoId});
+}
+function advance(step){
+ if(!tracks.length)return;
+ index=(index+step+tracks.length)%tracks.length;
+ if(active)playCurrent();else{render();status("READY");note("Next selection: "+getTrack().title)}
+}
+function onPlayerState(event){
+ if(event.data===1){status("ON AIR · PLAYING");$("activate").textContent="PAUSE"}
+ if(event.data===0){advance(1)}
+ if(event.data===2){if(active){status("PAUSED");$("activate").textContent="RESUME"}}
+ if(event.data===-1&&active){status("BUFFERING");}
+}
+function onPlayerError(event){
+ note("This YouTube video cannot play in the embedded player. Skipping to the next approved track.");
+ if(skipGuard)return;skipGuard=true;setTimeout(()=>{skipGuard=false;advance(1)},900);
+}
+window.onYouTubeIframeAPIReady=function(){
+ apiReady=true;
+ player=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:"",playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,iv_load_policy:3,enablejsapi:1,origin:location.origin},events:{onReady:function(){playerReady=true;note("Ready. Press ACTIVATE to start continuous radio.");},onStateChange:onPlayerState,onError:onPlayerError}});
+};
+function loadAPI(){
+ if(window.YT&&window.YT.Player){window.onYouTubeIframeAPIReady();return}
+ const s=document.createElement("script");s.src=API;document.head.appendChild(s);
+}
+$("activate").addEventListener("click",()=>{
+ if(!playerReady){note("The YouTube player is still loading. Please try again in a moment.");return}
+ if(active){active=false;player.pauseVideo();$("activate").textContent="RESUME";status("PAUSED");note("Radio paused.");}
+ else{active=true;$("activate").textContent="PAUSE";playCurrent();}
+});
+$("next").addEventListener("click",()=>{if(!tracks.length)return;active=true;advance(1);$("activate").textContent="PAUSE"});
+$("previous").addEventListener("click",()=>{if(!tracks.length)return;active=true;advance(-1);$("activate").textContent="PAUSE"});
+$("volume").addEventListener("input",e=>{if(playerReady)player.setVolume(Number(e.target.value));});
+async function init(){
+ try{
+  const [a,c,k]=await Promise.all(["radio-allowlist.json","core-catalog.json","radio-controls.json"].map(f=>fetch(BASE+f,{cache:"no-store"})));
+  if(!a.ok||!c.ok||!k.ok)throw Error("Radio data files could not be loaded.");
+  const [allow,cat,controls]=await Promise.all([a.json(),c.json(),k.json()]);
+  tracks=eligible(allow,controls,cat);
+  if(!tracks.length){status("STATION ON HOLD");note("There are currently no approved tracks enabled for broadcast.");return}
+  render();status("READY TO BROADCAST");note(tracks.length+" artist-approved songs are enabled. Press ACTIVATE to begin.");
+  loadAPI();
+ }catch(e){status("RADIO OFFLINE");note(e.message);}
+}
+init();
+})();
+</script>
+</body></html>
