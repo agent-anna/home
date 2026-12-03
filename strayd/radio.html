@@ -333,9 +333,16 @@ function makeStaticSource(context){
 }
 function startDialStatic(index){
  const context=getRadioAudioContext();if(!context)return;
- if(!dialNoiseSource){const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;dialNoiseGain.gain.cancelScheduledValues(context.currentTime);dialNoiseGain.gain.setTargetAtTime(0.009,context.currentTime,0.08);}
+ // Always-on 1940s AM receiver bed; it remains audible while countries are
+ // chosen and underneath the station-to-station tuning passes.
+ if(!dialNoiseSource){
+  const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;
+  dialNoiseGain.gain.cancelScheduledValues(context.currentTime);
+  dialNoiseGain.gain.setTargetAtTime(0.022,context.currentTime,0.12);
+ }
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);dialNoiseFilter.frequency.setTargetAtTime(520+ratio*3100,context.currentTime,0.075);
+ dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);
+ dialNoiseFilter.frequency.setTargetAtTime(1450+ratio*180,context.currentTime,0.18);
 }
 function stopDialStatic(){
  if(!radioAudioContext||!dialNoiseSource)return;
@@ -347,28 +354,41 @@ function stopDialStatic(){
 function startDialTune(index){
  const context=getRadioAudioContext();if(!context)return;
  const now=context.currentTime,ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- // Three distinct AM stations sweep past the tuner, with carrier peaks and deliberate gaps.
- const total=0.39,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate),data=buffer.getChannelData(0);
- for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.34;
+ // A longer AM tuning glide: five neighbouring stations slide through the
+ // receiver with overlapping carrier tails and narrow-band voice-like noise.
+ // The constant receiver hiss remains underneath this station search.
+ const total=0.98,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++){
+  const t=i/context.sampleRate,crackle=Math.random()<0.0012?(Math.random()*2-1)*0.8:0;
+  data[i]=(Math.random()*2-1)*0.42+crackle+Math.sin(2*Math.PI*(92+18*Math.sin(t*17))*t)*0.035;
+ }
  const noise=context.createBufferSource();noise.buffer=buffer;const passNodes=[];
- for(let station=0;station<3;station++){
-  const offset=station*0.125,duration=0.105,band=context.createBiquadFilter(),noiseGain=context.createGain();
-  const centre=520+ratio*1850+station*310+(Math.random()*100-50);
-  band.type="bandpass";band.frequency.setValueAtTime(centre,now+offset);band.frequency.exponentialRampToValueAtTime(centre*(station%2?0.72:1.42),now+offset+duration);band.Q.value=5.5;
-  noiseGain.gain.setValueAtTime(0.0001,now+offset);noiseGain.gain.linearRampToValueAtTime(0.007,now+offset+0.018);noiseGain.gain.setTargetAtTime(0.0001,now+offset+0.055,0.012);
+ for(let station=0;station<5;station++){
+  const offset=station*0.174,duration=0.235,band=context.createBiquadFilter(),noiseGain=context.createGain();
+  const centre=430+ratio*1450+station*285+(Math.random()*90-45);
+  band.type="bandpass";band.frequency.setValueAtTime(centre*1.32,now+offset);
+  band.frequency.exponentialRampToValueAtTime(centre*0.76,now+offset+duration);band.Q.value=station===2?8:5.2;
+  noiseGain.gain.setValueAtTime(0.0001,now+offset);
+  noiseGain.gain.linearRampToValueAtTime(0.014,now+offset+0.035);
+  noiseGain.gain.setValueAtTime(0.010,now+offset+0.105);
+  noiseGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration);
   noise.connect(band);band.connect(noiseGain);noiseGain.connect(context.destination);
   const carrier=context.createOscillator(),carrierFilter=context.createBiquadFilter(),carrierGain=context.createGain();
-  const pitch=390+ratio*1280+station*245+(Math.random()*70-35);
-  carrier.type="sawtooth";carrier.frequency.setValueAtTime(pitch,now+offset);carrier.frequency.exponentialRampToValueAtTime(pitch*(station%2?0.68:1.36),now+offset+duration);
-  carrierFilter.type="bandpass";carrierFilter.frequency.setValueAtTime(1050+station*260,now+offset);carrierFilter.Q.value=3.8;
-  carrierGain.gain.setValueAtTime(0.0001,now+offset);carrierGain.gain.linearRampToValueAtTime(0.012,now+offset+0.02);carrierGain.gain.setTargetAtTime(0.0001,now+offset+0.058,0.012);
+  const pitch=330+ratio*1120+station*205+(Math.random()*65-32);
+  carrier.type="sawtooth";carrier.frequency.setValueAtTime(pitch*1.28,now+offset);
+  carrier.frequency.exponentialRampToValueAtTime(pitch*0.74,now+offset+duration);
+  carrierFilter.type="bandpass";carrierFilter.frequency.setValueAtTime(900+station*210,now+offset);carrierFilter.Q.value=4.2;
+  carrierGain.gain.setValueAtTime(0.0001,now+offset);
+  carrierGain.gain.linearRampToValueAtTime(0.018,now+offset+0.045);
+  carrierGain.gain.setValueAtTime(0.013,now+offset+0.12);
+  carrierGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration+0.035);
   carrier.connect(carrierFilter);carrierFilter.connect(carrierGain);carrierGain.connect(context.destination);
-  carrier.start(now+offset);carrier.stop(now+offset+duration+0.015);
+  carrier.start(now+offset);carrier.stop(now+offset+duration+0.05);
   passNodes.push({band,noiseGain,carrier,carrierFilter,carrierGain});
  }
- noise.start(now);noise.stop(now+total+0.02);
+ noise.start(now);noise.stop(now+total+0.04);
  const passNode={noise,passNodes};dialPassNodes.push(passNode);
- setTimeout(()=>{try{noise.disconnect();passNodes.forEach(n=>{n.band.disconnect();n.noiseGain.disconnect();n.carrier.disconnect();n.carrierFilter.disconnect();n.carrierGain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},550);
+ setTimeout(()=>{try{noise.disconnect();passNodes.forEach(n=>{n.band.disconnect();n.noiseGain.disconnect();n.carrier.disconnect();n.carrierFilter.disconnect();n.carrierGain.disconnect();});}catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},1250);
 }
 function stopDialTune(){
  // Let the short station fragments finish naturally instead of cutting them off.
@@ -1053,13 +1073,26 @@ async function init(){
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
   if(australiaIndex>=0)setDialIndex(australiaIndex);
-  // Browsers block sound on page load. Start static on the listener's first gesture.
-  document.addEventListener("pointerdown",()=>{if(!active)startDialStatic(Number($("countryDial").value||0));},{once:true,capture:true});
-  document.addEventListener("keydown",()=>{if(!active)startDialStatic(Number($("countryDial").value||0));},{once:true,capture:true});
+  // Browsers block autoplay. Start the receiver bed on the first real
+  // listener gesture, then keep it running while the listener chooses.
+  const unlockReceiver=()=>{if(!active)startDialStatic(Number($("countryDial").value||0));};
+  document.addEventListener("pointerdown",unlockReceiver,{once:true,capture:true});
+  document.addEventListener("keydown",unlockReceiver,{once:true,capture:true});
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
-  $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();stopDialTune();stopDialStatic();}});
-  document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();stopDialTune();stopDialStatic();}}));
-  $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialTune();stopDialStatic();stopSpeech();stopMedia();mode="idle";const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
+  $("countryPicker").addEventListener("change",e=>{
+   const index=countryRows.findIndex(x=>x.code===e.target.value);
+   if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();}
+  });
+  document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{
+   const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"},index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);
+   if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();}
+  }));
+  $("changeCountry").addEventListener("click",()=>{
+   active=false;stopEntryStatic();stopDialTune();stopDialStatic();stopSpeech();stopMedia();mode="idle";
+   startDialStatic(Number($("countryDial").value||0));
+   const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);
+   $("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");
+  });
   // Large rotary tuner: pointer capture gives continuous drag without losing the pointer.
   const dial=$("countryDialShell");
   const dialPointerValue=e=>{
@@ -1083,12 +1116,12 @@ async function init(){
    if(!dialDragging||(e&&e.pointerId!==dialPointerId))return;
    dialDragging=false;dial.classList.remove("is-dragging");
    try{if(e&&dial.hasPointerCapture(e.pointerId))dial.releasePointerCapture(e.pointerId);}catch{}
-   dialPointerId=null;stopDialTune();stopDialStatic();setCountry();
+   dialPointerId=null;stopDialTune();setCountry();
   };
   dial.addEventListener("pointerup",finishDialDrag);
   dial.addEventListener("pointercancel",finishDialDrag);
   dial.addEventListener("lostpointercapture",()=>finishDialDrag());
-  dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();stopDialStatic();});
+  dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();});
   $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
