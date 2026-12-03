@@ -37,7 +37,7 @@ button.secondary:not(.knob-action),button.skip-control:not(.knob-action){backgro
 .player-links a,.ctas a{border:1px solid #ff9ad1;border-radius:10px;background:linear-gradient(180deg,#ff9bd2 0%,#ff1e9c 48%,#a90061 100%);color:#190714;text-shadow:0 1px 1px #ffffff80;box-shadow:inset 0 2px 4px #ffffffb8,inset 0 -5px 9px #65003999,0 5px 0 #57002f,0 9px 16px #000b}
 .player-links a.secondary,.ctas a.secondary{background:linear-gradient(180deg,#594456 0%,#302131 48%,#100c14 100%);color:#fff;border-color:#b66b9a;text-shadow:0 1px 2px #000}
 .screenhead{align-items:center;flex-wrap:wrap}
-.header-actions{display:flex;align-items:center;gap:12px}.screen-toggle{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;border:1px solid #5a5360;border-radius:8px;background:linear-gradient(180deg,#302d35,#17151b);color:#eee;font-size:21px;line-height:1;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008}.screen-toggle:hover{border-color:#aaa2b1;color:#fff;background:linear-gradient(180deg,#48464f,#2b2931)}.side .track-select-row{margin:0 0 4px;padding:10px 8px;border:1px solid #39363f;border-radius:12px;background:linear-gradient(145deg,#17171c,#0b0b0f)}.side .master-volume-panel{margin:0;padding:10px 8px}.side .master-volume-panel .jumbo-knob{width:clamp(164px,16vw,208px);height:clamp(164px,16vw,208px)}
+.header-actions{display:flex;align-items:center;gap:12px}.screen-toggle{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;border:1px solid #5a5360;border-radius:8px;background:linear-gradient(180deg,#302d35,#17151b);color:#eee;font-size:21px;line-height:1;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008}.screen-toggle:hover{border-color:#aaa2b1;color:#fff;background:linear-gradient(180deg,#48464f,#2b2931)}.side .track-select-row{margin:0 0 4px;padding:10px 8px;border:1px solid #39363f;border-radius:12px;background:linear-gradient(145deg,#17171c,#0b0b0f)}.side .master-volume-panel{margin:0;padding:10px 8px}.side .master-volume-panel .jumbo-knob{width:clamp(164px,16vw,208px);height:clamp(164px,16vw,208px)}.master-meta-row{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 14px}.master-meta-row>.knoblabel{max-width:100%;font-size:9px;letter-spacing:.1em}.master-meta-row .track-select-row{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;margin:0;padding:0;border:0;background:transparent}.master-meta-row .skip-control{width:34px;height:34px;font-size:18px}.master-meta-row .transport-caption{font-size:9px;letter-spacing:.14em;white-space:nowrap}
 .download-title{margin:14px 0 7px;color:var(--pink);font-size:10px;font-weight:950;letter-spacing:.18em}
 .radio-downloads{margin:0 0 3px}
 .player-links button{min-width:0;padding:12px 10px;font-size:11px;letter-spacing:.07em}
@@ -282,8 +282,7 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 </section>
 <aside class="panel side"><div><div class="eyebrow">DAILY VERY SHOW · DVS RADIO</div><h2>New Singles. No gatekeepers.</h2><p>DVS Radio is the broadcast home of Martin Strayd — Australian songwriter, producer and independent artist.</p>
 </div>
-<div class="console-controls master-volume-panel" aria-label="Radio master volume and playback"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Turn the outer dial to change volume. Tap the centre to play or pause."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap the centre to start or pause the broadcast">PLAY</button></div><div class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</div><div class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</div></div></div>
-<div class="transport-row track-select-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div><div class="ctas"><button type="button" id="changeCountry" class="secondary change-country" aria-label="Change broadcast country">CHANGE COUNTRY</button><div class="side-downloads"><div class="download-title">SINGLE OF THE DAY</div><div class="radio-downloads" aria-label="Download the current Single of the Day press release"><button type="button" id="downloadPressTxt">PRESS RELEASE · TXT</button><button type="button" id="downloadPressPdf">SAVE AS PDF</button></div><div class="download-note" id="pressDownloadStatus" role="status" aria-live="polite">Press release downloads</div></div><div class="side-links" aria-label="Artist, station and social links"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a><a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a><a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DVS TIKTOK</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div></div>
+<div class="console-controls master-volume-panel" aria-label="Radio master volume, playback and track selection"><div class="master-control"><div class="knob jumbo-knob" id="masterKnob" role="group" aria-label="Master level dial and radio playback control" title="Turn the outer dial to change volume. Tap the centre to play or pause."><span class="knob-pointer"></span><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume, use arrow keys to adjust"><button type="button" id="playToggle" class="knob-action" aria-label="Start radio" aria-pressed="false" title="Tap the centre to start or pause the broadcast">PLAY</button></div><div class="master-meta-row"><span class="knoblabel" id="volumeReadout" aria-live="polite">MASTER LEVEL · 78%</span><span class="knoblabel">TURN OUTER DIAL · TAP CENTRE TO PLAY / PAUSE</span><div class="transport-row track-select-row" aria-label="Track navigation"><button id="previous" class="skip-control" aria-label="Previous track" title="Previous track">◀</button><span class="transport-caption">TRACK SELECT</span><button id="next" class="skip-control" aria-label="Next track" title="Next track">▶</button></div></div></div></div><div class="ctas"><button type="button" id="changeCountry" class="secondary change-country" aria-label="Change broadcast country">CHANGE COUNTRY</button><div class="side-downloads"><div class="download-title">SINGLE OF THE DAY</div><div class="radio-downloads" aria-label="Download the current Single of the Day press release"><button type="button" id="downloadPressTxt">PRESS RELEASE · TXT</button><button type="button" id="downloadPressPdf">SAVE AS PDF</button></div><div class="download-note" id="pressDownloadStatus" role="status" aria-live="polite">Press release downloads</div></div><div class="side-links" aria-label="Artist, station and social links"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://strayd.com" target="_blank" rel="noopener">STRAYD.COM</a><a class="secondary" href="https://x.com/dailyveryshow" target="_blank" rel="noopener">DAILY VERY SHOW ON X</a><a class="secondary" href="https://www.tiktok.com/@dailyveryshow" target="_blank" rel="noopener">DVS TIKTOK</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div></div>
 </aside></main>
 <footer class="foot"><span>© Martin Strayd — All music written and owned by the artist.</span></footer>
 <audio id="voiceAudio" preload="none"></audio>
@@ -329,7 +328,7 @@ function dialCountryLabel(item){
  };
  return shortNames[item.code]||item.name;
 }
-let radioAudioContext=null,dialNoiseSource=null,dialNoiseGain=null,dialNoiseFilter=null,dialTuneOscillator=null,dialTuneFilter=null,dialTuneGain=null,dialPassNodes=[],entryNoiseSource=null,entryNoiseGain=null,entryNoiseFilter=null,entryNoiseTimer=null,entryTuneOscillator=null,entryTuneGain=null;
+let radioAudioContext=null,dialNoiseSource=null,dialNoiseGain=null,dialNoiseFilter=null,dialPassNodes=[],entryNoiseSource=null,entryNoiseGain=null,entryNoiseFilter=null,entryNoiseTimer=null,entryTuneOscillator=null,entryTuneGain=null;
 function getRadioAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return null;
@@ -373,82 +372,48 @@ function stopDialStatic(){
 }
 function startDialTune(index){
  const context=getRadioAudioContext();if(!context)return;
+ stopDialTune();
  const now=context.currentTime,ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
- // Shortwave / alien-contact tuning pass: low AM carrier drift, rough receiver
- // noise, fluttering sidebands and brief voice-like station fragments.
- // Keep the spectrum below the piercing bird-like range; no outdoor ambience.
- const total=1.95;
+ // Analogue shortwave scan: filtered receiver noise, drifting bands and intermittent transmission bursts.
+ // No outdoor ambience, tonal chirps or stacked effects.
+ const total=1.45;
  const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*total),context.sampleRate);
  const data=buffer.getChannelData(0);
  for(let i=0;i<data.length;i++){
   const t=i/context.sampleRate;
-  const crackle=Math.random()<0.0018?(Math.random()*2-1)*1.25:0;
-  const pulse=0.72+0.28*Math.sin(2*Math.PI*(7.1+ratio*2.2)*t);
-  data[i]=((Math.random()*2-1)*0.42+crackle)*pulse;
+  const crackle=Math.random()<0.0012?(Math.random()*2-1)*1.4:0;
+  const flutter=0.82+0.18*Math.sin(2*Math.PI*(3.1+ratio*1.4)*t);
+  data[i]=((Math.random()*2-1)*0.55+crackle)*flutter;
  }
  const noise=context.createBufferSource();noise.buffer=buffer;
- const scanFilter=context.createBiquadFilter(),scanGain=context.createGain();
- scanFilter.type="bandpass";scanFilter.Q.value=2.1;
- scanFilter.frequency.setValueAtTime(310+ratio*90,now);
- scanFilter.frequency.exponentialRampToValueAtTime(1180+ratio*170,now+0.58);
- scanFilter.frequency.exponentialRampToValueAtTime(390+ratio*70,now+1.28);
- scanFilter.frequency.exponentialRampToValueAtTime(820+ratio*120,now+1.9);
- scanGain.gain.setValueAtTime(0.0001,now);
- scanGain.gain.linearRampToValueAtTime(0.026,now+0.14);
- scanGain.gain.setValueAtTime(0.019,now+1.18);
- scanGain.gain.linearRampToValueAtTime(0.0001,now+1.92);
- noise.connect(scanFilter);scanFilter.connect(scanGain);scanGain.connect(context.destination);
-
- // Two close AM carriers create a hollow, drifting heterodyne contact tone.
- const carrierA=context.createOscillator(),carrierB=context.createOscillator();
- const carrierGain=context.createGain(),carrierFilter=context.createBiquadFilter();
- carrierA.type="sine";carrierB.type="sine";
- carrierA.frequency.setValueAtTime(430+ratio*95,now);
- carrierA.frequency.exponentialRampToValueAtTime(920+ratio*120,now+0.62);
- carrierA.frequency.exponentialRampToValueAtTime(355+ratio*75,now+1.32);
- carrierA.frequency.exponentialRampToValueAtTime(610+ratio*90,now+1.9);
- carrierB.frequency.setValueAtTime(452+ratio*95,now);
- carrierB.frequency.exponentialRampToValueAtTime(886+ratio*120,now+0.62);
- carrierB.frequency.exponentialRampToValueAtTime(372+ratio*75,now+1.32);
- carrierB.frequency.exponentialRampToValueAtTime(584+ratio*90,now+1.9);
- carrierFilter.type="lowpass";carrierFilter.frequency.value=1450;
- carrierGain.gain.setValueAtTime(0.0001,now);
- carrierGain.gain.linearRampToValueAtTime(0.012,now+0.22);
- carrierGain.gain.setValueAtTime(0.008,now+1.05);
- carrierGain.gain.linearRampToValueAtTime(0.0001,now+1.92);
- carrierA.connect(carrierFilter);carrierB.connect(carrierFilter);
- carrierFilter.connect(carrierGain);carrierGain.connect(context.destination);
-
- const stations=[];
- for(let station=0;station<4;station++){
-  const offset=0.18+station*0.42,duration=0.34;
-  const band=context.createBiquadFilter(),stationGain=context.createGain();
-  const centre=390+ratio*430+station*105+(Math.random()*24-12);
-  band.type="bandpass";band.Q.value=3.8;
-  band.frequency.setValueAtTime(centre*0.78,now+offset);
-  band.frequency.linearRampToValueAtTime(centre*1.08,now+offset+duration*0.55);
-  band.frequency.linearRampToValueAtTime(centre*0.9,now+offset+duration);
-  stationGain.gain.setValueAtTime(0.0001,now+offset);
-  stationGain.gain.linearRampToValueAtTime(station===1?0.023:0.016,now+offset+0.08);
-  stationGain.gain.setValueAtTime(station===1?0.014:0.009,now+offset+0.19);
-  stationGain.gain.linearRampToValueAtTime(0.0001,now+offset+duration);
-  noise.connect(band);band.connect(stationGain);stationGain.connect(context.destination);
-  stations.push({band,stationGain});
- }
- noise.start(now);noise.stop(now+total+0.04);
- carrierA.start(now);carrierA.stop(now+total+0.04);
- carrierB.start(now);carrierB.stop(now+total+0.04);
- const passNode={noise,scanFilter,scanGain,carrierA,carrierB,carrierFilter,carrierGain,stations};
- dialPassNodes.push(passNode);
- setTimeout(()=>{try{
-  noise.disconnect();scanFilter.disconnect();scanGain.disconnect();
-  carrierA.disconnect();carrierB.disconnect();carrierFilter.disconnect();carrierGain.disconnect();
-  stations.forEach(n=>{n.band.disconnect();n.stationGain.disconnect();});
- }catch{}dialPassNodes=dialPassNodes.filter(node=>node!==passNode);},2250);
+ const nodes=[];
+ const makeBand=(start,end,peak,level,offset,duration)=>{
+  const filter=context.createBiquadFilter(),gain=context.createGain();
+  filter.type="bandpass";filter.Q.value=1.25;
+  filter.frequency.setValueAtTime(start,now+offset);
+  filter.frequency.exponentialRampToValueAtTime(peak,now+offset+duration*.48);
+  filter.frequency.exponentialRampToValueAtTime(end,now+offset+duration);
+  gain.gain.setValueAtTime(.0001,now+offset);
+  gain.gain.linearRampToValueAtTime(level,now+offset+.10);
+  gain.gain.setValueAtTime(level*.72,now+offset+duration*.68);
+  gain.gain.linearRampToValueAtTime(.0001,now+offset+duration);
+  noise.connect(filter);filter.connect(gain);gain.connect(context.destination);
+  nodes.push(filter,gain);
+ };
+ makeBand(260+ratio*55,420+ratio*70,760+ratio*90,.028,0,total);
+ makeBand(380+ratio*90,310+ratio*55,590+ratio*100,.022,.16,.34);
+ makeBand(520+ratio*110,390+ratio*75,930+ratio*100,.024,.58,.36);
+ makeBand(300+ratio*80,460+ratio*90,680+ratio*110,.021,1.02,.34);
+ noise.start(now);noise.stop(now+total+.03);
+ const passNode={noise,nodes};dialPassNodes.push(passNode);
+ noise.onended=()=>{nodes.forEach(n=>{try{n.disconnect();}catch{}});dialPassNodes=dialPassNodes.filter(x=>x!==passNode);};
 }
 function stopDialTune(){
- // Let the short station fragments finish naturally instead of cutting them off.
- dialPassNodes=[];
+ const pending=dialPassNodes.slice();dialPassNodes=[];
+ pending.forEach(node=>{
+  try{node.noise.stop();}catch{}
+  node.nodes.forEach(n=>{try{n.disconnect();}catch{}});
+ });
 }
 function startEntryStatic(){
  const context=getRadioAudioContext();if(!context)return;
@@ -495,7 +460,7 @@ function setDialIndex(value,applyVoice=true){
  dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
  const label=dialCountryLabel(item);
- const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;refreshBroadcastTicker();
+ const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
  const regionAnchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};document.querySelectorAll("[data-region]").forEach(btn=>{const selected=item.code===regionAnchors[btn.dataset.region];btn.classList.toggle("is-active",selected);btn.setAttribute("aria-pressed",String(selected));});
  $("countryDialShell").setAttribute("aria-valuenow",String(index));$("countryDialShell").setAttribute("aria-valuetext",item.name);
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
@@ -612,16 +577,16 @@ function setCountry(){
 function radioLocalDateKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function radioLocalDateLabel(){return new Date().toLocaleDateString("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"});}
 function getDailyPlan(){const key=radioLocalDateKey(),day=schedule?.days?.[key]||{};let id=day.singleOfTheDaySongId||"";if(!id&&schedule?.current?.campaignDate===radioLocalDateLabel())id=schedule.current.singleOfTheDaySongId||"";if(!id&&campaign?.date===radioLocalDateLabel())id=campaign.catalog_id||"";return {key,day,id};}
-function refreshBroadcastTicker(){const code=$("country")?$("country").value:"AU";const countryName=countryNames.of(code)||"Worldwide";const title=String(single?.title||$("welcomeTitle")?.textContent||"Single of the Day").replace(/\s+/g," ").trim();const press=String(campaign?.dispatch?.press||campaign?.dispatch?.djIntro||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim();const excerpt=press?(press.length>260?press.slice(0,257)+"…":press):"New music from the Martin Strayd artist-owned catalogue";const line="DVS WORLDWIDE TRANSMISSION · NOW TUNED TO "+countryName+" · SINGLE OF THE DAY: "+title+" · "+excerpt+" · MARTIN STRAYD · DAILY VERY SHOW";$("tickerMessage").textContent=line;$("tickerRepeat").textContent=line;}
+function refreshBroadcastTicker(){const title=String(single?.title||$("welcomeTitle")?.textContent||"Single of the Day").replace(/\s+/g," ").trim();const press=String(campaign?.dispatch?.press||campaign?.dispatch?.djIntro||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim();const excerpt=press?(press.length>260?press.slice(0,257)+"…":press):"New music from the Martin Strayd artist-owned catalogue";const line="DVS WORLDWIDE TRANSMISSION · SINGLE OF THE DAY: "+title+" · "+excerpt+" · MARTIN STRAYD · DAILY VERY SHOW";$("tickerMessage").textContent=line;$("tickerRepeat").textContent=line;}
 function renderWelcome(){
  const plan=getDailyPlan();
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===plan.id)||null;
  single=catalogSingle?tracks.find(s=>s.id===catalogSingle.id)||null:null;
  const featured=single||catalogSingle;
- if(!single){$("welcomeTitle").textContent=featured?featured.title+" · NOT CLEARED FOR RADIO":"TODAY'S SINGLE AWAITS DAILY SELECTION";$("welcomeMeta").textContent=featured?"Selected release is not approved for public playback.":"The daily launch has not been scheduled or generated yet."; $("welcomeArt").src="";$("welcomeArt").alt="No cleared Single of the Day artwork";return;}
+ if(!single){$("welcomeTitle").textContent=featured?featured.title+" · NOT CLEARED FOR RADIO":"TODAY'S SINGLE AWAITS DAILY SELECTION";$("welcomeMeta").textContent=featured?"Selected release is not approved for public playback.":"The daily launch has not been scheduled or generated yet."; $("welcomeArt").src="";$("welcomeArt").alt="No cleared Single of the Day artwork";refreshBroadcastTicker();return;}
  $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
  $("welcomeMeta").textContent=featured?"DVS RADIO · TODAY'S FEATURED SINGLE":"DVS RADIO";
- if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
+ if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}refreshBroadcastTicker();
  }
 function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOICE|DEVICE VOICE|MOBILE DEVICE PRESENTER|DEVICE PRESENTER|SPEECH ENGINE|PRESENTER VOICE/i.test(s)?"DVS RADIO · "+($("nowPlaying").textContent||"ON AIR"):s;}
 function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"Presenter audio is playing.":s;}
