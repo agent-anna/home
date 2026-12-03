@@ -62,7 +62,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -135,9 +135,10 @@ function setArtwork(img,song){
 }
 function buildTracks(){
  const byId=new Map((catalog.songs||[]).map((s,i)=>[s.id,{...s,_i:i}]));
+ const liveVideoIds=new Set([...(intake.discoveredVideos||[]),...(intake.candidates||[])].filter(v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())).map(v=>v.youtubeVideoId));
  tracks=(allow.entries||[]).filter(e=>{
   const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId),direct=c.mediaUrl||c.audioUrl;
-  return s&&e.approved===true&&e.contentVerified===true&&(e.youtubeVideoId||direct)&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&c.enabled===true&&!c.hidden&&!c.hold&&!(controls.permanentExclusions||[]).includes(e.songId)&&(!c.isDemo||controls.allowDemos===true);
+  return s&&e.approved===true&&e.contentVerified===true&&(e.youtubeVideoId||direct)&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true&&!c.hidden&&!c.hold&&!(controls.permanentExclusions||[]).includes(e.songId)&&(!c.isDemo||controls.allowDemos===true);
  }).map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
 }
 function buildPromos(){
@@ -519,10 +520,10 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json"];
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json"];
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign]=await Promise.all(rs.map(r=>r.json()));
+  [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
   buildTracks();renderWelcome();buildPromos();
   if(!single)throw Error("Today's campaign song ID is missing from the master catalogue.");
   if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
