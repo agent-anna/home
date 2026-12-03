@@ -343,6 +343,7 @@ async function speakLive(text,label,done){
 }
 function playDeviceSpeech(text,label,done,request){
  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setMessage("No speech engine is available in this browser.");if(active)done();return;}
+ voiceBusy=true;pendingVoiceDone=done;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(spokenText(text));
  const locale=(voiceForCountry()||"en-US").split("-").slice(0,2).join("-");
@@ -442,12 +443,12 @@ function tuneIn(){
 function pauseResume(){
  if(active){
   active=false;
-  if(mode==="voice")voiceAudio.pause();
+  if(mode==="voice"){if(voiceAudio.src)voiceAudio.pause();else if("speechSynthesis" in window)speechSynthesis.pause();}
   else if(mode==="music"){if(media)media.pause();if(ytPlayer)ytPlayer.pauseVideo();}
   $("pause").textContent="RESUME";setStatus("PAUSED");
  }else{
   active=true;$("pause").textContent="PAUSE";
-  if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else if(pendingVoiceDone){const done=pendingVoiceDone;pendingVoiceDone=null;done();}else setMessage("The Neural presenter is preparing speech…");}
+  if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else if("speechSynthesis" in window&&voiceBusy)speechSynthesis.resume();else if(pendingVoiceDone){const done=pendingVoiceDone;pendingVoiceDone=null;done();}else setMessage("The presenter is preparing speech…");}
   else if(mode==="music"){if(media)media.play().catch(()=>{});if(ytPlayer)ytPlayer.playVideo();}
   else tuneIn();
  }
