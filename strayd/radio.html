@@ -809,8 +809,8 @@ function enterConsole(){
  window.scrollTo(0,0);
  const first=single;
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="READY TO TUNE IN · "+first.title;
- $("trackCount").textContent="FIRST TRACK · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
- setMessage("The journey begins with "+first.title+". Press TUNE IN to start DVS Radio.");
+ $("trackCount").textContent="SINGLE OF THE DAY · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
+ setMessage("The DVS Single of the Day is ready: "+first.title+". Press TUNE IN to start DVS Radio.");
 }
 function tuneIn(){
  if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true)return;
@@ -831,7 +831,7 @@ function tuneIn(){
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · SINGLE OF THE DAY");
  setMessage("Anna is introducing the DVS Single of the Day: "+first.title+".");
  const intro=radioLine(0,first.title);
- speakLive(intro,"WELCOME · FIRST CATALOGUE TRACK",()=>playSong(first,"STRAYD CATALOGUE · OPENING TRACK"));
+ speakLive(intro,"WELCOME · DVS SINGLE OF THE DAY",()=>playSong(first,"SINGLE OF THE DAY"));
 }
 let pausedFromMode="music";
 function toggleRadioPlayback(){
