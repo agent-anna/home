@@ -1178,6 +1178,16 @@ async function init(){
   dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();});
   $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("downloadPressPdf").addEventListener("click",printPressPdf);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
+  // Keyboard track controls: Left = previous, Right = next.
+  // Ignore editable fields and controls that already use the arrow keys.
+  document.addEventListener("keydown",e=>{
+   if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+   const target=e.target;
+   if(target&&(target.isContentEditable||target.closest("input,textarea,select,button,a,[contenteditable='true'],audio,video,iframe")))return;
+   e.preventDefault();
+   skip(e.key==="ArrowRight"?1:-1);
+  });
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
   const knob=$("masterKnob");
   const knobValue=e=>{const r=knob.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);let a=Math.atan2(dx,-dy)*180/Math.PI;if(a< -135)a=-135;if(a>135)a=135;setVolume(Math.round((a+135)/270*100));};
