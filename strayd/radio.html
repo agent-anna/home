@@ -733,12 +733,12 @@ function radioLine(kind,title){
  const lines=radioTranslations[language]||radioTranslations.en;
  return lines[kind].replaceAll("{title}",String(title||"Martin Strayd"));
 }
-async function speakLive(text,label,done){
+async function speakLive(text,label,done,displaySong){
  // Presenter speech is exclusive: destroy the YouTube iframe so adverts cannot continue underneath TTS.
  stopSpeech();mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
- const visual=$("visual");if(visual)visual.replaceChildren();showImage(current||single);
+ const visual=$("visual");if(visual)visual.replaceChildren();showImage(displaySong||current||single);
  const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -901,7 +901,7 @@ function playPromoThenSingle(){
  const lang=localeForCountry($("country").value||"AU").split("-")[0].toLowerCase();
  const template=singleTeaseTranslations[lang]||singleTeaseTranslations.en;
  const title=single?.title||"today's new single";
- speakLive(template.replaceAll("{title}",title),"DVS RADIO · NEW SINGLE",()=>playSong(single,"SINGLE OF THE DAY"));
+ speakLive(template.replaceAll("{title}",title),"DVS RADIO · NEW SINGLE",()=>playSong(single,"SINGLE OF THE DAY"),single);
 }
 function afterCurrentSong(){
  if(!active)return;
@@ -945,7 +945,7 @@ function tuneIn(){
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · SINGLE OF THE DAY");
  setMessage("Anna is introducing the DVS Single of the Day: "+first.title+".");
  const intro=radioLine(0,first.title);
- speakLive(intro,"WELCOME · DVS SINGLE OF THE DAY",()=>playSong(first,"SINGLE OF THE DAY"));
+ speakLive(intro,"WELCOME · DVS SINGLE OF THE DAY",()=>playSong(first,"SINGLE OF THE DAY"),first);
 }
 let pausedFromMode="music";
 function toggleRadioPlayback(){
