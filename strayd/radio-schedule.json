@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "Manager-controlled DVS Radio daily Single of the Day calendar and supporting playlist plans. Dates are Asia/Bangkok local dates; song references use core-catalog.json IDs.",
-  "updatedAt": "2026-12-03T12:49:34Z",
+  "updatedAt": "2026-12-03T13:58:11Z",
   "timeZone": "Asia/Bangkok",
   "dailyBoundaryLocalTime": "12:00",
   "rotation": {
@@ -12,7 +12,7 @@
   },
   "current": {
     "singleOfTheDaySongId": "STRAYD-ID-001",
-    "activatedAt": "2026-12-03T19:49:34.409570+07:00",
+    "activatedAt": "2026-12-03T20:58:11.965615+07:00",
     "nextActivationAt": "2026-12-04T12:00:00+07:00",
     "campaignDate": "December 03, 2026",
     "campaignDateISO": "2026-12-03",
