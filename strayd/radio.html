@@ -73,21 +73,21 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 @media(max-width:540px){.radio-socials{gap:5px}.radio-socials a{flex:1 1 76px;padding:7px 5px;font-size:9px}}
 
 /* DAILY VERY SHOW — premium splash / hero console */
-.brand{font-size:clamp(22px,3.1vw,34px);font-weight:1000;letter-spacing:.035em;white-space:nowrap}
+.brand{font-size:clamp(22px,3.1vw,34px);font-weight:650;letter-spacing:.055em;white-space:nowrap}
 .welcome-gate{max-width:1240px;min-height:calc(100svh - 125px);padding:clamp(22px,4vw,48px);background:radial-gradient(ellipse at 22% 15%,#4a1536 0%,#17101b 38%,#08080c 78%);border:1px solid #9a3d70;box-shadow:0 0 0 1px #ff1e9c22,inset 0 0 65px #ff1e9c12,0 22px 70px #000b}
 .welcome-gate h2{font-size:clamp(36px,6vw,68px);letter-spacing:.045em;text-shadow:0 4px 24px #ff1e9c55;margin:4px 0 10px}
 .gate-instruction{font-size:clamp(16px,2vw,21px);letter-spacing:.035em}
 .gate-layout{grid-template-columns:minmax(0,1.25fr) minmax(310px,.85fr);gap:clamp(20px,3vw,42px)}
 .gate-single{padding:clamp(14px,2vw,24px);background:linear-gradient(145deg,#17101a,#09080d);border-color:#8c3d6b;box-shadow:0 18px 55px #0009}
 .gate-art{width:min(100%,min(47vw,520px));aspect-ratio:1.15;object-fit:contain;background:#08070b;border:1px solid #a84a80;box-shadow:0 0 0 5px #ff1e9c12,0 18px 55px #000b,0 0 34px #ff1e9c35}
-.gate-single .songtitle{font-size:clamp(22px,3vw,34px);margin-top:16px;line-height:1.12}
+.gate-single .songtitle{font-size:clamp(21px,2.65vw,30px);font-weight:600;letter-spacing:.012em;margin-top:16px;line-height:1.16}
 .gate-controls{padding:clamp(12px,2vw,24px)}
 .country-dial{width:clamp(230px,25vw,300px);height:clamp(230px,25vw,300px);border-width:12px;box-shadow:inset 0 0 0 4px #76566c,inset 0 0 28px #000,0 0 0 3px #09080c,0 0 42px #ff1e9c55}
 .dial-face{inset:17px}
 .dial-center{width:112px;height:112px;font-size:16px;letter-spacing:.06em}
 .dial-mark{height:32px;width:8px;left:calc(50% - 4px)}
-.country-readout{font-size:clamp(16px,2vw,21px);font-weight:1000;letter-spacing:.1em;margin:14px 0}
-.tune.red-tune{min-height:108px;min-width:min(100%,390px);font-size:clamp(29px,3vw,36px);letter-spacing:.24em;border-radius:22px;box-shadow:inset 0 5px 7px #fff9,inset 0 -9px 15px #54002d99,0 10px 0 #650036,0 17px 28px #000b,0 0 38px #ff1e9cdd}
+.country-readout{font-size:clamp(16px,2vw,21px);font-weight:650;letter-spacing:.075em;margin:14px 0}
+.tune.red-tune{min-height:96px;min-width:min(100%,390px);font-size:clamp(25px,2.7vw,32px);font-weight:700;letter-spacing:.19em;border-radius:22px;box-shadow:inset 0 5px 7px #fff9,inset 0 -9px 15px #54002d99,0 10px 0 #650036,0 17px 28px #000b,0 0 38px #ff1e9cdd}
 @media(max-width:760px){.welcome-gate{min-height:auto}.gate-layout{grid-template-columns:1fr}.gate-art{width:min(100%,min(82vw,440px))}.country-dial{width:250px;height:250px}}
 /* Mechanical tuning knob: the numbered/tick face rotates as one piece.
    No red pointer line; the centre label remains upright and readable. */
@@ -187,7 +187,7 @@ header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
-<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
+<a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a class="social-icon spotify" href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><span aria-hidden="true">≋</span></a>
@@ -215,7 +215,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -381,7 +381,7 @@ function buildTracks(){
  openingSong=tracks[0]||null;
 }
 function buildPromos(){
- const d=campaign.dispatch||{};
+ const d=campaign?.dispatch||{};
  promos=promoKeys.map(([platform,key])=>({platform,text:d[key]||""})).filter(x=>x.text.trim());
 }
 function localeForCountry(code){
@@ -419,8 +419,9 @@ function setCountry(){
  }
 }
 function renderWelcome(){
- const catalogSingle=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
- const playableSingle=tracks.find(s=>s.id===campaign.catalog_id)||null;
+ const dailySongId=schedule?.current?.singleOfTheDaySongId;
+ const catalogSingle=(catalog.songs||[]).find(s=>s.id===dailySongId)||null;
+ const playableSingle=tracks.find(s=>s.id===dailySongId)||null;
  single=catalogSingle?{...catalogSingle,...(playableSingle||{})}:null;
  const featured=single;
  $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
@@ -430,7 +431,7 @@ function renderWelcome(){
 function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOICE|DEVICE VOICE|MOBILE DEVICE PRESENTER|DEVICE PRESENTER|SPEECH ENGINE|PRESENTER VOICE/i.test(s)?"DVS RADIO · "+($("nowPlaying").textContent||"ON AIR"):s;}
 function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"Presenter audio is playing.":s;}
 function pressFilename(ext){
- const title=String(campaign?.track||single?.title||"Single of the Day");
+ const title=String(single?.title||"Single of the Day");
  const slug=title.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"single-of-the-day";
  return "MARTIN_STRAYD_"+slug+"_PRESS_RELEASE."+ext;
 }
@@ -908,10 +909,12 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json"];
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
+  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
+  const selectedDailyId=schedule?.current?.singleOfTheDaySongId;
+  if(campaign?.catalog_id!==selectedDailyId)campaign=null;
   buildTracks();renderWelcome();buildPromos();rotateSponsorArtwork();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
