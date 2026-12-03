@@ -362,7 +362,7 @@ function playDeviceSpeech(text,label,done,request){
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Device speech could not play.");if(active)done();};
  if(active)speechSynthesis.speak(u);
 }
-function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();}
+function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
 function showImage(song){
  const root=$("visual");root.replaceChildren();const img=document.createElement("img");setArtwork(img,song);root.append(img);
 }
