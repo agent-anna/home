@@ -61,8 +61,8 @@ async function init(){
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load all Radio selection files.");
   [catalog,allow,controls,intake]=await Promise.all(rs.map(r=>r.json()));original=clone(controls);
-  try{const draft=localStorage.getItem(KEY);if(draft)controls=JSON.parse(draft)}catch{}
-  controls.tracks=controls.tracks||{};
+  try{const draft=localStorage.getItem(KEY);if(draft){const saved=JSON.parse(draft);if(!Array.isArray(saved.permanentExclusions))saved.permanentExclusions=[...(controls.permanentExclusions||[])];controls=saved;}}catch{}
+  controls.tracks=controls.tracks||{};controls.permanentExclusions=Array.isArray(controls.permanentExclusions)?controls.permanentExclusions:[];
   $("search").addEventListener("input",render);$("candidateSearch").addEventListener("input",renderCandidates);
   $("download").addEventListener("click",()=>{controls.updatedAt=new Date().toISOString();const blob=new Blob([JSON.stringify(controls,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);$("feedback").textContent="Downloaded. Replace strayd/radio-controls.json in GitHub to publish these switches.";});
   $("discard").addEventListener("click",()=>{localStorage.removeItem(KEY);controls=clone(original);render();$("feedback").textContent="Your local changes have been discarded.";});
