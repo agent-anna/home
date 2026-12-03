@@ -75,14 +75,13 @@ function voiceForCountry(){
 function setCountry(){
  const country=$("country").value,voice=voiceForCountry();
  const found=voiceCatalogue.find(v=>v.ShortName===voice);
- $("voiceName").innerHTML=found?'<option>'+found.ShortName+' · '+(found.LocaleName||found.Locale)+'</option>':'<option>Choose country first</option>';
- const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
+ $("voiceName").innerHTML=found?'<option>'+found.ShortName+' · '+(found.LocaleName||found.Locale)+'</option>':'<option>Device speech fallback</option>';
+ const ready=!!country&&(!!found||("speechSynthesis" in window))&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Radio Operations master switch is disabled.";
  else if(!country)$("packState").textContent="Choose your country to select its regional Neural presenter.";
- else if(!found)$("packState").textContent="The selected country's Neural voice is not available in the voice catalogue.";
- else if(!ready)$("packState").textContent="Today's Single of the Day is not enabled for broadcast. Check Radio Operations.";
- else $("packState").textContent="LIVE MICROSOFT NEURAL VOICE READY · "+country+" · "+found.ShortName+" · No MP3 files are created.";
+ else if(!ready)$("packState").textContent="Today's Single of the Day is not enabled in Radio Operations.";
+ else $("packState").textContent=found?"LIVE MICROSOFT NEURAL VOICE READY · "+country+" · "+found.ShortName+" · No audio files are saved.":"DEVICE SPEECH FALLBACK READY · "+country+" · No audio files are saved.";
 }
 function renderWelcome(){
  single=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
@@ -354,11 +353,13 @@ async function init(){
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
   [catalog,allow,controls,campaign]=await Promise.all(rs.map(r=>r.json()));
   buildTracks();renderWelcome();buildPromos();
-  if(!single||!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
-  try{await loadVoices();}catch(e){voiceCatalogue=[];}
+  if(!single)throw Error("Today's campaign song ID is missing from the master catalogue.");
+  if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
   $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));
-  $("volume").addEventListener("input",e=>setVolume(e.target.value));setCountry();
+  $("volume").addEventListener("input",e=>setVolume(e.target.value));
+  try{await loadVoices();}catch(e){voiceCatalogue=[];}
+  setCountry();
  }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
 }
 window.onYouTubeIframeAPIReady=function(){ytApiReady=true;if(pendingVideo&&active){const p=pendingVideo;pendingVideo=null;playSong(p.song,p.label);}};
