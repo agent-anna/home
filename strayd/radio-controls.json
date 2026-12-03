@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
-  "updatedAt": "2026-12-03T07:00:42.795Z",
+  "updatedAt": "2026-12-03T07:04:25.550Z",
   "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
@@ -90,7 +90,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-011": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -106,7 +106,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-013": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -114,7 +114,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-014": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -155,7 +155,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-019": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -171,7 +171,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-021": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -331,7 +331,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-041": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -451,7 +451,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-056": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -475,7 +475,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-059": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -499,7 +499,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-062": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -539,7 +539,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-067": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -563,7 +563,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-070": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -611,7 +611,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-076": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -619,7 +619,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-077": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -651,7 +651,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-081": {
-      "enabled": false,
+      "enabled": true,
       "hidden": true,
       "hold": true,
       "holdReason": "User confirmed this is an old demo. Excluded from Radio.",
@@ -667,7 +667,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-083": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -683,7 +683,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-085": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -699,7 +699,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-087": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -715,7 +715,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-089": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -748,7 +748,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-093": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -772,7 +772,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-096": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -780,7 +780,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-097": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -812,7 +812,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-101": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -820,7 +820,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-102": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -828,7 +828,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-103": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -836,7 +836,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-104": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -860,7 +860,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-107": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -884,7 +884,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-110": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -892,7 +892,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-111": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -900,7 +900,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-112": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -908,7 +908,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-113": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -924,7 +924,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-115": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -932,7 +932,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-116": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -940,7 +940,7 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-117": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -956,7 +956,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-119": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -973,7 +973,7 @@
       "trackType": "official-release"
     },
     "STRAYD-ID-122": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -981,40 +981,5 @@
       "trackType": "unmatched"
     }
   },
-  "permanentExclusions": [
-    "STRAYD-ID-011",
-    "STRAYD-ID-013",
-    "STRAYD-ID-019",
-    "STRAYD-ID-021",
-    "STRAYD-ID-041",
-    "STRAYD-ID-056",
-    "STRAYD-ID-059",
-    "STRAYD-ID-062",
-    "STRAYD-ID-067",
-    "STRAYD-ID-070",
-    "STRAYD-ID-076",
-    "STRAYD-ID-077",
-    "STRAYD-ID-081",
-    "STRAYD-ID-083",
-    "STRAYD-ID-085",
-    "STRAYD-ID-087",
-    "STRAYD-ID-089",
-    "STRAYD-ID-093",
-    "STRAYD-ID-096",
-    "STRAYD-ID-097",
-    "STRAYD-ID-101",
-    "STRAYD-ID-102",
-    "STRAYD-ID-103",
-    "STRAYD-ID-104",
-    "STRAYD-ID-107",
-    "STRAYD-ID-110",
-    "STRAYD-ID-111",
-    "STRAYD-ID-112",
-    "STRAYD-ID-113",
-    "STRAYD-ID-115",
-    "STRAYD-ID-116",
-    "STRAYD-ID-117",
-    "STRAYD-ID-119",
-    "STRAYD-ID-122"
-  ]
+  "permanentExclusions": []
 }
