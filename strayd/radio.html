@@ -107,7 +107,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
-<div class="gate-single"><div class="eyebrow">FIRST SONG ON AIR</div><img class="gate-art" id="welcomeArt" alt="First song in the STRAYD catalogue journey"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
+<div class="gate-single"><div class="eyebrow">SINGLE OF THE DAY</div><img class="gate-art" id="welcomeArt" alt="DVS Radio Single of the Day"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
 <div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark" id="dialMark" aria-hidden="true"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
@@ -120,7 +120,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
-<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" src="./ads/2027-hit-songs-greatest-hits-martin-strayd.jpg" alt="ADVERTISE HERE — 2027 Hit Songs and Greatest Hits, Martin Strayd" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
+<a class="sponsor-art-link" href="mailto:martin@strayd.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterend','<div class=&quot;sponsor-placeholder&quot;><span>ADVERTISE HERE</span><small>SPONSOR BANNER · CONTACT STRAYD</small></div>')"></a>
 <div class="sponsor-placeholder" role="complementary" aria-label="Additional DVS Radio advertising space available"><span>YOUR ADVERT HERE</span><small>ADVERTISING SPACE AVAILABLE · CONTACT STRAYD</small></div>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Open Martin Strayd on Spotify in a new tab">🎧 Spotify</a>
@@ -153,6 +153,20 @@ let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",curren
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
 const voiceAudio=$("voiceAudio");
+const sponsorArtwork=[
+ "./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg",
+ "./ads/2027-XMAS-greatest%20hits-martin-strayd.jpg",
+ "./ads/2027-NYE-songs-greatest%20hits-martin-strayd.jpg"
+];
+let sponsorArtworkIndex=-1;
+function rotateSponsorArtwork(){
+ const img=$("sponsorArt");
+ if(!img)return;
+ sponsorArtworkIndex=(sponsorArtworkIndex+1)%sponsorArtwork.length;
+ img.style.display="";
+ img.src=sponsorArtwork[sponsorArtworkIndex];
+ img.alt="ADVERTISE HERE";
+}
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
 const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
@@ -336,10 +350,10 @@ function renderWelcome(){
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
  const playableSingle=tracks.find(s=>s.id===campaign.catalog_id)||null;
  single=catalogSingle?{...catalogSingle,...(playableSingle||{})}:null;
- const first=openingSong;
- $("welcomeTitle").textContent=first?.title||"First song loading…";
- $("welcomeMeta").textContent=first?"STRAYD · FIRST TRACK":"STRAYD";
- if(first){setArtwork($("welcomeArt"),first);$("welcomeArt").alt="First song in the STRAYD catalogue journey: "+first.title+" by Martin Strayd";}else{$("welcomeArt").src="";$("welcomeArt").alt="First song artwork unavailable";}
+ const featured=single||openingSong;
+ $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
+ $("welcomeMeta").textContent=featured?"DVS RADIO · TODAY'S FEATURED SINGLE":"DVS RADIO";
+ if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
  }
 function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOICE|DEVICE VOICE|MOBILE DEVICE PRESENTER|DEVICE PRESENTER|SPEECH ENGINE|PRESENTER VOICE/i.test(s)?"DVS RADIO · "+($("nowPlaying").textContent||"ON AIR"):s;}
 function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"Presenter audio is playing.":s;}
@@ -633,7 +647,7 @@ function stopMedia(){if(media){media.pause();media.onended=null;media.onerror=nu
 function playSong(song,label){
  if(!active)return;mode="switching";$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");stopSpeech();stopMedia();mode="music";current=song;
  if(song.id===single.id)cyclePlayed=[];else if(!cyclePlayed.some(x=>x.id===song.id))cyclePlayed.push(song);
- $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;
+ $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;rotateSponsorArtwork();
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -823,7 +837,7 @@ async function init(){
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
   [catalog,allow,controls,campaign,intake]=await Promise.all(rs.map(r=>r.json()));
-  buildTracks();renderWelcome();buildPromos();
+  buildTracks();renderWelcome();buildPromos();rotateSponsorArtwork();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
