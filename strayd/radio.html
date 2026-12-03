@@ -127,7 +127,7 @@ function pauseResume(){
  else{active=true;$("pause").textContent="PAUSE";if(mode==="voice")voiceAudio.play().catch(()=>{});else if(mode==="music"){if(media)media.play().catch(()=>{});if(ytReady&&ytPlayer)ytPlayer.playVideo();}else tuneIn();}
 }
 function skip(step){
- if(!tracks.length)return;active=true;$("pause").textContent="PAUSE";voiceAudio.pause();stopMedia();
+ if(!tracks.length)return;active=true;$("pause").textContent="PAUSE";mode="switching";voiceAudio.pause();stopMedia();
  const i=current?tracks.findIndex(s=>s.id===current.id):-1;
  const next=tracks[(i+step+tracks.length)%tracks.length];playSong(next,next.id===single.id?"SINGLE OF THE DAY":"STRAYD ROTATION");
 }
