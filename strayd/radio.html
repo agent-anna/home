@@ -246,7 +246,7 @@ async function speakLive(text,label,done){
  clearVoice();const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Generating live Neural speech. No file is being saved.");
  try{
-  const blob=await synthesizeEdgeMp3(text,voice,()=>request!==voiceRequest);
+  const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
