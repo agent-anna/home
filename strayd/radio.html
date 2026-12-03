@@ -51,7 +51,7 @@ const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Faceb
 const ROTATION_KEY="strayd_radio_shuffle_v1";
 let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0;
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
-let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null;
+let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[];
 const voiceAudio=$("voiceAudio");
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
@@ -98,61 +98,144 @@ function spokenText(t){
  return String(t||"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\s+/g," ").trim()
  .replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,"Strayed").replace(/Strayd/gi,"Strayed");
 }
-function edgeRandomId(){const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}
+function edgeRandomId(){
+ const b=new Uint8Array(16);crypto.getRandomValues(b);
+ return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+}
 async function edgeFullVersion(){
- try{const data=await navigator.userAgentData?.getHighEntropyValues(["fullVersionList"]);const item=(data?.fullVersionList||[]).find(x=>/Microsoft Edge/i.test(x.brand));if(item?.version)return item.version;}catch{}
- const m=navigator.userAgent.match(/Edg\/([\d.]+)/);if(m?.[1]&&m[1].split(".").length>=3)return m[1];
- throw Error("Open STRAYD Radio in Microsoft Edge to use the international Neural presenter.");
+ try{
+  const data=await navigator.userAgentData?.getHighEntropyValues(['fullVersionList']);
+  const item=(data?.fullVersionList||[]).find(x=>/Microsoft Edge/i.test(x.brand));
+  if(item?.version)return item.version;
+ }catch{}
+ const m=navigator.userAgent.match(/Edg\/([\d.]+)/);
+ if(m?.[1]&&m[1].split('.').length>=3)return m[1];
+ throw Error('Could not read the Microsoft Edge version needed for Neural preview.');
 }
 function edgeRol16(x){return ((x<<16)|(x>>>16))>>>0;}
-function edgeWords(bytes){const padded=new Uint8Array(Math.ceil(bytes.length/8)*8);padded.set(bytes);const view=new DataView(padded.buffer);return Array.from({length:padded.length/4},(_,i)=>view.getUint32(i*4,true));}
+function edgeWords(bytes){
+ const padded=new Uint8Array(Math.ceil(bytes.length/8)*8);padded.set(bytes);
+ const view=new DataView(padded.buffer);
+ return Array.from({length:padded.length/4},(_,i)=>view.getUint32(i*4,true));
+}
 function edgeCs64WordSwap(words,a,b){
  let acc=0,last=0;
- for(let i=0;i<words.length;i+=2){const x=words[i],y=words[i+1];let t=edgeRol16((Math.imul(edgeRol16(x),0xef0569fb)+Math.imul(x,a))>>>0);let q=Math.imul(t,0x76f50f34)>>>0;acc=(acc+Math.imul(edgeRol16(q),0xc3efea97)+q)>>>0;t=edgeRol16((Math.imul(edgeRol16(y),0xc31713db)+Math.imul(y,b))>>>0);q=Math.imul(t,0x1881ce3c)>>>0;last=(Math.imul(edgeRol16(q),0x35bd1ec9)+q)>>>0;acc=(acc+last)>>>0;}
+ for(let i=0;i<words.length;i+=2){
+  const x=words[i],y=words[i+1];
+  let t=edgeRol16((Math.imul(edgeRol16(x),0xef0569fb)+Math.imul(x,a))>>>0);
+  let q=Math.imul(t,0x76f50f34)>>>0;
+  acc=(acc+Math.imul(edgeRol16(q),0xc3efea97)+q)>>>0;
+  t=edgeRol16((Math.imul(edgeRol16(y),0xc31713db)+Math.imul(y,b))>>>0);
+  q=Math.imul(t,0x1881ce3c)>>>0;
+  last=(Math.imul(edgeRol16(q),0x35bd1ec9)+q)>>>0;
+  acc=(acc+last)>>>0;
+ }
  return [last,acc];
 }
 function edgeCs64Reversible(words,a,b){
  let state=0,acc=0;
- for(let i=0;i<words.length;i+=2){state=Math.imul(state+words[i],a)>>>0;for(const c of [0xcf98b111,0x87085b9f,0x12ceb96d,0x257e1d83])state=Math.imul(edgeRol16(state),c)>>>0;let t=Math.imul(words[i+1]+state,b)>>>0;t=Math.imul(edgeRol16(t),0xa27416f5)>>>0;t=edgeRol16(Math.imul(edgeRol16(t),0xd38396ff)>>>0);acc=(acc+state)>>>0;state=Math.imul(edgeRol16(Math.imul(t,0x7c932b89)>>>0),0xbfa49f69)>>>0;acc=(acc+state)>>>0;}
+ for(let i=0;i<words.length;i+=2){
+  state=Math.imul(state+words[i],a)>>>0;
+  for(const c of [0xcf98b111,0x87085b9f,0x12ceb96d,0x257e1d83])state=Math.imul(edgeRol16(state),c)>>>0;
+  let t=Math.imul(words[i+1]+state,b)>>>0;
+  t=Math.imul(edgeRol16(t),0xa27416f5)>>>0;
+  t=edgeRol16(Math.imul(edgeRol16(t),0xd38396ff)>>>0);
+  acc=(acc+state)>>>0;
+  state=Math.imul(edgeRol16(Math.imul(t,0x7c932b89)>>>0),0xbfa49f69)>>>0;
+  acc=(acc+state)>>>0;
+ }
  return [state,acc];
 }
 async function edgeSecMsGec(){
- const token="6A5AA1D4EAFF4E9FB37E23D68491D6F4";let ticks=Math.floor(Date.now()/1000)+11644473600;ticks-=ticks%300;ticks*=10000000;
+ const token='6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+ let ticks=Math.floor(Date.now()/1000)+11644473600;
+ ticks-=ticks%300;ticks*=10000000;
  const prefix=[0x79706f43,0x68676972,0x43282074,0x694d2029,0x736f7263,0x2074666f,0x70726f43,0x7461726f,0x2e6e6f69,0x6c6c4120,0x67697220,0x20737468,0x65736572,0x64657672,0x0000002e];
- const data=new Uint8Array(57+new TextEncoder().encode(String(ticks)+token).length),view=new DataView(data.buffer);prefix.forEach((v,i)=>view.setUint32(i*4,v,true));data.set(new TextEncoder().encode(String(ticks)+token),57);
- const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",data)),words=edgeWords(data),keys=edgeWords(digest),a=(keys[0]|1)>>>0,b=(keys[1]|1)>>>0;
- const [s0,s1]=edgeCs64WordSwap(words,a,b),[r0,r1]=edgeCs64Reversible(words,a,b),checksum=new DataView(new ArrayBuffer(8));checksum.setUint32(0,s0^r0,true);checksum.setUint32(4,s1^r1,true);
- const hex=x=>Array.from(x,v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();return hex(new Uint8Array(checksum.buffer))+"-"+hex(digest);
+ const data=new Uint8Array(57+new TextEncoder().encode(String(ticks)+token).length);
+ const view=new DataView(data.buffer);prefix.forEach((v,i)=>view.setUint32(i*4,v,true));
+ data.set(new TextEncoder().encode(String(ticks)+token),57);
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+ const words=edgeWords(data),keys=edgeWords(digest),a=(keys[0]|1)>>>0,b=(keys[1]|1)>>>0;
+ const [s0,s1]=edgeCs64WordSwap(words,a,b),[r0,r1]=edgeCs64Reversible(words,a,b);
+ const checksum=new DataView(new ArrayBuffer(8));checksum.setUint32(0,s0^r0,true);checksum.setUint32(4,s1^r1,true);
+ const hex=x=>Array.from(x,v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+ return hex(new Uint8Array(checksum.buffer))+'-'+hex(digest);
 }
-function edgeXml(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-function edgeFrame(headers,body){return Object.entries(headers).map(([k,v])=>k+":"+v).join("\r\n")+"\r\n\r\n"+body;}
+function edgeXml(text){
+ return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function edgeFrame(headers,body){
+ return Object.entries(headers).map(([k,v])=>k+':'+v).join('\r\n')+'\r\n\r\n'+body;
+}
 async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
- const clean=spokenText(text);if(!clean)throw Error("There is no campaign text to speak.");if(clean.length>60000)throw Error("The campaign speech is too long for one Neural request.");
- if(!window.isSecureContext||!window.WebSocket)throw Error("Secure Neural audio is unavailable. Open the public Radio page over HTTPS.");
- $("message").textContent="Preparing the live Microsoft Neural presenter…";
- const version=await edgeFullVersion();if(isCancelled())throw Error("Speech cancelled.");
- const gec=await edgeSecMsGec();if(isCancelled())throw Error("Speech cancelled.");
- const connectionId=edgeRandomId(),params=new URLSearchParams({ConnectionId:connectionId,"Ocp-Apim-Subscription-Key":"6A5AA1D4EAFF4E9FB37E23D68491D6F4","Sec-MS-GEC":gec,"Sec-MS-GEC-Version":"2-"+version});
- const url="wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?"+params.toString(),locale=voice.split("-").slice(0,2).join("-")||"en-US",now=new Date().toString();
- const config=edgeFrame({"X-Timestamp":now,"Content-Type":"application/json; charset=utf-8","Path":"speech.config"},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
+ const clean=spokenText(text);
+ if(!clean)throw Error('There is no text to speak.');
+ if(clean.length>60000)throw Error('This text is too long for one preview. Split it into shorter pieces.');
+ if(!window.isSecureContext||!window.WebSocket)throw Error('Secure browser audio connection is unavailable. Open this GitHub Pages address in Microsoft Edge.');
+ $('message').textContent='Preparing direct Microsoft Neural connection…';
+ const version=await edgeFullVersion();
+ if(isCancelled())throw Error('Preview stopped.');
+ const gec=await edgeSecMsGec();
+ if(isCancelled())throw Error('Preview stopped.');
+ const connectionId=edgeRandomId();
+ const params=new URLSearchParams({
+  ConnectionId:connectionId,
+  'Ocp-Apim-Subscription-Key':'6A5AA1D4EAFF4E9FB37E23D68491D6F4',
+  'Sec-MS-GEC':gec,
+  'Sec-MS-GEC-Version':'2-'+version
+ });
+ const url='wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?'+params.toString();
+ const locale=voiceCatalogue.find(v=>v.ShortName===voice)?.Locale||voice.split('-').slice(0,2).join('-')||'en-US';
+ const now=new Date().toString();
+ const config=edgeFrame({'X-Timestamp':now,'Content-Type':'application/json; charset=utf-8','Path':'speech.config'},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:'audio-24khz-48kbitrate-mono-mp3'}}}}));
  const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+locale+'"><voice name="'+voice+'"><prosody rate="+0%" pitch="+0Hz">'+edgeXml(clean)+'</prosody></voice></speak>';
- const content=edgeFrame({"X-Timestamp":now,"Content-Type":"application/ssml+xml","Path":"ssml","X-RequestId":connectionId},ssml);
+ const content=edgeFrame({'X-Timestamp':now,'Content-Type':'application/ssml+xml','Path':'ssml','X-RequestId':connectionId},ssml);
+ $('message').textContent='Connecting to Microsoft Neural voice…';
  return await new Promise((resolve,reject)=>{
   let settled=false,parts=[],total=0;
-  const ws=new WebSocket(url);ws.binaryType="arraybuffer";
-  const finish=err=>{if(settled)return;settled=true;clearTimeout(timer);try{ws.close();}catch{}if(err){reject(err);return;}const audio=new Uint8Array(total);let offset=0;for(const part of parts){audio.set(part,offset);offset+=part.length;}if(audio.length<1000){reject(Error("Microsoft returned no playable speech audio."));return;}resolve(new Blob([audio],{type:"audio/mpeg"}));};
-  const timer=setTimeout(()=>finish(Error("Microsoft Neural speech timed out after 60 seconds.")),60000);
-  ws.onopen=()=>{if(isCancelled()){finish(Error("Speech cancelled."));return;}if(!settled){ws.send(config);ws.send(content);}};
-  ws.onmessage=event=>{
-   if(settled)return;if(isCancelled()){finish(Error("Speech cancelled."));return;}
-   if(typeof event.data==="string"){if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data))finish();return;}
-   if(event.data instanceof ArrayBuffer){const data=new DataView(event.data);if(event.data.byteLength<2)return;const start=2+data.getUint16(0,false);if(start<event.data.byteLength){const body=new Uint8Array(event.data.slice(start));parts.push(body);total+=body.length;}}
-   else if(event.data instanceof Blob){event.data.arrayBuffer().then(buffer=>{if(settled)return;const data=new DataView(buffer),start=2+data.getUint16(0,false);if(start<buffer.byteLength){const body=new Uint8Array(buffer.slice(start));parts.push(body);total+=body.length;}}).catch(()=>finish(Error("Could not read Neural speech audio.")));}
+  const ws=new WebSocket(url);activeRadioSocket=ws;ws.binaryType='arraybuffer';
+  const finish=(err)=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(activeRadioSocket===ws)activeRadioSocket=null;
+   try{ws.close();}catch{}
+   if(err){reject(err);return;}
+   const audio=new Uint8Array(total);let offset=0;
+   for(const part of parts){audio.set(part,offset);offset+=part.length;}
+   if(audio.length<1000){reject(Error('Microsoft connected but returned no playable audio.'));return;}
+   resolve(new Blob([audio],{type:'audio/mpeg'}));
   };
-  ws.onerror=()=>finish(Error("Microsoft Neural connection failed. Try again."));
-  ws.onclose=()=>{if(!settled)finish(Error(total?"Microsoft closed before finishing the speech.":"Microsoft closed the Neural connection without audio."));};
+  const timer=setTimeout(()=>finish(Error('Microsoft Neural preview timed out after 25 seconds. No audio was returned.')),25000);
+  ws.onopen=()=>{
+   if(settled)return;
+   $('message').textContent='Microsoft connected. Generating the selected Neural voice…';
+   ws.send(config);ws.send(content);
+  };
+  ws.onmessage=event=>{
+   if(settled)return;
+   if(typeof event.data==='string'){
+    if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data))finish();
+    return;
+   }
+   if(event.data instanceof ArrayBuffer){
+    const data=new DataView(event.data);
+    if(event.data.byteLength<2)return;
+    const headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
+    if(bodyStart>=event.data.byteLength)return;
+    const body=new Uint8Array(event.data.slice(bodyStart));
+    parts.push(body);total+=body.length;
+   }else if(event.data instanceof Blob){
+    event.data.arrayBuffer().then(buffer=>{
+     if(settled)return;
+     const data=new DataView(buffer),headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
+     if(bodyStart<buffer.byteLength){const body=new Uint8Array(buffer.slice(bodyStart));parts.push(body);total+=body.length;}
+    }).catch(()=>finish(Error('Could not read the Neural audio response.')));
+   }
+  };
+  ws.onerror=()=>finish(Error('Microsoft Neural connection failed. Microsoft may be refusing the connection or limiting requests. Try again in a moment.'));
+  ws.onclose=()=>{if(!settled)finish(Error(total?'Microsoft closed the connection before finishing the audio.':'Microsoft closed the Neural connection without returning audio.'));};
  });
 }
+
 function clearVoice(){
  voiceAudio.onended=null;voiceAudio.onerror=null;voiceAudio.pause();
  if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null;}
