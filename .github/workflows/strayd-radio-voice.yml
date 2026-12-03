@@ -1,0 +1,146 @@
+name: STRAYD Radio Neural Voice Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      song_id:
+        description: "Single of the Day catalogue ID"
+        required: true
+        type: string
+      country:
+        description: "Selected broadcast country"
+        required: true
+        type: string
+      voice:
+        description: "Microsoft Edge Neural voice short name"
+        required: true
+        type: string
+      batch_json:
+        description: "JSON array of intro and platform TTS items"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strayd-radio-voice-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-radio-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Edge Neural TTS
+        run: python -m pip install --upgrade 'edge-tts>=7.3.0'
+
+      - name: Generate and publish radio voice pack
+        env:
+          SONG_ID: ${{ inputs.song_id }}
+          COUNTRY: ${{ inputs.country }}
+          TTS_VOICE: ${{ inputs.voice }}
+          BATCH_JSON: ${{ inputs.batch_json }}
+        run: |
+          python - <<'PY'
+          import asyncio, json, os, re
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import edge_tts
+
+          song_id = os.environ["SONG_ID"].strip()
+          country = os.environ["COUNTRY"].strip()
+          voice = os.environ["TTS_VOICE"].strip()
+          jobs = json.loads(os.environ["BATCH_JSON"])
+          if not re.fullmatch(r"STRAYD-ID-\\d{3}", song_id):
+              raise SystemExit("Invalid catalogue ID.")
+          if not re.fullmatch(r"[A-Za-z]{2,3}-[A-Za-z]{2,4}-[A-Za-z0-9]+", voice):
+              raise SystemExit("Invalid neural voice identifier.")
+          if not country or not jobs or len(jobs) > 10:
+              raise SystemExit("Country and 1-10 TTS items are required.")
+
+          locale = "-".join(voice.split("-")[:2])
+          output_dir = Path("strayd/radio-audio") / song_id / voice
+          output_dir.mkdir(parents=True, exist_ok=True)
+          published = []
+
+          async def main():
+              for item in jobs:
+                  filename = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", ""))).strip("_")
+                  text = str(item.get("text", "")).strip()
+                  if not filename or not text:
+                      continue
+                  if len(text) > 60000:
+                      raise SystemExit(f"{filename}: text exceeds 60,000 characters.")
+                  text = re.sub(r"\\bSTRAYD\\b", "Strayed", text, flags=re.IGNORECASE)
+                  target = output_dir / (filename + ".mp3")
+                  delays = [8, 20, 40]
+                  for attempt in range(4):
+                      try:
+                          if target.exists():
+                              target.unlink()
+                          await edge_tts.Communicate(text, voice).save(str(target))
+                          if not target.exists() or target.stat().st_size < 1000:
+                              raise RuntimeError("MP3 output was empty or incomplete.")
+                          break
+                      except Exception as exc:
+                          if attempt == 3:
+                              raise RuntimeError(f"{filename}: TTS failed after 4 attempts: {type(exc).__name__}: {exc}") from exc
+                          wait = delays[attempt]
+                          print(f"{filename}: attempt {attempt + 1}/4 failed; retrying in {wait}s: {exc}")
+                          await asyncio.sleep(wait)
+
+                  url = "https://agent-anna.github.io/home/" + str(target.as_posix())
+                  published.append({
+                      "kind": str(item.get("kind", "social")),
+                      "platform": str(item.get("platform", "social")),
+                      "text": str(item.get("text", "")).strip(),
+                      "filename": filename + ".mp3",
+                      "audioUrl": url,
+                      "bytes": target.stat().st_size
+                  })
+                  print(f"Published candidate {url} ({target.stat().st_size} bytes)")
+
+          asyncio.run(main())
+          if not published:
+              raise SystemExit("No valid TTS items were generated.")
+
+          feed_path = Path("strayd/radio-voice-feed.json")
+          try:
+              feed = json.loads(feed_path.read_text(encoding="utf-8-sig"))
+          except Exception:
+              feed = {"schemaVersion": 2, "items": [], "rotation": {"platforms": ["TikTok", "Instagram", "X", "Facebook", "YouTube"]}}
+          feed["schemaVersion"] = 2
+          feed["updatedAt"] = datetime.now(timezone.utc).isoformat()
+          packs = feed.setdefault("packs", [])
+          pack = {
+              "songId": song_id,
+              "country": country,
+              "voice": voice,
+              "locale": locale,
+              "generatedAt": datetime.now(timezone.utc).isoformat(),
+              "items": published
+          }
+          packs[:] = [p for p in packs if not (p.get("songId") == song_id and p.get("voice") == voice)]
+          packs.append(pack)
+          feed_path.write_text(json.dumps(feed, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(f"Voice pack ready: {song_id} / {country} / {voice} / {len(published)} MP3 files.")
+          PY
+
+      - name: Commit public radio voice pack
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add strayd/radio-audio strayd/radio-voice-feed.json
+          git commit -m "Publish STRAYD Radio neural voice pack"
+          git push
