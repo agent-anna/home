@@ -696,6 +696,7 @@ async function init(){
   if(!single)throw Error("Today's campaign song ID is missing from the master catalogue.");
   if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
   populateCountries();
+  startDialStatic(0);
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
   $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0)setDialIndex(index);});
   document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0)setDialIndex(index);}));
