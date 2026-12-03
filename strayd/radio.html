@@ -655,17 +655,70 @@ function nextSupportSong(){
  const id=state.queue.shift();state.played.push(id);saveRotation(state);
  return eligible.find(s=>s.id===id)||null;
 }
-function midShowIntro(nextSong){return radioLine(1,nextSong.title);}
+const recapTranslations={
+ en:"We have just heard {played}. That last track was {previous}. Next up is {next}. Stay with us for more great music.",
+ sv:"Vi har just hört {played}. Den senaste låten var {previous}. Nästa låt är {next}. Stanna kvar för mer fantastisk musik.",
+ de:"Wir haben gerade {played} gehört. Der letzte Titel war {previous}. Als Nächstes kommt {next}. Bleiben Sie dran und genießen Sie weitere großartige Musik.",
+ fr:"Nous venons d'écouter {played}. Le dernier titre était {previous}. Ensuite, voici {next}. Restez avec nous pour encore plus de musique.",
+ es:"Acabamos de escuchar {played}. La última canción fue {previous}. A continuación viene {next}. Quédate con nosotros para disfrutar de más música.",
+ it:"Abbiamo appena ascoltato {played}. L'ultimo brano era {previous}. Ora arriva {next}. Restate con noi per altra grande musica.",
+ pt:"Acabamos de ouvir {played}. A última música foi {previous}. A seguir vem {next}. Fique connosco para ouvir mais boa música.",
+ nl:"We hebben net {played} gehoord. Het laatste nummer was {previous}. Hierna komt {next}. Blijf luisteren voor meer geweldige muziek.",
+ da:"Vi har lige hørt {played}. Det seneste nummer var {previous}. Næste nummer er {next}. Bliv hos os for mere fantastisk musik.",
+ nb:"Vi har nettopp hørt {played}. Den siste låten var {previous}. Neste låt er {next}. Bli med videre for mer flott musikk.",
+ fi:"Olemme juuri kuulleet kappaleet {played}. Viimeisin kappale oli {previous}. Seuraavaksi soi {next}. Pysy mukana ja kuuntele lisää hyvää musiikkia.",
+ pl:"Właśnie usłyszeliśmy {played}. Ostatni utwór to {previous}. Następny będzie {next}. Zostań z nami po więcej świetnej muzyki.",
+ ru:"Мы только что услышали {played}. Последняя песня — {previous}. Далее прозвучит {next}. Оставайтесь с нами — впереди ещё отличная музыка.",
+ ja:"ここまでにお届けした曲は {played} です。直前の曲は {previous} でした。次は {next} です。これからも素敵な音楽をお楽しみください。",
+ ko:"지금까지 {played}를 들으셨습니다. 마지막 곡은 {previous}였습니다. 다음 곡은 {next}입니다. 계속 함께해 주세요.",
+ zh:"刚刚为您播放了 {played}。上一首是 {previous}。接下来是 {next}。请继续收听更多精彩音乐。",
+ th:"เมื่อสักครู่เราได้ฟัง {played} เพลงล่าสุดคือ {previous} เพลงต่อไปคือ {next} อยู่ฟังเพลงดี ๆ กับเราต่อนะคะ",
+ id:"Kita baru saja mendengarkan {played}. Lagu terakhir adalah {previous}. Berikutnya {next}. Tetap bersama kami untuk musik hebat lainnya.",
+ hi:"अभी हमने {played} सुने। पिछला गाना {previous} था। अब अगला गाना {next} है। और शानदार संगीत के लिए हमारे साथ बने रहें।",
+ ar:"استمعنا للتو إلى {played}. كانت الأغنية الأخيرة {previous}. والأغنية التالية هي {next}. ابقوا معنا للمزيد من الموسيقى الرائعة."
+};
+const singleTeaseTranslations={
+ en:"Stay with us. Come with me now for today's new single: {title}.",
+ sv:"Stanna kvar. Följ med mig nu till dagens nya singel: {title}.",
+ de:"Bleiben Sie dran. Kommen Sie jetzt mit mir zu unserer neuen Single des Tages: {title}.",
+ fr:"Restez avec nous. Venez découvrir avec moi le nouveau single du jour : {title}.",
+ es:"Quédate con nosotros. Ven conmigo a descubrir el nuevo sencillo de hoy: {title}.",
+ it:"Restate con noi. Venite con me ad ascoltare il nuovo singolo di oggi: {title}.",
+ pt:"Fique connosco. Venha comigo ouvir o novo single de hoje: {title}.",
+ nl:"Blijf bij ons. Kom met mij mee naar de nieuwe single van vandaag: {title}.",
+ da:"Bliv hos os. Kom med mig til dagens nye single: {title}.",
+ nb:"Bli hos oss. Bli med meg til dagens nye singel: {title}.",
+ fi:"Pysy kuulolla. Tule mukaani kuuntelemaan päivän uutta singleä: {title}.",
+ pl:"Zostań z nami. Chodź ze mną i posłuchaj dzisiejszego nowego singla: {title}.",
+ ru:"Оставайтесь с нами. А теперь послушайте вместе со мной новый сингл дня: {title}.",
+ ja:"このままお聴きください。今日の新しいシングル「{title}」を一緒に楽しみましょう。",
+ ko:"계속 함께해 주세요. 오늘의 새 싱글 {title}을 저와 함께 들어보시죠.",
+ zh:"请继续收听。现在和我一起欣赏今天的新单曲：《{title}》。",
+ th:"อยู่กับเราต่อนะคะ มาฟังซิงเกิลใหม่ประจำวันนี้ไปพร้อมกัน เพลง {title}",
+ id:"Tetap bersama kami. Mari dengarkan single baru hari ini bersama saya: {title}.",
+ hi:"हमारे साथ बने रहें। आइए, आज का नया सिंगल {title} साथ मिलकर सुनते हैं।",
+ ar:"ابقوا معنا. تعالوا نستمع معاً إلى أغنية اليوم الجديدة: {title}."
+};
+function midShowIntro(nextSong){
+ const lang=localeForCountry($("country").value||"AU").split("-")[0].toLowerCase();
+ const template=recapTranslations[lang]||recapTranslations.en;
+ const heard=cyclePlayed.slice(-4).map(track=>track.title);
+ const played=heard.length?heard.join(", "):"the STRAYD catalogue";
+ return template.replaceAll("{played}",played).replaceAll("{previous}",heard[heard.length-1]||"the previous song").replaceAll("{next}",nextSong.title);
+}
 function playNextSupport(){
  const song=nextSupportSong();
- if(song){if(supportCount===3)speakLive(midShowIntro(song),"MID-SHOW UPDATE · "+song.title,()=>playSong(song,"STRAYD CATALOGUE ROTATION"));else playSong(song,"STRAYD CATALOGUE ROTATION");return;}
+ if(song){if(supportCount===4)speakLive(midShowIntro(song),"DVS RADIO · FOUR-SONG RECAP",()=>playSong(song,"STRAYD CATALOGUE ROTATION"));else playSong(song,"STRAYD CATALOGUE ROTATION");return;}
  setMessage("The catalogue has no supporting tracks available yet. Returning to the Single of the Day.");
  playPromoThenSingle();
 }
 function playPromoThenSingle(){
  const promo=promos.length?promos[promoIndex++%promos.length]:null;
  $("nextPromo").textContent=promo?"Next up: "+promo.platform+" spotlight":"Daily single";
- speakLive(radioLine(2,single?.title||"Martin Strayd"),"SINGLE OF THE DAY",()=>playSong(single,"SINGLE OF THE DAY"));
+ const lang=localeForCountry($("country").value||"AU").split("-")[0].toLowerCase();
+ const template=singleTeaseTranslations[lang]||singleTeaseTranslations.en;
+ const title=single?.title||"today's new single";
+ speakLive(template.replaceAll("{title}",title),"DVS RADIO · NEW SINGLE",()=>playSong(single,"SINGLE OF THE DAY"));
 }
 function afterCurrentSong(){
  if(!active)return;
