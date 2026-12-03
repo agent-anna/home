@@ -61,7 +61,7 @@ function render(){
   const searchLink=document.createElement("a");
   searchLink.href="https://www.youtube.com/results?search_query="+encodeURIComponent("Martin Strayd "+q.title);
   searchLink.target="_blank";searchLink.rel="noopener";
-  searchLink.textContent="Search this song on YouTube";
+  searchLink.textContent="OPEN YOUTUBE RESULTS FOR THIS SONG";
   searchLink.setAttribute("aria-label","Search YouTube for Martin Strayd "+q.title);
   card.append(searchLink);
   const fields=document.createElement("div");fields.className="fields";
@@ -69,16 +69,17 @@ function render(){
   const duration=makeField("Duration in seconds",q.durationSeconds??"","Must be 60–600 seconds");duration.input.type="number";duration.input.min="60";duration.input.max="600";
   fields.append(video.wrap,duration.wrap);card.append(fields);
   const checks=document.createElement("div");checks.className="checks";
+  const keep=makeCheck("Keep this song in my review list",q.candidateKept!==false);
   const content=makeCheck("I checked the video: correct song and finished recording",q.contentVerified===true);
   const approval=makeCheck("I approve this exact video for Radio",q.userApproved===true);
-  checks.append(content.label,approval.label);card.append(checks);
+  checks.append(keep.label,content.label,approval.label);card.append(checks);
   const note=document.createElement("p");note.className="note";note.textContent=q.userNote||"No approval until the exact video and recording are checked.";card.append(note);
   const actions=document.createElement("div");actions.className="actions";
   const link=document.createElement("a");link.href=q.youtubeVideoId?"https://www.youtube.com/watch?v="+encodeURIComponent(q.youtubeVideoId):"https://www.youtube.com/@martinstrayd/videos";link.target="_blank";link.rel="noopener";link.textContent="Open video / channel";
   const save=document.createElement("button");save.textContent="Save this review";save.addEventListener("click",()=>{
    q.youtubeVideoId=video.input.value.trim();q.youtubeUrl=q.youtubeVideoId?"https://www.youtube.com/watch?v="+q.youtubeVideoId:"";
    q.durationSeconds=duration.input.value===""?null:Number(duration.input.value);
-   q.contentVerified=content.input.checked;q.userApproved=approval.input.checked;
+   q.candidateKept=keep.input.checked;q.contentVerified=content.input.checked;q.userApproved=approval.input.checked;
    if(statusOf(q)==="hold-demo"||!q.youtubeVideoId||!Number.isFinite(q.durationSeconds)||q.durationSeconds<60||q.durationSeconds>600||!q.contentVerified||!q.userApproved){
     q.approved=false;q.reviewStatus=statusOf(q)==="hold-demo"?"hold-demo":"review-pending";
    }else{q.approved=true;q.reviewStatus="approved";}
