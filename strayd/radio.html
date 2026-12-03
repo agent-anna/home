@@ -50,7 +50,7 @@ const voiceAudio=$("voiceAudio");
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||""}
 function buildTracks(){
  const byId=new Map((catalog.songs||[]).map((s,i)=>[s.id,{...s,_i:i}]));
- tracks=(allow.entries||[]).filter(e=>{const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId);return s&&e.approved&&e.contentVerified&&e.youtubeVideoId&&e.durationSeconds>=60&&e.durationSeconds<=600&&c.enabled===true&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true);})
+ tracks=(allow.entries||[]).filter(e=>{const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId);const direct=c.mediaUrl||c.audioUrl;return s&&e.approved&&e.contentVerified&&(e.youtubeVideoId||direct)&&e.durationSeconds>=60&&e.durationSeconds<=600&&c.enabled===true&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true);})
  .map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
 }
 function setCountry(){
