@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08080b"><title>STRAYD RADIO — OPERATIONS</title>
+<style>
+:root{--bg:#08080b;--panel:#15131a;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#392638;--green:#70e0b0;--amber:#ffc45c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}main{max-width:1080px;margin:auto;padding:20px}a{color:var(--pink)}h1{margin:0;color:var(--pink);font-size:clamp(25px,4vw,38px)}p{color:var(--muted)}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#251a27;color:#fff;font-weight:800}button.primary{background:var(--pink);color:#190815;border-color:var(--pink)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}.panel,.song{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:14px 0}.global{display:flex;gap:22px;flex-wrap:wrap;align-items:center}.global label,.checks label{display:flex;gap:9px;align-items:center}.global input,.checks input{width:22px;height:22px;accent-color:var(--pink)}.toolbar{display:grid;grid-template-columns:1fr 220px;gap:10px}.toolbar input,.toolbar select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#211a24;color:#fff}.stats{color:var(--pink);font-weight:800;margin-top:10px}.songhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.songtitle{font-size:18px;font-weight:850}.songid{font-size:12px;color:var(--muted)}.flag{font-size:11px;color:var(--amber);font-weight:900;letter-spacing:.08em}.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}.checks label{font-size:13px}.reason{margin-top:10px;width:min(100%,520px);padding:9px;border-radius:8px;border:1px solid var(--line);background:#211a24;color:#fff}.missing{color:var(--muted);font-size:12px;margin-top:8px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{border-left:3px solid var(--pink);padding:8px 12px;background:#1b111a;color:var(--muted);font-size:13px}.count{font-variant-numeric:tabular-nums;color:var(--pink)}@media(max-width:620px){main{padding:12px}.toolbar{grid-template-columns:1fr}.panel,.song{padding:13px}.checks{gap:12px}}
+</style></head>
+<body><main>
+<section class="panel"><h1>STRAYD RADIO // OPERATIONS</h1><p>Private editorial controls. Change the broadcast selection without touching the master catalogue or deleting any song.</p><p><a href="./radio.html">Open public radio player</a> · <a href="https://github.com/agent-anna/home/blob/main/strayd/radio-controls.json" target="_blank" rel="noopener">Current published controls file</a></p></section>
+<section class="panel">
+<strong>STATION MASTER SWITCHES</strong>
+<div class="global" style="margin-top:12px">
+<label><input id="radioEnabled" type="checkbox"> Radio broadcast enabled</label>
+<label><input id="allowDemos" type="checkbox"> Allow approved demos</label>
+</div>
+<p class="notice"><strong>To stop a song from playing publicly:</strong> find its title below and UNTICK “PLAY ON PUBLIC RADIO”. That song is removed from the public rotation; it stays safely in your master catalogue. Use HIDE only if you also want it omitted from the public-facing catalogue display. Mark old demos as DEMO and leave PLAY ON PUBLIC RADIO unticked. The old Paradise Koh Lanta demo remains held.</p>
+</section>
+<section class="panel">
+<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Playing on public radio</option><option value="off">Not playing / switched off</option><option value="approved">Approved video available</option><option value="unmatched">No approved video yet</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
+<div class="stats" id="stats" role="status" aria-live="polite">Loading controls…</div>
+</section>
+<section id="list" aria-label="Song controls"></section>
+<section class="panel">
+<strong>PUBLISH YOUR CHANGES</strong>
+<p><strong>Publishing:</strong> untick the songs you do not want, then choose DOWNLOAD UPDATED RADIO CONTROLS. The downloaded file must replace <code>strayd/radio-controls.json</code> in GitHub before the public station changes. Your selections are not public until that file is replaced. You can also tell the assistant the song titles and ask for those switches to be published.</p>
+<div class="actions"><button class="primary" id="download">DOWNLOAD UPDATED RADIO CONTROLS</button><button id="reset">Discard unsaved changes</button></div>
+<p id="feedback" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+(function(){
+const ROOT="./",KEY="strayd_radio_admin_draft_v2", $=id=>document.getElementById(id);
+let catalog=[],allow={},controls={},original={};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function approvedIds(){return new Set((allow.entries||[]).filter(e=>{const c=controls.tracks?.[e.songId]||{};return e.approved===true&&e.contentVerified===true&&(e.youtubeVideoId||c.mediaUrl||c.audioUrl)&&Number(e.durationSeconds)>=60&&Number(e.durationSeconds)<=600}).map(e=>e.songId))}
+function saveDraft(){try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Draft saved in this browser. Download the controls file to publish it."}catch(e){}}
+function render(){
+ const ids=approvedIds(),term=$("search").value.trim().toLowerCase(),filter=$("filter").value;
+ const visible=catalog.filter(s=>{
+  const c=controls.tracks[s.id]||{},isApproved=ids.has(s.id);
+  const text=(s.title+" "+s.id).toLowerCase();
+  return (!term||text.includes(term))&&(filter==="all"||(filter==="enabled"&&c.enabled)||(filter==="off"&&!c.enabled)||(filter==="approved"&&isApproved)||(filter==="unmatched"&&!isApproved)||(filter==="held"&&c.hold)||(filter==="hidden"&&c.hidden)||(filter==="demo"&&c.isDemo));
+ });
+ const enabled=catalog.filter(s=>controls.tracks[s.id]?.enabled&&ids.has(s.id)&&!controls.tracks[s.id]?.hidden&&!controls.tracks[s.id]?.hold).length;
+ $("stats").textContent=catalog.length+" catalogue songs · "+ids.size+" approved videos · "+enabled+" currently playable · "+catalog.filter(s=>controls.tracks[s.id]?.hold).length+" held";
+ const list=$("list");list.replaceChildren();
+ visible.forEach(s=>{
+  const c=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false,hidden:false,hold:false,holdReason:"",isDemo:false,trackType:"unmatched"});
+  const card=document.createElement("article");card.className="song";
+  const head=document.createElement("div");head.className="songhead";
+  const left=document.createElement("div");const name=document.createElement("div");name.className="songtitle";name.textContent=s.title;const id=document.createElement("div");id.className="songid";id.textContent=s.id;left.append(name,id);
+  const flag=document.createElement("div");flag.className="flag";flag.textContent=ids.has(s.id)?((c.mediaUrl||c.audioUrl)?"DIRECT MEDIA READY":"APPROVED VIDEO"):"NO PLAYBACK SOURCE";head.append(left,flag);card.append(head);
+  const checks=document.createElement("div");checks.className="checks";
+  const enabled=check("PLAY ON PUBLIC RADIO",!!c.enabled,v=>c.enabled=v);
+  const hidden=check("HIDE FROM PUBLIC",!!c.hidden,v=>c.hidden=v);
+  const demo=check("DEMO",!!c.isDemo,v=>{c.isDemo=v;c.trackType=v?"demo":"official-release"});
+  const hold=check("EDITORIAL HOLD",!!c.hold,v=>c.hold=v);
+  checks.append(enabled.label,hidden.label,demo.label,hold.label);card.append(checks);
+  const reason=document.createElement("input");reason.className="reason";reason.type="text";reason.placeholder="Optional hold reason (e.g. title / world event / artist safety)";reason.value=c.holdReason||"";reason.setAttribute("aria-label","Editorial hold reason for "+s.title);reason.addEventListener("input",()=>{c.holdReason=reason.value;saveDraft()});card.append(reason);
+  const media=document.createElement("input");media.className="reason";media.type="url";media.placeholder="Direct MP3 / MP4 URL (ad-free source)";media.value=c.mediaUrl||c.audioUrl||"";media.setAttribute("aria-label","Direct MP3 or MP4 URL for "+s.title);media.addEventListener("input",()=>{c.mediaUrl=media.value.trim();saveDraft()});card.append(media);
+  const visual=document.createElement("input");visual.className="reason";visual.type="url";visual.placeholder="Optional image / visual URL (fallback artwork)";visual.value=c.visualUrl||"";visual.setAttribute("aria-label","Artwork or visual URL for "+s.title);visual.addEventListener("input",()=>{c.visualUrl=visual.value.trim();saveDraft()});card.append(visual);
+  const missing=document.createElement("div");missing.className="missing";missing.textContent=(c.mediaUrl||c.audioUrl)?"Direct media source set. This song can play without a YouTube embed.":ids.has(s.id)?"This song uses its approved YouTube release. YouTube may insert platform ads.":"No playback source yet. Add a direct MP3/MP4 URL or approve a YouTube release.";card.append(missing);
+  list.append(card);
+ });
+ function check(label,checked,change){const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");i.type="checkbox";i.checked=checked;i.addEventListener("change",()=>{change(i.checked);saveDraft();render()});t.textContent=label;l.append(i,t);return{label:l}}
+}
+async function init(){
+ const [c,a,k]=await Promise.all(["core-catalog.json","radio-allowlist.json","radio-controls.json"].map(f=>fetch(ROOT+f,{cache:"no-store"})));
+ if(!c.ok||!a.ok||!k.ok)throw Error("Could not load the radio data files.");
+ const [cj,aj,kj]=await Promise.all([c.json(),a.json(),k.json()]);
+ catalog=cj.songs||[];allow=aj;controls=kj;original=clone(kj);
+ try{const draft=JSON.parse(localStorage.getItem(KEY)||"null");if(draft&&draft.schemaVersion===controls.schemaVersion)controls=draft}catch(e){}
+ $("radioEnabled").checked=controls.radioEnabled===true;$("allowDemos").checked=controls.allowDemos===true;
+ $("radioEnabled").addEventListener("change",()=>{controls.radioEnabled=$("radioEnabled").checked;saveDraft()});
+ $("allowDemos").addEventListener("change",()=>{controls.allowDemos=$("allowDemos").checked;saveDraft()});
+ render();
+}
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("download").addEventListener("click",()=>{
+ controls.updatedAt=new Date().toISOString();
+ const blob=new Blob([JSON.stringify(controls,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ $("feedback").textContent="Controls file downloaded. Publish it at strayd/radio-controls.json in the GitHub repository.";
+});
+$("reset").addEventListener("click",()=>{controls=clone(original);localStorage.removeItem(KEY);$("radioEnabled").checked=controls.radioEnabled;$("allowDemos").checked=controls.allowDemos;render();$("feedback").textContent="Unsaved changes discarded."});
+init().catch(e=>{$("stats").textContent="Could not load radio controls: "+e.message});
+})();
+</script></body></html>
