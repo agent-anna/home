@@ -247,8 +247,25 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 .ticker-track span{flex:0 0 auto;padding:9px 34px 9px 0;color:#f9eaf3;font-size:11px;font-weight:850;letter-spacing:.105em;text-transform:uppercase;white-space:nowrap}
 @keyframes dvsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+/* DVS HEADER COUNTRY + VOLUME CONTROL BREATHING ROOM */
+.header-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.header-live-stack{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:0}
+.header-live-stack .live{white-space:nowrap;line-height:1.2}
+.header-country{max-width:220px;color:#d7bdcd;font-size:9px;font-weight:800;letter-spacing:.16em;line-height:1.25;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .master-volume-panel{padding:16px 12px 18px}
+.master-meta-row{padding:10px 8px 8px;row-gap:10px}
+.master-meta-row .track-select-row{padding:8px 12px!important;min-height:50px;gap:12px}
+.master-meta-row .skip-control{width:38px;height:38px}
+@media(max-width:540px){
+ .header-actions{gap:7px}
+ .header-country{max-width:132px;font-size:8px;letter-spacing:.1em}
+ .side .master-volume-panel{padding:14px 9px 16px}
+ .master-meta-row{padding:9px 4px 6px;row-gap:9px}
+ .master-meta-row .track-select-row{padding:7px 9px!important;min-height:46px;gap:10px}
+ .master-meta-row .skip-control{width:36px;height:36px}
+}
 </style></head><body><div class="shell">
-<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="header-actions"><div class="live">● DAILY VERY SHOW</div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
+<header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="header-actions"><div class="header-live-stack"><div class="live">● DAILY VERY SHOW</div><div class="header-country" id="headerCountry">AUSTRALIA</div></div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
 <div class="broadcast-ticker" role="status" aria-live="polite" aria-label="DVS Radio worldwide broadcast ticker"><div class="ticker-track"><span id="tickerMessage">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span><span aria-hidden="true" id="tickerRepeat">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span></div></div>
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="gate-layout">
@@ -304,14 +321,28 @@ const sponsorArtwork=[
  "./ads/2027-XMAS-greatest%20hits-martin-strayd.jpg",
  "./ads/2027-NYE-songs-greatest%20hits-martin-strayd.jpg"
 ];
-let sponsorArtworkIndex=-1;
+let sponsorArtworkIndex=-1,sponsorRotationTimer=null,sponsorArtworkFailures=0;
 function rotateSponsorArtwork(){
  const img=$("sponsorArt");
  if(!img)return;
  sponsorArtworkIndex=(sponsorArtworkIndex+1)%sponsorArtwork.length;
+ const path=sponsorArtwork[sponsorArtworkIndex];
  img.style.display="";
- img.src=sponsorArtwork[sponsorArtworkIndex];
- img.alt="ADVERTISE HERE";
+ img.alt="STRAYD · DVS RADIO SPONSOR";
+ img.onerror=()=>{
+  sponsorArtworkFailures++;
+  if(sponsorArtworkFailures>=sponsorArtwork.length){img.style.display="none";return;}
+  rotateSponsorArtwork();
+ };
+ img.onload=()=>{sponsorArtworkFailures=0;};
+ // A fresh query string prevents a cached image response masking the rotation.
+ img.src=path+"?rotation="+Date.now();
+}
+function startSponsorRotation(){
+ if(sponsorRotationTimer)clearInterval(sponsorRotationTimer);
+ sponsorArtworkFailures=0;
+ rotateSponsorArtwork();
+ sponsorRotationTimer=setInterval(rotateSponsorArtwork,12000);
 }
 function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
 const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
@@ -459,7 +490,7 @@ function setDialIndex(value,applyVoice=true){
  dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
  const label=dialCountryLabel(item);
- const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
+ const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;const headerCountry=$("headerCountry");if(headerCountry)headerCountry.textContent=item.name.toUpperCase();
  const regionAnchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};document.querySelectorAll("[data-region]").forEach(btn=>{const selected=item.code===regionAnchors[btn.dataset.region];btn.classList.toggle("is-active",selected);btn.setAttribute("aria-pressed",String(selected));});
  $("countryDialShell").setAttribute("aria-valuenow",String(index));$("countryDialShell").setAttribute("aria-valuetext",item.name);
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
@@ -1018,6 +1049,7 @@ function tuneIn(){
  if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true)return;
  // Reveal the radio console on this same click, before the presenter starts.
  enterConsole();
+ startSponsorRotation();
  // All campaign data is loaded during page initialization. Do not await a fetch
  // after the listener's Tune In click: that discards the browser's media gesture
  // before the live presenter and YouTube player are started.
@@ -1090,7 +1122,7 @@ async function init(){
   const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
   supportPlanQueue=planned.slice();
   renderWelcome();
-  buildPromos();rotateSponsorArtwork();setInterval(rotateSponsorArtwork,15000);
+  buildPromos();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
