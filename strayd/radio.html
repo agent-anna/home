@@ -59,7 +59,11 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .sponsor-placeholder small{color:#c9a9bc;font-size:9px;letter-spacing:.2em}
 @media(max-width:540px){.radio-downloads{grid-template-columns:repeat(2,minmax(0,1fr))}.radio-downloads button{font-size:9px;padding:9px 4px}}
 .tune.red-tune{min-height:58px;padding:17px 30px;font-size:18px;letter-spacing:.18em;font-weight:950}
-.radio-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px}.radio-socials a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:100px;padding:8px 13px;border:1px solid #63334f;border-radius:999px;background:linear-gradient(145deg,#211722,#100d13);color:#fff;text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.04em;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008}.radio-socials a:hover,.radio-socials a:focus-visible{border-color:#ff1e9c;color:#ff9ad1;transform:translateY(-2px);box-shadow:0 0 14px #ff1e9c33}.radio-socials a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.radio-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;width:100%}
+.radio-socials a{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 82px;max-width:150px;min-width:0;padding:7px 8px;border:1px solid #63334f;border-radius:999px;background:linear-gradient(145deg,#211722,#100d13);color:#fff;text-decoration:none;font-size:10px;line-height:1.2;font-weight:850;letter-spacing:.025em;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #0008;transition:border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+.radio-socials a:hover,.radio-socials a:focus-visible{border-color:#ff1e9c;color:#ff9ad1;transform:translateY(-1px);box-shadow:0 0 12px #ff1e9c33}
+.radio-socials a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:540px){.radio-socials{gap:5px}.radio-socials a{flex:1 1 76px;padding:7px 5px;font-size:9px}}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> STRAYD<span> / DVS RADIO</span></div><div class="tag">THE WORLD FAMOUS MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>INDEPENDENT RADIO · MARTIN STRAYD · WORLDWIDE</p></section>
@@ -67,7 +71,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 <div class="eyebrow">WORLDWIDE RADIO</div><h2>DAILY VERY SHOW</h2>
 <p class="gate-instruction">Choose your country and tune in.</p>
 <div class="gate-layout">
-<div class="gate-single"><div class="eyebrow">TODAY'S SINGLE</div><img class="gate-art" id="welcomeArt" alt="Single of the Day artwork"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
+<div class="gate-single"><div class="eyebrow">FIRST SONG ON AIR</div><img class="gate-art" id="welcomeArt" alt="First song in the STRAYD catalogue journey"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
 <div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
@@ -106,7 +110,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[],cyclePlayed=[];
@@ -246,6 +250,7 @@ function buildTracks(){
   const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId),direct=c.mediaUrl||c.audioUrl;
   return s&&e.approved===true&&e.contentVerified===true&&(e.youtubeVideoId||direct)&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true);
  }).map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
+ openingSong=tracks[0]||null;
 }
 function buildPromos(){
  const d=campaign.dispatch||{};
@@ -292,9 +297,10 @@ function renderWelcome(){
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
  const playableSingle=tracks.find(s=>s.id===campaign.catalog_id)||null;
  single=catalogSingle?{...catalogSingle,...(playableSingle||{})}:null;
- $("welcomeTitle").textContent=campaign.track||single?.title||"Single of the Day";
- $("welcomeMeta").textContent=(campaign.artist||"Martin Strayd")+" · "+(campaign.date||"");
- if(single){setArtwork($("welcomeArt"),single);$("welcomeArt").alt="Today’s Single of the Day cover artwork: "+(campaign.track||single.title)+" by "+(campaign.artist||"Martin Strayd");}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
+ const first=openingSong;
+ $("welcomeTitle").textContent=first?.title||"First song loading…";
+ $("welcomeMeta").textContent=first?"Martin Strayd · Catalogue opening track":"Martin Strayd";
+ if(first){setArtwork($("welcomeArt"),first);$("welcomeArt").alt="First song in the STRAYD catalogue journey: "+first.title+" by Martin Strayd";}else{$("welcomeArt").src="";$("welcomeArt").alt="First song artwork unavailable";}
  }
 function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOICE|DEVICE VOICE|MOBILE DEVICE PRESENTER|DEVICE PRESENTER|SPEECH ENGINE|PRESENTER VOICE/i.test(s)?"DVS RADIO · "+($("nowPlaying").textContent||"ON AIR"):s;}
 function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"Presenter audio is playing.":s;}
@@ -635,9 +641,10 @@ function enterConsole(){
  $("welcome").hidden=true;$("deck").hidden=false;
  window.scrollTo(0,0);
  requestAnimationFrame(()=>window.scrollTo(0,0));
- $("title").textContent=single.title;setArtwork($("cover"),single);$("nowPlaying").textContent="READY TO TUNE IN · "+single.title;
- $("trackCount").textContent="STATION STANDBY";showImage(single);setStatus("STATION READY · "+countryNames.of($("country").value));
- setMessage("You are tuned to the station console. Press the red TUNE IN button to start the Daily Very Show.");
+ const first=openingSong||single;
+ $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="READY TO TUNE IN · "+first.title;
+ $("trackCount").textContent="FIRST TRACK · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
+ setMessage("The journey begins with "+first.title+". Press TUNE IN to start DVS Radio.");
 }
 function tuneIn(){
  if(!single||!tracks.length||controls.radioEnabled!==true)return;
@@ -652,11 +659,16 @@ function tuneIn(){
  $("tune").disabled=true;
  stopDialStatic();
  startEntryStatic();
- active=true;$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
- $("title").textContent=single.title;setArtwork($("cover"),single);$("nowPlaying").textContent="DAILY VERY SHOW INTRO · "+single.title;
- $("trackCount").textContent="SINGLE OF THE DAY";showImage(single);setStatus("DJ ANNA · INTRODUCING TODAY'S SINGLE");
- setMessage("Anna is introducing today's single. The YouTube video starts as soon as her introduction finishes.");
- speakLive(campaign.dispatch?.djIntro||"Welcome to the Daily Very Show. This is Martin Strayd Radio.","DAILY VERY SHOW INTRO",()=>playSong(single,"SINGLE OF THE DAY"));
+ const first=openingSong||tracks[0];
+ if(!first){$("tune").disabled=false;setMessage("No approved opening track is available.");return;}
+ active=true;supportCount=1;history=[];cyclePlayed=[first];
+ saveRotation({played:[first.id],queue:[]});
+ $("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
+ $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="OPENING TRACK · "+first.title;
+ $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · OPENING THE STRAYD CATALOGUE");
+ setMessage("Anna is opening the STRAYD catalogue journey with "+first.title+".");
+ const intro="Welcome to the Daily Very Show. This is Martin Strayd Radio. We begin our journey through the STRAYD catalogue with "+first.title+".";
+ speakLive(intro,"WELCOME · FIRST CATALOGUE TRACK",()=>playSong(first,"STRAYD CATALOGUE · OPENING TRACK"));
 }
 let pausedFromMode="music";
 function toggleRadioPlayback(){
