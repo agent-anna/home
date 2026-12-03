@@ -22,10 +22,10 @@
 <header><div><div class="brand">STRAYD<span> / RADIO</span></div><div class="tag">THE LIVING MUSIC CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="hero"><h1>DAILY VERY <em>SHOW</em></h1><p>INDEPENDENT RADIO · MARTIN STRAYD · WORLDWIDE</p></section>
 <section class="panel welcome" id="welcome">
-<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2>
+<div class="eyebrow">FIRST · CHOOSE YOUR COUNTRY</div><h2>Welcome to STRAYD Radio.</h2><div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country…</option><option>Australia</option><option>Thailand</option><option>Sweden</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>New Zealand</option><option>Philippines</option><option>Singapore</option><option>India</option><option>Malaysia</option><option>Indonesia</option><option>Japan</option><option>South Korea</option><option>Vietnam</option><option>China</option><option>France</option><option>Germany</option><option>Brazil</option></select></div><div class="field"><label>FEMALE NEURAL PRESENTER</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div><p class="muted">Country selects the regional English presenter voice in this first edition. The generated campaign copy is currently in English.</p>
 <div class="songhead"><img class="cover" id="welcomeArt" alt="Single of the Day artwork"><div><div class="eyebrow">SINGLE OF THE DAY</div><div class="songtitle" id="welcomeTitle">Loading today’s single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div></div>
 <div class="intro"><strong>DJ ANNA · TODAY'S ON-AIR INTRO</strong><p id="introText">Loading the latest Social Studio campaign…</p></div>
-<div class="country"><div class="field"><label for="country">SELECT COUNTRY</label><select id="country"><option value="">Choose your country…</option><option>Australia</option><option>Thailand</option><option>Sweden</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>New Zealand</option><option>Philippines</option><option>Singapore</option><option>India</option><option>Malaysia</option><option>Indonesia</option><option>Japan</option><option>South Korea</option><option>Vietnam</option><option>China</option><option>France</option><option>Germany</option><option>Brazil</option></select></div><div class="field"><label>FEMALE NEURAL PRESENTER</label><select id="voiceName" disabled><option>Choose country first</option></select></div></div>
+
 <button id="tune" class="tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Select a country to check its published voice pack.</div>
 </section>
 <main class="deck" id="deck" hidden>
@@ -59,7 +59,7 @@ function setCountry(){
  pack=(feed.packs||[]).find(p=>p.songId===campaign.catalog_id&&p.voice===voice)||null;
  promos=pack?(pack.items||[]).filter(x=>x.kind==="social"&&x.audioUrl):[];
  if(pack){$("packState").textContent="VOICE PACK READY · "+pack.country+" · "+promos.length+" social promo spots."; $("tune").disabled=!tracks.length;}
- else{$("packState").textContent=country?"No voice pack published for "+country+". Prepare it in the Single / TTS publishing booth below.":"Select a country to check its published voice pack.";$("tune").disabled=true;}
+ else{$("packState").innerHTML=country?"No voice pack published for "+country+". <a href=\"./radio-campaign.html\">Prepare the neural voice pack here.</a>":"Select a country to check its published voice pack.";$("tune").disabled=true;}
 }
 function renderWelcome(){
  single=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
