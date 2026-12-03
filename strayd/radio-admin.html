@@ -16,7 +16,8 @@ let catalog={},allow={},controls={},intake={},original={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function duration(n){n=Number(n)||0;return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
 function entriesFor(id){return (allow.entries||[]).filter(e=>e.songId===id)}
-function playableEntry(id){return entriesFor(id).find(e=>e.approved===true&&e.contentVerified===true&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&e.youtubeVideoId&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase()))}
+function knownLiveVideoIds(){return new Set([...(intake.discoveredVideos||[]),...(intake.candidates||[])].filter(v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())).map(v=>v.youtubeVideoId))}
+function playableEntry(id){const live=knownLiveVideoIds();return entriesFor(id).find(e=>e.approved===true&&e.contentVerified===true&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&e.youtubeVideoId&&!e.isLive&&!e.wasLive&&!live.has(e.youtubeVideoId)&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase()))}
 function direct(c){return c.mediaUrl||c.audioUrl||""}
 function canPlay(song,c){const entry=playableEntry(song.id),directDuration=Number(c.durationSeconds);return (!!entry||!!(direct(c)&&directDuration>60&&directDuration<480))&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true)}
 function titleWarnings(title){const found=String(title||"").match(/\b(demo|outtakes?|live)\b/gi)||[];return [...new Set(found.map(x=>x.toUpperCase()))]}
@@ -31,13 +32,14 @@ function render(){
  const root=$("songs");root.replaceChildren();
  visible.forEach(song=>{
   const c=controls.tracks[song.id]||(controls.tracks[song.id]={enabled:false,hidden:false,hold:false,isDemo:false});
-  const entry=playableEntry(song.id),ok=canPlay(song,c),excluded=exclusions().has(song.id),isOn=c.enabled===true&&!excluded,row=document.createElement("div");row.className="song";
+  const entry=playableEntry(song.id),sourceEntry=entriesFor(song.id).find(e=>e.approved===true&&e.youtubeVideoId),reviewVideo=sourceEntry&&[...(intake.discoveredVideos||[]),...(intake.candidates||[])].find(v=>v.youtubeVideoId===sourceEntry.youtubeVideoId),ok=canPlay(song,c),excluded=exclusions().has(song.id),isOn=c.enabled===true&&!excluded,row=document.createElement("div");row.className="song";
   const info=document.createElement("div"),name=document.createElement("div");name.className="songname";name.textContent=song.title;info.append(name);
   const meta=document.createElement("div");meta.className="meta";
   if(direct(c))meta.textContent="Direct artist media · "+duration(c.durationSeconds);
   else if(entry)meta.textContent="Approved YouTube · "+duration(entry.durationSeconds);
+  else if(reviewVideo&&(reviewVideo.isLive||reviewVideo.wasLive))meta.textContent="LIVE STREAM · excluded from radio";
   else meta.textContent="No approved radio source yet";
-  const flags=titleWarnings(song.title);if(flags.length){const warning=document.createElement("div");warning.className="meta warning";warning.textContent="⚠ REVIEW TITLE · "+flags.join(" / ")+" · check before broadcast";info.append(warning);}
+  const flags=[...titleWarnings(song.title),...titleWarnings(reviewVideo?.title)];if(reviewVideo&&(reviewVideo.isLive||reviewVideo.wasLive))flags.push("LIVE STREAM");const uniqueFlags=[...new Set(flags)];if(uniqueFlags.length){const warning=document.createElement("div");warning.className="meta warning";warning.textContent="⚠ REVIEW TITLE / VIDEO · "+uniqueFlags.join(" / ")+" · check before broadcast";info.append(warning);}
   info.append(meta);
   const state=document.createElement("div");state.className="state "+(ok?(c.enabled?"":"off"):"blocked");state.textContent=excluded?"PERMANENTLY OFF":(ok?(isOn?"ON AIR":"OFF"):"NOT CLEARED");
   const label=document.createElement("label");label.className="toggle";const input=document.createElement("input");input.type="checkbox";input.checked=isOn;input.disabled=!ok&&!isOn;input.setAttribute("aria-label",(input.checked?"Turn off ":"Turn on ")+song.title);
