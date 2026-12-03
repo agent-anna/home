@@ -288,10 +288,14 @@ function playSong(song,label){
  }
  if(!song.youtubeVideoId){showImage(song);setStatus("NO VIDEO / PLACEHOLDER");setMessage("This release has no playable video source.");return;}
  root.innerHTML='<div id="ytplayer" style="width:100%;height:100%"></div>';
- if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===0)onSongEnd();},onError:onSongError}});}
+ if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
  else{pendingVideo={song,label};setStatus("LOADING YOUTUBE PLAYER");}
 }
-function onSongError(){setMessage("Video could not play. Skipping to the next enabled release.");setTimeout(onSongEnd,700);}
+function onSongError(code){
+ const detail=code?" (YouTube error "+code+")":"";
+ setStatus("VIDEO PLAYBACK ERROR");
+ setMessage("YouTube could not start this song"+detail+". The player may be blocked or the video may be unavailable. Use Next to continue.");
+}
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function readRotation(){
  try{return JSON.parse(localStorage.getItem(ROTATION_KEY)||"null")||{played:[],queue:[]};}catch{return {played:[],queue:[]};}
@@ -328,19 +332,17 @@ function afterCurrentSong(){
  supportCount=0;playPromoThenSingle();
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
-async function tuneIn(){
+function tuneIn(){
  if(!single||!tracks.length||controls.radioEnabled!==true)return;
- $("tune").disabled=true;setMessage("Checking the newest daily Groq campaign…");
- try{
-  const response=await fetch("../strayd/last-dahl-dispatch.json?"+Date.now(),{cache:"no-store"});
-  if(response.ok){
-   campaign=await response.json();buildTracks();renderWelcome();buildPromos();
-  }
- }catch(e){setMessage("Using the latest campaign already loaded. "+e.message);}
- if(!single||!tracks.some(s=>s.id===single.id)){
+ if(!tracks.some(s=>s.id===single.id)){
   $("tune").disabled=false;setMessage("Today's campaign single is not enabled in Radio Operations.");return;
  }
+ // All campaign data is loaded during page initialization. Do not await a fetch
+ // after the listener's Tune In click: that discards the browser's media gesture
+ // before the live presenter and YouTube player are started.
+ $("tune").disabled=true;
  active=true;$("welcome").hidden=true;$("deck").hidden=false;$("pause").textContent="PAUSE";
+ setMessage("Broadcast starting · live presenter first, then the Single of the Day.");
  speakLive(campaign.dispatch?.djIntro||"Welcome to the Daily Very Show. This is Martin Strayd Radio.","DAILY VERY SHOW INTRO",()=>playPromoThenSingle());
 }
 function pauseResume(){
@@ -387,7 +389,7 @@ async function init(){
  }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
 }
 window.onYouTubeIframeAPIReady=function(){ytApiReady=true;if(pendingVideo&&active){const p=pendingVideo;pendingVideo=null;playSong(p.song,p.label);}};
-const apiScript=document.createElement("script");apiScript.src="https://www.youtube.com/iframe_api";document.head.appendChild(apiScript);
+const apiScript=document.createElement("script");apiScript.src="https://www.youtube.com/iframe_api";apiScript.onerror=()=>{setStatus("YOUTUBE API FAILED");setMessage("The YouTube player could not load. Check whether this browser or network blocks YouTube.");};document.head.appendChild(apiScript);
 init();
 })();
 </script></div></body></html>
