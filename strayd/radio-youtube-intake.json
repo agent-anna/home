@@ -912,5 +912,14 @@
     "matchedPendingChecks": 1,
     "heldDemos": 1,
     "approved": 0
+  },
+  "youtubeSource": {
+    "channelId": "UCF_zAC8Wv-9Wqnyebh3W21g",
+    "channelUrl": "https://www.youtube.com/channel/UCF_zAC8Wv-9Wqnyebh3W21g",
+    "uploadsPlaylistId": "UUF_zAC8Wv-9Wqnyebh3W21g",
+    "uploadsPlaylistUrl": "https://www.youtube.com/playlist?list=UUF_zAC8Wv-9Wqnyebh3W21g",
+    "studioUrl": "https://studio.youtube.com/channel/UCF_zAC8Wv-9Wqnyebh3W21g/videos/upload",
+    "discoveryStatus": "channel-identified; uploads-playlist-derived; video-list-not-yet-retrieved",
+    "note": "The Studio URL requires the owner's signed-in YouTube account. Use the derived public uploads playlist for discovery. Do not invent video IDs or approve candidates until exact video, duration, and content are checked."
   }
 }
