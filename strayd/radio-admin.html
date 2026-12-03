@@ -12,16 +12,16 @@
 <label><input id="radioEnabled" type="checkbox"> Radio broadcast enabled</label>
 <label><input id="allowDemos" type="checkbox"> Allow approved demos</label>
 </div>
-<p class="notice">Turning a song OFF removes it from the public rotation. HIDE removes it from the public-facing catalogue display and rotation. DEMO marks its editorial type; it still needs an approved video or direct media file before it can play. Direct artist-owned MP3/MP4 sources avoid YouTube advertising. Radio presenter speech is generated live and is not stored as an audio file. HOLD is an immediate editorial safety stop. The old Paradise Koh Lanta demo remains held.</p>
+<p class="notice"><strong>To stop a song from playing publicly:</strong> find its title below and UNTICK “PLAY ON PUBLIC RADIO”. That song is removed from the public rotation; it stays safely in your master catalogue. Use HIDE only if you also want it omitted from the public-facing catalogue display. Mark old demos as DEMO and leave PLAY ON PUBLIC RADIO unticked. The old Paradise Koh Lanta demo remains held.</p>
 </section>
 <section class="panel">
-<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Enabled for radio</option><option value="off">Switched off</option><option value="approved">Approved video available</option><option value="unmatched">No approved video yet</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Playing on public radio</option><option value="off">Not playing / switched off</option><option value="approved">Approved video available</option><option value="unmatched">No approved video yet</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
 <div class="stats" id="stats" role="status" aria-live="polite">Loading controls…</div>
 </section>
 <section id="list" aria-label="Song controls"></section>
 <section class="panel">
 <strong>PUBLISH YOUR CHANGES</strong>
-<p>Changes here are prepared in a controls file. Download it, then replace <code>strayd/radio-controls.json</code> in the GitHub repository to publish the new station settings. The public player reads that file automatically. You can also ask the assistant to publish your chosen changes for you.</p>
+<p><strong>Publishing:</strong> untick the songs you do not want, then choose DOWNLOAD UPDATED RADIO CONTROLS. The downloaded file must replace <code>strayd/radio-controls.json</code> in GitHub before the public station changes. Your selections are not public until that file is replaced. You can also tell the assistant the song titles and ask for those switches to be published.</p>
 <div class="actions"><button class="primary" id="download">DOWNLOAD UPDATED RADIO CONTROLS</button><button id="reset">Discard unsaved changes</button></div>
 <p id="feedback" role="status" aria-live="polite"></p>
 </section>
@@ -50,7 +50,7 @@ function render(){
   const left=document.createElement("div");const name=document.createElement("div");name.className="songtitle";name.textContent=s.title;const id=document.createElement("div");id.className="songid";id.textContent=s.id;left.append(name,id);
   const flag=document.createElement("div");flag.className="flag";flag.textContent=ids.has(s.id)?((c.mediaUrl||c.audioUrl)?"DIRECT MEDIA READY":"APPROVED VIDEO"):"NO PLAYBACK SOURCE";head.append(left,flag);card.append(head);
   const checks=document.createElement("div");checks.className="checks";
-  const enabled=check("ON AIR",!!c.enabled,v=>c.enabled=v);
+  const enabled=check("PLAY ON PUBLIC RADIO",!!c.enabled,v=>c.enabled=v);
   const hidden=check("HIDE FROM PUBLIC",!!c.hidden,v=>c.hidden=v);
   const demo=check("DEMO",!!c.isDemo,v=>{c.isDemo=v;c.trackType=v?"demo":"official-release"});
   const hold=check("EDITORIAL HOLD",!!c.hold,v=>c.hold=v);
