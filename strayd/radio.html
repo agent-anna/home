@@ -353,7 +353,8 @@ async function init(){
   const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
   if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
   [catalog,allow,controls,campaign]=await Promise.all(rs.map(r=>r.json()));
-  await loadVoices();buildTracks();renderWelcome();buildPromos();
+  buildTracks();renderWelcome();buildPromos();
+  await loadVoices();
   if(!single||!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
   $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));
