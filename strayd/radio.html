@@ -240,10 +240,17 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 #voiceName,[for="voiceName"]{display:none!important;}
 .dial-caption{display:none!important;}
 @media(max-width:760px){.shell{width:calc(100% - 24px);padding:15px 0 10px;}header{padding-bottom:9px;margin-bottom:10px}.foot{padding-top:9px}}
+
+.broadcast-ticker{width:100%;overflow:hidden;margin:0 0 12px;border:1px solid #713454;border-left:0;border-right:0;background:linear-gradient(90deg,#130c14,#241020 48%,#130c14);min-height:39px;display:flex;align-items:center;position:relative}
+.broadcast-ticker:before{content:"DVS · ON AIR";position:absolute;z-index:2;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 13px;background:#ff1e9c;color:#160710;font-size:10px;font-weight:1000;letter-spacing:.12em}
+.ticker-track{display:flex;align-items:center;width:max-content;min-width:100%;padding-left:112px;animation:dvsTicker 54s linear infinite}
+.ticker-track span{flex:0 0 auto;padding:9px 34px 9px 0;color:#f9eaf3;font-size:11px;font-weight:850;letter-spacing:.105em;text-transform:uppercase;white-space:nowrap}
+@keyframes dvsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="header-actions"><div class="live">● DAILY VERY SHOW</div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
+<div class="broadcast-ticker" role="status" aria-live="polite" aria-label="DVS Radio worldwide broadcast ticker"><div class="ticker-track"><span id="tickerMessage">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span><span aria-hidden="true" id="tickerRepeat">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span></div></div>
 <section class="panel welcome welcome-gate" id="welcome">
-<div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">SINGLE OF THE DAY</div><img class="gate-art" id="welcomeArt" alt="DVS Radio Single of the Day"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
 <div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><label class="country-label" for="voiceName" hidden>CHOOSE PRESENTER VOICE</label><select id="voiceName" aria-label="Choose presenter voice" hidden disabled><option value="">Loading presenter voices…</option></select><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
@@ -350,7 +357,7 @@ function startDialStatic(index){
  if(!dialNoiseSource){
   const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;
   dialNoiseGain.gain.cancelScheduledValues(context.currentTime);
-  dialNoiseGain.gain.setTargetAtTime(0.022,context.currentTime,0.12);
+  dialNoiseGain.gain.setTargetAtTime(0.055,context.currentTime,0.12);
  }
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
  dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);
@@ -480,7 +487,7 @@ function setDialIndex(value,applyVoice=true){
  dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
  const label=dialCountryLabel(item);
- const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
+ const readout=$("countryReadout");readout.textContent=label.toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;refreshBroadcastTicker();
  const regionAnchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};document.querySelectorAll("[data-region]").forEach(btn=>{const selected=item.code===regionAnchors[btn.dataset.region];btn.classList.toggle("is-active",selected);btn.setAttribute("aria-pressed",String(selected));});
  $("countryDialShell").setAttribute("aria-valuenow",String(index));$("countryDialShell").setAttribute("aria-valuetext",item.name);
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
@@ -597,6 +604,7 @@ function setCountry(){
 function radioLocalDateKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function radioLocalDateLabel(){return new Date().toLocaleDateString("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"});}
 function getDailyPlan(){const key=radioLocalDateKey(),day=schedule?.days?.[key]||{};let id=day.singleOfTheDaySongId||"";if(!id&&schedule?.current?.campaignDate===radioLocalDateLabel())id=schedule.current.singleOfTheDaySongId||"";if(!id&&campaign?.date===radioLocalDateLabel())id=campaign.catalog_id||"";return {key,day,id};}
+function refreshBroadcastTicker(){const code=$("country")?$("country").value:"AU";const countryName=countryNames.of(code)||"Worldwide";const title=String(single?.title||$("welcomeTitle")?.textContent||"Single of the Day").replace(/\s+/g," ").trim();const press=String(campaign?.dispatch?.press||campaign?.dispatch?.djIntro||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim();const excerpt=press?(press.length>260?press.slice(0,257)+"…":press):"New music from the Martin Strayd artist-owned catalogue";const line="DVS WORLDWIDE TRANSMISSION · NOW TUNED TO "+countryName+" · SINGLE OF THE DAY: "+title+" · "+excerpt+" · MARTIN STRAYD · DAILY VERY SHOW";$("tickerMessage").textContent=line;$("tickerRepeat").textContent=line;}
 function renderWelcome(){
  const plan=getDailyPlan();
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===plan.id)||null;
@@ -1115,9 +1123,9 @@ async function init(){
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
   if(australiaIndex>=0)setDialIndex(australiaIndex);
-  // Browsers block autoplay. Start the receiver bed on the first real
-  // listener gesture, then keep it running while the listener chooses.
-  const unlockReceiver=()=>{if(!active)startDialStatic(Number($("countryDial").value||0));};
+  // Attempt receiver audio immediately; if autoplay is suspended, resume on first gesture.
+  startDialStatic(Number($("countryDial").value||0));
+  const unlockReceiver=()=>{if(!active){const context=getRadioAudioContext();if(context&&context.state==="running")startDialStatic(Number($("countryDial").value||0));}};
   document.addEventListener("pointerdown",unlockReceiver,{once:true,capture:true});
   document.addEventListener("keydown",unlockReceiver,{once:true,capture:true});
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
