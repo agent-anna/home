@@ -374,7 +374,7 @@ function setCountry(){
  selectedVoice=choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||"");
  select.value=selectedVoice;select.disabled=!choices.length;
  const found=voiceCatalogue.find(v=>v.ShortName===selectedVoice);
- const ready=!!country&&!!found&&controls.radioEnabled===true&&!!openingSong;
+ const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&!!single.youtubeVideoId&&tracks.some(t=>t.id===single.id);
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Please try again later.";
  else if(!country)$("packState").textContent="Turn the dial to choose your country.";
@@ -390,7 +390,7 @@ function renderWelcome(){
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
  const playableSingle=tracks.find(s=>s.id===campaign.catalog_id)||null;
  single=catalogSingle?{...catalogSingle,...(playableSingle||{})}:null;
- const featured=single||openingSong;
+ const featured=single;
  $("welcomeTitle").textContent=featured?.title||"Today's single loading…";
  $("welcomeMeta").textContent=featured?"DVS RADIO · TODAY'S FEATURED SINGLE":"DVS RADIO";
  if(featured){setArtwork($("welcomeArt"),featured);$("welcomeArt").alt="DVS Radio Single of the Day: "+featured.title;}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
@@ -593,7 +593,7 @@ function clearVoice(){
  voiceAudio.removeAttribute("src");voiceAudio.load();
 }
 const radioTranslations={
- en:["Welcome to DVS Radio, the Daily Very Show. I'm Anna. We begin our journey with {title} by Martin Strayd. Enjoy the music.","You're listening to DVS Radio. Next up is {title} by Martin Strayd. Stay with us.","And now, today's featured single: {title} by Martin Strayd."],
+ en:["Welcome to DVS Radio, the Daily Very Show. I'm Anna. And now, the new top hit on world radio — the DVS Single of the Day: {title} by Martin Strayd. Stay with us.","You're listening to DVS Radio. Next up is {title} by Martin Strayd. Stay with us.","And now, today's featured single: {title} by Martin Strayd."],
  sv:["Välkommen till DVS Radio, Daily Very Show. Jag heter Anna. Vi börjar vår resa med {title} av Martin Strayd. Hoppas du tycker om musiken.","Du lyssnar på DVS Radio. Härnäst kommer {title} av Martin Strayd. Stanna kvar.","Och nu dagens utvalda singel: {title} av Martin Strayd."],
  de:["Willkommen bei DVS Radio, der Daily Very Show. Ich bin Anna. Wir beginnen unsere Reise mit {title} von Martin Strayd. Viel Spaß mit der Musik.","Sie hören DVS Radio. Als Nächstes kommt {title} von Martin Strayd. Bleiben Sie dran.","Und jetzt die heutige ausgewählte Single: {title} von Martin Strayd."],
  fr:["Bienvenue sur DVS Radio, le Daily Very Show. Je suis Anna. Nous commençons notre voyage avec {title} de Martin Strayd. Bonne écoute.","Vous écoutez DVS Radio. Ensuite, voici {title} de Martin Strayd. Restez avec nous.","Et maintenant, le single du jour : {title} de Martin Strayd."],
@@ -799,7 +799,7 @@ function afterCurrentSong(){
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
 function enterConsole(){
- if(!openingSong||!tracks.length||controls.radioEnabled!==true||!$("country").value)return;
+ if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true||!$("country").value)return;
  stopDialStatic();
  const welcome=$("welcome"),deck=$("deck");
  welcome.classList.add("radio-fade-out");
@@ -807,13 +807,13 @@ function enterConsole(){
  requestAnimationFrame(()=>{deck.classList.add("radio-visible");window.scrollTo(0,0);});
  setTimeout(()=>{welcome.hidden=true;welcome.classList.remove("radio-fade-out");deck.classList.remove("radio-fade-in","radio-visible");},720);
  window.scrollTo(0,0);
- const first=openingSong||single;
+ const first=single;
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="READY TO TUNE IN · "+first.title;
  $("trackCount").textContent="FIRST TRACK · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
  setMessage("The journey begins with "+first.title+". Press TUNE IN to start DVS Radio.");
 }
 function tuneIn(){
- if(!openingSong||!tracks.length||controls.radioEnabled!==true)return;
+ if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true)return;
  // Reveal the radio console on this same click, before the presenter starts.
  enterConsole();
  // All campaign data is loaded during page initialization. Do not await a fetch
@@ -822,14 +822,14 @@ function tuneIn(){
  $("tune").disabled=true;
  stopDialStatic();
  startEntryStatic();
- const first=openingSong||tracks[0];
+ const first=single;
  if(!first){$("tune").disabled=false;setMessage("No approved opening track is available.");return;}
- active=true;supportCount=1;history=[];cyclePlayed=[first];
+ active=true;supportCount=0;history=[];cyclePlayed=[first];
  saveRotation({played:[first.id],queue:[]});
  $("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
- $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="OPENING TRACK · "+first.title;
- $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · OPENING THE STRAYD CATALOGUE");
- setMessage("Anna is opening the STRAYD catalogue journey with "+first.title+".");
+ $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
+ $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("DJ ANNA · SINGLE OF THE DAY");
+ setMessage("Anna is introducing the DVS Single of the Day: "+first.title+".");
  const intro=radioLine(0,first.title);
  speakLive(intro,"WELCOME · FIRST CATALOGUE TRACK",()=>playSong(first,"STRAYD CATALOGUE · OPENING TRACK"));
 }
