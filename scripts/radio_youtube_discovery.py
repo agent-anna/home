@@ -18,6 +18,7 @@ INTAKE = ROOT / "strayd" / "radio-youtube-intake.json"
 CHANNEL_ID = "UCF_zAC8Wv-9Wqnyebh3W21g"
 PLAYLIST_ID = "UU" + CHANNEL_ID[2:]
 PLAYLIST_URL = f"https://www.youtube.com/playlist?list={PLAYLIST_ID}"
+RELEASES_URL = "https://www.youtube.com/@martinstrayd/releases"
 MIN_SECONDS = 60
 MAX_SECONDS = 600
 TIMEOUT = 55
@@ -61,7 +62,46 @@ def fetch_playlist():
     data = parse_json_output(raw)
     return data, data.get("entries") or []
 
-def enrich(entry):
+def fetch_releases():
+    """Read the Official Artist Channel Releases tab and expand its release playlists."""
+    raw = run_ytdlp(["--flat-playlist", "--dump-single-json", RELEASES_URL], timeout=240)
+    page = parse_json_output(raw)
+    tracks = []
+    release_count = 0
+    for item in page.get("entries") or []:
+        if not item:
+            continue
+        item_type = item.get("_type")
+        item_url = item.get("url") or ""
+        item_id = item.get("id")
+        is_release = item_type == "playlist" or "list=" in item_url or (
+            item_id and str(item_id).startswith(("OLAK5uy", "PL"))
+        )
+        if is_release:
+            release_url = item_url if item_url.startswith("http") else (
+                f"https://www.youtube.com/playlist?list={item_id}" if item_id else ""
+            )
+            if not release_url:
+                continue
+            try:
+                release_raw = run_ytdlp(
+                    ["--flat-playlist", "--dump-single-json", release_url], timeout=180
+                )
+                release_data = parse_json_output(release_raw)
+                release_count += 1
+                for track in release_data.get("entries") or []:
+                    if track and track.get("id"):
+                        track = dict(track)
+                        track["straydReleaseTitle"] = item.get("title")
+                        tracks.append(track)
+            except Exception as exc:
+                print(f"Release playlist could not be expanded: {str(exc)[:180]}")
+        elif item_id:
+            tracks.append(item)
+    return page, tracks, release_count
+
+
+def enrich(entry, discovery_source="uploads"):
     vid = entry.get("id")
     url = entry.get("url") or (f"https://www.youtube.com/watch?v={vid}" if vid else "")
     duration = entry.get("duration")
@@ -87,7 +127,9 @@ def enrich(entry):
         "wasLive": bool(details.get("was_live") or entry.get("was_live")),
         "isLive": bool(details.get("is_live") or entry.get("is_live")),
         "playableInEmbed": details.get("playable_in_embed"),
-        "metadataError": details.get("metadataError")
+        "metadataError": details.get("metadataError"),
+        "discoverySource": discovery_source,
+        "releaseTitle": entry.get("straydReleaseTitle")
     }
 
 def main():
@@ -103,11 +145,31 @@ def main():
     }
 
     playlist, entries = fetch_playlist()
-    videos = []
+    videos_by_id = {}
+    releases_status = "not-read"
+    release_count = 0
+    release_track_count = 0
+    try:
+        release_page, release_entries, release_count = fetch_releases()
+        releases_status = "read"
+        for entry in release_entries:
+            if not entry or not entry.get("id"):
+                continue
+            video = enrich(entry, "official-artist-channel-releases")
+            videos_by_id[video["youtubeVideoId"]] = video
+        release_track_count = len(videos_by_id)
+    except Exception as exc:
+        releases_status = "unavailable"
+        print(f"Official Artist Channel Releases scan unavailable: {str(exc)[:300]}")
+
+    upload_count = 0
     for entry in entries:
         if not entry or not entry.get("id"):
             continue
-        videos.append(enrich(entry))
+        video = enrich(entry, "channel-uploads")
+        upload_count += 1
+        videos_by_id.setdefault(video["youtubeVideoId"], video)
+    videos = list(videos_by_id.values())
 
     # Build conservative, review-only title matches. Exact IDs are never auto-approved.
     suggestions = []
@@ -144,8 +206,16 @@ def main():
         q["title"] = song["title"]
         if sid in held_ids:
             q.update({"reviewStatus": "hold-demo", "approved": False, "youtubeVideoId": None, "durationSeconds": None})
-        elif not q.get("youtubeVideoId") and len(by_song.get(sid, [])) == 1:
-            score, video = by_song[sid][0]
+        elif not q.get("youtubeVideoId") and by_song.get(sid):
+            ranked_videos = sorted(
+                by_song[sid],
+                key=lambda pair: (
+                    pair[1].get("discoverySource") == "official-artist-channel-releases",
+                    pair[0]
+                ),
+                reverse=True
+            )
+            score, video = ranked_videos[0]
             q.update({
                 "youtubeVideoId": video["youtubeVideoId"],
                 "youtubeUrl": video["youtubeUrl"],
@@ -190,7 +260,7 @@ def main():
             "matchScore": s.get("matchScore"),
             "status": "metadata-found-content-review-required",
             "approved": False,
-            "discoverySource": "automated-public-uploads-scan",
+            "discoverySource": s.get("discoverySource") or "automated-public-uploads-scan",
             "notes": prior.get("notes") or "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval."
         }
 
@@ -200,12 +270,17 @@ def main():
         "channelUrl": f"https://www.youtube.com/channel/{CHANNEL_ID}",
         "uploadsPlaylistId": PLAYLIST_ID,
         "uploadsPlaylistUrl": PLAYLIST_URL,
+        "officialReleasesUrl": RELEASES_URL,
+        "officialReleasesStatus": releases_status,
+        "officialReleaseGroupsFound": release_count,
+        "officialReleaseTracksFound": release_track_count,
+        "uploadsScanned": upload_count,
         "studioUrl": f"https://studio.youtube.com/channel/{CHANNEL_ID}/videos/upload",
         "discoveryStatus": "scan-complete",
         "lastScanAt": datetime.now(timezone.utc).isoformat(),
         "scannedVideoCount": len(videos),
         "playlistTitle": playlist.get("title"),
-        "note": "Metadata-only scan. No media downloaded. Matches are suggestions, never approvals."
+        "note": "Official Artist Channel Releases are the primary source; channel uploads are secondary. Metadata-only scan. No media downloaded. Matches are suggestions, never approvals."
     }
     intake["discoveredVideos"] = suggestions
     intake["candidates"] = list(merged_candidates.values())
