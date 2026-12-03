@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "purpose": "Discovery queue only. Candidates are not playable until matched to a core-catalog song ID, duration-checked, and explicitly approved in radio-allowlist.json.",
-  "updatedAt": "2026-12-03T14:06:11.861Z",
+  "updatedAt": "2026-12-03T15:34:29.447Z",
   "durationRules": {
     "minimumSeconds": 60,
     "maximumSeconds": 600
@@ -6168,8 +6168,8 @@
       "youtubeUrl": "https://www.youtube.com/watch?v=lTrxolyf5G0",
       "discoveredTitle": "Just a Cut (Demo)",
       "discoveredChannel": "Martin Strayd 🦘",
-      "songId": "STRAYD-ID-036",
-      "matchedCatalogueTitle": "Just a Cut (Healing)",
+      "songId": "STRAYD-ID-096",
+      "matchedCatalogueTitle": "Just a Cut (Demo)",
       "durationSeconds": 118,
       "availability": null,
       "liveStatus": null,
@@ -6180,13 +6180,15 @@
       "status": "metadata-found-content-review-required",
       "approved": false,
       "discoverySource": "official-artist-channel-releases",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Matched to the correct catalogue entry. This Live/Demo version remains OFF in Radio and is not eligible for broadcast unless the artist changes its separate control.",
       "reviewFlags": [
         "DEMO"
       ],
       "radioExcluded": false,
       "durationEligible": true,
-      "eligibleForRadioReview": true
+      "eligibleForRadioReview": true,
+      "matchedSongId": "STRAYD-ID-096",
+      "matchStatus": "flagged-review-only"
     },
     {
       "youtubeVideoId": "e48WNVCixVE",
@@ -6216,8 +6218,8 @@
       "youtubeUrl": "https://www.youtube.com/watch?v=UfuoAJ10pps",
       "discoveredTitle": "Golden Shore (Live)",
       "discoveredChannel": "Martin Strayd 🦘",
-      "songId": "STRAYD-ID-023",
-      "matchedCatalogueTitle": "Golden Shore (Krabi)",
+      "songId": "STRAYD-ID-102",
+      "matchedCatalogueTitle": "Golden Shore (Live)",
       "durationSeconds": 123,
       "availability": null,
       "liveStatus": null,
@@ -6228,13 +6230,15 @@
       "status": "metadata-found-content-review-required",
       "approved": false,
       "discoverySource": "official-artist-channel-releases",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Matched to the correct catalogue entry. This Live/Demo version remains OFF in Radio and is not eligible for broadcast unless the artist changes its separate control.",
       "reviewFlags": [
         "LIVE"
       ],
       "radioExcluded": false,
       "durationEligible": true,
-      "eligibleForRadioReview": true
+      "eligibleForRadioReview": true,
+      "matchedSongId": "STRAYD-ID-102",
+      "matchStatus": "flagged-review-only"
     },
     {
       "youtubeVideoId": "BB2zLfdOFzQ",
@@ -11616,8 +11620,8 @@
       "metadataError": null,
       "discoverySource": "official-artist-channel-releases",
       "releaseTitle": "Just a Cut (Demo)",
-      "matchedSongId": "STRAYD-ID-036",
-      "matchedCatalogueTitle": "Just a Cut (Healing)",
+      "matchedSongId": "STRAYD-ID-096",
+      "matchedCatalogueTitle": "Just a Cut (Demo)",
       "matchScore": 1,
       "matchStatus": "flagged-review-only",
       "reviewFlags": [
@@ -11626,7 +11630,10 @@
       "radioExcluded": false,
       "durationEligible": true,
       "eligibleForRadioReview": true,
-      "approved": false
+      "approved": false,
+      "songId": "STRAYD-ID-096",
+      "status": "metadata-found-content-review-required",
+      "notes": "Matched to the correct catalogue entry. This Live/Demo version remains OFF in Radio and is not eligible for broadcast unless the artist changes its separate control."
     },
     {
       "youtubeVideoId": "e48WNVCixVE",
@@ -11670,8 +11677,8 @@
       "metadataError": null,
       "discoverySource": "official-artist-channel-releases",
       "releaseTitle": "Golden Shore (Live)",
-      "matchedSongId": "STRAYD-ID-023",
-      "matchedCatalogueTitle": "Golden Shore (Krabi)",
+      "matchedSongId": "STRAYD-ID-102",
+      "matchedCatalogueTitle": "Golden Shore (Live)",
       "matchScore": 1,
       "matchStatus": "flagged-review-only",
       "reviewFlags": [
@@ -11680,7 +11687,10 @@
       "radioExcluded": false,
       "durationEligible": true,
       "eligibleForRadioReview": true,
-      "approved": false
+      "approved": false,
+      "songId": "STRAYD-ID-102",
+      "status": "metadata-found-content-review-required",
+      "notes": "Matched to the correct catalogue entry. This Live/Demo version remains OFF in Radio and is not eligible for broadcast unless the artist changes its separate control."
     },
     {
       "youtubeVideoId": "BB2zLfdOFzQ",
