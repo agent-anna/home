@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Metadata-only YouTube uploads discovery for STRAYD Radio.
+Revision marker: trigger the first scheduled-discovery validation run.
 Never downloads media. Never approves a song. Writes only Radio intake JSON.
 """
 import difflib
