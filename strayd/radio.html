@@ -434,6 +434,7 @@ function setDialIndex(value,applyVoice=true){
  const index=Math.max(0,Math.min(countryRows.length-1,Number(value)||0));
  $("countryDial").value=String(index);
  const item=countryRows[index];if(!item)return;
+ const firstCountryInitialization=dialCurrentIndex<0;
  const changed=index!==dialCurrentIndex;
  dialCurrentIndex=index;
  $("country").value=item.code;$("countryPicker").value=item.code;
@@ -444,7 +445,7 @@ function setDialIndex(value,applyVoice=true){
  const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;
  $("dialFace").style.transform="rotate("+dialAngle+"deg)";
  $("dialCenter").style.transform="rotate("+(-dialAngle)+"deg)";
- if(changed){startDialStatic(index);startDialTune(index);if(applyVoice)setCountry();}
+ if(changed){startDialStatic(index);if(!firstCountryInitialization)startDialTune(index);if(applyVoice)setCountry();}
 }
 function turnDialAt(event){
  const shell=$("countryDialShell"),rect=shell.getBoundingClientRect();
