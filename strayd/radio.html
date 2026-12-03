@@ -231,11 +231,11 @@ html{scrollbar-color:#76536a #09080d;scrollbar-width:thin}
 <div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">SINGLE OF THE DAY</div><img class="gate-art" id="welcomeArt" alt="DVS Radio Single of the Day"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
-<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
+<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><label class="country-label" for="voiceName">CHOOSE PRESENTER VOICE</label><select id="voiceName" aria-label="Choose presenter voice" disabled><option value="">Loading presenter voices…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
 <select id="voiceGender" aria-hidden="true" tabindex="-1" hidden><option value="Female">Female</option><option value="Male">Male</option></select>
-<select id="voiceName" aria-hidden="true" tabindex="-1" hidden><option value="">Automatic presenter</option></select>
+
 </section>
 <main class="deck" id="deck" hidden>
 <section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span></div>
@@ -932,7 +932,7 @@ function afterCurrentSong(){
  if(!active)return;
  if(current&&current.id===single.id){supportCount=0;playNextSupport();return;}
  supportCount++;
- if(supportCount<5){playNextSupport();return;}
+ if(supportCount<6){playNextSupport();return;}
  supportCount=0;playPromoThenSingle();
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
@@ -994,7 +994,7 @@ function skip(step){
  if(current)history.push(current);
  if(step>0){
   if(current&&current.id!==single.id)supportCount++;
-  if(supportCount>=3){supportCount=0;playPromoThenSingle();}else playNextSupport();
+  if(supportCount>=6){supportCount=0;playPromoThenSingle();}else playNextSupport();
  }
 }
 async function loadVoices(){
@@ -1035,9 +1035,9 @@ async function init(){
   document.addEventListener("pointerdown",()=>{if(!active)startDialStatic(Number($("countryDial").value||0));},{once:true,capture:true});
   document.addEventListener("keydown",()=>{if(!active)startDialStatic(Number($("countryDial").value||0));},{once:true,capture:true});
   $("countryDial").addEventListener("input",e=>setDialIndex(e.target.value));
-  $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0){startDialStatic(index);setDialIndex(index);stopDialTune();stopDialStatic();}});
-  document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0){startDialStatic(index);setDialIndex(index);stopDialStatic();}}));
-  $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialStatic();stopSpeech();stopMedia();mode="idle";const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
+  $("countryPicker").addEventListener("change",e=>{const index=countryRows.findIndex(x=>x.code===e.target.value);if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();stopDialTune();stopDialStatic();}});
+  document.querySelectorAll("[data-region]").forEach(btn=>btn.addEventListener("click",()=>{const anchors={EU:"DE",AU:"AU",US:"US",ASIA:"TH"};const index=countryRows.findIndex(x=>x.code===anchors[btn.dataset.region]);if(index>=0){startDialStatic(index);setDialIndex(index,false);setCountry();stopDialTune();stopDialStatic();}}));
+  $("changeCountry").addEventListener("click",()=>{active=false;stopEntryStatic();stopDialTune();stopDialStatic();stopSpeech();stopMedia();mode="idle";const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);$("playToggle").textContent="PLAY";$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");});
   // Large rotary tuner: pointer capture gives continuous drag without losing the pointer.
   const dial=$("countryDialShell");
   const dialPointerValue=e=>{
