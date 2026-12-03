@@ -175,8 +175,8 @@ function renderWelcome(){
  $("welcomeMeta").textContent=(campaign.artist||"Martin Strayd")+" · "+(campaign.date||"");
  if(single){setArtwork($("welcomeArt"),single);$("welcomeArt").alt="Today’s Single of the Day cover artwork: "+(campaign.track||single.title)+" by "+(campaign.artist||"Martin Strayd");}else{$("welcomeArt").src="";$("welcomeArt").alt="Single of the Day artwork unavailable";}
  }
-function setStatus(t){$("status").textContent=t;}
-function setMessage(t){$("message").textContent=t;}
+function setStatus(t){const s=String(t||"");$("status").textContent=/NEURAL VOICE|DEVICE VOICE|MOBILE DEVICE PRESENTER|DEVICE PRESENTER|SPEECH ENGINE|PRESENTER VOICE/i.test(s)?"DVS RADIO · "+($("nowPlaying").textContent||"ON AIR"):s;}
+function setMessage(t){const s=String(t||"");$("message").textContent=/neural|device voice|speech engine|speech could|presenter voice|voice audio|synthesi[sz]|Microsoft connected|installed device|selected Neural|voice catalogue/i.test(s)?"...":s;}
 function setVolume(v){const n=Math.max(0,Math.min(100,Number(v)||0));voiceAudio.volume=n/100;if(ytReady&&ytPlayer)ytPlayer.setVolume(n);if(media&&"volume" in media)media.volume=n/100;$("volume").value=String(n);$("masterKnob").style.setProperty("--volume-angle",(-135+n*2.7)+"deg");$("masterKnob").style.setProperty("--volume-sweep",(n*2.7)+"deg");$("volume").setAttribute("aria-valuenow",String(n));$("volume").setAttribute("aria-valuetext",n+" percent");$("volumeReadout").textContent="MASTER LEVEL · "+n+"%";}
 function spokenText(t){
  return String(t||"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\s+/g," ").trim()
@@ -342,20 +342,20 @@ async function speakLive(text,label,done){
  const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(deviceVoiceOnly){setStatus("DEVICE VOICE MODE · NEURAL CATALOGUE UNAVAILABLE");setMessage("Microsoft Neural voices could not be loaded. Using the selected country language from installed browser voices.");playDeviceSpeech(text,label,done,request);return;}
- if(mobileSpeech){setStatus("MOBILE DEVICE PRESENTER");setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
+ if(deviceVoiceOnly){setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Microsoft Neural voices could not be loaded. Using the selected country language from installed browser voices.");playDeviceSpeech(text,label,done,request);return;}
+ if(mobileSpeech){setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   setMessage("Selected Neural voice audio is ready: "+voice+". Playing that voice now.");
-  voiceAudio.onplay=()=>{if(request===voiceRequest){setStatus("NEURAL VOICE ACTIVE · "+voice);setMessage("Microsoft Neural voice "+voice+" is now speaking.");}};
+  voiceAudio.onplay=()=>{if(request===voiceRequest){setStatus("DVS RADIO · "+label.toUpperCase());setMessage("...");}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural audio could not play. Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Microsoft Neural audio could not play. Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  voiceBusy=false;if("speechSynthesis" in window){setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural did not produce playable audio ("+e.message+"). Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);}else{setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;}
+  voiceBusy=false;if("speechSynthesis" in window){setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural did not produce playable audio ("+e.message+"). Switching to the installed device voice.");playDeviceSpeech(text,label,done,request);}else{setStatus("DVS RADIO · CONTINUING");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;}
  }
 }
 async function deviceVoicesReady(){
@@ -369,7 +369,7 @@ async function deviceVoicesReady(){
  });
 }
 async function playDeviceSpeech(text,label,done,request){
- if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setMessage("No speech engine is available in this browser.");if(active)done();return;}
+ if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setMessage("...");if(active)done();return;}
  voiceBusy=true;pendingVoiceDone=done;
  speechSynthesis.cancel();
  const native=await deviceVoicesReady();
@@ -380,9 +380,9 @@ async function playDeviceSpeech(text,label,done,request){
  u.lang=locale;
  const gender=$("voiceGender").value.toLowerCase(),language=locale.split("-")[0].toLowerCase();
  u.voice=native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase())&&v.name.toLowerCase().includes(gender))||native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase()))||native.find(v=>v.lang.toLowerCase().startsWith(language))||native.find(v=>v.lang.toLowerCase().startsWith("en-"))||native[0]||null;
- u.onstart=()=>{if(request!==voiceRequest)return;const actual=u.voice?(u.voice.name+" · "+u.voice.lang):("Browser default · "+u.lang);setStatus("DEVICE VOICE ACTIVE · "+actual);setMessage("This is the installed device voice, not Microsoft Neural: "+actual+".");};
+ u.onstart=()=>{if(request!==voiceRequest)return;setStatus("DVS RADIO · "+label.toUpperCase());setMessage("...");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
- u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Device speech could not play.");if(active)done();};
+ u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("...");if(active)done();};
  if(active)speechSynthesis.speak(u);
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
