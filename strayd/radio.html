@@ -325,8 +325,12 @@ function clearVoice(){
  voiceAudio.removeAttribute("src");voiceAudio.load();
 }
 async function speakLive(text,label,done){
- mode="voice";if(ytReady&&ytPlayer)ytPlayer.pauseVideo();if(media)media.pause();
- clearVoice();const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
+ // Presenter speech is exclusive: destroy the YouTube iframe so adverts cannot continue underneath TTS.
+ stopSpeech();mode="voice";
+ if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
+ if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
+ const visual=$("visual");if(visual)visual.replaceChildren();if(current)showImage(current);
+ const request=++voiceRequest,voice=voiceForCountry();voiceBusy=true;pendingVoiceDone=done;
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="DJ ANNA · "+label.toUpperCase();setMessage("Preparing the presenter voice. No audio file is saved.");
  const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  if(mobileSpeech){setStatus("MOBILE DEVICE PRESENTER");setMessage("Using a voice installed on this phone. Microsoft Neural streaming is not reliable on many mobile browsers.");playDeviceSpeech(text,label,done,request);return;}
@@ -334,7 +338,8 @@ async function speakLive(text,label,done){
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
-  voiceAudio.onplay=()=>{if(request===voiceRequest)setStatus("NEURAL PRESENTER SPEAKING · "+label.toUpperCase());};
+  setMessage("Selected Neural voice audio is ready: "+voice+". Playing that voice now.");
+  voiceAudio.onplay=()=>{if(request===voiceRequest){setStatus("NEURAL VOICE ACTIVE · "+voice);setMessage("Microsoft Neural voice "+voice+" is now speaking.");}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
   voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("DEVICE PRESENTER · "+label.toUpperCase());setMessage("Microsoft Neural audio could not play. Trying the phone or computer's built-in voice instead.");playDeviceSpeech(text,label,done,request);};
   if(active)await voiceAudio.play();
@@ -352,7 +357,7 @@ function playDeviceSpeech(text,label,done,request){
  u.lang=locale;
  const native=speechSynthesis.getVoices(),gender=$("voiceGender").value.toLowerCase(),language=locale.split("-")[0].toLowerCase();
  u.voice=native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase())&&v.name.toLowerCase().includes(gender))||native.find(v=>v.lang.toLowerCase().startsWith(locale.toLowerCase()))||native.find(v=>v.lang.toLowerCase().startsWith(language))||native.find(v=>v.lang.toLowerCase().startsWith("en-"))||native[0]||null;
- u.onstart=()=>{if(request!==voiceRequest)return;setStatus("DEVICE VOICE SPEAKING · "+label.toUpperCase());setMessage("The built-in voice is speaking now. Microsoft Neural did not connect.");};
+ u.onstart=()=>{if(request!==voiceRequest)return;const actual=u.voice?(u.voice.name+" · "+u.voice.lang):("Browser default · "+u.lang);setStatus("DEVICE VOICE ACTIVE · "+actual);setMessage("This is the installed device voice, not Microsoft Neural: "+actual+".");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Device speech could not play.");if(active)done();};
  if(active)speechSynthesis.speak(u);
