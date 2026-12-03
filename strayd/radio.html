@@ -21,7 +21,7 @@
 .tune{display:block;width:min(100%,360px);margin:18px auto 0;padding:18px;border:4px solid #ff9ad1;border-radius:999px;background:var(--pink);color:#190815;font-weight:950;letter-spacing:.2em;box-shadow:0 0 30px #ff1e9c55}.tune:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}.packstate{text-align:center;color:var(--muted);font-size:12px;margin-top:9px;min-height:20px}
 .deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px}.tuner{padding:18px}.screenhead{display:flex;justify-content:space-between;gap:10px;margin-bottom:13px}.frequency{font-size:12px;letter-spacing:.15em}.visual{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid #3d2638;background:#000;overflow:hidden;display:grid;place-items:center}.visual iframe,.visual video,.visual img{width:100%;height:100%;border:0;object-fit:contain;background:#000}.placeholder{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#32132b,#08080b 70%);color:var(--pink);font-size:clamp(24px,4vw,42px);font-weight:950;letter-spacing:.2em}
 .track{display:flex;align-items:center;gap:14px;padding:15px 0}.track .cover{width:80px;height:80px}.track h2{font-size:clamp(19px,3vw,26px);margin:0 0 4px}.state{color:var(--pink);font-size:12px;font-weight:900;letter-spacing:.08em}
-.transport{display:flex;align-items:center;justify-content:center;gap:12px}.transport button{width:52px;height:52px;border-radius:50%;background:#201522;color:#fff;border:1px solid #54304a;font-size:18px}.transport .big{width:84px;height:84px;background:var(--pink);color:#170713;border:5px solid #ff9ad1;font-size:12px;font-weight:950}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px}.transport button{width:52px;height:52px;border-radius:50%;background:#201522;color:#fff;border:1px solid #54304a;font-size:18px}.transport .big{width:84px;height:84px;background:var(--pink);color:#170713;border:5px solid #ff9ad1;font-size:12px;font-weight:950}.transport .continue{width:auto;min-width:126px;padding:0 15px;border-radius:999px;background:#ff1e9c;color:#170713;border:2px solid #ff9ad1;font-size:11px;font-weight:950;letter-spacing:.08em}
 .knobrow{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:18px}.knob{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(from 225deg,var(--pink) 0 72%,#382536 72% 75%,#211923 75% 100%);box-shadow:inset 0 0 0 8px #09080c,0 0 26px #ff1e9c22}.knob:before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a3a4b,#17131c 52%,#08080b 78%);border:1px solid #64415b}.knob input{position:relative;z-index:2;width:95px;transform:rotate(-90deg);accent-color:var(--pink)}.knoblabel{text-align:center;font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:6px}
 .side{padding:22px;display:flex;flex-direction:column;justify-content:space-between}.side h2{margin:7px 0}.side p{font-size:13px;color:var(--muted)}.onair,.nextpromo{border:1px solid #44283e;border-radius:11px;background:#130e15;padding:13px;margin:14px 0}.onair strong,.nextpromo strong{display:block;color:var(--pink);font-size:11px;letter-spacing:.17em}.onair span,.nextpromo span{font-size:13px}.ctas{display:grid;gap:9px;margin-top:15px}.ctas a{text-align:center;text-decoration:none;background:var(--pink);color:#170713;padding:12px;border-radius:9px;font-size:12px;font-weight:900;letter-spacing:.1em}.ctas a.secondary{background:#201722;color:#fff;border:1px solid #54304a}
 .notice{font-size:12px;color:var(--muted);border-left:3px solid var(--pink);padding:10px 12px;background:#1b111a;margin-top:14px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:18px 2px}.foot a{color:var(--muted)}
@@ -40,7 +40,7 @@
 <section class="panel tuner"><div class="screenhead"><span class="eyebrow">STRAYD RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span></div>
 <div class="visual" id="visual"><div class="placeholder">STRAYD RADIO</div></div>
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">Martin Strayd</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
-<div class="transport"><button id="previous" aria-label="Previous track">|◀</button><button class="big" id="pause">PAUSE</button><button id="next" aria-label="Next track">▶|</button></div>
+<div class="transport"><button id="previous" aria-label="Previous track">|◀</button><button class="big" id="pause">PAUSE</button><button id="next" aria-label="Next track">▶|</button><button class="continue" id="continue" aria-label="Continue or resume radio after an advert or interruption">CONTINUE</button></div>
 <div class="packstate" id="message" role="status" aria-live="polite">The Single of the Day intro plays first.</div>
 <div class="knobrow"><div><div class="knob"><input id="volume" type="range" min="0" max="100" value="78" aria-label="Master volume"></div><div class="knoblabel">MASTER LEVEL</div></div><div class="muted" style="max-width:165px">Set your listening level. Use the transport buttons to move through the broadcast.</div></div>
 </section>
@@ -56,7 +56,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["YouTube","ytDesc"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0;
+let catalog,allow,controls,campaign,voiceCatalogue=[],tracks=[],single,promos=[],promoIndex=0,selectedVoice="";
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null;
 let history=[];
@@ -120,24 +120,27 @@ function buildPromos(){
  const d=campaign.dispatch||{};
  promos=promoKeys.map(([platform,key])=>({platform,text:d[key]||""})).filter(x=>x.text.trim());
 }
-function voiceForCountry(){
- const code=$("country").value;if(!code)return "";
+function voicesForCountry(){
+ const code=$("country").value;if(!code)return [];
  const locale=englishLocaleForCountry(code),gender=$("voiceGender").value;
- return voiceCatalogue.find(v=>v.Locale===locale&&v.Gender===gender)?.ShortName
-  ||voiceCatalogue.find(v=>v.Locale===locale)?.ShortName
-  ||voiceCatalogue.find(v=>v.Locale==="en-US"&&v.Gender===gender)?.ShortName
-  ||voiceCatalogue.find(v=>v.Locale==="en-US")?.ShortName||"en-US-AriaNeural";
+ const matches=voiceCatalogue.filter(v=>v.Locale===locale&&v.Gender===gender);
+ return matches.length?matches:voiceCatalogue.filter(v=>v.Locale===locale);
 }
+function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
- const country=$("country").value,voice=voiceForCountry();
- const found=voiceCatalogue.find(v=>v.ShortName===voice);
- $("voiceName").innerHTML=found?'<option>'+found.ShortName+' · '+(found.LocaleName||found.Locale)+'</option>':'<option>Device speech fallback</option>';
- const ready=!!country&&(!!found||("speechSynthesis" in window))&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
+ const country=$("country").value,select=$("voiceName"),gender=$("voiceGender").value;
+ const previous=select.value,choices=voicesForCountry();
+ select.replaceChildren();
+ for(const v of choices){const o=document.createElement("option");o.value=v.ShortName;o.textContent=(v.FriendlyName||v.ShortName)+" · "+v.ShortName;select.append(o);}
+ selectedVoice=choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||"");
+ select.value=selectedVoice;select.disabled=!choices.length;
+ const found=voiceCatalogue.find(v=>v.ShortName===selectedVoice);
+ const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&tracks.some(s=>s.id===single.id);
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Radio Operations master switch is disabled.";
  else if(!country)$("packState").textContent="Choose your country to select its regional Neural presenter.";
- else if(!ready)$("packState").textContent="Today's Single of the Day is not enabled in Radio Operations.";
- else $("packState").textContent=found?"LIVE MICROSOFT NEURAL VOICE READY · "+country+" · "+found.ShortName+" · No audio files are saved.":"DEVICE SPEECH FALLBACK READY · "+country+" · No audio files are saved.";
+ else if(!ready)$("packState").textContent="Today's campaign song is not enabled, or no Neural voice is available for this region.";
+ else $("packState").textContent="SELECTED NEURAL PRESENTER · "+found.LocaleName+" · "+found.ShortName+" · "+gender+". No silent voice substitution.";
 }
 function renderWelcome(){
  const catalogSingle=(catalog.songs||[]).find(s=>s.id===campaign.catalog_id)||null;
@@ -307,12 +310,11 @@ async function speakLive(text,label,done){
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setMessage("Neural playback failed. Trying the device voice.");playDeviceSpeech(text,label,done,request);};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("SELECTED NEURAL VOICE FAILED");setMessage("The selected Microsoft Neural voice failed. No default voice will be substituted. Press CONTINUE to skip this announcement, or reload and try again.");};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  setMessage("Microsoft Neural unavailable: "+e.message+". Trying the device voice.");
-  playDeviceSpeech(text,label,done,request);
+  voiceBusy=false;setStatus("SELECTED NEURAL VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". No default voice will be substituted. Press CONTINUE to carry on.");
  }
 }
 function playDeviceSpeech(text,label,done,request){
@@ -328,6 +330,16 @@ function playDeviceSpeech(text,label,done,request){
  if(active)speechSynthesis.speak(u);
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;clearVoice();}
+function continueBroadcast(){
+ active=true;$("pause").textContent="PAUSE";
+ if(mode==="voice"&&pendingVoiceDone){const done=pendingVoiceDone;pendingVoiceDone=null;voiceBusy=false;stopSpeech();setMessage("Presenter announcement skipped. Continuing the broadcast.");done();return;}
+ if(mode==="music"){
+  if(media)media.play().then(()=>setMessage("Playback resumed.")).catch(()=>setMessage("The media player could not resume. Use Next to skip this track."));
+  if(ytPlayer){try{ytPlayer.playVideo();setMessage("Resume requested. If a YouTube advert is still playing, wait for it to finish; the song should then resume.");}catch{setMessage("YouTube could not resume. Use Next to skip this track.");}}
+  return;
+ }
+ if(mode==="idle")tuneIn();
+}
 function showImage(song){
  const root=$("visual");root.replaceChildren();const img=document.createElement("img");setArtwork(img,song);root.append(img);
 }
@@ -346,7 +358,7 @@ function playSong(song,label){
  }
  if(!song.youtubeVideoId){showImage(song);setStatus("NO VIDEO / PLACEHOLDER");setMessage("This release has no playable video source.");return;}
  root.innerHTML='<div id="ytplayer" style="width:100%;height:100%"></div>';
- if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
+ if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===2&&active){setStatus("PLAYBACK PAUSED");setMessage("If an advert or interruption has stopped the song, press CONTINUE to request playback again. YouTube controls the advert itself.");}if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
  else{pendingVideo={song,label};setStatus("LOADING YOUTUBE PLAYER");}
 }
 function onSongError(code){
@@ -444,7 +456,7 @@ async function init(){
   if(!tracks.some(s=>s.id===single.id))throw Error("Today's Single of the Day is not enabled in Radio Operations.");
   populateCountries();
   $("country").addEventListener("change",setCountry);$("voiceGender").addEventListener("change",setCountry);$("tune").addEventListener("click",tuneIn);
-  $("pause").addEventListener("click",pauseResume);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));
+  $("pause").addEventListener("click",pauseResume);$("continue").addEventListener("click",continueBroadcast);$("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
   try{await loadVoices();}catch(e){voiceCatalogue=[];}
   setCountry();
