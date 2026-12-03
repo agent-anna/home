@@ -70,7 +70,7 @@ async function load(){
  const [cr,dr,vr]=await Promise.all([
  fetch("../strayd/core-catalog.json?"+Date.now(),{cache:"no-store"}),
  fetch("../strayd/last-dahl-dispatch.json?"+Date.now(),{cache:"no-store"}),
- fetch("./voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store"})
+ fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store"})
  ]);
  if(!cr.ok||!dr.ok||!vr.ok)throw Error("A source file could not be loaded.");
  catalog=await cr.json();campaign=await dr.json();voices=await vr.json();
