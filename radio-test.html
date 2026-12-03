@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRAYD // DAILY VERY SHOW RADIO TEST</title>
+<meta name="description" content="Private 87-track YouTube embed test for STRAYD Radio.">
+<style>
+:root{color-scheme:dark;--pink:#ff1e9c;--bg:#08080b;--panel:#17151c;--line:#39313b;--muted:#b9b2bf;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:17px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:20px}.brand{color:var(--pink);font-weight:900;letter-spacing:.08em;font-size:clamp(24px,5vw,42px)}
+.sub{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.player-wrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#player{width:100%;height:100%}h1{font-size:22px;margin:4px 0 0}button{background:var(--pink);color:#160711;border:0;border-radius:10px;padding:13px 18px;font-size:17px;font-weight:800;cursor:pointer}
+button.secondary{background:#302a35;color:#fff;border:1px solid #5b4e60}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+#status{padding:12px;border-left:4px solid var(--pink);background:#211824;margin-top:12px}a{color:var(--pink)}.warning{font-size:14px;color:var(--muted)}
+@media(max-width:600px){main{padding:12px}.panel{padding:14px}.controls button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">STRAYD // DAILY VERY SHOW</div>
+<div class="sub">RADIO PLAYER — PRIVATE TEST MODE</div>
+<section class="panel">
+<div class="meta"><span id="count">Loading 87-track test pool…</span><span>Official Artist Channel Releases</span><span>60–600 seconds</span></div>
+<h1 id="title">Loading first track…</h1>
+<div class="meta"><span id="songid"></span><span id="duration"></span></div>
+<div class="player-wrap" style="margin-top:14px"><div id="player"></div></div>
+<div class="controls">
+<button id="start" disabled>ACTIVATE RADIO</button>
+<button id="previous" class="secondary" disabled>PREVIOUS</button>
+<button id="next" class="secondary" disabled>NEXT TRACK</button>
+<button id="open" class="secondary" disabled>OPEN ON YOUTUBE</button>
+</div>
+<div id="status" role="status" aria-live="polite">Loading test playlist. Press ACTIVATE RADIO to begin playback.</div>
+</section>
+<section class="panel">
+<strong>Test scope</strong>
+<p class="warning">87 tracks are approved for this private playback test only. This does not activate public radio or mark the recordings as production-verified. The player uses the official YouTube embedded player; no music files are downloaded or copied.</p>
+<p class="warning">If YouTube blocks an embed, reports an unavailable video, or refuses playback, the status will identify the problem. Use OPEN ON YOUTUBE to check that track directly.</p>
+<p><a href="https://agent-anna.github.io/home/strayd/radio-review.html">Open Radio Backstage review</a> · <a href="https://strayd.com">STRAYD.COM</a></p>
+</section>
+</main>
+<script>
+let tracks=[],index=0,player=null,apiReady=false,started=false;
+const $=id=>document.getElementById(id);
+function say(s){$("status").textContent=s}
+function fmt(s){const m=Math.floor(s/60),r=s%60;return m+":"+String(r).padStart(2,"0")}
+async function init(){
+ const r=await fetch("./strayd/radio-test-pool.json",{cache:"no-store"});
+ if(!r.ok)throw Error("Could not load the test pool ("+r.status+").");
+ const data=await r.json();
+ if(data.approval?.scope!=="private-test-only"||data.approval?.productionApproved!==false)throw Error("Test pool safety check failed.");
+ tracks=(data.tracks||[]).filter(t=>t.testApproved&&t.source==="official-artist-channel-releases"&&t.durationSeconds>=60&&t.durationSeconds<=600);
+ if(!tracks.length)throw Error("No eligible test tracks were found.");
+ $("count").textContent=tracks.length+" tracks loaded";
+ $("start").disabled=$("previous").disabled=$("next").disabled=$("open").disabled=false;
+ showTrack();
+ const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.append(tag);
+}
+function showTrack(){
+ const t=tracks[index];$("title").textContent=t.title;$("songid").textContent=t.songId;$("duration").textContent=fmt(t.durationSeconds);
+ $("count").textContent="Track "+(index+1)+" of "+tracks.length;
+ $("open").onclick=()=>window.open(t.youtubeUrl,"_blank","noopener");
+ if(player&&apiReady){player.cueVideoById(t.youtubeVideoId);say("Ready: "+t.title+". Press ACTIVATE RADIO to play.");}
+ else say("Loaded: "+t.title+". Waiting for YouTube player.");
+}
+window.onYouTubeIframeAPIReady=function(){
+ apiReady=true;
+ player=new YT.Player("player",{videoId:tracks[index].youtubeVideoId,playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,enablejsapi:1},events:{
+ onReady:()=>say("Player ready. Press ACTIVATE RADIO to start."),
+ onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){started=true;say("PLAYING: "+tracks[index].title)}else if(e.data===YT.PlayerState.PAUSED)say("Paused: "+tracks[index].title);else if(e.data===YT.PlayerState.ENDED){say("Track ended. Press NEXT TRACK to continue the test.")}},
+ onError:e=>{const m={2:"Invalid video ID.",5:"HTML5 player error.",100:"Video unavailable or removed.",101:"Owner does not allow embedded playback.",150:"Owner does not allow embedded playback."};say("YOUTUBE ERROR "+e.data+": "+(m[e.data]||"Playback could not start.")+" Try OPEN ON YOUTUBE or move to NEXT TRACK.")}
+ }});
+};
+$("start").addEventListener("click",()=>{if(!player||!apiReady){say("YouTube player is still loading. Try again in a moment.");return}started=true;player.playVideo();say("Starting: "+tracks[index].title)});
+$("next").addEventListener("click",()=>{if(!tracks.length)return;index=(index+1)%tracks.length;showTrack();if(started&&player&&apiReady)player.playVideo()});
+$("previous").addEventListener("click",()=>{if(!tracks.length)return;index=(index-1+tracks.length)%tracks.length;showTrack();if(started&&player&&apiReady)player.playVideo()});
+init().catch(e=>say("TEST SETUP ERROR: "+e.message));
+</script>
+</body></html>
