@@ -331,11 +331,11 @@ async function speakLive(text,label,done){
   if(request!==voiceRequest)return;
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;clearVoice();if(active)done();};
-  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("SELECTED NEURAL VOICE FAILED");setMessage("The selected Microsoft Neural voice failed. No default voice will be substituted. The broadcast will move on to the music if the presenter cannot connect.");};
+  voiceAudio.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;clearVoice();setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Microsoft Neural voice could not play. No substitute voice will be used. Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;};
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  voiceBusy=false;setStatus("SELECTED NEURAL VOICE UNAVAILABLE");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". No default voice will be substituted. The broadcast will move on to the music if the presenter cannot connect.");
+  voiceBusy=false;setStatus("NEURAL VOICE UNAVAILABLE · STARTING MUSIC");setMessage("The selected Neural voice ("+voice+") could not connect: "+e.message+". No substitute voice will be used. Starting the Single of the Day.");if(active){pendingVoiceDone=null;done();}else pendingVoiceDone=done;
  }
 }
 function playDeviceSpeech(text,label,done,request){
