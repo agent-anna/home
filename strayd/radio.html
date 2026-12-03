@@ -328,8 +328,18 @@ function afterCurrentSong(){
  supportCount=0;playPromoThenSingle();
 }
 function onSongEnd(){if(!active||mode!=="music")return;mode="between";afterCurrentSong();}
-function tuneIn(){
+async function tuneIn(){
  if(!single||!tracks.length||controls.radioEnabled!==true)return;
+ $("tune").disabled=true;setMessage("Checking the newest daily Groq campaign…");
+ try{
+  const response=await fetch("../strayd/last-dahl-dispatch.json?"+Date.now(),{cache:"no-store"});
+  if(response.ok){
+   campaign=await response.json();buildTracks();renderWelcome();buildPromos();
+  }
+ }catch(e){setMessage("Using the latest campaign already loaded. "+e.message);}
+ if(!single||!tracks.some(s=>s.id===single.id)){
+  $("tune").disabled=false;setMessage("Today's campaign single is not enabled in Radio Operations.");return;
+ }
  active=true;$("welcome").hidden=true;$("deck").hidden=false;$("pause").textContent="PAUSE";
  speakLive(campaign.dispatch?.djIntro||"Welcome to the Daily Very Show. This is Martin Strayd Radio.","DAILY VERY SHOW INTRO",()=>playPromoThenSingle());
 }
