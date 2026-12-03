@@ -89,14 +89,26 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .country-readout{font-size:clamp(16px,2vw,21px);font-weight:1000;letter-spacing:.1em;margin:14px 0}
 .tune.red-tune{min-height:108px;min-width:min(100%,390px);font-size:clamp(29px,3vw,36px);letter-spacing:.24em;border-radius:22px;box-shadow:inset 0 5px 7px #fff9,inset 0 -9px 15px #54002d99,0 10px 0 #650036,0 17px 28px #000b,0 0 38px #ff1e9cdd}
 @media(max-width:760px){.welcome-gate{min-height:auto}.gate-layout{grid-template-columns:1fr}.gate-art{width:min(100%,min(82vw,440px))}.country-dial{width:250px;height:250px}}
+/* Stable broadcast tuning dial: fixed face, single moving pointer, no wobble. */
+.dial-face{transform:none!important;transition:none!important;will-change:auto}
+.dial-mark{top:8px;left:calc(50% - 4px);width:8px;height:calc(50% - 8px);transform-origin:50% 100%;transform:rotate(var(--dial-angle,-135deg));transition:transform .12s linear;pointer-events:none}
+.country-dial{user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
+.country-dial:active{cursor:grabbing}
+.welcome-gate{overflow:hidden}
+.gate-single{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.gate-art{width:min(100%,min(48vw,540px));max-height:56svh;aspect-ratio:1.15;object-fit:contain}
+.gate-controls{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.country-dial{width:clamp(250px,28vw,330px);height:clamp(250px,28vw,330px);margin:8px auto 4px}
+.dial-center{width:clamp(108px,10vw,132px);height:clamp(108px,10vw,132px)}
+.tune.red-tune{width:min(100%,430px);min-height:112px;margin-top:24px;font-size:clamp(30px,3.2vw,39px);letter-spacing:.2em}
+@media(max-width:760px){.gate-art{width:min(100%,min(82vw,440px));max-height:none}.country-dial{width:260px;height:260px}}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY SHOW</div><div class="tag">THE WORLD FAMOUS MARTIN STRAYD CATALOGUE</div></div><div class="live">● DAILY VERY SHOW</div></header>
 <section class="panel welcome welcome-gate" id="welcome">
-<div class="eyebrow">WORLDWIDE RADIO</div><h2>DAILY VERY SHOW</h2>
-<p class="gate-instruction">Choose your country and tune in.</p>
+<div class="eyebrow">WORLDWIDE BROADCAST · DVS RADIO</div>
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">FIRST SONG ON AIR</div><img class="gate-art" id="welcomeArt" alt="First song in the STRAYD catalogue journey"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
-<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
+<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><label class="country-label" for="countryPicker">CHOOSE YOUR COUNTRY</label><select id="countryPicker" aria-label="Choose your country"><option value="">Choose your country…</option></select><div class="dial-caption">OR TURN THE DIAL</div><div class="country-dial" id="countryDialShell"><div class="dial-face" id="dialFace"><span class="dial-mark" id="dialMark" aria-hidden="true"></span><span class="dial-center">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><div class="country-readout" id="countryReadout" aria-live="polite">CHOOSE A COUNTRY</div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
 <select id="voiceGender" aria-hidden="true" tabindex="-1" hidden><option value="Female">Female</option><option value="Male">Male</option></select>
@@ -209,15 +221,19 @@ function setDialIndex(value){
  const item=countryRows[index];if(!item)return;
  $("country").value=item.code;$("countryPicker").value=item.code;
  const readout=$("countryReadout");readout.textContent=dialCountryLabel(item).toUpperCase();readout.setAttribute("aria-label",item.name);readout.title=item.name;
- $("dialFace").style.transform="rotate("+(-135+index/Math.max(1,countryRows.length-1)*270)+"deg)";
+ const dialAngle=-135+(index/Math.max(1,countryRows.length-1))*270;$("dialFace").style.transform="none";$("dialMark")?.style.setProperty("--dial-angle",dialAngle+"deg");
  startDialStatic(index);
  setCountry();
 }
 function turnDialAt(event){
  const shell=$("countryDialShell"),rect=shell.getBoundingClientRect();
  const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
- const angle=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360;
- const index=Math.round(angle/360*Math.max(0,countryRows.length-1));
+ // A real radio-style 270-degree tuning arc. Clamp at each end instead
+ // of wrapping around 360 degrees, which caused the dial to jump/shake.
+ let angle=Math.atan2(dx,-dy)*180/Math.PI;
+ angle=Math.max(-135,Math.min(135,angle));
+ const ratio=(angle+135)/270;
+ const index=Math.round(ratio*Math.max(0,countryRows.length-1));
  startDialStatic(index);
  setDialIndex(index);
 }
