@@ -732,7 +732,7 @@ async function edgeFullVersion(){
   const item=(data?.fullVersionList||[]).find(x=>/Microsoft Edge/i.test(x.brand));
   if(item?.version)return item.version;
  }catch{}
- const m=navigator.userAgent.match(/Edg\/([\d.]+)/);
+ const m=navigator.userAgent.match(/Edg(?:A|iOS)?\/([\d.]+)/i);
  if(m?.[1]&&m[1].split('.').length>=3)return m[1];
  throw Error('Could not read the Microsoft Edge version needed for Neural preview.');
 }
@@ -914,8 +914,7 @@ async function speakLive(text,label,done,displaySong){
   if(active&&typeof done==="function")done();
  };
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
- const mobileSpeech=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(deviceVoiceOnly||(mobileSpeech&&"speechSynthesis" in window)){
+ if(deviceVoiceOnly){
   playDeviceSpeech(text,label,done,request);
   return;
  }
@@ -954,7 +953,8 @@ async function playDeviceSpeech(text,label,done,request){
  const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
  u.lang=locale;
  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
- const female=native.filter(v=>/female/i.test(String(v.name||"")+" "+String(v.voiceURI||"")));
+ const femalePattern=/female|samantha|ava|zoe|allison|susan|karen|moira|tessa|veena|fiona|kate|victoria|amelie|kyoko|yuna|mei.?jia|ting.?ting|sin.?ji|lekha|heera|priya|neerja|natasha|sonia|jenny|aria|michelle|libby|maisie|olivia|emma|julia|linda|lucia|paola|helena|laura|monica|catalina|camila|sofia|valentina|isabella|ana.?maria|marisol|paulina|renata|bianca|francesca|elsa|elvira|ines|carla|clara|mila|nina|freja|ida|liv|siri.*female/i;
+ const female=native.filter(v=>femalePattern.test(String(v.name||"")+" "+String(v.voiceURI||"")));
  u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===locale.split("-")[0].toLowerCase())||null;
  if(!u.voice){
   voiceBusy=false;pendingVoiceDone=null;
