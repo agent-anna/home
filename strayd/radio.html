@@ -854,7 +854,12 @@ function radioLine(kind,title){
  const lines=radioTranslations[language]||radioTranslations.en;
  return lines[kind].replaceAll("{title}",String(title||"Martin Strayd"));
 }
+function normalizePresenterName(value){
+ const text=String(value||"");
+ return text.replace(/\bDJ\s+Veg\s+Anna\b/gi,"Veg Anna").replace(/\bDJ\s+Anna\b/gi,"Veg Anna").replace(/\bAnna\b/gi,(match,offset,whole)=>whole.slice(Math.max(0,offset-4),offset).toLowerCase()==="veg "?match:"Veg Anna");
+}
 async function speakLive(text,label,done,displaySong){
+ text=normalizePresenterName(text);
  stopSpeech();mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
