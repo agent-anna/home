@@ -627,7 +627,7 @@ function buildPromos(){
 function countryHasPresenterVoice(code){
  try{
   const language=new Intl.Locale("und-"+code).maximize().language.toLowerCase();
-  return voiceCatalogue.some(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language&&String(v.Gender||"").toLowerCase()==="female");
+  return voiceCatalogue.some(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
  }catch{return false;}
 }
 function localeForCountry(code){
@@ -639,9 +639,13 @@ function localeForCountry(code){
 function voicesForCountry(){
  const code=$("country").value||"AU";
  const locale=localeForCountry(code),language=locale.split("-")[0].toLowerCase();
- const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase()&&String(v.Gender||"").toLowerCase()==="female");
+ const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase());
+ const exactFemale=exact.filter(v=>String(v.Gender||"").toLowerCase()==="female");
+ if(exactFemale.length)return exactFemale;
  if(exact.length)return exact;
- return voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language&&String(v.Gender||"").toLowerCase()==="female");
+ const sameLanguage=voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
+ const languageFemale=sameLanguage.filter(v=>String(v.Gender||"").toLowerCase()==="female");
+ return languageFemale.length?languageFemale:sameLanguage;
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
