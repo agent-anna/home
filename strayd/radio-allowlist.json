@@ -3,12 +3,24 @@
   "purpose": "STRAYD Radio source register. Official YouTube Releases are the primary source. Additional YouTube videos enter only when individually selected by the artist. Automated discovery alone never grants playback.",
   "updatedAt": "2026-12-04T00:29:00.058Z",
   "rules": {
-    "minimumDurationSeconds": 60,
-    "maximumDurationSeconds": 600,
+    "officialReleaseSource": "official-artist-channel-releases",
+    "officialReleaseDuration": {
+      "minimumExclusiveSeconds": 60,
+      "maximumExclusiveSeconds": 480
+    },
+    "additionalVideoSource": "artist-confirmed-channel-upload",
+    "additionalVideoDuration": {
+      "minimumExclusiveSeconds": 110,
+      "maximumExclusiveSeconds": 480
+    },
     "requireExactYouTubeVideoId": true,
-    "requireArtistApproval": true,
+    "requireExplicitArtistSelectionForAdditionalVideos": true,
+    "automatedDiscoveryAloneNeverApproves": true,
     "requireTrackEnabled": true,
-    "requireEmbedPlayback": true
+    "requireEmbedPlayback": true,
+    "excludeLiveStreams": true,
+    "deduplicateBySongId": true,
+    "preferOfficialReleaseOverAdditionalUpload": true
   },
   "entries": [
     {
