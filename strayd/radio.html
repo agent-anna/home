@@ -923,7 +923,7 @@ function normalizePresenterName(value){
  return text.replace(/\bDJ\s+Veg\s+Anna\b/gi,"Veg Anna").replace(/\bDJ\s+Anna\b/gi,"Veg Anna").replace(/\bAnna\b/gi,(match,offset,whole)=>whole.slice(Math.max(0,offset-4),offset).toLowerCase()==="veg "?match:"Veg Anna");
 }
 function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
-function speakLive(text,label,done,displaySong){
+async function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();
  if(isMobileSpeechDevice()&&"speechSynthesis" in window){
