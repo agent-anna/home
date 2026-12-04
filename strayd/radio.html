@@ -627,7 +627,7 @@ function buildPromos(){
 function countryHasPresenterVoice(code){
  try{
   const language=new Intl.Locale("und-"+code).maximize().language.toLowerCase();
-  return voiceCatalogue.some(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
+  return voiceCatalogue.some(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language&&String(v.Gender||"").toLowerCase()==="female");
  }catch{return false;}
 }
 function localeForCountry(code){
@@ -639,9 +639,9 @@ function localeForCountry(code){
 function voicesForCountry(){
  const code=$("country").value||"AU";
  const locale=localeForCountry(code),language=locale.split("-")[0].toLowerCase();
- const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase());
+ const exact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===locale.toLowerCase()&&String(v.Gender||"").toLowerCase()==="female");
  if(exact.length)return exact;
- return voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
+ return voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language&&String(v.Gender||"").toLowerCase()==="female");
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
@@ -922,11 +922,11 @@ async function speakLive(text,label,done,displaySong){
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());/* Internal diagnostic wording retained for maintainers: "Presenter is speaking in the selected voice." It must never be displayed on the public site. */}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="";$("playToggle").classList.add("is-paused");$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
-  voiceAudio.onerror=()=>continueBroadcast("Veg Anna’s selected Neural voice could not play. The broadcast is continuing without a substitute voice.");
+  voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  continueBroadcast("Veg Anna’s selected Neural voice could not connect. The broadcast is continuing without a substitute voice.");
+  playDeviceSpeech(text,label,done,request);
  }
 }
 async function deviceVoicesReady(){
@@ -950,9 +950,16 @@ async function playDeviceSpeech(text,label,done,request){
  const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
  u.lang=locale;
  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
- u.voice=native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||native.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===locale.split("-")[0].toLowerCase())||null;
- // If an exact installed voice is absent, the speech engine still receives the selected country locale.
- u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Presenter is speaking.");};
+ const female=native.filter(v=>/female/i.test(String(v.name||"")+" "+String(v.voiceURI||"")));
+ u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===locale.split("-")[0].toLowerCase())||null;
+ if(!u.voice){
+  voiceBusy=false;pendingVoiceDone=null;
+  setStatus("DVS RADIO · VEG ANNA VOICE UNAVAILABLE");
+  setMessage("No installed female backup voice is available for "+locale+". The broadcast will continue without a substitute voice.");
+  if(active&&typeof done==="function")done();
+  return;
+ }
+ u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Presenter is speaking.");if(active)done();};
  if(active)speechSynthesis.speak(u);
