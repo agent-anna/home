@@ -320,7 +320,7 @@ jobs:
 
           sys_msg = (
               "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "PRESENTER NAME LAW: the radio presenter is named exactly 'Veg Anna'. Whenever the presenter is mentioned in any output, write 'Veg Anna' exactly. Never call the presenter 'Anna', 'DJ Anna', 'DJ ANNA', or 'DJ Veg Anna'. Keep Agent Anna as the campaign system name only; it is not the on-air presenter name. "
+              "PRESENTER NAME LAW: the radio presenter is named exactly 'Veg Anna'. Whenever the presenter is mentioned in any output, write 'Veg Anna' exactly. Do not shorten, abbreviate, or add a DJ prefix to the presenter's name. Keep Agent Anna as the campaign system name only; it is not the on-air presenter name. "
               "The press value is the master editorial story: line 1 must be 'FOR IMMEDIATE RELEASE | " + today + "'; line 2 a distinctive news headline; line 3 a one-sentence deck; then 5 to 7 substantial readable paragraphs with a specific editorial angle, natural music-journalism voice and a strong close. Do not write a generic template or merely restate the title. "
               "Create a genuinely different angle for this song using its supplied title, theme, confirmed facts and campaign objective. Do not invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write perceptive editorial copy about the supplied theme without pretending to know lyrics or sound. "
               "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. " 
@@ -433,8 +433,8 @@ jobs:
 
           def enforce_veg_anna_name(value):
               text = str(value or "")
-              text = re.sub(r"\\bDJ\\s+Veg\\s+Anna\\b", "Veg Anna", text, flags=re.IGNORECASE)
-              text = re.sub(r"\\bDJ\\s+Anna\\b", "Veg Anna", text, flags=re.IGNORECASE)
+              text = re.sub(r"\bDJ\s+Veg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
+              text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               return re.sub(
                   r"\\bAnna\\b",
                   lambda match: match.group(0) if text[max(0, match.start() - 4):match.start()].lower() == "veg " else "Veg Anna",
