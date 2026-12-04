@@ -1,5 +1,5 @@
 # ANNA Living Tree of Life System Map
-_Auto-generated on push to `bible/` at `2026-12-02T12:41:29.791751+00:00`_
+_Auto-generated on push to `bible/` at `2026-12-04T03:12:44.722552+00:00`_
 
 ## The Roots (Core Config & Memory)
 - `memory/brain.json`
@@ -28,11 +28,15 @@ _Auto-generated on push to `bible/` at `2026-12-02T12:41:29.791751+00:00`_
 - `press/2026-12-02-e-st-ad-ontact-o-nvasion.html`
 - `press/2026-12-02-lick-ait-ove-tory-nti-op-lb.html`
 - `press/2026-12-02-mile-high-club-guest-pass.html`
+- `press/2026-12-02-sex-with-everyone-crazy-bitch.html`
+- `press/2026-12-02-sex-with-everyone-sex-sex-sex.html`
 - `press/2026-12-02-threesome-secrets-menage-a-trois-mix.html`
 - `press/index.html`
 - `promo-gate/build-daily-promo.js`
 - `promo-gate/latest-review.html`
 - `promo-gate/promo-gate-bot.js`
+- `radio-backstage.html`
+- `radio-test.html`
 - `social/edge-tts-worker.js`
 - `social/index.html`
 - `social/tts-worker.js`
@@ -40,6 +44,10 @@ _Auto-generated on push to `bible/` at `2026-12-02T12:41:29.791751+00:00`_
 - `strayd/dispatch.html`
 - `strayd/press.html`
 - `strayd/preview-gate.html`
+- `strayd/radio-admin-advanced.html`
+- `strayd/radio-admin.html`
+- `strayd/radio-review.html`
+- `strayd/radio-schedule-admin.html`
 - `strayd/radio-stream.html`
 - `strayd/radio.html`
 - `strayd/social.html`
@@ -55,6 +63,7 @@ _Auto-generated on push to `bible/` at `2026-12-02T12:41:29.791751+00:00`_
 - **Agent Anna Groq Campaign Writer** (`.github/workflows/dahl-dispatch.yml`)
 - **Anna - Marketing - New Song Promo Gate** (`.github/workflows/daily-song-promo.yml`)
 - **STRAYD Free International Voice MP3** (`.github/workflows/strayd-edge-tts.yml`)
+- **STRAYD Radio YouTube Discovery** (`.github/workflows/strayd-radio-youtube-discovery.yml`)
 
 ## The Leaves (Verified Knowledge & Logs)
 - `knowledge/business.md`
