@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 </main>
 <script>
 (function(){
-const $=id=>document.getElementById(id),KEY="strayd_radio_ops_simple_v1";
+const $=id=>document.getElementById(id);
 let catalog={},controls={},intake={},allow={},published={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const live=v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase());
@@ -79,7 +79,7 @@ const videoRows=()=>{
   seen.add(id);return true;
  });
 };
-function saveDraft(){try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Your changes are saved in this browser. Download the settings file to publish them."}catch(e){$("feedback").textContent="Download the settings file to keep your changes."}}
+function saveDraft(){$("feedback").textContent="Changes ready. Download the shared settings file and replace radio-controls.json in GitHub to publish them."}
 function makeSwitch(checked,label,onChange){
  const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");
  l.className="switch";i.type="checkbox";i.checked=checked;i.setAttribute("aria-label",label);
@@ -133,7 +133,6 @@ async function init(){
  if(responses.some(r=>!r.ok))throw Error("The radio data files could not be loaded.");
  const [c,k,i,a]=await Promise.all(responses.map(r=>r.json()));
  catalog=c;controls=k;intake=i;allow=a;published=clone(k);
- try{const draft=JSON.parse(localStorage.getItem(KEY)||"null");if(draft&&draft.schemaVersion===k.schemaVersion)controls=draft;}catch(e){}
  controls.tracks=controls.tracks||{};controls.youtubeVideos=controls.youtubeVideos||{};
  $("radioEnabled").checked=controls.radioEnabled===true;
  $("radioEnabled").addEventListener("change",()=>{controls.radioEnabled=$("radioEnabled").checked;saveDraft()});
@@ -144,7 +143,7 @@ async function init(){
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
   $("feedback").textContent="Downloaded radio-controls.json. Replace strayd/radio-controls.json in GitHub to publish.";
  });
- $("reset").addEventListener("click",()=>{controls=clone(published);localStorage.removeItem(KEY);$("radioEnabled").checked=controls.radioEnabled===true;renderSongs();renderVideos();$("feedback").textContent="Unsaved changes discarded. Published settings reloaded."});
+ $("reset").addEventListener("click",()=>{controls=clone(published);$("radioEnabled").checked=controls.radioEnabled===true;renderSongs();renderVideos();$("feedback").textContent="Unsaved changes discarded. Published settings reloaded."});
  renderSongs();renderVideos();
 }
 init().catch(e=>{$("songStats").textContent="Could not load radio settings: "+e.message;$("videoStats").textContent="Video list unavailable."});
