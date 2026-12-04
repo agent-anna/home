@@ -118,7 +118,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .dial-face{transition:transform .12s ease-out}
 .dial-center{display:grid;place-items:center;text-align:center;line-height:1.1;transform-origin:50% 50%;transition:transform .12s ease-out}
 .country-readout{display:block;width:min(100%,430px);max-width:430px;min-height:24px;height:24px;margin:9px auto 5px;padding:0 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:clamp(11px,1.25vw,15px);line-height:24px;letter-spacing:.025em;font-weight:850}
-/* STRAYD / DVS 2027 social identity — monochrome neon broadcast hardware */
+/* STRAYD / DVS 2027 social identity — monochrome neon  hardware */
 .radio-socials{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 17px}
 .radio-socials a.social-icon{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;max-width:44px;min-width:44px;padding:0;overflow:hidden;border:1px solid #ff1e9c70;border-radius:13px;background:linear-gradient(145deg,#21121f 0%,#09070d 72%);color:#fff;box-shadow:inset 0 1px 0 #ffffff12,0 5px 15px #0009;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .radio-socials a.social-icon::before{content:"";position:absolute;inset:3px;border:1px solid #ff1e9c20;border-radius:9px;pointer-events:none}
@@ -129,7 +129,7 @@ body.radio-expanded .deck{grid-template-columns:minmax(0,1.8fr) minmax(300px,.8f
 .radio-socials a.social-icon:active{transform:translateY(-1px) scale(.97)}
 @media(max-width:540px){.radio-socials{gap:8px;margin:9px 0 15px}.radio-socials a.social-icon{flex-basis:40px;width:40px;height:40px;min-width:40px;max-width:40px;border-radius:12px}.radio-socials a.social-icon svg{width:20px;height:20px}.radio-socials a.social-icon::before{border-radius:8px}.country-readout{font-size:clamp(10px,3vw,13px)}}
 
-/* DVS RADIO — smooth broadcast arrival and station handoff */
+/* DVS RADIO — smooth  arrival and station handoff */
 @keyframes dvsPageArrival{from{opacity:0}to{opacity:1}}
 body{animation:dvsPageArrival .85s ease-out both}
 .welcome-gate,.deck{transition:opacity .68s ease,filter .68s ease}
@@ -138,7 +138,7 @@ body{animation:dvsPageArrival .85s ease-out both}
 .deck.radio-fade-in.radio-visible,.welcome-gate.radio-visible{opacity:1;filter:blur(0)}
 @media(prefers-reduced-motion:reduce){body{animation:none}.welcome-gate,.deck{transition:none}}
 
-/* DAILY VERY SHOW — balanced world-broadcast landing hero */
+/* DAILY VERY SHOW — balanced world- landing hero */
 .shell{width:min(100% - 36px,1380px);max-width:1380px;padding:clamp(22px,3vw,42px) 0 48px}
 header{padding:0 2px 20px;margin-bottom:18px;align-items:center}
 .brand{font-size:clamp(30px,3.7vw,52px);font-weight:1000;letter-spacing:.045em;line-height:1.08}
@@ -237,8 +237,8 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 .dial-caption{display:none!important;}
 @media(max-width:760px){.shell{width:calc(100% - 24px);padding:15px 0 10px;}header{padding-bottom:9px;margin-bottom:10px}.foot{padding-top:9px}}
 
-.broadcast-ticker{width:100%;overflow:hidden;margin:0 0 12px;border:1px solid #713454;border-left:0;border-right:0;background:linear-gradient(90deg,#130c14,#241020 48%,#130c14);min-height:39px;display:flex;align-items:center;position:relative}
-.broadcast-ticker:before{content:"DVS · ON AIR";position:absolute;z-index:2;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 13px;background:#ff1e9c;color:#160710;font-size:10px;font-weight:1000;letter-spacing:.12em}
+.-ticker{width:100%;overflow:hidden;margin:0 0 12px;border:1px solid #713454;border-left:0;border-right:0;background:linear-gradient(90deg,#130c14,#241020 48%,#130c14);min-height:39px;display:flex;align-items:center;position:relative}
+.-ticker:before{content:"DVS · ON AIR";position:absolute;z-index:2;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 13px;background:#ff1e9c;color:#160710;font-size:10px;font-weight:1000;letter-spacing:.12em}
 .ticker-track{display:flex;align-items:center;width:max-content;min-width:100%;padding-left:112px;animation:dvsTicker 54s linear infinite}
 .ticker-track span{flex:0 0 auto;padding:9px 34px 9px 0;color:#f9eaf3;font-size:11px;font-weight:850;letter-spacing:.105em;text-transform:uppercase;white-space:nowrap}
 @keyframes dvsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -261,7 +261,7 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
  .master-meta-row .skip-control{width:36px;height:36px}
 }
 
-/* Final broadcast header and master-volume balance */
+/* Final  header and master-volume balance */
 .tag{font-size:clamp(8px,.68vw,10px)!important;letter-spacing:.16em!important;line-height:1.3}
 .side .master-volume-panel{padding:24px 12px 14px}
 @media(max-width:540px){
@@ -294,7 +294,7 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 .gate-controls{padding-top:0!important}.preset-row{margin-top:0!important}#countryPicker{font-weight:900}#countryPicker option{font-weight:900}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">DVS RADIO INTERNATIONAL BROADCAST 
-365 MUSIC EXPERIENCE</div></div><div class="header-actions"><div class="header-live-stack"><div class="live">● DAILY VERY SHOW</div><div class="header-country" id="headerCountry">AUSTRALIA</div></div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
+GLOBAL MUSIC EXPERIENCE</div></div><div class="header-actions"><div class="header-live-stack"><div class="live">● DAILY VERY SHOW</div><div class="header-country" id="headerCountry">AUSTRALIA</div></div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
 <div class="broadcast-ticker" role="status" aria-live="polite" aria-label="DVS Radio worldwide broadcast ticker"><div class="ticker-track"><span id="tickerMessage">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span><span aria-hidden="true" id="tickerRepeat">DVS WORLDWIDE TRANSMISSION · CONNECTING TO THE STRAYD NETWORK</span></div></div>
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="gate-layout">
