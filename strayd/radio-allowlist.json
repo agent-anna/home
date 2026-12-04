@@ -1703,6 +1703,20 @@
       "enabled": true,
       "hold": false,
       "holdReason": ""
+    },
+    {
+      "songId": "STRAYD-ID-014",
+      "youtubeVideoId": "tBk-mf_IlQQ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=tBk-mf_IlQQ",
+      "durationSeconds": 179,
+      "approvalStatus": "official-release",
+      "approved": true,
+      "source": "official-artist-channel-releases",
+      "trackType": "official-release",
+      "contentVerified": true,
+      "enabled": true,
+      "hold": false,
+      "holdReason": ""
     }
   ]
 }
