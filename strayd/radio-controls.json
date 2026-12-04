@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
-  "updatedAt": "2026-12-04T00:44:11.133Z",
+  "updatedAt": "2026-12-04T01:38:16.961Z",
   "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
@@ -618,7 +618,7 @@
       "trackType": "demo"
     },
     "STRAYD-ID-077": {
-      "enabled": true,
+      "enabled": false,
       "hidden": false,
       "hold": false,
       "holdReason": "",
@@ -706,7 +706,7 @@
       "trackType": "demo"
     },
     "STRAYD-ID-088": {
-      "enabled": true,
+      "enabled": false,
       "hidden": true,
       "hold": false,
       "holdReason": "",
@@ -1002,5 +1002,51 @@
       "trackType": "unmatched"
     }
   },
-  "youtubeVideos": {}
+  "youtubeVideos": {
+    "H12sdeVcaw0": {
+      "enabled": true,
+      "songId": "STRAYD-ID-051",
+      "durationSeconds": 110
+    },
+    "lMKqc6nEpKU": {
+      "enabled": true,
+      "songId": "STRAYD-ID-075",
+      "durationSeconds": 90
+    },
+    "0bb3fO0w1Kk": {
+      "enabled": true,
+      "songId": "STRAYD-ID-051",
+      "durationSeconds": 90
+    },
+    "EJ9v7z048R0": {
+      "enabled": true,
+      "songId": "STRAYD-ID-051",
+      "durationSeconds": 110
+    },
+    "c160P-RDP8o": {
+      "enabled": true,
+      "songId": "STRAYD-ID-008",
+      "durationSeconds": 108
+    },
+    "Huw-4yoxmRU": {
+      "enabled": true,
+      "songId": "STRAYD-ID-020",
+      "durationSeconds": 311
+    },
+    "3Ur9gTfcZcs": {
+      "enabled": true,
+      "songId": "STRAYD-ID-055",
+      "durationSeconds": 308
+    },
+    "pnTJfCgW8ds": {
+      "enabled": true,
+      "songId": "STRAYD-ID-048",
+      "durationSeconds": 170
+    },
+    "B3zQdfu-ocE": {
+      "enabled": true,
+      "songId": "STRAYD-ID-061",
+      "durationSeconds": 196
+    }
+  }
 }
