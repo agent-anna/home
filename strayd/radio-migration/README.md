@@ -26,12 +26,14 @@ Radio is a consumer of upstream data, not the owner of every upstream system:
 ## Build procedure
 
 1. Create an empty public GitHub repository named `radio` under the same owner as `agent-anna/home`. Do not initialise it with a README or licence.
-2. Copy the exact files listed under `copyIntoTarget` in `manifest.json`, except `CNAME`. Put the player HTML at the target root as `index.html`.
+2. Copy the exact files listed under `copyIntoTarget` in `manifest.json`, except `CNAME`. Put the player HTML at the target root as `index.html`. Also copy the four Radio management pages (`radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html`, `radio-review.html`) so the separated Radio can still be maintained.
 3. Copy the four sponsor images into `assets/ads/`.
 4. In the target copy of `index.html` only, replace the local fetch paths for the master catalogue, campaign dispatch and voice catalogue with the absolute source URLs in `manifest.json`.
 5. In the target copy only, update sponsor artwork paths to `assets/ads/<filename>` and update the canonical/schema page URL to `https://radio.strayd.com/`.
-6. Do not change the source files in `agent-anna/home` to make the new repository work. The old copy must remain intact as the fallback.
-7. Complete the handshake in `HANDSHAKE.md`. Do not transfer the custom domain before all tests pass and Martin signs off.
+6. Update the copied management pages so their public-radio links, GitHub settings links, data reads and publish instructions point to the new `agent-anna/radio` repository. In `radio-review.html`, keep the master catalogue URL pointed at `agent-anna/home`, but point its Radio intake read to the new repository.
+7. Test each management page against the target files before domain cutover.
+8. Do not change the source files in `agent-anna/home` to make the new repository work. The old copy must remain intact as the fallback.
+9. Complete the handshake in `HANDSHAKE.md`. Do not transfer the custom domain before all tests pass and Martin signs off.
 
 ## Runtime data files
 
@@ -47,7 +49,7 @@ The large `radio-youtube-intake.json` file is deliberately optional and non-bloc
 
 ## What stays in the old repository
 
-The master catalogue, 1/10 Social Campaign Studio, campaign dispatch source, shared voice catalogue, Social tools, radio admin/review pages and unrelated assets remain in `agent-anna/home`. The manifest records the boundary.
+The master catalogue, 1/10 Social Campaign Studio, campaign dispatch source, shared voice catalogue and Social tools remain in `agent-anna/home`. The original Radio admin/review pages also remain there as rollback copies, while separate working copies of the four Radio management pages are included in `agent-anna/radio`.
 
 ## Domain cutover
 
