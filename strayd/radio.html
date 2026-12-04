@@ -1084,7 +1084,7 @@ function midShowIntro(nextSong){
  const recap=template.replaceAll("{played}",played).replaceAll("{previous}",heard[heard.length-1]||"the previous song").replaceAll("{next}",nextSong.title);
  // Use the actual 1/10 TikTok campaign copy, but make it presenter-friendly:
  // remove hashtags, URLs and emoji, and repair the missing separator before "hit play".
- const tiktok=spokenText(campaign?.dispatch?.tiktok||"").replace(/\)(?=hit\b)/i,") — ").trim();
+ const tiktok=spokenText(campaign?.dispatch?.tiktok||"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\)(?=[A-Za-z])/g,") — ").replace(/\s+/g," ").trim();
  const spotlight=tiktok?" And here's today's TikTok spotlight: "+tiktok:"";
  return recap+spotlight+" Stay tuned for the SINGLE OF THE DAY.";
 }
