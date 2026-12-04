@@ -1221,7 +1221,7 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-schedule.json"];
+  const urls=["./core-catalog.json","./radio-allowlist.json","./radio-controls.json","./last-dahl-dispatch.json","./radio-schedule.json"];
   const controllers=urls.map(()=>new AbortController());
   const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
   let rs;
@@ -1232,7 +1232,7 @@ async function init(){
   }finally{timers.forEach(clearTimeout);}
   // The large YouTube discovery intake is supplemental. Never make it a startup dependency.
   intake={discoveredVideos:[],candidates:[]};
-  fetch("../strayd/radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{
+  fetch("./radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{
    if(!r.ok)throw Error("YouTube intake unavailable");
    return r.json();
   }).then(data=>{
