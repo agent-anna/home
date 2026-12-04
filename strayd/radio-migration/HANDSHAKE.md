@@ -6,6 +6,7 @@
 
 - [ ] Target repository is `agent-anna/radio` (or the owner-approved equivalent).
 - [ ] Target contains the exact manifest files; no unrelated Social, catalogue or studio files were copied.
+- [ ] The four Radio management pages are present: `radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html` and `radio-review.html`.
 - [ ] Public player is at root as `index.html`.
 - [ ] All four sponsor images load from `assets/ads/`.
 - [ ] `radio-controls.json`, `radio-allowlist.json`, `radio-schedule.json` and `radio-youtube-intake.json` are present.
@@ -59,6 +60,9 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 - [ ] A new approved catalogue release is visible through the master catalogue feed.
 - [ ] Radio still rejects tracks that are not approved/enabled by the allowlist and controls.
 - [ ] The daily schedule is read from the Radio schedule file.
+- [ ] Radio admin controls read and download the target repository's `radio-controls.json`.
+- [ ] Schedule manager reads and downloads the target repository's `radio-schedule.json`.
+- [ ] Backstage review reads the target repository's intake and publishes the allowlist/intake files to the target repository.
 - [ ] Missing optional YouTube intake does not prevent startup.
 
 ## F. Domain cutover — final gate
