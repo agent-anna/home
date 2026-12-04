@@ -915,7 +915,7 @@ function normalizePresenterName(value){
  const text=String(value||"");
  return text.replace(/\bDJ\s+Veg\s+Anna\b/gi,"Veg Anna").replace(/\bDJ\s+Anna\b/gi,"Veg Anna").replace(/\bAnna\b/gi,(match,offset,whole)=>whole.slice(Math.max(0,offset-4),offset).toLowerCase()==="veg "?match:"Veg Anna");
 }
-async function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
 function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();
@@ -1195,7 +1195,8 @@ function skip(step){
 }
 async function loadVoices(){
  try{
-  const r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store"});
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+  let r;try{r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store",signal:controller.signal});}finally{clearTimeout(timeout);}
   if(!r.ok)throw Error("The Microsoft Neural voice catalogue could not be loaded.");
   voiceCatalogue=await r.json();
   if(!Array.isArray(voiceCatalogue)||!voiceCatalogue.length)throw Error("The Microsoft Neural voice catalogue is empty.");
@@ -1210,12 +1211,29 @@ async function loadVoices(){
   if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-US",FriendlyName:"Browser default voice",Locale:"en-US",Gender:"Unknown"}];
  }
 }
+async function fetchRadioJson(path,label,timeoutMs=12000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetch(path+"?"+Date.now(),{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw Error(label+" returned HTTP "+response.status);
+  try{return await response.json();}catch(error){throw Error(label+" contains invalid JSON: "+error.message);}
+ }catch(error){
+  if(error.name==="AbortError")throw Error(label+" timed out after "+Math.round(timeoutMs/1000)+" seconds.");
+  throw Error(label+" failed: "+error.message);
+ }finally{clearTimeout(timer);}
+}
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
-  const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
-  if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
+  const [catalogData,allowData,controlsData,campaignData,scheduleData]=await Promise.all([
+   fetchRadioJson("../strayd/core-catalog.json","Core catalogue"),
+   fetchRadioJson("../strayd/radio-allowlist.json","Radio allowlist"),
+   fetchRadioJson("../strayd/radio-controls.json","Radio controls"),
+   fetchRadioJson("../strayd/last-dahl-dispatch.json","Campaign dispatch"),
+   fetchRadioJson("../strayd/radio-schedule.json","Radio schedule")
+  ]);
+  catalog=catalogData;allow=allowData;controls=controlsData;campaign=campaignData;schedule=scheduleData;
+  intake=await fetchRadioJson("../strayd/radio-youtube-intake.json","YouTube intake",2500)
+   .catch(error=>{console.warn("DVS Radio: "+error.message+" Continuing without intake metadata.");return {discoveredVideos:[],candidates:[]};});
   buildTracks();
   const todayPlan=getDailyPlan();
   if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
@@ -1229,7 +1247,6 @@ async function init(){
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
   if(australiaIndex>=0)setDialIndex(australiaIndex);
-  // Attempt receiver audio immediately; if autoplay is suspended, resume on first gesture.
   startDialStatic(Number($("countryDial").value||0));
   const unlockReceiver=()=>{if(!active){const context=getRadioAudioContext();if(context&&context.state==="running")startDialStatic(Number($("countryDial").value||0));}};
   document.addEventListener("pointerdown",unlockReceiver,{once:true,capture:true});
@@ -1249,7 +1266,6 @@ async function init(){
    const deck=$("deck"),welcome=$("welcome");deck.classList.add("radio-fade-out");welcome.hidden=false;welcome.classList.remove("radio-fade-out");requestAnimationFrame(()=>welcome.classList.add("radio-visible"));setTimeout(()=>{deck.hidden=true;deck.classList.remove("radio-fade-out");welcome.classList.remove("radio-visible");},720);
    $("playToggle").textContent="PLAY";$("playToggle").classList.remove("is-paused");$("playToggle").setAttribute("aria-label","Start radio");window.scrollTo(0,0);setMessage("Choose another country, then enter the radio again.");
   });
-  // Large rotary tuner: pointer capture gives continuous drag without losing the pointer.
   const dial=$("countryDialShell");
   const dialPointerValue=e=>{
    const r=dial.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
@@ -1280,15 +1296,12 @@ async function init(){
   dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();});
   $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
-  // Keyboard track controls: Left = previous, Right = next.
-  // Ignore editable fields and controls that already use the arrow keys.
   document.addEventListener("keydown",e=>{
    if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
    const target=e.target;
    if(target&&(target.isContentEditable||target.closest("input,textarea,select,button,a,[contenteditable='true'],audio,video,iframe")))return;
-   e.preventDefault();
-   skip(e.key==="ArrowRight"?1:-1);
+   e.preventDefault();skip(e.key==="ArrowRight"?1:-1);
   });
   $("volume").addEventListener("input",e=>setVolume(e.target.value));
   const knob=$("masterKnob");
@@ -1298,7 +1311,15 @@ async function init(){
   $("volume").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();setVolume(Number($("volume").value)+2);}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();setVolume(Number($("volume").value)-2);}else if(e.key==="Home"){e.preventDefault();setVolume(0);}else if(e.key==="End"){e.preventDefault();setVolume(100);}});
   setVolume($("volume").value);
   setCountry();
- }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
+ }catch(e){
+  console.error("DVS Radio startup failed:",e);
+  $("welcomeTitle").textContent="RADIO SETUP ERROR";
+  $("welcomeMeta").textContent=e.message||"The station data could not be loaded.";
+  $("welcomeArt").removeAttribute("src");
+  $("welcomeArt").alt="Radio setup error";
+  $("packState").textContent="STATION NOT READY · "+(e.message||"Check the station data connection.");
+  $("tune").disabled=true;
+ }
 }
 window.onYouTubeIframeAPIReady=function(){ytApiReady=true;if(pendingVideo&&active){const p=pendingVideo;pendingVideo=null;playSong(p.song,p.label);}};
 const apiScript=document.createElement("script");apiScript.src="https://www.youtube.com/iframe_api";apiScript.onerror=()=>{setStatus("YOUTUBE API FAILED");setMessage("The YouTube player could not load. Check whether this browser or network blocks YouTube.");};document.head.appendChild(apiScript);
