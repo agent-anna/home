@@ -918,7 +918,16 @@ function normalizePresenterName(value){
 async function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
 function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
- stopSpeech();mode="voice";
+ stopSpeech();
+ if(isMobileSpeechDevice()&&"speechSynthesis" in window){
+  try{
+   speechSynthesis.getVoices();
+   const primer=new SpeechSynthesisUtterance("");
+   primer.volume=0;
+   speechSynthesis.speak(primer);
+  }catch{}
+ }
+ mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
  const visual=$("visual");if(visual)visual.replaceChildren();showImage(displaySong||current||single);
@@ -965,7 +974,7 @@ async function deviceVoicesReady(){
 async function playDeviceSpeech(text,label,done,request){
  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("This browser cannot speak Veg Anna’s introduction. The Single of the Day is waiting.");return;}
  voiceBusy=true;pendingVoiceDone=done;
- speechSynthesis.cancel();
+ if(!isMobileSpeechDevice())speechSynthesis.cancel();
  const native=await deviceVoicesReady();
  if(request!==voiceRequest)return;
  const u=new SpeechSynthesisUtterance(spokenText(text));
@@ -1136,16 +1145,6 @@ function enterConsole(){
  $("trackCount").textContent="SINGLE OF THE DAY · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
  setMessage("The DVS Single of the Day is ready: "+first.title+". Press TUNE IN to start DVS Radio.");
 }
-function primeMobileSpeechFromGesture(){
- if(!isMobileSpeechDevice()||!("speechSynthesis" in window))return;
- try{
-  speechSynthesis.getVoices();
-  speechSynthesis.cancel();
-  const primer=new SpeechSynthesisUtterance("");
-  primer.volume=0;
-  speechSynthesis.speak(primer);
- }catch{}
-}
 function tuneIn(){
  if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true)return;
  // Reveal the radio console on this same click, before the presenter starts.
@@ -1166,7 +1165,6 @@ function tuneIn(){
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("VEG ANNA · SINGLE OF THE DAY");
  setMessage("Veg Anna is introducing the DVS Single of the Day: "+first.title+".");
- primeMobileSpeechFromGesture();
  const intro=String(campaign?.dispatch?.djIntro||"").trim()||radioLine(0,first.title);
  speakLive(intro,"WELCOME · DVS SINGLE OF THE DAY",()=>playSong(first,"SINGLE OF THE DAY"),first);
 }
