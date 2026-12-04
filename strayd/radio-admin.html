@@ -53,7 +53,7 @@ function render(){
 function renderCandidates(){
  const term=$("candidateSearch").value.trim().toLowerCase(),known=new Set((allow.entries||[]).map(e=>e.youtubeVideoId));
  const candidates=(intake.candidates||[]).filter(v=>v.discoverySource==="channel-uploads"&&Number(v.durationSeconds)>110&&Number(v.durationSeconds)<480&&!v.isLive&&!v.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())&&!known.has(v.youtubeVideoId)&&!v.radioExcluded&&String(v.discoveredTitle||v.title||"").toLowerCase().includes(term));
- $("candidateTitle").textContent="New YouTube uploads waiting to be checked ("+candidates.length+" shown)";
+ $("candidateTitle").textContent="Additional YouTube uploads · 1:50 to under 8:00 · review only ("+candidates.length+" shown)";
  const root=$("candidates");root.replaceChildren();
  candidates.forEach(v=>{const row=document.createElement("div");row.className="candidate";const link=document.createElement("a");link.href=v.youtubeUrl||("https://www.youtube.com/watch?v="+v.youtubeVideoId);link.target="_blank";link.rel="noopener";link.textContent=v.discoveredTitle||v.title||"Untitled upload";const small=document.createElement("small");const flags=titleWarnings(v.discoveredTitle||v.title);small.textContent=duration(v.durationSeconds)+" · "+(v.songId?"Catalogue match: "+v.songId:"Needs catalogue match")+" · "+(flags.length?"⚠ REVIEW TITLE: "+flags.join(" / ")+" · ":"")+"Review only · Must be a finished, approved catalogue recording";row.append(link,small);root.append(row);});
 }
