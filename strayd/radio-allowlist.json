@@ -1480,20 +1480,6 @@
       "holdReason": ""
     },
     {
-      "songId": "STRAYD-ID-019",
-      "youtubeVideoId": "JiyXIxKUHCQ",
-      "youtubeUrl": "https://www.youtube.com/watch?v=JiyXIxKUHCQ",
-      "durationSeconds": 184,
-      "approvalStatus": "artist-selected",
-      "approved": true,
-      "source": "artist-confirmed-channel-upload",
-      "trackType": "official-release",
-      "contentVerified": true,
-      "enabled": true,
-      "hold": false,
-      "holdReason": ""
-    },
-    {
       "songId": "STRAYD-ID-013",
       "youtubeVideoId": "BJfkcYHsebk",
       "youtubeUrl": "https://www.youtube.com/watch?v=BJfkcYHsebk",
