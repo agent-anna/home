@@ -824,7 +824,7 @@ async function synthesizeEdgeAudio(text,voice,isCancelled=()=>false){
    if(audio.length<1000){reject(Error('Microsoft connected but returned no playable audio.'));return;}
    resolve(new Blob([audio],{type:'audio/mpeg'}));
   };
-  const timer=setTimeout(()=>finish(Error('Presenter voice took too long. Continuing the broadcast.')),8000);
+  const timer=setTimeout(()=>finish(Error('Veg Anna Neural voice connection timed out. Continuing the broadcast.')),30000);
   ws.onopen=()=>{
    if(settled)return;
    $('message').textContent='...';
@@ -922,12 +922,11 @@ async function speakLive(text,label,done,displaySong){
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());/* Internal diagnostic wording retained for maintainers: "Presenter is speaking in the selected voice." It must never be displayed on the public site. */}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="";$("playToggle").classList.add("is-paused");$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
-  voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
+  voiceAudio.onerror=()=>continueBroadcast("Veg Anna’s selected Neural voice could not play. The broadcast is continuing without a substitute voice.");
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  setMessage("Neural voice connection failed; trying the selected country voice on this device.");
-  playDeviceSpeech(text,label,done,request);
+  continueBroadcast("Veg Anna’s selected Neural voice could not connect. The broadcast is continuing without a substitute voice.");
  }
 }
 async function deviceVoicesReady(){
