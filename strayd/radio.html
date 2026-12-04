@@ -433,7 +433,7 @@ function startDialStatic(index){
  if(!dialNoiseSource){
   const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;
   dialNoiseGain.gain.cancelScheduledValues(context.currentTime);
-  dialNoiseGain.gain.setTargetAtTime(0.022,context.currentTime,0.12);
+  dialNoiseGain.gain.setTargetAtTime(0.030,context.currentTime,0.12);
  }
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
  dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);
@@ -476,10 +476,10 @@ function startDialTune(index){
   noise.connect(filter);filter.connect(gain);gain.connect(context.destination);
   nodes.push(filter,gain);
  };
- makeBand(260+ratio*55,420+ratio*70,760+ratio*90,.012,0,total);
- makeBand(380+ratio*90,310+ratio*55,590+ratio*100,.009,.16,.34);
- makeBand(520+ratio*110,390+ratio*75,930+ratio*100,.010,.58,.36);
- makeBand(300+ratio*80,460+ratio*90,680+ratio*110,.009,1.02,.34);
+ makeBand(260+ratio*55,420+ratio*70,760+ratio*90,.006,0,total);
+ makeBand(380+ratio*90,310+ratio*55,590+ratio*100,.0045,.16,.34);
+ makeBand(520+ratio*110,390+ratio*75,930+ratio*100,.005,.58,.36);
+ makeBand(300+ratio*80,460+ratio*90,680+ratio*110,.0045,1.02,.34);
  noise.start(now);noise.stop(now+total+.03);
  const passNode={noise,nodes};dialPassNodes.push(passNode);
  noise.onended=()=>{nodes.forEach(n=>{try{n.disconnect();}catch{}});dialPassNodes=dialPassNodes.filter(x=>x!==passNode);};
