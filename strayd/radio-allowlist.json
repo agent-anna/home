@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio source register. Artist-confirmed entries may play when separately enabled in radio-controls.json. Automatically discovered or matched videos remain review-only; channel presence, licence metadata, title matching, and catalogue inclusion are not artist approval.",
-  "updatedAt": "2026-12-04T00:24:15.435Z",
+  "updatedAt": "2026-12-04T00:25:19.591Z",
   "rules": {
     "minimumDurationSeconds": 60,
     "maximumDurationSeconds": 600,
@@ -16,15 +16,15 @@
       "youtubeVideoId": "7qWYfoyGq1o",
       "youtubeUrl": "https://www.youtube.com/watch?v=7qWYfoyGq1o",
       "durationSeconds": 292,
-      "approvalStatus": "review-required",
-      "approved": false,
+      "approvalStatus": "artist-approved",
+      "approved": true,
       "source": "official-artist-channel-releases",
       "trackType": "official-release",
-      "contentVerified": false,
-      "enabled": false,
+      "contentVerified": true,
+      "enabled": true,
       "hold": false,
       "holdReason": "",
-      "reviewNote": "YouTube source was discovered or matched automatically. No explicit artist approval is recorded. Do not play until confirmed."
+      "reviewNote": "Artist-selected Single of the Day; exact official video title and catalogue match."
     },
     {
       "songId": "STRAYD-ID-002",
