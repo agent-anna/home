@@ -10,12 +10,12 @@
 <strong>STATION MASTER SWITCHES</strong>
 <div class="global" style="margin-top:12px">
 <label><input id="radioEnabled" type="checkbox"> Radio broadcast enabled</label>
-<label><input id="allowDemos" type="checkbox"> Allow approved demos</label>
+<label><input id="allowDemos" type="checkbox"> Allow demos</label>
 </div>
-<p class="notice"><strong>To stop a song from playing publicly:</strong> find its title below and UNTICK “PLAY ON PUBLIC RADIO”. That song is removed from the public rotation; it stays safely in your master catalogue. Use HIDE only if you also want it omitted from the public-facing catalogue display. Mark old demos as DEMO and leave PLAY ON PUBLIC RADIO unticked. The old Paradise Koh Lanta demo remains held.</p>
+<p class="notice"><strong>To stop a song from playing publicly:</strong> find its title below and UNTICK “PLAY ON PUBLIC RADIO”. That song is removed from the public rotation; it stays safely in your master catalogue. Use HIDE only if you also want it omitted from the public-facing catalogue display. Mark demos as DEMO and choose their radio switch yourself.</p>
 </section>
 <section class="panel">
-<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Playing on public radio</option><option value="off">Not playing / switched off</option><option value="approved">Approved video available</option><option value="unmatched">Needs source / approval review</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Find a song or catalogue ID" aria-label="Search songs"><select id="filter" aria-label="Filter songs"><option value="all">All catalogue songs</option><option value="enabled">Playing on public radio</option><option value="off">Not playing / switched off</option><option value="held">On editorial hold</option><option value="hidden">Hidden from public</option><option value="demo">Marked as demo</option></select></div>
 <div class="stats" id="stats" role="status" aria-live="polite">Loading controls…</div>
 </section>
 <section id="list" aria-label="Song controls"></section>
@@ -31,30 +31,23 @@
 const ROOT="./",KEY="strayd_radio_admin_draft_v2", $=id=>document.getElementById(id);
 let catalog=[],allow={},controls={},original={},intake={};
 const clone=x=>JSON.parse(JSON.stringify(x));
-function trustedEntry(e){const official=e.source==="official-artist-channel-releases"&&e.approvalStatus==="official-release"&&e.approved===true;const selected=e.source==="artist-confirmed-channel-upload"&&e.approvalStatus==="artist-selected"&&e.approved===true&&e.contentVerified===true;const n=Number(e.durationSeconds);return (official&&n>60&&n<480)||(selected&&n>110&&n<480)}
-function approvedIds(){return new Set((allow.entries||[]).filter(trustedEntry).map(e=>e.songId))}
-function trustedEntryFor(id){return (allow.entries||[]).filter(e=>e.songId===id&&trustedEntry(e)).sort((a,b)=>(a.source==="official-artist-channel-releases"?0:1)-(b.source==="official-artist-channel-releases"?0:1))[0]||null}
-function discoveredSource(song){const videos=[...(intake.discoveredVideos||[]),...(intake.candidates||[])];return videos.find(v=>v.youtubeVideoId&&(v.matchedSongId===song.id||v.songId===song.id||v.releaseTitle===song.title||v.matchedCatalogueTitle===song.title))||null}
-function sourceDuration(v){const n=Number(v?.durationSeconds);return Number.isFinite(n)&&n>0?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):"duration unverified"}
 function saveDraft(){try{localStorage.setItem(KEY,JSON.stringify(controls));$("feedback").textContent="Draft saved in this browser. Download the controls file to publish it."}catch(e){}}
 function render(){
- const ids=approvedIds(),term=$("search").value.trim().toLowerCase(),filter=$("filter").value;
+ const term=$("search").value.trim().toLowerCase(),filter=$("filter").value;
  const visible=catalog.filter(s=>{
-  const c=controls.tracks[s.id]||{},isApproved=ids.has(s.id);
+  const c=controls.tracks[s.id]||{};
   const text=(s.title+" "+s.id).toLowerCase();
-  return (!term||text.includes(term))&&(filter==="all"||(filter==="enabled"&&c.enabled)||(filter==="off"&&!c.enabled)||(filter==="approved"&&isApproved)||(filter==="unmatched"&&!isApproved)||(filter==="held"&&c.hold)||(filter==="hidden"&&c.hidden)||(filter==="demo"&&c.isDemo));
+  return (!term||text.includes(term))&&(filter==="all"||(filter==="enabled"&&c.enabled)||(filter==="off"&&!c.enabled)||(filter==="held"&&c.hold)||(filter==="hidden"&&c.hidden)||(filter==="demo"&&c.isDemo));
  });
- const enabled=catalog.filter(s=>controls.tracks[s.id]?.enabled&&ids.has(s.id)&&!controls.tracks[s.id]?.hidden&&!controls.tracks[s.id]?.hold&&(!controls.tracks[s.id]?.isDemo||controls.allowDemos===true)).length;
- const officialVideoCount=(allow.entries||[]).filter(e=>e.source==="official-artist-channel-releases"&&trustedEntry(e)).length,selectedVideoCount=(allow.entries||[]).filter(e=>e.source==="artist-confirmed-channel-upload"&&trustedEntry(e)).length;
- $("stats").textContent=catalog.length+" catalogue songs · "+officialVideoCount+" official-release links · "+selectedVideoCount+" artist-selected videos · "+enabled+" currently playable · "+catalog.filter(s=>controls.tracks[s.id]?.hold).length+" held";
+ const enabled=catalog.filter(s=>controls.tracks[s.id]?.enabled).length;
+ $("stats").textContent=catalog.length+" catalogue songs · "+enabled+" switched ON · "+(catalog.length-enabled)+" switched OFF";
  const list=$("list");list.replaceChildren();
  visible.forEach(s=>{
   const c=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false,hidden:false,hold:false,holdReason:"",isDemo:false,trackType:"unmatched"});
   const card=document.createElement("article");card.className="song";
   const head=document.createElement("div");head.className="songhead";
   const left=document.createElement("div");const name=document.createElement("div");name.className="songtitle";name.textContent=s.title;const id=document.createElement("div");id.className="songid";id.textContent=s.id;left.append(name,id);
-  const found=discoveredSource(s),trusted=trustedEntryFor(s.id),live=!!(found&&(found.isLive||found.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(found.liveStatus||"").toLowerCase())));
-  const flag=document.createElement("div");flag.className="flag";flag.textContent=live?"YOUTUBE VIDEO FOUND · LIVE / EXCLUDED":trusted?(trusted.source==="official-artist-channel-releases"?"OFFICIAL RELEASE":"ARTIST-SELECTED YOUTUBE VIDEO"):(c.mediaUrl||c.audioUrl)?"DIRECT MEDIA SOURCE":found?"YOUTUBE VIDEO FOUND · NOT SELECTED":"NO YOUTUBE VIDEO FOUND IN SOURCE DATA";head.append(left,flag);card.append(head);
+  head.append(left);card.append(head);
   const checks=document.createElement("div");checks.className="checks";
   const enabled=check("PLAY ON PUBLIC RADIO",!!c.enabled,v=>c.enabled=v);
   const hidden=check("HIDE FROM PUBLIC",!!c.hidden,v=>c.hidden=v);
@@ -64,7 +57,6 @@ function render(){
   const reason=document.createElement("input");reason.className="reason";reason.type="text";reason.placeholder="Optional hold reason (e.g. title / world event / artist safety)";reason.value=c.holdReason||"";reason.setAttribute("aria-label","Editorial hold reason for "+s.title);reason.addEventListener("input",()=>{c.holdReason=reason.value;saveDraft()});card.append(reason);
   const media=document.createElement("input");media.className="reason";media.type="url";media.placeholder="Direct MP3 / MP4 URL (ad-free source)";media.value=c.mediaUrl||c.audioUrl||"";media.setAttribute("aria-label","Direct MP3 or MP4 URL for "+s.title);media.addEventListener("input",()=>{c.mediaUrl=media.value.trim();saveDraft()});card.append(media);
   const visual=document.createElement("input");visual.className="reason";visual.type="url";visual.placeholder="Optional image / visual URL (fallback artwork)";visual.value=c.visualUrl||"";visual.setAttribute("aria-label","Artwork or visual URL for "+s.title);visual.addEventListener("input",()=>{c.visualUrl=visual.value.trim();saveDraft()});card.append(visual);
-  const missing=document.createElement("div");missing.className="missing";missing.textContent=live?"YouTube identifies this source as a live stream. It is excluded from automatic radio playback.":(c.mediaUrl||c.audioUrl)?"A direct media URL is present. Playback still depends on the track being enabled and meeting station rules.":trusted?(trusted.source==="official-artist-channel-releases"?"This video is listed in the artist's official YouTube Releases source. The ON/OFF switch and station rules control playback.":"This exact additional YouTube video was individually selected by the artist. The ON/OFF switch and station rules control playback."):found?"A YouTube video was discovered ("+sourceDuration(found)+"). Discovery alone does not add it to the radio list.":"No matching YouTube video was found in the current source data.";card.append(missing);
   list.append(card);
  });
  function check(label,checked,change){const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");i.type="checkbox";i.checked=checked;i.addEventListener("change",()=>{change(i.checked);saveDraft();render()});t.textContent=label;l.append(i,t);return{label:l}}
