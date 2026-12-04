@@ -1104,14 +1104,14 @@
       "isLive": false,
       "playableInEmbed": null,
       "matchScore": null,
-      "status": "metadata-found-content-review-required",
+      "status": "excluded-non-release-or-demo",
       "approved": false,
       "discoverySource": "channel-uploads",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Not the selected official 2:54 release for You Know Me (Sunset Blues). Do not use in DVS Radio.",
       "reviewFlags": [
         "DEMO"
       ],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": false,
       "eligibleForRadioReview": false
     },
@@ -2052,8 +2052,8 @@
       "youtubeUrl": "https://www.youtube.com/watch?v=fokQVcCyJAo",
       "discoveredTitle": "You Know Me (Sunset Blues) | Broken Angels 🌅💔  Martin Strayd",
       "discoveredChannel": "Martin Strayd 🦘",
-      "songId": null,
-      "matchedCatalogueTitle": null,
+      "songId": "STRAYD-ID-071",
+      "matchedCatalogueTitle": "You Know Me (Sunset Blues)",
       "durationSeconds": 174,
       "availability": null,
       "liveStatus": null,
@@ -2061,14 +2061,15 @@
       "isLive": false,
       "playableInEmbed": null,
       "matchScore": null,
-      "status": "metadata-found-content-review-required",
-      "approved": false,
+      "status": "approved-official-release",
+      "approved": true,
       "discoverySource": "official-artist-channel-releases",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Matched to the distributed official release: 2:54 album runtime. Not a demo.",
       "reviewFlags": [],
       "radioExcluded": false,
       "durationEligible": true,
-      "eligibleForRadioReview": true
+      "eligibleForRadioReview": true,
+      "contentVerified": true
     },
     {
       "youtubeVideoId": "Q7GM9G-omN4",
@@ -3446,14 +3447,14 @@
       "isLive": false,
       "playableInEmbed": null,
       "matchScore": null,
-      "status": "metadata-found-content-review-required",
+      "status": "excluded-non-release-or-demo",
       "approved": false,
       "discoverySource": "channel-uploads",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Not the selected official 2:54 release for You Know Me (Sunset Blues). Do not use in DVS Radio.",
       "reviewFlags": [
         "DEMO"
       ],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": false,
       "eligibleForRadioReview": false
     },
@@ -6256,12 +6257,12 @@
       "isLive": false,
       "playableInEmbed": null,
       "matchScore": 1,
-      "status": "metadata-found-content-review-required",
+      "status": "excluded-non-release-or-demo",
       "approved": false,
       "discoverySource": "official-artist-channel-releases",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Not the selected official 2:54 release for You Know Me (Sunset Blues). Do not use in DVS Radio.",
       "reviewFlags": [],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": true,
       "eligibleForRadioReview": true
     },
@@ -8729,15 +8730,16 @@
       "metadataError": null,
       "discoverySource": "official-artist-channel-releases",
       "releaseTitle": "You Know Me (Sunset Blues)",
-      "matchedSongId": null,
-      "matchedCatalogueTitle": null,
+      "matchedSongId": "STRAYD-ID-071",
+      "matchedCatalogueTitle": "You Know Me (Sunset Blues)",
       "matchScore": null,
-      "matchStatus": "unmatched-needs-review",
+      "matchStatus": "approved-official-release",
       "reviewFlags": [],
       "radioExcluded": false,
       "durationEligible": true,
       "eligibleForRadioReview": true,
-      "approved": false
+      "approved": true,
+      "contentVerified": true
     },
     {
       "youtubeVideoId": "PTy9GFdZkLg",
@@ -11800,9 +11802,11 @@
       "matchedSongId": "STRAYD-ID-071",
       "matchedCatalogueTitle": "You Know Me (Sunset Blues)",
       "matchScore": 1,
-      "matchStatus": "suggested-review-only",
-      "reviewFlags": [],
-      "radioExcluded": false,
+      "matchStatus": "excluded-non-release-or-demo",
+      "reviewFlags": [
+        "NOT_SELECTED_OFFICIAL_RELEASE"
+      ],
+      "radioExcluded": true,
       "durationEligible": true,
       "eligibleForRadioReview": true,
       "approved": false
@@ -13295,11 +13299,11 @@
       "matchedSongId": null,
       "matchedCatalogueTitle": null,
       "matchScore": null,
-      "matchStatus": "outside-duration-policy",
+      "matchStatus": "excluded-non-release-or-demo",
       "reviewFlags": [
-        "DEMO"
+        "NOT_SELECTED_OFFICIAL_RELEASE"
       ],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": false,
       "eligibleForRadioReview": false,
       "approved": false
@@ -15251,11 +15255,11 @@
       "matchedSongId": null,
       "matchedCatalogueTitle": null,
       "matchScore": null,
-      "matchStatus": "outside-duration-policy",
+      "matchStatus": "excluded-non-release-or-demo",
       "reviewFlags": [
-        "DEMO"
+        "NOT_SELECTED_OFFICIAL_RELEASE"
       ],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": false,
       "eligibleForRadioReview": false,
       "approved": false
