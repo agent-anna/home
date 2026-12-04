@@ -1219,43 +1219,7 @@ async function loadVoices(){
   if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · browser default",Locale:"en-AU",Gender:"Unknown"}];
  }
 }
-async function init(){
- try{
-  const urls=["./core-catalog.json","./radio-allowlist.json","./radio-controls.json","./last-dahl-dispatch.json","./radio-schedule.json"];
-  const controllers=urls.map(()=>new AbortController());
-  const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
-  let rs;
-  try{
-   rs=await Promise.all(urls.map((u,i)=>fetch(u+"?"+Date.now(),{cache:"no-store",signal:controllers[i].signal})));
-   if(rs.some(r=>!r.ok))throw Error("A required Radio data file returned an HTTP error.");
-   [catalog,allow,controls,campaign,schedule]=await Promise.all(rs.map(r=>r.json()));
-  }finally{timers.forEach(clearTimeout);}
-  // The large YouTube discovery intake is supplemental. Never make it a startup dependency.
-  intake={discoveredVideos:[],candidates:[]};
-  fetch("./radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{
-   if(!r.ok)throw Error("YouTube intake unavailable");
-   return r.json();
-  }).then(data=>{
-   if(data&&typeof data==="object"){
-    intake=data;
-    // Apply live-video exclusions when the intake arrives, but never interrupt an active broadcast.
-    if(!active){buildTracks();renderWelcome();setCountry();}
-   }
-  }).catch(error=>console.warn("DVS Radio: background YouTube intake unavailable:",error));
-  buildTracks();
-  const todayPlan=getDailyPlan();
-  if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
-  const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
-  supportPlanQueue=planned.slice();
-  renderWelcome();
-  buildPromos();
-  if("speechSynthesis" in window)speechSynthesis.getVoices();
-  populateCountries();
-  $("country").value="AU";$("countryPicker").value="AU";
-  const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
-  if(australiaIndex>=0)setDialIndex(australiaIndex);
-  // Attempt receiver audio immediately; if autoplay is suspended, resume on first gesture.
-  startDialStatic(Number($("countryDial").value||0));
+function bindRadioControls(){
   const unlockReceiver=()=>{if(!active){const context=getRadioAudioContext();if(context&&context.state==="running")startDialStatic(Number($("countryDial").value||0));}};
   document.addEventListener("pointerdown",unlockReceiver,{once:true,capture:true});
   document.addEventListener("keydown",unlockReceiver,{once:true,capture:true});
@@ -1322,6 +1286,47 @@ async function init(){
   knob.addEventListener("pointermove",e=>{if(knob.hasPointerCapture(e.pointerId)){e.preventDefault();knobValue(e);}});
   $("volume").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();setVolume(Number($("volume").value)+2);}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();setVolume(Number($("volume").value)-2);}else if(e.key==="Home"){e.preventDefault();setVolume(0);}else if(e.key==="End"){e.preventDefault();setVolume(100);}});
   setVolume($("volume").value);
+
+}
+async function init(){
+ // Wire the interface before network requests so data failures cannot leave dead controls.
+ bindRadioControls();
+ try{
+  const urls=["./core-catalog.json","./radio-allowlist.json","./radio-controls.json","./last-dahl-dispatch.json","./radio-schedule.json"];
+  const controllers=urls.map(()=>new AbortController());
+  const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
+  let rs;
+  try{
+   rs=await Promise.all(urls.map((u,i)=>fetch(u+"?"+Date.now(),{cache:"no-store",signal:controllers[i].signal})));
+   if(rs.some(r=>!r.ok))throw Error("A required Radio data file returned an HTTP error.");
+   [catalog,allow,controls,campaign,schedule]=await Promise.all(rs.map(r=>r.json()));
+  }finally{timers.forEach(clearTimeout);}
+  // The large YouTube discovery intake is supplemental. Never make it a startup dependency.
+  intake={discoveredVideos:[],candidates:[]};
+  fetch("./radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{
+   if(!r.ok)throw Error("YouTube intake unavailable");
+   return r.json();
+  }).then(data=>{
+   if(data&&typeof data==="object"){
+    intake=data;
+    // Apply live-video exclusions when the intake arrives, but never interrupt an active broadcast.
+    if(!active){buildTracks();renderWelcome();setCountry();}
+   }
+  }).catch(error=>console.warn("DVS Radio: background YouTube intake unavailable:",error));
+  buildTracks();
+  const todayPlan=getDailyPlan();
+  if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
+  const planned=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&t.id!==todayPlan.id));
+  supportPlanQueue=planned.slice();
+  renderWelcome();
+  buildPromos();
+  if("speechSynthesis" in window)speechSynthesis.getVoices();
+  populateCountries();
+  $("country").value="AU";$("countryPicker").value="AU";
+  const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
+  if(australiaIndex>=0)setDialIndex(australiaIndex);
+  // Attempt receiver audio immediately; if autoplay is suspended, resume on first gesture.
+  startDialStatic(Number($("countryDial").value||0));
   setCountry();
   // Load the full presenter catalogue only after every radio control is live.
   loadVoices().then(()=>{if(!active)setCountry();}).catch(error=>console.warn("DVS Radio: presenter voice catalogue unavailable:",error));
