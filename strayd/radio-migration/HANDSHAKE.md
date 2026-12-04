@@ -5,20 +5,19 @@
 ## A. Package integrity
 
 - [ ] Target repository is `agent-anna/radio` (or the owner-approved equivalent).
-- [ ] Target contains the exact manifest files; no unrelated Social, catalogue or studio files were copied.
-- [ ] The four Radio management pages are present: `radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html` and `radio-review.html`.
+- [ ] Target contains only the HTML pages and four sponsor images listed in the manifest.
 - [ ] Public player is at root as `index.html`.
+- [ ] The four Radio management pages are present: `radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html` and `radio-review.html`.
 - [ ] All four sponsor images load from `assets/ads/`.
-- [ ] `radio-controls.json`, `radio-allowlist.json`, `radio-schedule.json` and `radio-youtube-intake.json` are present.
-- [ ] Master catalogue is fetched from the existing `agent-anna/home` URL, not a duplicate.
-- [ ] 1/10 campaign dispatch is fetched from the existing `agent-anna/home` URL, not a duplicate.
-- [ ] Shared voice catalogue is fetched from the existing Social URL, not a duplicate.
+- [ ] No catalogue, campaign, Radio controls, allowlist, schedule, YouTube intake or shared voice JSON was copied into the new repository.
+- [ ] Existing shared JSON files and workflows remain in `agent-anna/home`.
 - [ ] No source files in `agent-anna/home` were deleted or moved.
 
 ## B. Startup and accessibility
 
 - [ ] JavaScript syntax check passes on the target `index.html`.
-- [ ] All five required startup data inputs return successfully.
+- [ ] All five required startup data inputs load from their canonical `agent-anna/home` URLs.
+- [ ] Optional YouTube intake loads when available and does not block startup when unavailable.
 - [ ] The Single of the Day artwork and title load.
 - [ ] Full Screen control works.
 - [ ] TUNE IN control works.
@@ -54,15 +53,20 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 - [ ] Manual date selection and the Asia/Bangkok daily changeover remain intact.
 - [ ] No campaign or schedule values were changed just to make the test pass.
 
-## E. Upstream handshake
+## E. 1/10 ↔ 2/10 data handshake
 
+- [ ] Radio reads the master catalogue from the existing `agent-anna/home` URL.
+- [ ] Radio reads the current 1/10 dispatch from the existing `agent-anna/home` URL.
+- [ ] Radio reads controls and allowlist from the existing `agent-anna/home` URLs.
+- [ ] Radio reads the schedule from the existing `agent-anna/home` URL.
+- [ ] Radio reads the shared voice catalogue from the existing Social URL.
 - [ ] A fresh 1/10 dispatch update is visible to Radio without copying the dispatch file.
-- [ ] A new approved catalogue release is visible through the master catalogue feed.
-- [ ] Radio still rejects tracks that are not approved/enabled by the allowlist and controls.
-- [ ] The daily schedule is read from the Radio schedule file.
-- [ ] Radio admin controls read and download the target repository's `radio-controls.json`.
-- [ ] Schedule manager reads and downloads the target repository's `radio-schedule.json`.
-- [ ] Backstage review reads the target repository's intake and publishes the allowlist/intake files to the target repository.
+- [ ] The `dahl-dispatch.yml` workflow still reads and writes `strayd/radio-schedule.json` in `agent-anna/home`.
+- [ ] The Radio admin controls page reads the canonical controls/catalogue/intake/allowlist files from `agent-anna/home`.
+- [ ] The schedule manager reads the canonical schedule/catalogue/allowlist/controls files from `agent-anna/home`.
+- [ ] The backstage review page reads the canonical catalogue and intake from `agent-anna/home`.
+- [ ] Admin downloads are uploaded back to the original `agent-anna/home/strayd/` JSON paths.
+- [ ] No duplicate JSON data store exists in `agent-anna/radio`.
 - [ ] Missing optional YouTube intake does not prevent startup.
 
 ## F. Domain cutover — final gate
@@ -73,7 +77,8 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 - [ ] Martin explicitly approves the cutover.
 - [ ] Only then transfer `radio.strayd.com` by changing the CNAME/Pages assignment.
 - [ ] Confirm `https://radio.strayd.com/` serves the new repository.
-- [ ] Keep the old `agent-anna/home/strayd/radio.html` and data files as rollback copies.
+- [ ] Confirm all canonical JSON feeds still load from `agent-anna/home`.
+- [ ] Keep the old `agent-anna/home/strayd/radio.html`, all shared JSON and workflows as rollback copies.
 
 ## Sign-off
 
@@ -91,7 +96,7 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 - Android TTS verified: [ ] Yes  [ ] No
 - iOS TTS verified: [ ] Yes  [ ] No
 - Broadcast sequence verified: [ ] Yes  [ ] No
-- Upstream 1/10 handshake verified: [ ] Yes  [ ] No
+- 1/10 ↔ 2/10 data handshake verified: [ ] Yes  [ ] No
 
 **Owner approval**
 
