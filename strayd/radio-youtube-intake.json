@@ -2513,12 +2513,12 @@
       "isLive": false,
       "playableInEmbed": null,
       "matchScore": null,
-      "status": "metadata-found-content-review-required",
+      "status": "excluded-short-form-clip",
       "approved": false,
       "discoverySource": "channel-uploads",
-      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval.",
+      "notes": "Short-form promotional clip only. Do not use in DVS Radio; use the full official release tBk-mf_IlQQ.",
       "reviewFlags": [],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": true,
       "eligibleForRadioReview": true
     },
@@ -14385,10 +14385,13 @@
       "matchScore": null,
       "matchStatus": "unmatched-needs-review",
       "reviewFlags": [],
-      "radioExcluded": false,
+      "radioExcluded": true,
       "durationEligible": true,
       "eligibleForRadioReview": true,
-      "approved": false
+      "approved": false,
+      "songId": null,
+      "status": "excluded-short-form-clip",
+      "notes": "Short-form promotional clip only. Do not use in DVS Radio; use the full official release tBk-mf_IlQQ."
     },
     {
       "youtubeVideoId": "bcKFYeDxyRI",
