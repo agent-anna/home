@@ -436,7 +436,7 @@ jobs:
               text = re.sub(r"\bDJ\s+Veg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               return re.sub(
-                  r"\\bAnna\\b",
+                  r"\bAnna\b",
                   lambda match: match.group(0) if text[max(0, match.start() - 4):match.start()].lower() == "veg " else "Veg Anna",
                   text,
                   flags=re.IGNORECASE
