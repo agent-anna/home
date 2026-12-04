@@ -299,9 +299,9 @@
       "source": "official-artist-channel-releases",
       "trackType": "official-release",
       "contentVerified": true,
-      "enabled": true,
-      "hold": false,
-      "holdReason": ""
+      "enabled": false,
+      "hold": true,
+      "holdReason": "Temporarily removed from rotation: artist reports the mapped video is an old demo; awaiting confirmation of the correct finished release."
     },
     {
       "songId": "STRAYD-ID-027",
