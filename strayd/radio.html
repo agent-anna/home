@@ -569,11 +569,11 @@ function buildTracks(){
  const chosenVideos=Object.entries(controls.youtubeVideos||{}).filter(([videoId,v])=>v&&v.enabled===true&&v.songId).map(([videoId,v])=>({songId:v.songId,youtubeVideoId:videoId,source:"artist-confirmed-channel-upload",approvalStatus:"artist-selected",approved:true,contentVerified:true,durationSeconds:Number(v.durationSeconds)}));
  const entries=[...(allow.entries||[]),...chosenVideos];
  const trusted=entries.filter(e=>{
-  const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId);
+  const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId),direct=c.mediaUrl||c.audioUrl;
   const official=e.source==="official-artist-channel-releases"&&e.approvalStatus==="official-release"&&e.approved===true;
   const selected=e.source==="artist-confirmed-channel-upload"&&e.approvalStatus==="artist-selected"&&e.approved===true&&e.contentVerified===true;
   const duration=Number(e.durationSeconds),durationOK=duration>60&&duration<480;
-  return s&&(official||selected)&&durationOK&&e.youtubeVideoId&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true;
+  return s&&(official||selected)&&durationOK&&(e.youtubeVideoId||direct)&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true;
  }).sort((a,b)=>(a.source==="artist-confirmed-channel-upload"?0:1)-(b.source==="artist-confirmed-channel-upload"?0:1));
  const unique=[],seen=new Set();
  for(const e of trusted){if(seen.has(e.songId))continue;seen.add(e.songId);unique.push(e);}
