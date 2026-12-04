@@ -1,7 +1,7 @@
-# Bible Law: Female Radio Host Voice & 365-Day Broadcast Rules
+# Bible Law: Veg Anna Female Radio Host Voice & 365-Day Broadcast Rules
 
-## 1. DJ Veg Anna Voice Law (All Apps Must Follow)
-- **Female Voice Only:** DJ Veg Anna is strictly a female radio host. Never select a known male voice when any female or non-male voice is available.
+## 1. Veg Anna Voice Law (All Apps Must Follow)
+- **Female Voice Only:** Veg Anna is strictly a female radio host. Never select a known male voice when any female or non-male voice is available.
 - **Natural / Neural Preference:** Prefer natural, neural, online, enhanced, or female voices (such as Aria, Jenny, Sonia, Libby, Maisie, Natasha, Samantha, Victoria, Zira) over harsh or male voices.
 - **Radio Filler Order:** Build social media posts first; use those posts as radio filler second via `Speak` (stripping URLs, hashtags, and raw punctuation symbols).
 
