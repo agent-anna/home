@@ -1,4 +1,4 @@
-# BIBLE 06: DJ ANNA / VEG ANNA — ON-AIR HOST & BROADCAST PERSONA
+# BIBLE 06: VEG ANNA — ON-AIR HOST & BROADCAST PERSONA
 
 ## 1. Naming & Call-Sign Law
 - **Approved Presenter Name:** Always use **Veg Anna** exactly. Never shorten it to "Anna" or change it to "DJ Anna" / "DJ ANNA". Never use "DJ Veg Anna".
