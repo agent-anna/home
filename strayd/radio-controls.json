@@ -983,7 +983,7 @@
       "hold": false,
       "holdReason": "",
       "isDemo": false,
-      "trackType": "unmatched"
+      "trackType": "artist-confirmed-channel-upload"
     },
     "STRAYD-ID-124": {
       "enabled": true,
@@ -991,7 +991,7 @@
       "hold": false,
       "holdReason": "",
       "isDemo": false,
-      "trackType": "unmatched"
+      "trackType": "artist-confirmed-channel-upload"
     },
     "STRAYD-ID-125": {
       "enabled": true,
@@ -999,7 +999,7 @@
       "hold": false,
       "holdReason": "",
       "isDemo": false,
-      "trackType": "unmatched"
+      "trackType": "artist-confirmed-channel-upload"
     }
   },
   "youtubeVideos": {
