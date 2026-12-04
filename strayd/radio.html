@@ -1221,10 +1221,18 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
-  const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
-  if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-schedule.json"];
+  const controllers=urls.map(()=>new AbortController());
+  const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
+  let rs;
+  try{
+   rs=await Promise.all(urls.map((u,i)=>fetch(u+"?"+Date.now(),{cache:"no-store",signal:controllers[i].signal})));
+   if(rs.some(r=>!r.ok))throw Error("A required Radio data file returned an HTTP error.");
+   [catalog,allow,controls,campaign,schedule]=await Promise.all(rs.map(r=>r.json()));
+  }finally{timers.forEach(clearTimeout);}
+  // The large discovery intake is supplemental and must never block the Single artwork or country dial.
+  intake={discoveredVideos:[],candidates:[]};
+  fetch("../strayd/radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("YouTube intake unavailable");return r.json();}).then(data=>{if(data&&typeof data==="object")intake=data;}).catch(error=>console.warn("DVS Radio: background intake unavailable:",error));
   buildTracks();
   const todayPlan=getDailyPlan();
   if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
