@@ -275,6 +275,9 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 /* PUBLIC RADIO: presenter diagnostic text is retained in code but not shown to listeners. */
 .packstate#message{display:none!important}
 .radio-downloads{grid-template-columns:1fr}
+/* DEC 04 CONTROL BALANCE: clearer transport buttons, unchanged control logic. */
+.master-meta-row .track-select-row .skip-control{width:42px;height:42px;min-width:42px;font-size:21px;line-height:1}
+#playToggle{font-family:Arial,sans-serif;font-weight:800}
 </style></head><body><div class="shell">
 <header><div><div class="brand"><a class="radio-home" href="./radio.html" aria-label="Restart radio from the beginning">📻</a> DAILY VERY <span>SHOW</span></div><div class="tag">DVS RADIO INTERNATIONAL BROADCAST 
 365 24/7 EVERY DAY MUSIC</div></div><div class="header-actions"><div class="header-live-stack"><div class="live">● DAILY VERY SHOW</div><div class="header-country" id="headerCountry">AUSTRALIA</div></div><button type="button" id="fullscreenToggle" class="screen-toggle" aria-label="Enter full screen" aria-pressed="false" title="Full screen">⛶</button></div></header>
@@ -291,7 +294,7 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 <main class="deck" id="deck" hidden>
 <section class="panel tuner"><div class="screenhead"><span class="eyebrow">DVS RADIO · LIVE ROTATION</span><span class="frequency" id="trackCount">STANDBY</span></div>
 <div class="visual" id="visual"><div class="placeholder">DVS RADIO</div></div>
-<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
+<div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">MARTIN STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a class="secondary" href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
 <a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE"></a>
@@ -877,7 +880,7 @@ async function speakLive(text,label,done,displaySong){
   voiceObjectUrl=URL.createObjectURL(blob);voiceAudio.src=voiceObjectUrl;
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());/* Internal diagnostic wording retained for maintainers: "Presenter is speaking in the selected voice." It must never be displayed on the public site. */}};
-  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
+  voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="Ⅱ";$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
   voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
   if(active)await voiceAudio.play();
  }catch(e){
@@ -920,7 +923,7 @@ function showImage(song){
 }
 function stopMedia(){if(media){media.pause();media.onended=null;media.onerror=null;media=null;}if(ytPlayer){try{ytPlayer.stopVideo();}catch{}}}
 function playSong(song,label){
- if(!active)return;mode="switching";$("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");stopSpeech();stopMedia();mode="music";current=song;
+ if(!active)return;mode="switching";$("playToggle").textContent="Ⅱ";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");stopSpeech();stopMedia();mode="music";current=song;
  if(song.id===single.id)cyclePlayed=[];else if(!cyclePlayed.some(x=>x.id===song.id))cyclePlayed.push(song);
  $("title").textContent=song.title;setArtwork($("cover"),song);$("nowPlaying").textContent=label+" · "+song.title;
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
@@ -1071,7 +1074,7 @@ function tuneIn(){
  active=true;supportCount=0;history=[];cyclePlayed=[first];
  const todayPlan=getDailyPlan();supportPlanQueue=(todayPlan.day.supportingTrackIds||[]).filter(id=>tracks.some(t=>t.id===id&&id!==first.id));
  const supportIds=new Set(tracks.filter(t=>t.id!==first.id).map(t=>t.id));const rotationState=readRotation();rotationState.played=(rotationState.played||[]).filter(id=>supportIds.has(id));rotationState.queue=(rotationState.queue||[]).filter(id=>supportIds.has(id)&&!rotationState.played.includes(id));saveRotation(rotationState);
- $("playToggle").textContent="PAUSE";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
+ $("playToggle").textContent="Ⅱ";$("playToggle").setAttribute("aria-label","Pause radio");$("playToggle").setAttribute("aria-pressed","false");
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("VEG ANNA · SINGLE OF THE DAY");
  setMessage("Veg Anna is introducing the DVS Single of the Day: "+first.title+".");
@@ -1087,7 +1090,7 @@ function toggleRadioPlayback(){
   mode=pausedFromMode||"music";
   if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else if("speechSynthesis" in window)speechSynthesis.resume();}
   else if(mode==="music"){if(media)media.play().catch(()=>{});else if(ytPlayer)ytPlayer.playVideo();}
-  button.textContent="PAUSE";button.setAttribute("aria-label","Pause radio");button.title="Tap to pause the broadcast";button.setAttribute("aria-pressed","false");setStatus("ON AIR · RESUMED");setMessage("Broadcast resumed.");return;
+  button.textContent="Ⅱ";button.setAttribute("aria-label","Pause radio");button.title="Tap to pause the broadcast";button.setAttribute("aria-pressed","false");setStatus("ON AIR · RESUMED");setMessage("Broadcast resumed.");return;
  }
  pausedFromMode=mode;
  if(mode==="voice"){if(voiceAudio.src)voiceAudio.pause();else if("speechSynthesis" in window)speechSynthesis.pause();}
