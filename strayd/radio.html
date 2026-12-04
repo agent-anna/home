@@ -1023,7 +1023,7 @@ function midShowIntro(nextSong){
  const recap=template.replaceAll("{played}",played).replaceAll("{previous}",heard[heard.length-1]||"the previous song").replaceAll("{next}",nextSong.title);
  const tiktok=String(campaign?.dispatch?.tiktok||"").trim();
  const spotlight=tiktok?" Today's TikTok spotlight: "+tiktok:"";
- return recap+" The next song is "+nextSong.title+"."+spotlight+" Stay with us for the SINGLE OF THE DAY, returning after the next two songs.";
+ return recap+spotlight+" Stay with us for the SINGLE OF THE DAY, returning after the next three songs.";
 }
 function playNextSupport(){
  const song=nextSupportSong();
