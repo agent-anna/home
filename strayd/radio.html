@@ -915,7 +915,8 @@ function normalizePresenterName(value){
  const text=String(value||"");
  return text.replace(/\bDJ\s+Veg\s+Anna\b/gi,"Veg Anna").replace(/\bDJ\s+Anna\b/gi,"Veg Anna").replace(/\bAnna\b/gi,(match,offset,whole)=>whole.slice(Math.max(0,offset-4),offset).toLowerCase()==="veg "?match:"Veg Anna");
 }
-async function speakLive(text,label,done,displaySong){
+async function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
@@ -931,7 +932,9 @@ async function speakLive(text,label,done,displaySong){
   if(active&&typeof done==="function")done();
  };
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
- if(deviceVoiceOnly){
+ if(deviceVoiceOnly||isMobileSpeechDevice()){
+  // Mobile browsers can reject delayed WebSocket-to-TTS fallback speech.
+  // Start the installed device voice directly from the Tune In gesture.
   playDeviceSpeech(text,label,done,request);
   return;
  }
@@ -972,14 +975,19 @@ async function playDeviceSpeech(text,label,done,request){
  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
  const femalePattern=/female|samantha|ava|zoe|allison|susan|karen|moira|tessa|veena|fiona|kate|victoria|amelie|kyoko|yuna|mei.?jia|ting.?ting|sin.?ji|lekha|heera|priya|neerja|natasha|sonia|jenny|aria|michelle|libby|maisie|olivia|emma|julia|linda|lucia|paola|helena|laura|monica|catalina|camila|sofia|valentina|isabella|ana.?maria|marisol|paulina|renata|bianca|francesca|elsa|elvira|ines|carla|clara|mila|nina|freja|ida|liv|siri.*female/i;
  const female=native.filter(v=>femalePattern.test(String(v.name||"")+" "+String(v.voiceURI||"")));
- u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===locale.split("-")[0].toLowerCase())||null;
- if(!u.voice){
-  voiceBusy=false;pendingVoiceDone=null;
-  setStatus("DVS RADIO · VEG ANNA VOICE UNAVAILABLE");
-  setMessage("No installed female backup voice is available for "+locale+". The broadcast will continue without a substitute voice.");
-  if(active&&typeof done==="function")done();
-  return;
- }
+ const language=locale.split("-")[0].toLowerCase();
+ const sameLanguage=native.filter(v=>String(v.lang||"").split("-")[0].toLowerCase()===language);
+ // Prefer a recognisable female device voice, but mobile browsers often omit gender
+ // from voice names. Never silence Veg Anna just because gender is not labelled.
+ u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
+  ||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===language)
+  ||native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
+  ||sameLanguage[0]
+  ||native.find(v=>v.default)
+  ||native[0]
+  ||null;
+ if(u.voice&&u.voice.lang)u.lang=u.voice.lang;
+
  u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");};
  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Presenter is speaking.");if(active)done();};
@@ -1128,6 +1136,16 @@ function enterConsole(){
  $("trackCount").textContent="SINGLE OF THE DAY · "+tracks.length+" APPROVED SONGS";showImage(first);setStatus("STATION READY · "+countryNames.of($("country").value));
  setMessage("The DVS Single of the Day is ready: "+first.title+". Press TUNE IN to start DVS Radio.");
 }
+function primeMobileSpeechFromGesture(){
+ if(!isMobileSpeechDevice()||!("speechSynthesis" in window))return;
+ try{
+  speechSynthesis.getVoices();
+  speechSynthesis.cancel();
+  const primer=new SpeechSynthesisUtterance("");
+  primer.volume=0;
+  speechSynthesis.speak(primer);
+ }catch{}
+}
 function tuneIn(){
  if(!single||!single.youtubeVideoId||!tracks.some(t=>t.id===single.id)||!tracks.length||controls.radioEnabled!==true)return;
  // Reveal the radio console on this same click, before the presenter starts.
@@ -1148,6 +1166,7 @@ function tuneIn(){
  $("title").textContent=first.title;setArtwork($("cover"),first);$("nowPlaying").textContent="SINGLE OF THE DAY · "+first.title;
  $("trackCount").textContent="01 / "+tracks.length;showImage(first);setStatus("VEG ANNA · SINGLE OF THE DAY");
  setMessage("Veg Anna is introducing the DVS Single of the Day: "+first.title+".");
+ primeMobileSpeechFromGesture();
  const intro=String(campaign?.dispatch?.djIntro||"").trim()||radioLine(0,first.title);
  speakLive(intro,"WELCOME · DVS SINGLE OF THE DAY",()=>playSong(first,"SINGLE OF THE DAY"),first);
 }
@@ -1206,6 +1225,7 @@ async function init(){
   supportPlanQueue=planned.slice();
   renderWelcome();
   buildPromos();
+  if("speechSynthesis" in window)speechSynthesis.getVoices();
   await loadVoices();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
