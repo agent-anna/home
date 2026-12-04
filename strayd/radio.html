@@ -566,10 +566,16 @@ function setArtwork(img,song){
 function buildTracks(){
  const byId=new Map((catalog.songs||[]).map((s,i)=>[s.id,{...s,_i:i}]));
  const liveVideoIds=new Set([...(intake.discoveredVideos||[]),...(intake.candidates||[])].filter(v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())).map(v=>v.youtubeVideoId));
- tracks=(allow.entries||[]).filter(e=>{
+ const trusted=(allow.entries||[]).filter(e=>{
   const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId),direct=c.mediaUrl||c.audioUrl;
-  return s&&e.approvalStatus==="artist-approved"&&e.approved===true&&e.contentVerified===true&&(e.youtubeVideoId||direct)&&Number(e.durationSeconds)>60&&Number(e.durationSeconds)<480&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true);
- }).map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
+  const official=e.source==="official-artist-channel-releases"&&e.approvalStatus==="official-release"&&e.approved===true;
+  const selected=e.source==="artist-confirmed-channel-upload"&&e.approvalStatus==="artist-selected"&&e.approved===true&&e.contentVerified===true;
+  const duration=Number(e.durationSeconds),durationOK=official?duration>60&&duration<480:selected?duration>110&&duration<480:false;
+  return s&&(official||selected)&&durationOK&&(e.youtubeVideoId||direct)&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true&&!c.hidden&&!c.hold&&(!c.isDemo||controls.allowDemos===true);
+ }).sort((a,b)=>(a.source==="official-artist-channel-releases"?0:1)-(b.source==="official-artist-channel-releases"?0:1));
+ const unique=[],seen=new Set();
+ for(const e of trusted){if(seen.has(e.songId))continue;seen.add(e.songId);unique.push(e);}
+ tracks=unique.map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
  openingSong=tracks[0]||null;
 }
 function buildPromos(){
