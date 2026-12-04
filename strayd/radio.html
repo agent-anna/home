@@ -1033,7 +1033,7 @@ function nextSupportSong(){
  return eligible.find(s=>s.id===id)||null;
 }
 const recapTranslations={
- en:"We have just heard {played}. Next up is {next}. Stay with us for more great music.",
+ en:"We have just heard {played}. Coming up next is {next}.",
  sv:"Vi har just hört {played}. Nästa låt är {next}. Stanna kvar för mer fantastisk musik.",
  de:"Wir haben gerade {played} gehört. Als Nächstes kommt {next}. Bleiben Sie dran und genießen Sie weitere großartige Musik.",
  fr:"Nous venons d'écouter {played}. Ensuite, voici {next}. Restez avec nous pour encore plus de musique.",
@@ -1082,9 +1082,11 @@ function midShowIntro(nextSong){
  const heard=cyclePlayed.slice(-3).map(track=>track.title);
  const played=heard.length?heard.join(", "):"the STRAYD catalogue";
  const recap=template.replaceAll("{played}",played).replaceAll("{previous}",heard[heard.length-1]||"the previous song").replaceAll("{next}",nextSong.title);
- const tiktok=String(campaign?.dispatch?.tiktok||"").trim();
- const spotlight=tiktok?" Today's TikTok spotlight: "+tiktok:"";
- return recap+spotlight+" Stay with us for the SINGLE OF THE DAY, returning after the next three songs.";
+ // Use the actual 1/10 TikTok campaign copy, but make it presenter-friendly:
+ // remove hashtags, URLs and emoji, and repair the missing separator before "hit play".
+ const tiktok=spokenText(campaign?.dispatch?.tiktok||"").replace(/\)(?=hit\b)/i,") — ").trim();
+ const spotlight=tiktok?" And here's today's TikTok spotlight: "+tiktok:"";
+ return recap+spotlight+" Stay tuned for the SINGLE OF THE DAY.";
 }
 function playNextSupport(){
  const song=nextSupportSong();
