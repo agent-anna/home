@@ -1095,12 +1095,12 @@ function toggleRadioPlayback(){
   mode=pausedFromMode||"music";
   if(mode==="voice"){if(voiceAudio.src)voiceAudio.play().catch(()=>{});else if("speechSynthesis" in window)speechSynthesis.resume();}
   else if(mode==="music"){if(media)media.play().catch(()=>{});else if(ytPlayer)ytPlayer.playVideo();}
-  button.textContent="";$("playToggle").classList.add("is-paused");button.setAttribute("aria-label","Pause radio");button.title="Tap to pause the broadcast";button.setAttribute("aria-pressed","false");setStatus("ON AIR · RESUMED");setMessage("Broadcast resumed.");return;
+  button.textContent="";button.classList.add("is-paused");button.setAttribute("aria-label","Pause radio");button.title="Tap to pause the broadcast";button.setAttribute("aria-pressed","false");setStatus("ON AIR · RESUMED");setMessage("Broadcast resumed.");return;
  }
  pausedFromMode=mode;
  if(mode==="voice"){if(voiceAudio.src)voiceAudio.pause();else if("speechSynthesis" in window)speechSynthesis.pause();}
  else if(mode==="music"){if(media)media.pause();else if(ytPlayer)ytPlayer.pauseVideo();}
- mode="paused";button.textContent="PLAY";button.classList.remove("is-paused");$("playToggle").classList.remove("is-paused");button.setAttribute("aria-label","Resume radio");button.title="Tap to resume the broadcast";button.setAttribute("aria-pressed","true");setStatus("BROADCAST PAUSED");setMessage("Broadcast paused. Tap the centre of the master knob to resume.");
+ mode="paused";button.textContent="PLAY";button.classList.remove("is-paused");button.setAttribute("aria-label","Resume radio");button.title="Tap to resume the broadcast";button.setAttribute("aria-pressed","true");setStatus("BROADCAST PAUSED");setMessage("Broadcast paused. Tap the centre of the master knob to resume.");
 }
 function skip(step){
  if(!tracks.length)return;active=true;
