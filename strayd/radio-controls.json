@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "purpose": "STRAYD Radio editorial controls. Separate from master catalogue and artist approval records. Only approved tracks with exact YouTube video IDs can play.",
-  "updatedAt": "2026-12-04T00:20:06.202Z",
+  "updatedAt": "2026-12-04T00:29:47.361Z",
   "radioEnabled": true,
   "allowDemos": false,
   "defaults": {
