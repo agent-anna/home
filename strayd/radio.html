@@ -450,7 +450,7 @@ function startDialStatic(index){
  if(!dialNoiseSource){
   const node=makeStaticSource(context);dialNoiseSource=node.source;dialNoiseFilter=node.filter;dialNoiseGain=node.gain;
   dialNoiseGain.gain.cancelScheduledValues(context.currentTime);
-  dialNoiseGain.gain.setTargetAtTime(0.030,context.currentTime,0.12);
+  dialNoiseGain.gain.setTargetAtTime(0.045,context.currentTime,0.12);
  }
  const ratio=Math.max(0,Math.min(1,Number(index)/Math.max(1,countryRows.length-1)));
  dialNoiseFilter.frequency.cancelScheduledValues(context.currentTime);
@@ -493,10 +493,10 @@ function startDialTune(index){
   noise.connect(filter);filter.connect(gain);gain.connect(context.destination);
   nodes.push(filter,gain);
  };
- makeBand(260+ratio*55,420+ratio*70,760+ratio*90,.006,0,total);
- makeBand(380+ratio*90,310+ratio*55,590+ratio*100,.0045,.16,.34);
- makeBand(520+ratio*110,390+ratio*75,930+ratio*100,.005,.58,.36);
- makeBand(300+ratio*80,460+ratio*90,680+ratio*110,.0045,1.02,.34);
+ makeBand(260+ratio*55,420+ratio*70,760+ratio*90,.0015,0,total);
+ makeBand(380+ratio*90,310+ratio*55,590+ratio*100,.0011,.16,.34);
+ makeBand(520+ratio*110,390+ratio*75,930+ratio*100,.00125,.58,.36);
+ makeBand(300+ratio*80,460+ratio*90,680+ratio*110,.0011,1.02,.34);
  noise.start(now);noise.stop(now+total+.03);
  const passNode={noise,nodes};dialPassNodes.push(passNode);
  noise.onended=()=>{nodes.forEach(n=>{try{n.disconnect();}catch{}});dialPassNodes=dialPassNodes.filter(x=>x!==passNode);};
@@ -926,14 +926,6 @@ function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(n
 async function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();
- if(isMobileSpeechDevice()&&"speechSynthesis" in window){
-  try{
-   speechSynthesis.getVoices();
-   const primer=new SpeechSynthesisUtterance("");
-   primer.volume=0;
-   speechSynthesis.speak(primer);
-  }catch{}
- }
  mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -978,36 +970,39 @@ async function deviceVoicesReady(){
   setTimeout(finish,1200);
  });
 }
-async function playDeviceSpeech(text,label,done,request){
- if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("This browser cannot speak Veg Anna’s introduction. The Single of the Day is waiting.");return;}
- voiceBusy=true;pendingVoiceDone=done;
- if(!isMobileSpeechDevice())speechSynthesis.cancel();
- const native=await deviceVoicesReady();
- if(request!==voiceRequest)return;
- const u=new SpeechSynthesisUtterance(spokenText(text));
- const selected=voiceForCountry()||"en-AU";
- const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
- u.lang=locale;
- u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
- const femalePattern=/female|samantha|ava|zoe|allison|susan|karen|moira|tessa|veena|fiona|kate|victoria|amelie|kyoko|yuna|mei.?jia|ting.?ting|sin.?ji|lekha|heera|priya|neerja|natasha|sonia|jenny|aria|michelle|libby|maisie|olivia|emma|julia|linda|lucia|paola|helena|laura|monica|catalina|camila|sofia|valentina|isabella|ana.?maria|marisol|paulina|renata|bianca|francesca|elsa|elvira|ines|carla|clara|mila|nina|freja|ida|liv|siri.*female/i;
- const female=native.filter(v=>femalePattern.test(String(v.name||"")+" "+String(v.voiceURI||"")));
- const language=locale.split("-")[0].toLowerCase();
- const sameLanguage=native.filter(v=>String(v.lang||"").split("-")[0].toLowerCase()===language);
- // Prefer a recognisable female device voice, but mobile browsers often omit gender
- // from voice names. Never silence Veg Anna just because gender is not labelled.
- u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
-  ||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===language)
-  ||native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
-  ||sameLanguage[0]
-  ||native.find(v=>v.default)
-  ||native[0]
-  ||null;
- if(u.voice&&u.voice.lang)u.lang=u.voice.lang;
-
- u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");};
- u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
- u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setMessage("Presenter is speaking.");if(active)done();};
- if(active)speechSynthesis.speak(u);
+function playDeviceSpeech(text,label,done,request){
+  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("This browser cannot speak Veg Anna’s introduction. The Single of the Day is waiting.");return;}
+  voiceBusy=true;pendingVoiceDone=done;
+  // Do not wait for voiceschanged here. On mobile, that asynchronous wait can
+  // lose the listener's TUNE IN activation and the browser then refuses speech.
+  // Use voices already available; the browser default remains valid if the list
+  // has not populated yet.
+  const native=speechSynthesis.getVoices()||[];
+  if(request!==voiceRequest)return;
+  const u=new SpeechSynthesisUtterance(spokenText(text));
+  const selected=voiceForCountry()||"en-AU";
+  const locale=/^[a-z]{2,3}-[A-Z]{2}/.test(selected)?selected.slice(0,5):"en-AU";
+  u.lang=locale;
+  u.volume=Math.max(0,Math.min(1,Number($("volume").value)/100));
+  const femalePattern=/female|samantha|ava|zoe|allison|susan|karen|moira|tessa|veena|fiona|kate|victoria|amelie|kyoko|yuna|mei.?jia|ting.?ting|sin.?ji|lekha|heera|priya|neerja|natasha|sonia|jenny|aria|michelle|libby|maisie|olivia|emma|julia|linda|lucia|paola|helena|laura|monica|catalina|camila|sofia|valentina|isabella|ana.?maria|marisol|paulina|renata|bianca|francesca|elsa|elvira|ines|carla|clara|mila|nina|freja|ida|liv|siri.*female/i;
+  const female=native.filter(v=>femalePattern.test(String(v.name||"")+" "+String(v.voiceURI||"")));
+  const language=locale.split("-")[0].toLowerCase();
+  const sameLanguage=native.filter(v=>String(v.lang||"").split("-")[0].toLowerCase()===language);
+  u.voice=female.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
+   ||female.find(v=>String(v.lang||"").split("-")[0].toLowerCase()===language)
+   ||native.find(v=>String(v.lang||"").toLowerCase()===locale.toLowerCase())
+   ||sameLanguage[0]
+   ||native.find(v=>v.default)
+   ||native[0]
+   ||null;
+  if(u.voice&&u.voice.lang)u.lang=u.voice.lang;
+  u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");};
+  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
+  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("The device did not start the presenter voice. Continuing with the music.");if(active)done();};
+  if(active){
+   try{speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();}
+   catch(error){voiceBusy=false;pendingVoiceDone=null;setMessage("The device could not start the presenter voice. Continuing with the music.");if(active)done();}
+  }
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
 function showImage(song){
