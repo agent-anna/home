@@ -574,7 +574,8 @@ function turnDialAt(event){
 function populateCountries(){
  const select=$("country"),placeholder=select.options[0];
  select.replaceChildren(placeholder);
- countryRows=countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(x=>x.name&&x.name!==x.code&&countryHasPresenterVoice(x.code)).sort((a,b)=>a.name.localeCompare(b.name));
+ // Keep every country selectable even when its local presenter locale is unavailable.
+ countryRows=countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(x=>x.name&&x.name!==x.code).sort((a,b)=>a.name.localeCompare(b.name));
  $("countryDial").max=String(countryRows.length-1);
  $("countryDialShell").setAttribute("aria-valuemin","0");$("countryDialShell").setAttribute("aria-valuemax",String(countryRows.length-1));
  $("countryPicker").innerHTML='<option value="">Select country…</option>';
@@ -662,7 +663,13 @@ function voicesForCountry(){
  if(exact.length)return exact;
  const sameLanguage=voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()===language);
  const languageFemale=sameLanguage.filter(v=>String(v.Gender||"").toLowerCase()==="female");
- return languageFemale.length?languageFemale:sameLanguage;
+ if(sameLanguage.length)return languageFemale.length?languageFemale:sameLanguage;
+ const fallbackLocale=englishLocaleForCountry(code);
+ const fallbackExact=voiceCatalogue.filter(v=>String(v.Locale||"").toLowerCase()===fallbackLocale.toLowerCase());
+ if(fallbackExact.length)return fallbackExact.filter(v=>String(v.Gender||"").toLowerCase()==="female").concat(fallbackExact.filter(v=>String(v.Gender||"").toLowerCase()!=="female"));
+ const english=voiceCatalogue.filter(v=>String(v.Locale||"").split("-")[0].toLowerCase()==="en");
+ const englishFemale=english.filter(v=>String(v.Gender||"").toLowerCase()==="female");
+ return englishFemale.length?englishFemale:english.length?english:voiceCatalogue;
 }
 function voiceForCountry(){return $("voiceName").value||selectedVoice||"";}
 function setCountry(){
@@ -1196,19 +1203,20 @@ function skip(step){
 async function loadVoices(){
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
-  let r;try{r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store",signal:controller.signal});}finally{clearTimeout(timeout);}
-  if(!r.ok)throw Error("The Microsoft Neural voice catalogue could not be loaded.");
-  voiceCatalogue=await r.json();
-  if(!Array.isArray(voiceCatalogue)||!voiceCatalogue.length)throw Error("The Microsoft Neural voice catalogue is empty.");
-  deviceVoiceOnly=false;
+  try{
+   const r=await fetch("../social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store",signal:controller.signal});
+   if(!r.ok)throw Error("The Microsoft Neural voice catalogue returned HTTP "+r.status+".");
+   const data=await r.json();
+   if(!Array.isArray(data)||!data.length)throw Error("The Microsoft Neural voice catalogue is empty.");
+   voiceCatalogue=data;deviceVoiceOnly=false;
+  }finally{clearTimeout(timeout);}
  }catch(error){
   deviceVoiceOnly=true;
   const native=await deviceVoicesReady();
   const byLocale=new Map();
   native.forEach(v=>{if(v.lang&&!byLocale.has(v.lang))byLocale.set(v.lang,{ShortName:v.lang,FriendlyName:"Installed device voice · "+v.name,Locale:v.lang,Gender:"Unknown"});});
-  // Only expose voices that are genuinely installed on this device; never invent a locale.
   voiceCatalogue=[...byLocale.values()];
-  if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-US",FriendlyName:"Browser default voice",Locale:"en-US",Gender:"Unknown"}];
+  if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · browser default",Locale:"en-AU",Gender:"Unknown"}];
  }
 }
 async function fetchRadioJson(path,label,timeoutMs=12000){
