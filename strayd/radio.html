@@ -372,7 +372,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["Instagram Reels","reels"],["YouTube Shorts","shorts"],["YouTube Video","youtube"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · device fallback",Locale:"en-AU",Gender:"Unknown"}],deviceVoiceOnly=true,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
@@ -1241,7 +1241,6 @@ async function init(){
   renderWelcome();
   buildPromos();
   if("speechSynthesis" in window)speechSynthesis.getVoices();
-  await loadVoices();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
@@ -1315,6 +1314,9 @@ async function init(){
   $("volume").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();setVolume(Number($("volume").value)+2);}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();setVolume(Number($("volume").value)-2);}else if(e.key==="Home"){e.preventDefault();setVolume(0);}else if(e.key==="End"){e.preventDefault();setVolume(100);}});
   setVolume($("volume").value);
   setCountry();
+  // Voice catalogue is optional for station entry. Start it only after the dial,
+  // country selector and TUNE IN control are live; use device speech meanwhile.
+  loadVoices().then(()=>{if(!active)setCountry();}).catch(error=>console.warn("DVS Radio: presenter voice catalogue unavailable:",error));
  }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
 }
 window.onYouTubeIframeAPIReady=function(){ytApiReady=true;if(pendingVideo&&active){const p=pendingVideo;pendingVideo=null;playSong(p.song,p.label);}};
