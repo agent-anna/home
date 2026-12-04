@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Create a separate GitHub repository named **radio** for the public DVS Radio player (2/10). The existing `agent-anna/home` repository stays in place. Only the files listed in `manifest.json` are candidates to copy.
+Create a separate GitHub repository named **radio** for the public DVS Radio player (2/10). The existing `agent-anna/home` repository stays in place. Only the Radio HTML pages and the four sponsor artwork files listed in `manifest.json` are copied.
 
 The target is intended to become:
 
@@ -13,43 +13,53 @@ The target is intended to become:
 - GitHub Pages source: the target repository's `main` branch, root folder
 - Custom domain: `radio.strayd.com`
 
-## Source-of-truth rules
+## Critical 1/10 ↔ 2/10 data handshake
 
-Radio is a consumer of upstream data, not the owner of every upstream system:
+**All shared JSON source-of-truth files stay in `agent-anna/home`. Do not copy them into the new repository.**
 
-1. **Master catalogue:** read `https://agent-anna.github.io/home/strayd/core-catalog.json`. Do not copy it into the Radio repository.
-2. **1/10 campaign dispatch:** read `https://agent-anna.github.io/home/strayd/last-dahl-dispatch.json`. Do not copy it or create a second campaign feed.
-3. **Shared voice catalogue:** read `https://agent-anna.github.io/home/social/voice-data/edge-tts-voices.json`. Keep the source with Social.
-4. **Radio controls, allowlist, schedule and YouTube intake:** copy the current Radio-owned files listed in the manifest. The new Radio repository becomes the place to maintain these files after cutover.
-5. **Sponsor artwork:** copy only the four artwork files listed in the manifest into `assets/ads/`.
+This is not optional: the existing `.github/workflows/dahl-dispatch.yml` reads the master catalogue, Radio allowlist and Radio controls, and it reads/writes `strayd/radio-schedule.json`. The Radio YouTube discovery workflow also writes `strayd/radio-youtube-intake.json`. Moving those files would split the data and break the existing workflow contract.
+
+The new Radio player and its management pages must read the canonical files directly from the existing repository:
+
+1. **Master catalogue:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json`
+2. **1/10 campaign dispatch:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/last-dahl-dispatch.json`
+3. **Radio controls:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json`
+4. **Radio allowlist:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json`
+5. **Radio schedule:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json`
+6. **Optional Radio YouTube intake:** `https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-youtube-intake.json`
+7. **Shared voice catalogue:** `https://raw.githubusercontent.com/agent-anna/home/main/social/voice-data/edge-tts-voices.json`
+
+The Radio admin pages must continue to download replacement JSON files for upload to the original `agent-anna/home` paths. The existing workflows and JSON ownership do not move.
+
+## Files to copy into the new repository
+
+Copy only the files listed in `manifest.json` under `copyIntoTarget`:
+
+- Public player: copy `strayd/radio.html` to root `index.html`.
+- Radio management pages: `radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html`, `radio-review.html`.
+- Four sponsor images into `assets/ads/`.
+- `CNAME` only at the approved domain cutover stage.
+
+Do **not** copy any of the JSON data files. Do not copy the 1/10 Social Campaign Studio, master catalogue, campaign dispatch, shared voice list, unrelated audio files or promo queue.
 
 ## Build procedure
 
 1. Create an empty public GitHub repository named `radio` under the same owner as `agent-anna/home`. Do not initialise it with a README or licence.
-2. Copy the exact files listed under `copyIntoTarget` in `manifest.json`, except `CNAME`. Put the player HTML at the target root as `index.html`. Also copy the four Radio management pages (`radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html`, `radio-review.html`) so the separated Radio can still be maintained.
-3. Copy the four sponsor images into `assets/ads/`.
-4. In the target copy of `index.html` only, replace the local fetch paths for the master catalogue, campaign dispatch and voice catalogue with the absolute source URLs in `manifest.json`.
-5. In the target copy only, update sponsor artwork paths to `assets/ads/<filename>` and update the canonical/schema page URL to `https://radio.strayd.com/`.
-6. Update the copied management pages so their public-radio links, GitHub settings links, data reads and publish instructions point to the new `agent-anna/radio` repository. In `radio-review.html`, keep the master catalogue URL pointed at `agent-anna/home`, but point its Radio intake read to the new repository.
-7. Test each management page against the target files before domain cutover.
-8. Do not change the source files in `agent-anna/home` to make the new repository work. The old copy must remain intact as the fallback.
-9. Complete the handshake in `HANDSHAKE.md`. Do not transfer the custom domain before all tests pass and Martin signs off.
-
-## Runtime data files
-
-The player currently requires these five data inputs during startup:
-
-- `core-catalog.json`
-- `radio-allowlist.json`
-- `radio-controls.json`
-- `last-dahl-dispatch.json`
-- `radio-schedule.json`
-
-The large `radio-youtube-intake.json` file is deliberately optional and non-blocking, but it should be copied to preserve current live-video exclusions and discovery behaviour.
+2. Copy the HTML pages and four sponsor images listed in `copyIntoTarget`, except `CNAME`. Put the public player at the target root as `index.html`.
+3. In the target copy of `index.html`, change the required data fetches to the absolute canonical URLs listed above. Keep the YouTube intake fetch optional and non-blocking.
+4. In the target copy of `index.html`, change sponsor artwork paths to `assets/ads/<filename>` and update the canonical/schema page URL to `https://radio.strayd.com/`.
+5. In the target copy of `radio-admin-advanced.html`, fetch the catalogue and Radio JSON from `agent-anna/home`. Keep its download instructions pointing to the original `strayd/radio-controls.json`.
+6. In the target copy of `radio-schedule-admin.html`, fetch the catalogue and Radio JSON from `agent-anna/home`. Keep its download instructions pointing to the original `strayd/radio-schedule.json`.
+7. Keep the target copy of `radio-review.html` reading the catalogue and YouTube intake from `agent-anna/home`; its downloaded allowlist and intake files must be uploaded back to their original paths in `agent-anna/home`.
+8. Update the copied management pages' public-radio links to the new root page. Do not change the source pages in `agent-anna/home`.
+9. Test the player and each management page against the canonical files in `agent-anna/home`.
+10. Complete the handshake in `HANDSHAKE.md`. Do not transfer the custom domain before all tests pass and Martin signs off.
 
 ## What stays in the old repository
 
-The master catalogue, 1/10 Social Campaign Studio, campaign dispatch source, shared voice catalogue and Social tools remain in `agent-anna/home`. The original Radio admin/review pages also remain there as rollback copies, while separate working copies of the four Radio management pages are included in `agent-anna/radio`.
+The master catalogue, campaign dispatch, Radio controls, allowlist, daily schedule, YouTube intake, shared voice catalogue, 1/10 Social Campaign Studio, the workflows that generate/update these files, and all existing source copies remain in `agent-anna/home`.
+
+The new repository contains the Radio web interface and its required artwork. It does not become a second data store.
 
 ## Domain cutover
 
@@ -62,6 +72,7 @@ Only after approval:
 3. Complete GitHub's domain/DNS verification and confirm HTTPS.
 4. Remove the old `strayd/CNAME` only as part of the approved cutover.
 5. Confirm `https://radio.strayd.com/` serves the new root page.
-6. Confirm the old source copy remains available by its GitHub Pages source URL as a rollback reference.
+6. Confirm all canonical JSON feeds still load from `agent-anna/home`.
+7. Keep the old source page and all source data/workflows as rollback copies.
 
-**Never delete the old Radio source or its data as part of this migration.**
+**Never delete or move the old Radio source, shared JSON data or workflow files as part of this migration.**
