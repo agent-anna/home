@@ -372,7 +372,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["Instagram Reels","reels"],["YouTube Shorts","shorts"],["YouTube Video","youtube"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[],deviceVoiceOnly=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · device fallback",Locale:"en-AU",Gender:"Unknown"}],deviceVoiceOnly=true,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
@@ -1221,10 +1221,27 @@ async function loadVoices(){
 }
 async function init(){
  try{
-  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-youtube-intake.json","../strayd/radio-schedule.json"];
-  const rs=await Promise.all(urls.map(u=>fetch(u+"?"+Date.now(),{cache:"no-store"})));
-  if(rs.some(r=>!r.ok))throw Error("Could not load a Radio data file.");
-  [catalog,allow,controls,campaign,intake,schedule]=await Promise.all(rs.map(r=>r.json()));
+  const urls=["../strayd/core-catalog.json","../strayd/radio-allowlist.json","../strayd/radio-controls.json","../strayd/last-dahl-dispatch.json","../strayd/radio-schedule.json"];
+  const controllers=urls.map(()=>new AbortController());
+  const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
+  let rs;
+  try{
+   rs=await Promise.all(urls.map((u,i)=>fetch(u+"?"+Date.now(),{cache:"no-store",signal:controllers[i].signal})));
+   if(rs.some(r=>!r.ok))throw Error("A required Radio data file returned an HTTP error.");
+   [catalog,allow,controls,campaign,schedule]=await Promise.all(rs.map(r=>r.json()));
+  }finally{timers.forEach(clearTimeout);}
+  // The large YouTube discovery intake is supplemental. Never make it a startup dependency.
+  intake={discoveredVideos:[],candidates:[]};
+  fetch("../strayd/radio-youtube-intake.json?"+Date.now(),{cache:"no-store"}).then(r=>{
+   if(!r.ok)throw Error("YouTube intake unavailable");
+   return r.json();
+  }).then(data=>{
+   if(data&&typeof data==="object"){
+    intake=data;
+    // Apply live-video exclusions when the intake arrives, but never interrupt an active broadcast.
+    if(!active){buildTracks();renderWelcome();setCountry();}
+   }
+  }).catch(error=>console.warn("DVS Radio: background YouTube intake unavailable:",error));
   buildTracks();
   const todayPlan=getDailyPlan();
   if(campaign?.catalog_id!==todayPlan.id||campaign?.date!==radioLocalDateLabel())campaign=null;
@@ -1233,7 +1250,6 @@ async function init(){
   renderWelcome();
   buildPromos();
   if("speechSynthesis" in window)speechSynthesis.getVoices();
-  await loadVoices();
   populateCountries();
   $("country").value="AU";$("countryPicker").value="AU";
   const australiaIndex=countryRows.findIndex(x=>x.code==="AU");
@@ -1287,7 +1303,7 @@ async function init(){
   dial.addEventListener("pointercancel",finishDialDrag);
   dial.addEventListener("lostpointercapture",()=>finishDialDrag());
   dial.addEventListener("keydown",e=>{let next=Number($("countryDial").value||0);if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;else if(e.key==="Home")next=0;else if(e.key==="End")next=countryRows.length-1;else return;e.preventDefault();startDialStatic(next);setDialIndex(next);stopDialTune();});
-  $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);$("fullscreenToggle").addEventListener("click",toggleFullscreen);document.addEventListener("fullscreenchange",updateFullscreenButton);
+  $("country").addEventListener("change",()=>setCountry());$("voiceGender").addEventListener("change",()=>setCountry());$("tune").addEventListener("click",tuneIn);$("downloadPressTxt").addEventListener("click",downloadPressText);
   $("next").addEventListener("click",()=>skip(1));$("previous").addEventListener("click",()=>skip(-1));$("playToggle").addEventListener("click",toggleRadioPlayback);$("voiceName").addEventListener("change",()=>{selectedVoice=$("voiceName").value;setCountry();});
   // Keyboard track controls: Left = previous, Right = next.
   // Ignore editable fields and controls that already use the arrow keys.
@@ -1307,8 +1323,14 @@ async function init(){
   $("volume").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();setVolume(Number($("volume").value)+2);}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();setVolume(Number($("volume").value)-2);}else if(e.key==="Home"){e.preventDefault();setVolume(0);}else if(e.key==="End"){e.preventDefault();setVolume(100);}});
   setVolume($("volume").value);
   setCountry();
+  // Load the full presenter catalogue only after every radio control is live.
+  loadVoices().then(()=>{if(!active)setCountry();}).catch(error=>console.warn("DVS Radio: presenter voice catalogue unavailable:",error));
  }catch(e){$("packState").textContent="RADIO SETUP ERROR · "+e.message;}
 }
+// Fullscreen must work even while radio data or presenter voices are still loading.
+$("fullscreenToggle").addEventListener("click",toggleFullscreen);
+document.addEventListener("fullscreenchange",updateFullscreenButton);
+updateFullscreenButton();
 window.onYouTubeIframeAPIReady=function(){ytApiReady=true;if(pendingVideo&&active){const p=pendingVideo;pendingVideo=null;playSong(p.song,p.label);}};
 const apiScript=document.createElement("script");apiScript.src="https://www.youtube.com/iframe_api";apiScript.onerror=()=>{setStatus("YOUTUBE API FAILED");setMessage("The YouTube player could not load. Check whether this browser or network blocks YouTube.");};document.head.appendChild(apiScript);
 init();
