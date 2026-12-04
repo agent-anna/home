@@ -114,12 +114,12 @@
       "trackType": "unmatched"
     },
     "STRAYD-ID-014": {
-      "enabled": false,
+      "enabled": true,
       "hidden": false,
       "hold": false,
       "holdReason": "",
       "isDemo": false,
-      "trackType": "unmatched"
+      "trackType": "official-release"
     },
     "STRAYD-ID-015": {
       "enabled": true,
