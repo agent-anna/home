@@ -41,6 +41,26 @@
       "reason": "Optional, non-blocking live-video exclusion and discovery supplement. Copy it to preserve current behaviour."
     },
     {
+      "from": "strayd/radio-review.html",
+      "to": "radio-review.html",
+      "reason": "Backstage review tool for YouTube intake and allowlist approval."
+    },
+    {
+      "from": "strayd/radio-schedule-admin.html",
+      "to": "radio-schedule-admin.html",
+      "reason": "Daily launch manager for Single of the Day and six supporting tracks."
+    },
+    {
+      "from": "strayd/radio-admin-advanced.html",
+      "to": "radio-admin-advanced.html",
+      "reason": "Radio song approval, enable/disable and playback controls."
+    },
+    {
+      "from": "strayd/radio-admin.html",
+      "to": "radio-admin.html",
+      "reason": "Operations entry point; forwards to the advanced controls page."
+    },
+    {
       "from": "strayd/ads/2027-hit-songs-greatest hits-martin-strayd.jpg",
       "to": "assets/ads/2027-hit-songs-greatest hits-martin-strayd.jpg",
       "reason": "Radio sponsor artwork referenced by the player."
@@ -97,21 +117,21 @@
     "strayd/voice-code.html",
     "strayd/studio.html",
     "strayd/dispatch.html",
-    "strayd/radio-admin.html",
-    "strayd/radio-admin-advanced.html",
-    "strayd/radio-schedule-admin.html",
-    "strayd/radio-review.html",
     "strayd/radio-stream.html",
     "strayd/promo-queue.json",
     "strayd/songs-db.json",
-    "strayd/audio/"
+    "strayd/audio/",
+    "Keep the original source copies of radio-admin.html, radio-admin-advanced.html, radio-schedule-admin.html and radio-review.html as rollback copies; deploy separate target copies."
   ],
   "targetCodeChangesRequiredBeforeDeployment": [
     "In the target copy only, change the required data fetches for core-catalog.json and last-dahl-dispatch.json to the absolute source URLs listed above.",
     "In the target copy only, change the voice catalogue fetch to the absolute shared voice URL listed above.",
     "Change the four sponsor artwork paths to assets/ads/ paths.",
     "Update the target copy's canonical/schema page URL to https://radio.strayd.com/.",
-    "Keep the existing source file and source paths unchanged."
+    "Keep the existing source file and source paths unchanged.",
+    "In the target copy of radio-admin-advanced.html, update the DVS Radio link and GitHub settings link to the target repository.",
+    "In the target copy of radio-schedule-admin.html, update its public-radio link and its download/publish instructions to the target repository root.",
+    "In the target copy of radio-review.html, fetch radio-youtube-intake.json and write-back guidance from the target repository; continue fetching core-catalog.json from the existing master catalogue."
   ],
   "externalRuntimeServices": [
     "YouTube IFrame Player API: https://www.youtube.com/iframe_api",
@@ -123,8 +143,8 @@
     "The master STRAYD catalogue as a copied or forked data file.",
     "The 1/10 campaign dispatch as a copied or forked data file.",
     "Social voice-code tooling or its MP3 output folder.",
-    "Radio admin/review/schedule editing pages; these remain in the source repository pending a separate admin-tools decision.",
-    "Unreferenced audio files and promo-queue.json."
+    "Unreferenced audio files and promo-queue.json.",
+    "The separate radio-stream.html page; it is not a dependency of the public player or the four Radio management pages."
   ],
   "cutoverRule": "Do not remove or change the existing strayd/CNAME or live route until the new repository passes every handshake item and Martin explicitly approves the domain cutover.",
   "currentSourcePage": "https://radio.strayd.com/strayd/radio.html",
