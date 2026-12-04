@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="anna-station" content="the Daily Very Show" />
-<meta name="anna-broadcaster" content="DJ ANNA" />
+<meta name="anna-broadcaster" content="Veg Anna" />
 <meta name="anna-signal" content="Martin Strayd" />
 <meta name="anna-repo" content="agent-anna/home@main" />
-<title>the Daily Very Show Dispatch - DJ ANNA &amp; Martin Strayd</title>
+<title>the Daily Very Show Dispatch - Veg Anna &amp; Martin Strayd</title>
 <style>
   :root {
     --bg: #0b0e13;
@@ -120,7 +120,7 @@
   }
 </style>
 </head>
-<body data-agent-system="daily-singles-network" data-station="the Daily Very Show" data-broadcaster="DJ ANNA" data-signal="Martin Strayd">
+<body data-agent-system="daily-singles-network" data-station="the Daily Very Show" data-broadcaster="Veg Anna" data-signal="Martin Strayd">
 <div class="wrap" id="annaAppRoot" data-agent-role="command-surface">
   <div class="card" data-agent-section="control-header">
     <div class="banner" id="bibleBanner" data-agent-role="bible-source-status">GitHub source: loading bible/* from agent-anna/home...</div>
@@ -131,7 +131,7 @@
       </div>
       <div>
         <h1 id="catalogStatus" data-agent-role="catalog-status">Loading catalog from GitHub...</h1>
-        <div class="sub" id="stationLine" data-agent-role="network-identity">the Daily Very Show | Broadcaster: DJ ANNA | Signal: Martin Strayd | Catalog: Empire</div>
+        <div class="sub" id="stationLine" data-agent-role="network-identity">the Daily Very Show | Broadcaster: Veg Anna | Signal: Martin Strayd | Catalog: Empire</div>
 
         <div class="field">
           <label for="songSel">Daily Single Track</label>
@@ -168,7 +168,7 @@
 
   <div class="card" data-agent-section="dj-intro" data-platform="radio_dj_intro">
     <div class="card-head">
-      <h2>DJ ANNA On-Air Intro (the Daily Very Show)</h2>
+      <h2>Veg Anna On-Air Intro (the Daily Very Show)</h2>
       <div class="mini-actions">
         <button class="btn" id="speakIntroBtn" data-agent-action="speak_intro" type="button">Speak</button>
         <button class="btn" id="dlIntroBtn" data-agent-action="dl_intro_mp3" type="button">DL Audio</button>
@@ -176,7 +176,7 @@
       </div>
     </div>
     <label for="djIntroText">On-Air Radio Script</label>
-    <textarea id="djIntroText" data-agent-output="djIntro" placeholder="Dynamic DJ ANNA intro assembled from GitHub bible/* and active dispatch..."></textarea>
+    <textarea id="djIntroText" data-agent-output="djIntro" placeholder="Dynamic Veg Anna intro assembled from GitHub bible/* and active dispatch..."></textarea>
   </div>
 
   <div class="card" data-agent-section="press-release" data-platform="media_release">
@@ -304,7 +304,7 @@
   "contract": "ANNA_DAILY_SINGLES_HANDSHAKE_V1",
   "repository": { "owner": "agent-anna", "repo": "home", "branch": "main", "local_disk_required": false },
   "identity": {
-    "broadcaster": "DJ ANNA",
+    "broadcaster": "Veg Anna",
     "station": "the Daily Very Show",
     "signal": "Martin Strayd",
     "model": "one artist, one song per day, catalog as empire"
@@ -432,7 +432,7 @@ function runValidatorAndSyncHandshake() {
     source_mode: "github_only",
     repository: { owner: REPO_OWNER, repo: REPO_NAME, branch: REPO_BRANCH },
     identity: {
-      broadcaster: "DJ ANNA",
+      broadcaster: "Veg Anna",
       station: "the Daily Very Show",
       signal: "Martin Strayd"
     },
@@ -805,7 +805,7 @@ function assembleFromGitHubBible(cur, seedNum) {
   const angleNote = angle ? (" Today's spotlight angle: " + angle + ".") : "";
 
   const djIntro =
-    "W-E-L-C-O-M-E back to The Daily Very Show with DJ ANNA! " + mystery +
+    "W-E-L-C-O-M-E back to The Daily Very Show with Veg Anna! " + mystery +
     " Right now on world radio we are dropping " + title + " from " + artist +
     ", part of the nonstop daily single campaign where a brand-new song hits the air every single day." + angleNote;
 
@@ -1211,7 +1211,7 @@ function setRadio24x7(enabled) {
   runValidatorAndSyncHandshake();
 
   if (RADIO_24X7) {
-    setStatus("the Daily Very Show 24/7 Radio active with DJ ANNA");
+    setStatus("the Daily Very Show 24/7 Radio active with Veg Anna");
     speakText(document.getElementById("djIntroText").value, () => {
       if (!RADIO_24X7) return;
       RADIO_TIMER = setTimeout(() => {
@@ -1373,7 +1373,7 @@ async function wireUI() {
   document.getElementById("speakPressBtn").addEventListener("click", () => speakText(document.getElementById("pressText").value));
   document.getElementById("dlIntroBtn").addEventListener("click", () => downloadMp3File(document.getElementById("djIntroText").value, "daily-very-show-dj-intro", "djIntro"));
   document.getElementById("dlPressBtn").addEventListener("click", () => downloadMp3File(document.getElementById("pressText").value, "daily-very-show-daily-release", "press"));
-  document.getElementById("copyIntroBtn").addEventListener("click", () => copyVal("djIntroText", "DJ ANNA Intro"));
+  document.getElementById("copyIntroBtn").addEventListener("click", () => copyVal("djIntroText", "Veg Anna Intro"));
   document.getElementById("copyPressBtn").addEventListener("click", () => copyVal("pressText", "Daily Release"));
   const pressTa = document.getElementById("pressText");
   const editPressBtn = document.getElementById("editPressBtn");
@@ -1463,7 +1463,7 @@ loadFromGitHub();
     const dt = asciiClean(dateStr || "November 29, 2026");
     const links = "https://strayd.com | https://tinyurl.com/martinstrayd | https://www.youtube.com/@martinstrayd";
     return {
-      djIntro: "You are locked into The Daily Very Show with DJ ANNA. Up next is " + track + " by " + artist + ", independent Aussie songwriter and former Hollywood guitar tech spinning anti-pop rock and late-night stories.",
+      djIntro: "You are locked into The Daily Very Show with Veg Anna. Up next is " + track + " by " + artist + ", independent Aussie songwriter and former Hollywood guitar tech spinning anti-pop rock and late-night stories.",
       press: "FOR IMMEDIATE RELEASE - " + dt + "\n\n" +
         track + " - " + artist + "\n\n" +
         artist + " delivers " + track + " across The Daily Very Show. Originally from Springvale, Australia with backstage roots as a Hollywood guitar technician for rock figures including Steve Jones of the Sex Pistols and The Knack, " + artist + " brings a self-produced catalog of anti-pop, rock, reggae, blues rock, acoustic indie, and cinematic tracks.\n\n" +
