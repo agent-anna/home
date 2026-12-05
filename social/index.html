@@ -94,7 +94,7 @@ const PLATFORM=[
 {id:'facebook',name:'FACEBOOK',objective:'Community / belonging / comments',limit:63206,hashtags:5,title:false,tags:false,kind:'long'},
 {id:'reels',name:'INSTAGRAM REELS',objective:'Visual identity / replay / shares',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
 {id:'shorts',name:'YOUTUBE SHORTS',objective:'Fast discovery / searchable short-form',limit:5000,hashtags:5,title:false,tags:true,kind:'caption'},
-{id:'youtube',name:'YOUTUBE VIDEO',objective:'Understanding / search / watch time',limit:5000,hashtags:5,title:true,tags:true,kind:'long'}
+{id:'youtube',name:'YOUTUBE VIDEO',objective:'Understanding / search / watch time',limit:5000,hashtags:5,title:true,titleLimit:100,tags:true,kind:'long'}
 ];
 let catalog={artist:'Martin Strayd',songs:[]},selected=null,bible={},mode='command',enabled={},drafts={},localArt=null,localAudio=null;
 const $=id=>document.getElementById(id);
@@ -164,7 +164,7 @@ async function generateWithGroq(){
  const started=Date.now(),api='https://api.github.com/repos/'+EDGE_REPO;
  const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
  try{
-  const campaign={schema:'strayd.dahl.campaign.v1',song:selected,artist:catalog.artist||'Martin Strayd',objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,radio_reach:$('radioReach').value,artist_hub:$('hub').value,platforms:PLATFORM.map(p=>({id:p.id,name:p.name,objective:p.objective,psychology:platformPsychology(p),character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title}))};
+  const campaign={schema:'strayd.dahl.campaign.v1',song:selected,artist:catalog.artist||'Martin Strayd',objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,radio_reach:$('radioReach').value,artist_hub:$('hub').value,platforms:PLATFORM.map(p=>({id:p.id,name:p.name,objective:p.objective,psychology:platformPsychology(p),character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,title_character_limit:p.titleLimit||null}))};
   const body={ref:'main',inputs:{mode:'text_only',song_index:String(Math.max(0,catalog.songs.indexOf(selected))),angle:clean($('angle').value),voice:$('ttsVoice').value||'sv-SE-SofieNeural',seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
   const dispatch=await fetch(api+'/actions/workflows/dahl-dispatch.yml/dispatches',{method:'POST',headers,body:JSON.stringify(body)});
   if(!dispatch.ok)throw Error('GitHub rejected the Groq request ('+dispatch.status+'): '+(await dispatch.text()).slice(0,260));
