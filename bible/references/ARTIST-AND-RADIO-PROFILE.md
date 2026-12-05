@@ -1,0 +1,22 @@
+# VERIFIED ARTIST AND RADIO PROFILE
+
+This is the single approved source for the artist biography and current radio-reach wording used by Social Maker, press copy and related campaign tools. Do not create separate hard-coded biographies or station lists in applications.
+
+## Artist biography
+
+Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. He retains ownership of his masters and publishing.
+
+## Verified world radio reach
+
+Martin Strayd's music is currently heard on more than 10 global radio stations.
+
+## Programme context
+
+The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vech-Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
+
+## Claims that must not be inferred
+
+- Do not invent station names, countries, territories, audience figures or broadcast schedules.
+- Do not describe the programme as globally syndicated.
+- Do not claim a song is new, latest, premiered or released today when its catalogue release date is earlier than the campaign date.
+- Do not add awards, chart positions, endorsements, credits, contact people, email addresses or phone numbers unless a separate verified source supplies them.
