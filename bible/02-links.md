@@ -1,5 +1,6 @@
 # Bible: Verified Links & Release Rails
-- **Artist Site:** https://strayd.com
+- **Official STRAYD Website:** https://strayd.com
+- **STRAYD Radio / The Scene:** https://radio.strayd.com/
 - **MP3 + Cover Art Sales Portal:** https://tinyurl.com/martinstrayd
 - **YouTube:** https://www.youtube.com/@martinstrayd
 - **PayPal:** https://www.paypal.com/paypalme/martinstrayd
