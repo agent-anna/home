@@ -127,6 +127,7 @@ async function loadSources(){
   $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
   $('bibleSummary').textContent='Campaign sources loaded from one shared manifest. Required source checks passed.';
   $('generateGroq').disabled=false;
+  if(selected)generate();
  }catch(e){
   bible={};BIBLE_FILES=[];PLATFORM_PSYCHOLOGY_FILE='';
   $('generateGroq').disabled=true;
