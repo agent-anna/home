@@ -25,4 +25,4 @@
 "This catalog is distributed for streaming and playlists, protected by automated claims, open for public performance, and selectively licensed for brands and advertising under explicit approval."
 
 ## Publishing rule
-Use only the destinations and rights statements in this file. Do not infer extra permissions from a streaming link, download, artwork bundle or public performance permission.
+Use only the destinations and rights statements in this file. Optional support links may be included only when the operator explicitly selects them. Do not infer extra permissions from a streaming link, download, artwork bundle or public performance permission.
