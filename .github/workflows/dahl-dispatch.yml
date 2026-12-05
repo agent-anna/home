@@ -480,6 +480,28 @@ jobs:
                   api_status = f"error_{type(e).__name__}"
                   api_error = str(e)[:240]
 
+          usage_record = None
+          if generation_ms or usage_data:
+              usage_record = {
+                  "date": local_today.isoformat(),
+                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "model": "openai/gpt-oss-120b",
+                  "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
+                  "completion_tokens": int(usage_data.get("completion_tokens") or 0),
+                  "total_tokens": int(usage_data.get("total_tokens") or 0),
+                  "generation_ms": generation_ms
+              }
+              usage_path = pathlib.Path("strayd/campaign-usage.json")
+              usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
+              usage_ledger.setdefault("runs", []).append(usage_record)
+              usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              _month = local_today.strftime("%Y-%m")
+              _monthly = [r for r in usage_ledger["runs"] if str(r.get("date", "")).startswith(_month)]
+              _monthly_tokens = sum(int(r.get("total_tokens") or 0) for r in _monthly)
+              _avg = int(_monthly_tokens / max(1, len(_monthly)))
+              print("Groq usage:", json.dumps(usage_record, ensure_ascii=False))
+              print("Monthly usage so far:", len(_monthly), "campaigns,", _monthly_tokens, "tokens; projected 30-day month:", _avg * 30, "tokens; 365-day year:", _avg * 365, "tokens.")
+
           if not key:
               raise RuntimeError("GROQ_KEY repository secret is missing.")
           if not raw_txt.strip():
@@ -629,15 +651,6 @@ jobs:
           if _similarities:
               raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate writing, opening or closing detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
 
-          usage_record = {
-              "date": local_today.isoformat(),
-              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "model": "openai/gpt-oss-120b",
-              "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
-              "completion_tokens": int(usage_data.get("completion_tokens") or 0),
-              "total_tokens": int(usage_data.get("total_tokens") or 0),
-              "generation_ms": generation_ms
-          }
           payload = {
               "date": today,
               "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -649,7 +662,7 @@ jobs:
               "catalog_id": track.get("id") or track.get("catalogCode") or "",
               "variant": variant,
               "api_status": api_status,
-              "usage": usage_record,
+              "usage": usage_record or {},
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "platform_editorial_roles": platform_brief,
@@ -662,16 +675,6 @@ jobs:
           out_path = pathlib.Path("strayd") / output_name
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-          usage_path = pathlib.Path("strayd/campaign-usage.json")
-          usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
-          usage_ledger.setdefault("runs", []).append(usage_record)
-          usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
-          _month = local_today.strftime("%Y-%m")
-          _monthly = [r for r in usage_ledger["runs"] if str(r.get("date", "")).startswith(_month)]
-          _monthly_tokens = sum(int(r.get("total_tokens") or 0) for r in _monthly)
-          _avg = int(_monthly_tokens / max(1, len(_monthly)))
-          print("Groq usage:", json.dumps(usage_record, ensure_ascii=False))
-          print("Monthly usage so far:", len(_monthly), "campaigns,", _monthly_tokens, "tokens; projected 30-day month:", _avg * 30, "tokens; 365-day year:", _avg * 365, "tokens.")
           print("Wrote text-only campaign:", out_path, "status:", api_status)
           if is_scheduled_run:
               schedule_data.setdefault("schemaVersion", 2)
@@ -709,4 +712,21 @@ jobs:
             git push origin HEAD:main
           else
             echo "No dispatch changes to commit."
+          fi
+      - name: Preserve Groq usage even if campaign validation fails
+        if: always()
+        run: |
+          if [ -f strayd/campaign-usage.json ]; then
+            git config user.name "agent-anna"
+            git config user.email "agent-anna@users.noreply.github.com"
+            git add strayd/campaign-usage.json
+            if ! git diff --staged --quiet; then
+              git commit -m "chore(usage): record Groq campaign token usage"
+              git pull --rebase origin main --autostash
+              git push origin HEAD:main
+            else
+              echo "Groq usage ledger already committed."
+            fi
+          else
+            echo "No completed Groq response to record."
           fi
