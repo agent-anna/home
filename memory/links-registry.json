@@ -4,21 +4,25 @@
   "owner": "Martin Strayd",
   "agent": "Agent Anna (AA01)",
   "purpose": "Pointer only. Do not maintain duplicate artist, social, payment, radio or streaming URLs in this file.",
-  "canonicalArtistDirectory": "../bible/02-links.md",
-  "canonicalRightsSource": "../bible/02-links.md",
+  "canonicalArtistDirectory": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+  "canonicalRightsSource": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md",
   "groups": [],
   "biblePages": [
     {
-      "title": "Canonical STRAYD Links, Contacts and Rights",
-      "path": "../bible/02-links.md"
+      "title": "ANNA Bible Index",
+      "path": "../bible/INDEX.md"
     },
     {
       "title": "ANNA Master Bible",
-      "path": "../bible/000-bible.md"
+      "path": "../bible/MASTER-BIBLE.md"
     },
     {
       "title": "STRAYD Social Media Bible",
       "path": "../social/SOCIAL-BIBLE.md"
+    },
+    {
+      "title": "Canonical STRAYD Links, Contacts and Rights",
+      "path": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md"
     }
   ]
 }
