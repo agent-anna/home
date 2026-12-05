@@ -336,7 +336,7 @@ jobs:
               "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. If facts are sparse, create a truthful interpretive question from the known title or theme; never pretend to know the sound or lyrics. "
               "Keep press copy free of URLs, web addresses, file paths, image filenames, Markdown links, artwork descriptions and platform-availability filler. The workflow appends verified destinations separately. "
               "Write social copy so it can later be adapted into natural radio dialogue, but do not write all posts as radio scripts. Radio will later connect the distinct ideas conversationally rather than reading captions verbatim. "
-              "Return every required key with complete, original, platform-native writing. Preserve readable spacing and valid JSON.\\n\\n" + laws_corpus
+              "Return every required key with complete, original, platform-native writing. Preserve readable spacing and valid JSON.\n\n" + laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
@@ -353,7 +353,7 @@ jobs:
           }
           platform_laws = {}
           for line in laws_corpus.splitlines():
-              match = re.match(r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\\s*(.+)$", line.strip(), flags=re.I)
+              match = re.match(r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*(.+)$", line.strip(), flags=re.I)
               if match:
                   platform_laws[match.group(1).strip().lower()] = match.group(2).strip()
           platform_brief = []
@@ -533,8 +533,8 @@ jobs:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
           def _editorial_core(value):
               text = str(value or "").casefold()
-              text = re.sub(r"https?://\\S+|www\\.\\S+", " ", text)
-              text = re.sub(r"#[\\w]+", " ", text)
+              text = re.sub(r"https?://\S+|www\.\S+", " ", text)
+              text = re.sub(r"#[\w]+", " ", text)
               for anchor in (title, artist, "martin strayd", "strayd"):
                   if anchor:
                       text = re.sub(re.escape(anchor.casefold()), " ", text, flags=re.I)
