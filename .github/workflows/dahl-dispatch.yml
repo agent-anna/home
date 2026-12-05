@@ -641,7 +641,7 @@ jobs:
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
-          if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release)\b|\b(?:released|out)\s+today\b", final_d["press"], re.I):
+          if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release|track|song)\b|\b(?:released|out)\s+today\b|\b(?:premiered|premiere|debuted|debut)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
