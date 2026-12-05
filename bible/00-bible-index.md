@@ -1,11 +1,25 @@
-# AGENT ANNA BIBLE INDEX
+# ANNA BIBLE
 
-The Bible is the reference library. It is not loaded wholesale.
+This is ANNA's home page. Start with the [ANNA Master Bible](000-bible.md). The links below open the detailed rule pages only when needed.
 
-## Campaign loading
-The Social Maker and its GitHub writing workflow read their exact source list from `strayd/campaign-manifest.json`. That manifest is the only maintained loadout. Do not copy its file list into this index, the HTML app or the workflow.
+## ANNA - shared authority
+- [Master Bible - identity, mission and 19 laws](000-bible.md)
+- [Operating Instructions](01-operational-instructions.md)
+- [Voice and Broadcast Law](04-voice-and-broadcast-law.md)
+- [Identity Notes](ANNA-IDENTITY-AUDIT.md)
+- [Learning Guide](anna-learning-guide.md)
 
-The campaign uses only the core constitution, press standard, platform psychology, and verified links / rights required for its outputs. Other chapters remain reference material for the tools that genuinely need them.
+## Shared reference pages
+- [Press Release Standard](010-press-release.md)
+- [Verified Links and Catalogue Rights](02-links.md)
+- [Daily Singles Ledger Schema](02-daily-singles-ledger.md)
 
-## Operating sequence
-Select the song manually in Social Maker. Generate the dated press release and seven platform drafts. Keep every draft editable. Use approved campaign copy as spoken radio material only in the separate radio workflow. Never publish automatically.
+## Separate application
+- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md) - Social Maker's own rules. It is separate from ANNA's Bible.
+
+## Sources of truth
+- Song details and artwork: [strayd/core-catalog.json](../strayd/core-catalog.json)
+- Campaign source list: [strayd/campaign-manifest.json](../strayd/campaign-manifest.json)
+
+## Authority
+ANNA's Master Bible governs shared identity and mission. The Social Media Bible governs social writing. The Press Release Standard governs press copy. Verified Links and Catalogue Rights governs permissions and destinations. The catalogue JSON governs song facts. Applications load only the pages they need; no application should load this folder wholesale.
