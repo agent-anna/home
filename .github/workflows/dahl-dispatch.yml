@@ -106,6 +106,10 @@ jobs:
               bible_files = manifest.get("requiredFiles")
               if not isinstance(bible_files, list) or not bible_files:
                   raise RuntimeError("Campaign source manifest has no requiredFiles list.")
+              if manifest.get("platformPsychologyFile") not in bible_files:
+                  raise RuntimeError("Platform psychology source must be included in requiredFiles.")
+              if len(set(bible_files)) != len(bible_files):
+                  raise RuntimeError("Campaign source manifest contains duplicate files.")
               lines = []
               for name in bible_files:
                   if not isinstance(name, str) or not name.startswith("bible/"):
