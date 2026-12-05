@@ -509,6 +509,7 @@ jobs:
               # Normalize only the presenter name. Never rewrite unrelated uses of "Anna"
               # such as Agent Anna, Anna's tools, or other proper names.
               text = str(value or "")
+              text = re.sub(r"\bVech[-\s]+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Veg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               return re.sub(r"\bVeg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
