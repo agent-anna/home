@@ -358,7 +358,7 @@ jobs:
               "facebook": "Facebook", "reels": "Instagram Reels",
               "shorts": "YouTube Shorts", "youtube": "YouTube Video"
           }
-          # Read platform labels from the manifest's original Markdown source.
+                    # Read platform labels from the manifest's original Markdown source.
           # Do not depend on the cleaned prompt corpus preserving Markdown syntax.
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
           psychology_path = pathlib.Path(manifest.get("platformPsychologyFile") or "")
@@ -366,9 +366,9 @@ jobs:
               raise RuntimeError("Platform psychology source is missing: " + str(psychology_path))
           platform_laws = {}
           for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-              source_line = re.sub(r"^\\s*(?:[-*]\\s+)?", "", raw_line.strip())
+              source_line = re.sub(r"^\s*(?:[-*]\s+)?", "", raw_line.strip())
               match = re.match(
-                  r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video)\\s*:\\s*\\*\\*(.+?)\\*\\*",
+                  r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video)\s*:\s*\*\*(.+?)\*\*",
                   source_line,
                   flags=re.I
               )
