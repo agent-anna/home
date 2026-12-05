@@ -2,16 +2,10 @@
 
 The Bible is the reference library. It is not loaded wholesale.
 
-## Social Maker campaign sources
-The Social Maker and its GitHub campaign workflow use only the files listed in `strayd/campaign-manifest.json`. That manifest is the single source for both loaders.
+## Campaign loading
+The Social Maker and its GitHub writing workflow read their exact source list from `strayd/campaign-manifest.json`. That manifest is the only maintained loadout. Do not copy its file list into this index, the HTML app or the workflow.
 
-- `000-bible.md` - Core campaign constitution.
-- `010-press-release.md` - Press-release editorial standard.
-- `020-social-platforms.md` - Platform-specific psychology and publishing rules.
-- `02-links.md` - Verified destinations and catalogue rights.
-
-## Other reference chapters
-Other Bible chapters remain available for their relevant tools and human reference. They are not automatically loaded by the Social Maker. Add a chapter to the campaign manifest only when the campaign genuinely needs it.
+The campaign uses only the core constitution, press standard, platform psychology, and verified links / rights required for its outputs. Other chapters remain reference material for the tools that genuinely need them.
 
 ## Operating sequence
-Build the press release and seven platform drafts first. Keep every draft editable. Use approved campaign copy as spoken radio material only in the separate radio workflow. Never publish automatically.
+Select the song manually in Social Maker. Generate the dated press release and seven platform drafts. Keep every draft editable. Use approved campaign copy as spoken radio material only in the separate radio workflow. Never publish automatically.
