@@ -97,22 +97,29 @@ jobs:
               return c
 
           def load_laws_corpus():
-              bible_dir = pathlib.Path("bible")
-              ordered = []
-              primary = bible_dir / "000-bible.md"
-              if primary.exists():
-                  ordered.append(primary)
-              if bible_dir.exists():
-                  for p in sorted(bible_dir.rglob("*.md")):
-                      if p != primary and p not in ordered:
-                          ordered.append(p)
+              # Exact authoritative dispatch chapters also loaded by Social Maker.
+              # Read complete files: no line-count or character truncation.
+              bible_files = [
+                  "000-bible.md",
+                  "00-bible-index.md",
+                  "010-press-release.md",
+                  "020-social-platforms.md",
+                  "02-links.md",
+                  "04-voice-and-broadcast-law.md",
+                  "05-mission-manifesto.md",
+                  "06-dj-anna-persona.md",
+                  "07-platform-cadence-and-hashtags.md",
+              ]
               lines = []
-              for p in ordered:
-                  for raw_ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+              for name in bible_files:
+                  path = pathlib.Path("bible") / name
+                  if not path.exists():
+                      raise RuntimeError("Required Agent Anna Bible file is missing: " + str(path))
+                  for raw_ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
                           lines.append(cl)
-              return "\n".join(lines[:80])[:5000]
+              return "\\n".join(lines)
 
           def extract_bible_limits(corpus_text):
               char_caps = {}
@@ -311,26 +318,19 @@ jobs:
           artist_context = dash_clean(campaign.get("artist_context") or "")
           confirmed_facts = dash_clean(campaign.get("confirmed_facts") or "")
           radio_reach = dash_clean(campaign.get("radio_reach") or "")
-          artist_hub = dash_clean(campaign.get("artist_hub") or "https://strayd.com")
+          artist_hub = dash_clean(campaign.get("artist_hub") or "https://radio.strayd.com/")
 
-          laws_corpus = load_laws_corpus()[:3800]
+          laws_corpus = load_laws_corpus()
           caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
           sys_msg = (
               "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "PRESENTER NAME LAW: the radio presenter is named exactly 'Veg Anna'. Whenever the presenter is mentioned in any output, write 'Veg Anna' exactly. Do not shorten, abbreviate, or add a DJ prefix to the presenter's name. Keep Agent Anna as the campaign system name only; it is not the on-air presenter name. "
-              "The press value is the master editorial story: line 1 must be 'FOR IMMEDIATE RELEASE | " + today + "'; line 2 a distinctive news headline; line 3 a one-sentence deck; then 5 to 7 substantial readable paragraphs with a specific editorial angle, natural music-journalism voice and a strong close. Do not write a generic template or merely restate the title. "
-              "Create a genuinely different angle for this song using its supplied title, theme, confirmed facts and campaign objective. Do not invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write perceptive editorial copy about the supplied theme without pretending to know lyrics or sound. "
-              "The supplied artist context and confirmed facts are the only authority for biography and song claims. Mention radio reach only if supplied. " 
-              "PRESS RELEASE EDITORIAL FIREWALL: keep the 5 to 7 editorial story paragraphs as standalone music journalism. Never put URLs, web addresses, file paths, image filenames, Markdown links, HTML links, artwork descriptions, cover-art commentary, graphic descriptions or visual-companion commentary inside the editorial story. Do not write platform availability or generic 'fans can stream' sentences inside the story. The system will append a separate, clearly labelled SUPPORT & EXPLORE STRAYD call-to-action block after the editorial story, with verified shop, support and website links plus a DVS Radio coming-soon line. Do not generate or alter that CTA block yourself. "
-              "Respect ownership: never call music royalty-free, free to use or commercially reusable. Do not grant commercial, brand, advertising, synchronization or AI-training rights. "
-              "PLATFORM PSYCHOLOGY IS MANDATORY: do not recycle, paraphrase, or lightly edit one caption across platforms. Each output must have a different opening, central idea, emotional trigger, sentence structure and audience action. TikTok = ATTENTION / stimulation / novelty / surprise: create a fast pattern interrupt, curiosity gap or unexpected premise; reveal the song title after the hook where natural. Instagram = IDENTITY / magenta / self-expression / tribe: make the song feel like part of a visual and emotional identity; atmospheric, saveable, shareable, never TikTok-style bait. X = IDEAS / electric cyan / relevance: deliver one sharp observation, contrarian thought or question that makes people think and reply; concise and idea-led. Facebook = COMMUNITY / deep blue / belonging: speak like a familiar host to real people; invite memories, stories or genuine conversation, not generic engagement bait. YouTube = UNDERSTANDING / purple / deep focus: use searchable song and artist terms early, then explain the premise, meaning and wider catalogue context using only verified facts; ytTitle must be SEO-clear and curiosity-building while retaining the exact song title and Martin Strayd. " 
-              "Reels = VISUAL IDENTITY: write a distinct visual-first micro-story with an on-screen opening and a save/share reason; do not copy Instagram. YouTube Shorts = FAST DISCOVERY: write a distinct short-form hook plus searchable exact song title and artist; do not copy TikTok or the long YouTube description. " 
-              "Every output must include the exact song title '" + title + "' and artist " + artist + " naturally where it fits the format and search goal. Never use the same opening line on two platforms. Never use a generic shared fallback caption. If information is sparse, create different curiosity angles from the known title and supplied theme without inventing facts. " 
-              "Write separate platform-native versions for x, tiktok, instagram, facebook, reels and shorts, plus a concise DJ intro and YouTube title/description. No dates or years in social fields or YouTube fields. Format ytTitle as Track - Martin Strayd. Follow the Bible platform limits and persona rules below. Use standard ASCII hyphens only, never em-dashes or en-dashes. "
-              "Keep URLs separated by spaces. No bracketed placeholders. Ensure ordinary spaces between every word, especially after closing quotation marks, song titles and parentheses; never fuse adjacent words. The press close may use energetic radio language such as 'Stay tuned', daily-drop anticipation and forward momentum. Preserve that promotional close; the system appends the CTA after it.\n\n" + laws_corpus
+              "Use the complete authoritative Agent Anna Bible corpus below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, presenter identity, voice, ownership, verified links, editorial standards and platform limits. Follow the Bible; do not create competing or duplicated rules. "
+              "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. Never invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write an original platform-appropriate angle from the known title and theme without pretending to know the sound or lyrics. "
+              "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
+              "Return all required JSON keys with original, platform-native writing that obeys the complete Bible below. Preserve natural readable spacing and valid JSON.\\n\\n" + laws_corpus
           )
           campaign_brief = {
               "date": today, "variant": variant, "song": track, "artist": artist,
@@ -448,13 +448,14 @@ jobs:
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
-              "BUY NOW: https://martinstrayd.github.io/artist/\n"
+              "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
+              "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\\n"
               "STRAYD BAND: https://strayd.com/band\n"
               "DVS RADIO: https://x.com/dailyveryshow\n"
               "DVS TIKTOK: https://www.tiktok.com/@dailyveryshow\n"
               "BUY ME A COFFEE: https://buymeacoffee.com/martinstrayd\n"
               "OFFICIAL WEBSITE: https://strayd.com\n"
-              "DVS RADIO SITE: Coming soon - The Daily Very Show.")
+               )
 
           # Do not silently reuse one platform's text when Groq omits another channel.
           _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
