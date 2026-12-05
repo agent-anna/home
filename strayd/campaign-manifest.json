@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "purpose": "Single source list for the Social Maker campaign. Only the chapters required for its press release, DJ intro and seven platform drafts are loaded.",
+  "purpose": "Single source list for Social Maker. Load the Social Bible and only the shared press and rights references it needs.",
   "requiredFiles": [
-    "bible/000-bible.md",
-    "bible/010-press-release.md",
-    "bible/020-social-platforms.md",
-    "bible/02-links.md"
+    "social/SOCIAL-BIBLE.md",
+    "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
-  "platformPsychologyFile": "bible/020-social-platforms.md"
+  "platformPsychologyFile": "social/SOCIAL-BIBLE.md"
 }

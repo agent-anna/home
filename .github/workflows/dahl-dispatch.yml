@@ -49,7 +49,7 @@ jobs:
           CAMPAIGN_JSON: ${{ github.event.inputs.campaign_json || '{}' }}
         run: |
           python3 - << 'PY'
-          import datetime, hashlib, json, os, pathlib, re, urllib.error, urllib.request
+          import datetime, difflib, hashlib, json, os, pathlib, re, urllib.error, urllib.request
           from zoneinfo import ZoneInfo
 
           key = (os.environ.get("GROQ_API_KEY") or "").strip()
@@ -97,23 +97,23 @@ jobs:
               return c
 
           def load_laws_corpus():
-              # One shared manifest controls the exact campaign sources for both app and workflow.
-              # Load complete required files; never scan or ingest the entire Bible directory.
+              # One shared manifest controls the exact Social Maker sources for both app and workflow.
+              # Load only the listed files; never scan or ingest the Bible or Social directories.
               manifest_path = pathlib.Path("strayd/campaign-manifest.json")
               if not manifest_path.exists():
                   raise RuntimeError("Campaign source manifest is missing: " + str(manifest_path))
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-              bible_files = manifest.get("requiredFiles")
-              if not isinstance(bible_files, list) or not bible_files:
+              source_files = manifest.get("requiredFiles")
+              if not isinstance(source_files, list) or not source_files:
                   raise RuntimeError("Campaign source manifest has no requiredFiles list.")
-              if not all(isinstance(name, str) and name.startswith("bible/") and ".." not in pathlib.Path(name).parts for name in bible_files):
+              if not all(isinstance(name, str) and name.startswith(("bible/", "social/")) and ".." not in pathlib.Path(name).parts for name in source_files):
                   raise RuntimeError("Campaign source manifest contains an invalid source path.")
-              if manifest.get("platformPsychologyFile") not in bible_files:
+              if manifest.get("platformPsychologyFile") not in source_files:
                   raise RuntimeError("Platform psychology source must be included in requiredFiles.")
-              if len(set(bible_files)) != len(bible_files):
+              if len(set(source_files)) != len(source_files):
                   raise RuntimeError("Campaign source manifest contains duplicate files.")
               lines = []
-              for name in bible_files:
+              for name in source_files:
                   path = pathlib.Path(name)
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
@@ -328,12 +328,20 @@ jobs:
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
           sys_msg = (
-              "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "Use the authoritative campaign source set below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, verified links, editorial standards and platform limits. Follow these sources; do not create competing or duplicated rules. "
-              "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. Never invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write an original platform-appropriate angle from the known title and theme without pretending to know the sound or lyrics. "
-              "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
-              "Return all required JSON keys with original, platform-native writing that obeys the campaign source set below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
+              "You are Agent Anna's senior music editor, psychological campaign strategist and radio-aware music writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
+              "The recurring programme is The Daily Very Show with Veg Anna. The written presenter name is Veg Anna; its spoken pronunciation is Vech-Anna, not 'Veg' as in the vegetable. Keep the correct written spelling in all copy. "
+              "Every social post must sound as if delivered by a charismatic, world-class female international music-radio host: confident, warm, quick-witted, musically authoritative, naturally spoken, and able to move from classic FM / MTV countdown energy to intimate late-night storytelling. Never sound corporate, robotic, generic, or like a caption generator. The presenter personality is a shared voice layer; do not make all platforms use the same tone, script, hook or structure. "
+              "The Single of the Day is the lead story and entry point; the continuing STRAYD scene is the destination. Give the daily campaign one coherent editorial identity, with seven genuinely different platform-native doors into the same song and world. Each post should move from attention to intrigue to a satisfying payoff and one primary next action. "
+              "Create one coordinated campaign, not one caption rewritten ten times. Every enabled social platform must have a different psychological job, opening hook, emotional trigger, narrative angle, information order, sentence rhythm, vocabulary and audience action. "
+              "Treat each platform law as a binding creative brief. TikTok is a pattern interrupt; Instagram is identity and saveable atmosphere; X is a sharp idea that invites replies; Facebook is belonging and human conversation; Reels is a visual-first micro-story; Shorts is fast searchable discovery with a payoff; YouTube Video is verified context and search depth. Do not interchange these formats. "
+              "Before returning JSON, compare the entire set. No shared opening, repeated question, repeated CTA, recycled sign-off, copied sentence or near-duplicate body. A different hashtag, emoji, line break or reordered sentence is not originality. Shared song title, artist name and verified destination links are allowed factual anchors only. "
+              "Use curiosity gaps, surprise, contrast, identity, belonging, emotional tension and satisfying reveals to earn clicks and listens. Every hook must be truthful and paid off. Never fabricate scandal, urgency, scarcity, audience reactions, endorsements, chart results, station plays, lyrics, quotes or achievements. Be provocative, never deceptive. "
+              "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. If facts are sparse, create a truthful interpretive question from the known title or theme; never pretend to know the sound or lyrics. "
+              "Keep press copy free of URLs, web addresses, file paths, image filenames, Markdown links, artwork descriptions and platform-availability filler. The workflow appends verified destinations separately. "
+              "Write social copy so it can later be adapted into natural radio dialogue, but do not write all posts as radio scripts. Radio will later connect the distinct ideas conversationally rather than reading captions verbatim. "
+              "Return every required key with complete, original, platform-native writing. Preserve readable spacing and valid JSON.\n\n" + laws_corpus
           )
+
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
           # and other transport metadata stay in the catalogue, not in the AI prompt.
           song_brief = {
@@ -341,15 +349,31 @@ jobs:
               ("id", "catalogCode", "title", "genre", "theme", "mood", "description", "sourceType", "releaseDate")
               if track.get(field) not in (None, "")
           }
+          platform_law_labels = {
+              "tiktok": "TikTok", "instagram": "Instagram", "x": "X",
+              "facebook": "Facebook", "reels": "Instagram Reels",
+              "shorts": "YouTube Shorts", "youtube": "YouTube Video"
+          }
+          platform_laws = {}
+          for line in laws_corpus.splitlines():
+              match = re.match(r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*\*\*(.+?)\*\*", line.strip(), flags=re.I)
+              if match:
+                  platform_laws[match.group(1).strip().lower()] = match.group(2).strip()
           platform_brief = []
           for platform in campaign.get("platforms") or []:
               if not isinstance(platform, dict):
                   continue
-              platform_brief.append({
+              item = {
                   field: platform.get(field) for field in
                   ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
                   if platform.get(field) is not None
-              })
+              }
+              pid = str(platform.get("id") or "").strip().lower()
+              label = platform_law_labels.get(pid, str(platform.get("name") or "").strip().lower())
+              item["binding_psychology_law"] = platform_laws.get(label.lower(), "")
+              if not item["binding_psychology_law"]:
+                  raise RuntimeError("Missing binding platform psychology law for " + (pid or "unnamed platform"))
+              platform_brief.append(item)
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
@@ -482,15 +506,13 @@ jobs:
           }
 
           def enforce_veg_anna_name(value):
+              # Normalize only the presenter name. Never rewrite unrelated uses of "Anna"
+              # such as Agent Anna, Anna's tools, or other proper names.
               text = str(value or "")
+              text = re.sub(r"\bVech[-\s]+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Veg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
-              return re.sub(
-                  r"\bAnna\b",
-                  lambda match: match.group(0) if text[max(0, match.start() - 4):match.start()].lower() == "veg " else "Veg Anna",
-                  text,
-                  flags=re.IGNORECASE
-              )
+              return re.sub(r"\bVeg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
 
           for _field in final_d:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
@@ -504,15 +526,48 @@ jobs:
               "YOUTUBE: https://www.youtube.com/@martinstrayd\n"
                )
 
-          # Do not silently reuse one platform's text when Groq omits another channel.
+          # Editorial originality gate: remove shared factual anchors, then compare
+          # actual writing for repeated openings and near-duplicate bodies.
           _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
-          _seen_platform_texts = {}
+          _missing = [name for name in _platform_texts if not final_d.get(name, "").strip()]
+          if _missing:
+              raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
+          def _editorial_core(value):
+              text = str(value or "").casefold()
+              text = re.sub(r"https?://\S+|www\.\S+", " ", text)
+              text = re.sub(r"#[\w]+", " ", text)
+              for anchor in (title, artist, "martin strayd", "strayd"):
+                  if anchor:
+                      text = re.sub(re.escape(anchor.casefold()), " ", text, flags=re.I)
+              text = re.sub(r"[^a-z0-9 ]+", " ", text)
+              return re.sub(r"\s+", " ", text).strip()
+          _editorial = {name: _editorial_core(final_d[name]) for name in _platform_texts}
+          _similarities = []
+          for i, left in enumerate(_platform_texts):
+              for right in _platform_texts[i + 1:]:
+                  a, b = _editorial[left], _editorial[right]
+                  if not a or not b:
+                      raise RuntimeError("Campaign rejected: " + left + " or " + right + " has no meaningful editorial text after factual anchors are removed.")
+                  a_words, b_words = a.split(), b.split()
+                  a_open = " ".join(a_words[:8])
+                  b_open = " ".join(b_words[:8])
+                  seq = difflib.SequenceMatcher(None, a, b).ratio()
+                  aset, bset = set(a_words), set(b_words)
+                  jaccard = len(aset & bset) / max(1, len(aset | bset))
+                  if (a_open and a_open == b_open and len(a_words) >= 8 and len(b_words) >= 8) or (seq >= 0.76 and jaccard >= 0.62):
+                      _similarities.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
+          _closing_seen = {}
           for _channel in _platform_texts:
-              _text = re.sub(r"\s+", " ", final_d.get(_channel, "")).strip().casefold()
-              if _text and _text in _seen_platform_texts:
-                  raise RuntimeError("Groq repeated identical copy for " + _channel + " and " + _seen_platform_texts[_text] + "; refusing duplicate platform dispatch.")
-              if _text:
-                  _seen_platform_texts[_text] = _channel
+              _sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", final_d[_channel]) if part.strip()]
+              if _sentences:
+                  _closing = _editorial_core(_sentences[-1])
+                  if len(_closing.split()) >= 5:
+                      if _closing in _closing_seen:
+                          _similarities.append(_channel + " / " + _closing_seen[_closing] + " (repeated closing / call to action)")
+                      else:
+                          _closing_seen[_closing] = _channel
+          if _similarities:
+              raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate writing, opening or closing detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
 
           payload = {
               "date": today,
@@ -526,6 +581,8 @@ jobs:
               "variant": variant,
               "api_status": api_status,
               "voice": tts_voice,
+              "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+              "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
               "clean_text": dash_clean(raw_txt)
           }

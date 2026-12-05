@@ -29,7 +29,7 @@
 3. One-sentence standfirst.
 4. Strong opening paragraph.
 5. Song story and verified facts, only where supplied.
-6. One concise DVS Radio / The Daily Very Show paragraph, hosted by DJ VEG ANNA.
+6. One concise DVS Radio / The Daily Very Show paragraph, hosted by Veg Anna.
 7. One artist biography paragraph.
 8. Optional verified radio-reach statement.
 9. Listen / artist hub links and ownership footer.

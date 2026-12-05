@@ -1,32 +1,28 @@
 {
-  "updatedAt": "2026-11-26",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-05",
   "owner": "Martin Strayd",
   "agent": "Agent Anna (AA01)",
-  "visualPolicy": "realistic-cinematic-only-no-cartoon",
-  "groups": [
+  "purpose": "Pointer only. Do not maintain duplicate artist, social, payment, radio or streaming URLs in this file.",
+  "canonicalArtistDirectory": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+  "canonicalRightsSource": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+  "groups": [],
+  "biblePages": [
     {
-      "id": "anna-socials",
-      "title": "Anna Social & Broadcast Fingers",
-      "links": [
-        { "label": "Anna YouTube", "url": "https://youtube.com", "accountStatus": "placeholder-update-ready" },
-        { "label": "Anna Facebook", "url": "https://facebook.com", "accountStatus": "placeholder-update-ready" },
-        { "label": "Anna TikTok", "url": "https://tiktok.com", "accountStatus": "placeholder-update-ready" },
-        { "label": "Anna X.com", "url": "https://x.com", "accountStatus": "placeholder-update-ready" },
-        { "label": "Anna Instagram", "url": "https://instagram.com", "accountStatus": "placeholder-update-ready" }
-      ]
+      "title": "ANNA Bible Index",
+      "path": "../bible/INDEX.md"
     },
     {
-      "id": "martin-and-ops",
-      "title": "Martin & Command Branches",
-      "links": [
-        { "label": "GitHub Repo (anna-v2)", "url": "https://github.com/agent-anna/home", "accountStatus": "active" },
-        { "label": "Martin Artist Hub", "url": "https://martinstrayd.github.io/artist/", "accountStatus": "active" }
-      ]
+      "title": "ANNA Master Bible",
+      "path": "../bible/MASTER-BIBLE.md"
+    },
+    {
+      "title": "STRAYD Social Media Bible",
+      "path": "../social/SOCIAL-BIBLE.md"
+    },
+    {
+      "title": "Canonical STRAYD Links, Contacts and Rights",
+      "path": "../bible/references/STRAYD-LINKS-AND-RIGHTS.md"
     }
-  ],
-  "biblePages": [
-    { "title": "Complete Handbook", "path": "../bible/ANNA_HANDBOOK.md" },
-    { "title": "Manifesto Notes", "path": "../bible/ANNA_manifesto/pages/page-***.md" },
-    { "title": "OPORD-DEPLOYMENT", "path": "./bible/01-operational-instructions.md" }
   ]
 }
