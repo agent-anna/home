@@ -105,7 +105,7 @@ function dailySongIndex(count){return count?0:0;}
 function sourceSong(){return selected||{}}
 function songName(){return selected?.title||'Untitled song'}
 function artwork(){return localArt||selected?.art||''}
-const PLATFORM_LAW_LABEL={tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',reels:'Instagram Reels',shorts:'YouTube Shorts',youtube:'YouTube'};
+const PLATFORM_LAW_LABEL={tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',reels:'Instagram Reels',shorts:'YouTube Shorts',youtube:'YouTube Video'};
 function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;const lines=(bible[PLATFORM_PSYCHOLOGY_FILE]||'').split(/\r?\n/);const law=lines.find(line=>line.trim().toLowerCase().startsWith('- '+label.toLowerCase()+':'));return law?law.trim().replace(/^\s*-\s*/,''):'Authoritative platform law: '+label+' (see the Social Media Bible).';}
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Social psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
 function setStatus(t,kind=''){const e=$('catalogState');e.textContent=t;e.style.color=kind==='warn'?'var(--warn)':kind==='good'?'var(--good)':'var(--green)'}
