@@ -23,9 +23,7 @@ This is the single authoritative directory for STRAYD destinations used by ANNA,
 - Instagram: https://www.instagram.com/martinstrayd/
 - Facebook: https://www.facebook.com/StraydMartin/
 - YouTube: https://www.youtube.com/@martinstrayd
-- X: profile URL awaiting artist confirmation.
-
-Do not substitute generic platform homepages or guess a profile URL. Add the exact artist-owned destination here when confirmed.
+- X: https://x.com/iammartinstrayd
 
 ## Music discovery and artist knowledge
 
