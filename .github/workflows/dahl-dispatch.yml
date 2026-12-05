@@ -539,7 +539,7 @@ jobs:
                   if anchor:
                       text = re.sub(re.escape(anchor.casefold()), " ", text, flags=re.I)
               text = re.sub(r"[^a-z0-9 ]+", " ", text)
-              return re.sub(r"\\s+", " ", text).strip()
+              return re.sub(r"\s+", " ", text).strip()
           _editorial = {name: _editorial_core(final_d[name]) for name in _platform_texts}
           _similarities = []
           for i, left in enumerate(_platform_texts):
