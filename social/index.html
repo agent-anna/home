@@ -117,7 +117,7 @@ async function loadSources(){
   const mr=await fetch(CAMPAIGN_MANIFEST_URL,{cache:'no-store'});
   if(!mr.ok)throw Error('Campaign manifest HTTP '+mr.status);
   const manifest=await mr.json();
-  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string')throw Error('Campaign manifest is invalid');
+  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
   BIBLE_FILES=manifest.requiredFiles;
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
@@ -126,8 +126,10 @@ async function loadSources(){
   if(missing.length)throw Error('Missing required sources: '+missing.join(', '));
   $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
   $('bibleSummary').textContent='Campaign sources loaded from one shared manifest. Required source checks passed.';
+  $('generateGroq').disabled=false;
  }catch(e){
   bible={};BIBLE_FILES=[];PLATFORM_PSYCHOLOGY_FILE='';
+  $('generateGroq').disabled=true;
   $('bibleState').textContent='SOURCE ERROR';
   $('bibleSummary').textContent='Campaign source loading failed. Do not generate until the source files are available. '+e.message;
  }
