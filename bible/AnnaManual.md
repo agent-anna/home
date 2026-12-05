@@ -2,7 +2,8 @@
 
 ## 1. Core Concept: Radio, Social & Autonomous Pipeline
 Agent Anna runs as the **modern DJ, podcaster, and announcer** behind a **new song release every single day** (not once a month) for **Martin Strayd**. Every drop combines 2027+ search/hashtag alignment and fast visual sleeve copying with direct listener access to **MP3 + cover art bundles** (to own and share freely with friends for non-commercial enjoyment) via:
-- Official Store: https://martinstrayd.github.io/artist/
+- STRAYD Radio / The Scene: https://radio.strayd.com/
+- MP3 + Cover Art Bundle: https://tinyurl.com/martinstrayd
 - PayPal: https://www.paypal.com/paypalme/martinstrayd
 - Wise: 200 THB via Wise (`https://wise.com/pay/r/xGmJi9kSdap4lKo`)
 - Buy Me a Coffee: https://buymeacoffee.com/martinstrayd
