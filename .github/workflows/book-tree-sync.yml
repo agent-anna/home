@@ -42,7 +42,7 @@ jobs:
 
           lines = [
               "# ANNA Living Tree of Life System Map",
-              f"_Auto-generated on push to `bible/` at `{now_iso}`_",
+              f"_Auto-generated on documentation updates at `{now_iso}`_",
               "",
               "## The Roots (Core Config & Memory)"
           ]
