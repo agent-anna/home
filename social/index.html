@@ -257,7 +257,7 @@ async function generateWithGroq(){
    throw Error('Campaign workflow failed at '+detail+'. This does not mean the Groq key is missing. Open the exact run log: https://github.com/agent-anna/home/actions/runs/'+run.id);
   }
   status.textContent='Groq finished. Loading the generated campaign…';
-  const file=await githubContents('strayd/last-dahl-dispatch.json',token);
+  const file=await githubContents('strayd/manual-dahl-preview.json',token);
   if(!file?.content)throw Error('Groq completed, but the generated campaign file was not available.');
   const bytes=Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
   const result=JSON.parse(new TextDecoder().decode(bytes));
