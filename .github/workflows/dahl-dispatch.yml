@@ -555,8 +555,18 @@ jobs:
                   jaccard = len(aset & bset) / max(1, len(aset | bset))
                   if (a_open and a_open == b_open and len(a_words) >= 8 and len(b_words) >= 8) or (seq >= 0.76 and jaccard >= 0.62):
                       _similarities.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
+          _closing_seen = {}
+          for _channel in _platform_texts:
+              _sentences = [part.strip() for part in re.split(r"(?<=[.!?])\\s+|\\n+", final_d[_channel]) if part.strip()]
+              if _sentences:
+                  _closing = _editorial_core(_sentences[-1])
+                  if len(_closing.split()) >= 5:
+                      if _closing in _closing_seen:
+                          _similarities.append(_channel + " / " + _closing_seen[_closing] + " (repeated closing / call to action)")
+                      else:
+                          _closing_seen[_closing] = _channel
           if _similarities:
-              raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate editorial copy detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
+              raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate writing, opening or closing detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
 
           payload = {
               "date": today,
