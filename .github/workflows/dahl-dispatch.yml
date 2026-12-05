@@ -334,12 +334,28 @@ jobs:
               "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
               "Return all required JSON keys with original, platform-native writing that obeys the campaign source set below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
           )
+          # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
+          # and other transport metadata stay in the catalogue, not in the AI prompt.
+          song_brief = {
+              field: track.get(field) for field in
+              ("id", "catalogCode", "title", "genre", "theme", "mood", "description", "sourceType", "releaseDate")
+              if track.get(field) not in (None, "")
+          }
+          platform_brief = []
+          for platform in campaign.get("platforms") or []:
+              if not isinstance(platform, dict):
+                  continue
+              platform_brief.append({
+                  field: platform.get(field) for field in
+                  ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
+                  if platform.get(field) is not None
+              })
           campaign_brief = {
-              "date": today, "variant": variant, "song": track, "artist": artist,
+              "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
-              "platform_requirements": campaign.get("platforms") or []
+              "platform_requirements": platform_brief
           }
           usr_msg = "Write this campaign from the supplied facts only. Return the complete JSON object.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
@@ -350,19 +366,21 @@ jobs:
               api_error = ""
               for _attempt in (1,):
                   try:
+                      request_body = json.dumps({
+                          "model": "openai/gpt-oss-120b",
+                          "messages": [
+                              {"role": "system", "content": sys_msg},
+                              {"role": "user", "content": usr_msg}
+                          ],
+                          "temperature": 0.7,
+                          "reasoning_effort": "low",
+                          "response_format": {"type": "json_object"},
+                          "max_tokens": 5000
+                      }, ensure_ascii=False).encode("utf-8")
+                      print("Groq request size:", len(request_body), "bytes; system:", len(sys_msg), "chars; campaign:", len(usr_msg), "chars")
                       req = urllib.request.Request(
                           api_url,
-                          data=json.dumps({
-                              "model": "openai/gpt-oss-120b",
-                              "messages": [
-                                  {"role": "system", "content": sys_msg},
-                                  {"role": "user", "content": usr_msg}
-                              ],
-                              "temperature": 0.7,
-                              "reasoning_effort": "low",
-                              "response_format": {"type": "json_object"},
-                              "max_tokens": 5000
-                          }).encode("utf-8"),
+                          data=request_body,
                           headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
                           method="POST"
                       )
