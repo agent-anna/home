@@ -2,6 +2,17 @@
 
 This is the single authoritative directory for STRAYD destinations used by ANNA, Social Maker, Radio, press and the 10-part operating workflow. Applications must read this file rather than maintain separate hard-coded copies.
 
+## Canonical catalogue URL resolution
+
+Applications must resolve legacy catalogue URL prefixes through these mappings rather than editing individual song records or embedding replacement hosts in application code.
+
+- Legacy artist portal prefix: https://martinstrayd.github.io/artist/
+- Canonical artist portal base: https://strayd.com/
+- Legacy artwork prefix: https://martinstrayd.github.io/artist/store-art/
+- Canonical artwork base: https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/
+
+The catalogue's existing per-song values remain source records. When a value begins with one of the legacy prefixes above, replace only that prefix with its matching canonical base and preserve the remaining path. Do not rewrite unrelated URLs. This keeps the migration controlled in one place without 124 portal edits or 74 artwork edits.
+
 ## Official artist and streaming destinations
 
 - Official website: https://strayd.com
