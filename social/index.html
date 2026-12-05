@@ -111,7 +111,23 @@ const hashtags=s=>(String(s||'').match(/#[\p{L}\p{N}_]+/gu)||[]);
 function dailySongIndex(count){return count?0:0;}
 function sourceSong(){return selected||{}}
 function songName(){return selected?.title||'Untitled song'}
-function artwork(){return localArt||selected?.art||''}
+function canonicalMapping(label){
+ const source=bible['bible/references/STRAYD-LINKS-AND-RIGHTS.md']||'';
+ const line=source.split(/\r?\n/).find(x=>x.trim().startsWith('- '+label+':'));
+ const match=line?.match(/:\s*(https:\/\/\S+)\s*$/);
+ return match?match[1]:'';
+}
+function resolveCatalogUrl(value){
+ const url=String(value||'');
+ const pairs=[
+  [canonicalMapping('Legacy artwork prefix'),canonicalMapping('Canonical artwork base')],
+  [canonicalMapping('Legacy artist portal prefix'),canonicalMapping('Canonical artist portal base')]
+ ];
+ for(const [legacy,canonical] of pairs)if(legacy&&canonical&&url.startsWith(legacy))return encodeURI(canonical+url.slice(legacy.length));
+ return url;
+}
+function resolvedSongRecord(){return selected?{...selected,art:resolveCatalogUrl(selected.art),portal:resolveCatalogUrl(selected.portal)}:null;}
+function artwork(){return localArt||resolveCatalogUrl(selected?.art)||''}
 const PLATFORM_LAW_LABEL={tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',reels:'Instagram Reels',shorts:'YouTube Shorts',youtube:'YouTube Video'};
 function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;const lines=(bible[PLATFORM_PSYCHOLOGY_FILE]||'').split(/\r?\n/);const law=lines.find(line=>line.trim().toLowerCase().startsWith('- '+label.toLowerCase()+':'));return law?law.trim().replace(/^\s*-\s*/,''):'Authoritative platform law: '+label+' (see the Social Media Bible).';}
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Social psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
@@ -121,7 +137,7 @@ function renderLinkDirectory(){
  if(!root)return;
  if(!source){root.innerHTML='<div class="field full">Verified link directory is unavailable. Do not generate until the Bible source loads.</div>';return;}
  const sections=source.split(/(?=^## )/m).filter(x=>/^## /.test(x));
- root.innerHTML=sections.filter(section=>!/^## Explicitly excluded destinations/i.test(section)).map(section=>{
+ root.innerHTML=sections.filter(section=>!/^## (?:Explicitly excluded destinations|Canonical catalogue URL resolution)/i.test(section)).map(section=>{
   const lines=section.split(/\r?\n/),heading=lines[0].replace(/^## /,'').trim();
   const items=lines.slice(1).map(line=>{
    const m=line.match(/^\s*-\s*([^:]+):\s*(https:\/\/\S+)\s*$/);
@@ -175,6 +191,7 @@ async function loadSources(){
   if(missing.length)throw Error('Missing required sources: '+missing.join(', '));
   $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
   $('bibleSummary').textContent='Social rules and shared reference pages loaded from one manifest. Required source checks passed.';
+  if(selected)$('cover').src=artwork();
   $('generateGroq').disabled=false;
   if(selected)generate();
  }catch(e){
@@ -216,7 +233,7 @@ async function generateWithGroq(){
  const started=Date.now(),api='https://api.github.com/repos/'+EDGE_REPO;
  const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
  try{
-  const campaign={schema:'strayd.dahl.campaign.v1',song:selected,artist:catalog.artist||'Martin Strayd',objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,radio_reach:$('radioReach').value,artist_hub:$('hub').value,platforms:PLATFORM.map(p=>({id:p.id,name:p.name,objective:p.objective,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,title_character_limit:p.titleLimit||null}))};
+  const campaign={schema:'strayd.dahl.campaign.v1',song:resolvedSongRecord(),artist:catalog.artist||'Martin Strayd',objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,radio_reach:$('radioReach').value,artist_hub:$('hub').value,platforms:PLATFORM.map(p=>({id:p.id,name:p.name,objective:p.objective,character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,title_character_limit:p.titleLimit||null}))};
   const body={ref:'main',inputs:{mode:'text_only',song_index:String(Math.max(0,catalog.songs.indexOf(selected))),angle:clean($('angle').value),voice:$('ttsVoice').value||'sv-SE-SofieNeural',seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
   const dispatch=await fetch(api+'/actions/workflows/dahl-dispatch.yml/dispatches',{method:'POST',headers,body:JSON.stringify(body)});
   if(!dispatch.ok)throw Error('GitHub rejected the Groq request ('+dispatch.status+'): '+(await dispatch.text()).slice(0,260));
@@ -349,7 +366,7 @@ async function speak(text){
  }
 }
 
-function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:selected,objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:platformPsychology(p),character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected international neural voice for the full campaign',provider:'Microsoft Neural TTS via GitHub Actions using the session-only GitHub PAT; no browser speech engine',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'temporary GitHub Actions MP3 artifact downloaded to operator PC; not committed to repository'},publishing:{automatic:false,requires_operator_approval:true}}}
+function payload(){return {schema:'strayd.anna.campaign.v1',created_at:new Date().toISOString(),artist:catalog.artist||'Martin Strayd',source:{catalog_url:CATALOG_URL,catalog_song_id:selected?.id||null,catalog_code:selected?.catalogCode||null,bible_files:BIBLE_FILES,source_status:'catalogue metadata loaded; editorial copy is an editable draft',daily_rotation_index:selected?catalog.songs.indexOf(selected):null,daily_rotation_note:'Daily rotation through available catalogue records; repeats when catalogue count is below 365.'},campaign:{song:resolvedSongRecord(),objective:$('objective').value,audience:$('audience').value,angle:$('angle').value,artist_context:$('artistContext').value,confirmed_facts:$('facts').value,artist_hub:$('hub').value,press_release:$('pressEditor').value||pressRelease()},platforms:PLATFORM.filter(p=>enabled[p.id]).map(p=>({platform:p.id,name:p.name,objective:p.objective,psychology:platformPsychology(p),character_limit:p.limit,hashtag_limit:p.hashtags,title_required:p.title,tags_required:p.tags,title:drafts[p.id].title,content:drafts[p.id].text,validation:{characters:drafts[p.id].text.length,hashtags:hashtags(drafts[p.id].text).length,valid:drafts[p.id].text.length<=p.limit&&hashtags(drafts[p.id].text).length<=p.hashtags}})),voice:{policy:'one global selected international neural voice for the full campaign',provider:'Microsoft Neural TTS via GitHub Actions using the session-only GitHub PAT; no browser speech engine',selected_voice:$('ttsVoice').selectedOptions[0]?.textContent||'',language:$('ttsLanguage').value,delivery:$('ttsDelivery').value,mp3_export:'temporary GitHub Actions MP3 artifact downloaded to operator PC; not committed to repository'},publishing:{automatic:false,requires_operator_approval:true}}}
 function openPayload(){const p=payload();$('payload').textContent=JSON.stringify(p,null,2);$('drawer').classList.add('open');$('drawer').scrollIntoView({behavior:'smooth',block:'start'})}
 $('generateGroq').onclick=generateWithGroq;$('songSelect').addEventListener('change',()=>{selectSong()});$('todayBtn').onclick=()=>{const i=catalog.songs.findIndex(song=>(song.id||song.catalogCode)===dailySongId);if(i>=0){$('songSelect').value=String(i);selectSong();setStatus('TODAY’S SCHEDULED SINGLE','good');}else{setStatus('NO VALID DAILY SINGLE IN RADIO SCHEDULE - SELECT A SONG MANUALLY','warn');}};$('reloadBtn').onclick=loadSources;$('generateBtn').onclick=()=>{drafts={};generate()};$('modeBtn').onclick=()=>{mode=mode==='command'?'preview':'command';refreshMode()};$('allBtn').onclick=()=>{const all=PLATFORM.every(p=>enabled[p.id]);PLATFORM.forEach(p=>enabled[p.id]=!all);generate();$('allBtn').textContent=all?'Enable all cards':'Disable all cards'};$('payloadBtn').onclick=openPayload;$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='STRAYD_'+(selected?.id||'CAMPAIGN')+'_ANNA_PAYLOAD.json';a.click();URL.revokeObjectURL(a.href)};$('closeDrawer').onclick=()=>$('drawer').classList.remove('open');$('copyPayload').onclick=()=>navigator.clipboard?.writeText(JSON.stringify(payload(),null,2));$('downloadPayload').onclick=$('exportBtn').onclick;$('speakRelease').onclick=()=>{const blocks=($('pressEditor').value||pressRelease()).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);const speech=blocks.slice(1).filter(x=>!/^Listen and explore:|^YouTube:|^© Martin Strayd/i.test(x)).map(x=>x.replace(/^Martin Strayd is/i,'The artist is')).join(' ');speak(speech);};$('stopSpeak').onclick=stopPreview;$('stopPreviewVoice').onclick=stopPreview;$('resetPress').onclick=()=>{$('pressEditor').value=pressRelease();renderPressPreview();markAudioStale()};$('copyPress').onclick=()=>navigator.clipboard?.writeText($('pressEditor').value);$('artistImport').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const songs=Array.isArray(data)?data:(data.songs||data.tracks||data.catalog?.songs);if(!Array.isArray(songs)||!songs.length)throw Error('JSON needs a songs or tracks array');catalog={...data,songs};$('songSelect').innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+esc(x.title||x.name||('Song '+(i+1)))+'</option>').join('');$('songSelect').value='0';selectSong();setStatus('IMPORTED '+songs.length+' TRACKS','good');}catch(err){setStatus('IMPORT ERROR: '+err.message,'warn')}};
 $('artUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localArt)URL.revokeObjectURL(localArt);localArt=URL.createObjectURL(f);$('cover').src=localArt}};$('audioUpload').onchange=e=>{const f=e.target.files?.[0];if(f){if(localAudio)URL.revokeObjectURL(localAudio);localAudio=URL.createObjectURL(f);$('audioPreview').src=localAudio;$('audioPreview').style.display='block'}};
