@@ -404,6 +404,36 @@ jobs:
                   norm["ytDesc"] = v
 
           bible_chars, bible_tags = extract_bible_limits(laws_corpus)
+          # Platform limits travel with the selected campaign from the Social Maker.
+          # This keeps limits in one place and avoids loading a separate cadence manual.
+          campaign_chars = {}
+          campaign_tags = {}
+          for platform in campaign.get("platforms") or []:
+              if not isinstance(platform, dict):
+                  continue
+              keys = [str(platform.get("id") or "").strip().lower(), str(platform.get("name") or "").strip().lower()]
+              for key_name in keys:
+                  if not key_name:
+                      continue
+                  try:
+                      value = int(platform.get("character_limit"))
+                      if value > 0:
+                          campaign_chars[key_name] = value
+                  except (TypeError, ValueError):
+                      pass
+                  try:
+                      value = int(platform.get("hashtag_limit"))
+                      if value >= 0:
+                          campaign_tags[key_name] = value
+                  except (TypeError, ValueError):
+                      pass
+              if platform.get("title_character_limit"):
+                  try:
+                      campaign_chars["youtube title"] = int(platform["title_character_limit"])
+                  except (TypeError, ValueError):
+                      pass
+          bible_chars.update(campaign_chars)
+          bible_tags.update(campaign_tags)
           seed_post = norm.get("tiktok") or norm.get("instagram") or norm.get("x") or norm.get("djIntro") or ""
 
           def apply_field(raw_val, p_keys, is_press=False, strip_all_tags=False):
