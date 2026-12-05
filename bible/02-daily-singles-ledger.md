@@ -1,16 +1,16 @@
-# Book 02: 365 Daily Singles & Promo Ledger
-- **Role:** Consistent 100+ / 365-day log pairing song catalog data, cover art / image titles, DJ Anna TTS scripts, platform posts, and links for later review and reuse.
-- **Access Rule:** Never loaded automatically on page boot or standard chat; read on explicit historical/reference request and appended per daily single.
-- **Initialized:** 2026-11-26 18:09:41 +07:00
+# Daily Singles Campaign Ledger - Reference Schema
 
-## Entry Schema
-- **Date:** YYYY-MM-DD
-- **Song ID:** STRAYD-ID-XXX
-- **Exact Title:** <locked verbatim title>
-- **Style / Radio Block:** <style metadata + Reggae/Blues/Rock/Soundtrack/Wild block>
-- **Art Title & Path:** <image title + store-art path or URL>
-- **TTS Radio Script & Cue:** <clean spoken DJ Anna script without raw hashtags + intro/outro cue>
-- **Platform Posts:** <platform-specific variants with length/hashtag limits>
-- **Portal / Sales Link:** <verified URL>
+[ANNA Master Bible](000-bible.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md) · [Master Catalogue](../strayd/core-catalog.json)
 
----
+This page is an optional historical campaign-log schema. It is not a second song catalogue. The JSON master catalogue remains the source of truth for song metadata and artwork.
+
+## Optional campaign record
+- Date: YYYY-MM-DD
+- Song ID and exact title: copied from the master catalogue
+- Campaign angle: the approved story or editorial direction
+- Press release: final approved text
+- Platform drafts: editable platform-specific versions
+- TTS script and cue: clean spoken adaptation, when required
+- Verified destinations: selected links from the links and rights page
+
+Do not manually maintain duplicate song metadata here. Do not invent release facts, permissions or links.
