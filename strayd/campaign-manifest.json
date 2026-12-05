@@ -3,6 +3,7 @@
   "purpose": "Single source list for Social Maker. Load the Social Bible and only the shared press and rights references it needs.",
   "requiredFiles": [
     "social/SOCIAL-BIBLE.md",
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
