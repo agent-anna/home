@@ -41,6 +41,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">ON AIR / DJ ANNA CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. Groq AI builds a distinct, editable media story and campaign from the selected catalogue record, your confirmed facts and the separate STRAYD Social Media Bible. Nothing is published automatically.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
 
+<details class="panel master" id="artistDirectory">
+ <summary style="cursor:pointer;font-weight:800;letter-spacing:.06em;color:var(--pink)">STRAYD ARTIST LINKS / STREAMING / SOCIAL / CONTACTS / PAYMENTS <span class="tiny" style="font-weight:400;color:var(--muted)">One verified directory from the Bible</span></summary>
+ <div id="linkDirectory" class="grid" style="margin-top:14px"><div class="field full tiny">Loading verified artist links from bible/02-links.md…</div></div>
+</details>
+
 <section class="panel master" id="voiceMaster" style="border-top:3px solid var(--pink)">
 <div class="section-head"><h2>GLOBAL BROADCAST VOICE — ONE VOICE FOR THE WHOLE CAMPAIGN</h2><span class="pill">ALL PAGES / ALL CHANNELS</span></div>
 <div class="grid">
@@ -108,6 +113,25 @@ function artwork(){return localArt||selected?.art||''}
 const PLATFORM_LAW_LABEL={tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',reels:'Instagram Reels',shorts:'YouTube Shorts',youtube:'YouTube Video'};
 function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;const lines=(bible[PLATFORM_PSYCHOLOGY_FILE]||'').split(/\r?\n/);const law=lines.find(line=>line.trim().toLowerCase().startsWith('- '+label.toLowerCase()+':'));return law?law.trim().replace(/^\s*-\s*/,''):'Authoritative platform law: '+label+' (see the Social Media Bible).';}
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Social psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
+
+function renderLinkDirectory(){
+ const root=$('linkDirectory'),source=bible['bible/02-links.md']||'';
+ if(!root)return;
+ if(!source){root.innerHTML='<div class="field full">Verified link directory is unavailable. Do not generate until the Bible source loads.</div>';return;}
+ const sections=source.split(/(?=^## )/m).filter(x=>/^## /.test(x));
+ root.innerHTML=sections.filter(section=>!/^## Explicitly excluded destinations/i.test(section)).map(section=>{
+  const lines=section.split(/\r?\n/),heading=lines[0].replace(/^## /,'').trim();
+  const items=lines.slice(1).map(line=>{
+   const m=line.match(/^\s*-\s*([^:]+):\s*(https:\/\/\S+)\s*$/);
+   if(m)return '<div class="field"><a href="'+esc(m[2])+'" target="_blank" rel="noopener" style="color:var(--txt);text-decoration:underline;text-decoration-color:var(--pink)">'+esc(m[1])+' ↗</a></div>';
+   const pending=line.match(/^\s*-\s*(Instagram|Facebook|X):\s*(.+)$/i);
+   if(pending)return '<div class="field"><span style="color:var(--muted)">'+esc(pending[1])+': '+esc(pending[2])+'</span></div>';
+   return '';
+  }).filter(Boolean).join('');
+  return items?'<div class="field full"><strong style="color:var(--pink)">'+esc(heading)+'</strong></div>'+items:'';
+ }).join('')||'<div class="field full">No verified links found.</div>';
+}
+
 function setStatus(t,kind=''){const e=$('catalogState');e.textContent=t;e.style.color=kind==='warn'?'var(--warn)':kind==='good'?'var(--good)':'var(--green)'}
 async function loadSources(){
  setStatus('LOADING SOURCE');$('bibleState').textContent='LOADING';
@@ -122,6 +146,7 @@ async function loadSources(){
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
   bible=Object.fromEntries(docs);
+  renderLinkDirectory();
   const missing=docs.filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)throw Error('Missing required sources: '+missing.join(', '));
   $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
