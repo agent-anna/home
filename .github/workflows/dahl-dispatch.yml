@@ -97,24 +97,22 @@ jobs:
               return c
 
           def load_laws_corpus():
-              # Exact authoritative dispatch chapters also loaded by Social Maker.
-              # Read complete files: no line-count or character truncation.
-              bible_files = [
-                  "000-bible.md",
-                  "00-bible-index.md",
-                  "010-press-release.md",
-                  "020-social-platforms.md",
-                  "02-links.md",
-                  "04-voice-and-broadcast-law.md",
-                  "05-mission-manifesto.md",
-                  "06-dj-anna-persona.md",
-                  "07-platform-cadence-and-hashtags.md",
-              ]
+              # One shared manifest controls the exact campaign sources for both app and workflow.
+              # Load complete required files; never scan or ingest the entire Bible directory.
+              manifest_path = pathlib.Path("strayd/campaign-manifest.json")
+              if not manifest_path.exists():
+                  raise RuntimeError("Campaign source manifest is missing: " + str(manifest_path))
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              bible_files = manifest.get("requiredFiles")
+              if not isinstance(bible_files, list) or not bible_files:
+                  raise RuntimeError("Campaign source manifest has no requiredFiles list.")
               lines = []
               for name in bible_files:
-                  path = pathlib.Path("bible") / name
-                  if not path.exists():
-                      raise RuntimeError("Required Agent Anna Bible file is missing: " + str(path))
+                  if not isinstance(name, str) or not name.startswith("bible/"):
+                      raise RuntimeError("Invalid campaign source path in manifest: " + str(name))
+                  path = pathlib.Path(name)
+                  if not path.is_file():
+                      raise RuntimeError("Required campaign source is missing: " + str(path))
                   for raw_ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
