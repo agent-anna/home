@@ -20,9 +20,9 @@ This is the single authoritative directory for STRAYD destinations used by ANNA,
 ## Social profiles
 
 - TikTok: https://www.tiktok.com/@martinstrayd
+- Instagram: https://www.instagram.com/martinstrayd/
+- Facebook: https://www.facebook.com/StraydMartin/
 - YouTube: https://www.youtube.com/@martinstrayd
-- Instagram: profile URL awaiting artist confirmation.
-- Facebook: profile URL awaiting artist confirmation.
 - X: profile URL awaiting artist confirmation.
 
 Do not substitute generic platform homepages or guess a profile URL. Add the exact artist-owned destination here when confirmed.
