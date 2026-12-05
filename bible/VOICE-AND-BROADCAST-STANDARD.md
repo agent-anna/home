@@ -1,6 +1,6 @@
-# ANNA Voice and Broadcast Law
+# ANNA Voice and Broadcast Standard
 
-[ANNA Master Bible](000-bible.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md) · [Verified Links and Rights](02-links.md)
+[ANNA Master Bible](MASTER-BIBLE.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md) · [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
 
 ## Presenter identity
 - The approved presenter name is **Veg Anna**.
@@ -23,4 +23,4 @@
 - Keep voice-preview, TTS and MP3-generation implementations separate from editorial rule changes. Do not change working audio systems unless the task explicitly requires it.
 
 ## Rights
-Use the current [Verified Links and Catalogue Rights](02-links.md). This page does not grant listener, sharing, commercial, advertising or redistribution permissions.
+Use the current [Verified Links and Catalogue Rights](references/STRAYD-LINKS-AND-RIGHTS.md). This page does not grant listener, sharing, commercial, advertising or redistribution permissions.

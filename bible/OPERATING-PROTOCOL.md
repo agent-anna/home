@@ -1,6 +1,6 @@
 # ANNA Operating Instructions
 
-[ANNA Master Bible](000-bible.md) · [Voice and Broadcast Law](04-voice-and-broadcast-law.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md)
+[ANNA Master Bible](MASTER-BIBLE.md) · [Voice and Broadcast Law](VOICE-AND-BROADCAST-STANDARD.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md)
 
 ## Mission
 Maintain a thin, reliable Agent Anna command centre. Keep the interface simple and place substantial work in dedicated tools or workflows rather than bloating the cockpit.

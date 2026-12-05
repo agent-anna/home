@@ -1,6 +1,6 @@
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
-[ANNA Master Bible](../bible/000-bible.md) · [Operating Instructions](../bible/01-operational-instructions.md) · [Voice and Broadcast Law](../bible/04-voice-and-broadcast-law.md) · [Press Release Standard](../bible/010-press-release.md) · [Verified Links and Rights](../bible/02-links.md) · [Master Catalogue](../strayd/core-catalog.json)
+[ANNA Master Bible](../bible/MASTER-BIBLE.md) · [Operating Instructions](../bible/OPERATING-PROTOCOL.md) · [Voice and Broadcast Law](../bible/VOICE-AND-BROADCAST-STANDARD.md) · [Press Release Standard](../bible/standards/PRESS-RELEASE-STANDARD.md) · [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md) · [Master Catalogue](../strayd/core-catalog.json)
 
 ## 1. Purpose: one song, a coordinated media campaign
 
@@ -30,9 +30,9 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 ## 2. Authority and source of truth
 
 - This Bible is the authority for social psychology, platform-native writing, originality and campaign sequencing.
-- [ANNA Master Bible](../bible/000-bible.md) controls shared identity, mission and the 19 laws.
-- [Press Release Standard](../bible/010-press-release.md) controls press copy.
-- [Verified Links and Rights](../bible/02-links.md) controls destinations, payments, ownership and permissions.
+- [ANNA Master Bible](../bible/MASTER-BIBLE.md) controls shared identity, mission and the 19 laws.
+- [Press Release Standard](../bible/standards/PRESS-RELEASE-STANDARD.md) controls press copy.
+- [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md) controls destinations, payments, ownership and permissions.
 - [Master Catalogue](../strayd/core-catalog.json) controls song metadata and artwork references.
 - The campaign manifest in `strayd/campaign-manifest.json` tells applications which sources to load.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
@@ -101,7 +101,7 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 - If the record has little context, build a question or interpretive invitation around the known title/theme. Clearly avoid pretending to know the music.
 - Use "Martin Strayd" and the exact song title naturally where useful for search and AI discovery.
 - The Single of the Day is the entry point; the continuing STRAYD scene is the destination.
-- Use only the destinations in [Verified Links and Rights](../bible/02-links.md). Choose the destination that fits the post's purpose. Do not paste the entire directory into every caption.
+- Use only the destinations in [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md). Choose the destination that fits the post's purpose. Do not paste the entire directory into every caption.
 - Support and bundle links are optional, selected intentionally, and never mandatory in every post.
 
 ## 8. Spoken-readiness and later radio dialogue
@@ -137,6 +137,6 @@ STRAYD visual identity is black and hot pink (#FF1E9C), with the STRAYD wordmark
 
 - Never say the catalogue is free to use or royalty-free.
 - Never grant listener, commercial, advertising, redistribution or AI-training rights.
-- Follow the exact approved rights wording in [Verified Links and Rights](../bible/02-links.md).
+- Follow the exact approved rights wording in [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md).
 - Every card remains editable. Social Maker creates drafts only. Never publish automatically.
 - Before dispatch, verify factual accuracy, unique psychology, links, character count, hashtag count and spoken-readiness.

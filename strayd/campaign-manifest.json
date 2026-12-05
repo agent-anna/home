@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "purpose": "One source list for Social Maker. Load its Social Bible and only the shared press and rights references it needs.",
+  "purpose": "Single source list for Social Maker. Load the Social Bible and only the shared press and rights references it needs.",
   "requiredFiles": [
     "social/SOCIAL-BIBLE.md",
-    "bible/010-press-release.md",
-    "bible/02-links.md"
+    "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
   "platformPsychologyFile": "social/SOCIAL-BIBLE.md"
 }

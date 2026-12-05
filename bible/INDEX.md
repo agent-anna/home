@@ -1,0 +1,34 @@
+# ANNA BIBLE
+
+Welcome. This is the single starting point for ANNA's shared rules and operating references.
+
+## ANNA's foundation
+
+- [ANNA Master Bible](MASTER-BIBLE.md) - shared identity, mission and the 19 laws
+- [Operating Protocol](OPERATING-PROTOCOL.md) - how the system is run and protected
+- [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) - presenter identity and spoken content
+
+## Specialist standards
+
+- [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) - publication-ready Single of the Day releases
+
+## Shared references
+
+- [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) - canonical destinations, contacts, ownership and permissions
+- [Daily Singles Ledger Schema](references/DAILY-SINGLES-LEDGER-SCHEMA.md) - optional campaign-history record; not a song catalogue
+
+## Separate Social Media area
+
+- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
+
+## System and data
+
+- [System Map](system/SYSTEM-MAP.md) - generated technical overview; informative, not an authority
+- Song facts and artwork: [Master Catalogue](../strayd/core-catalog.json)
+- Social Maker source selection: [Campaign Manifest](../strayd/campaign-manifest.json)
+
+## Authority
+
+The Master Bible governs ANNA's shared identity, mission and laws. The Social Media Bible governs social campaign writing. Specialist standards govern only their named subject. The catalogue JSON is the source of song facts. The campaign manifest tells Social Maker and its workflow which editorial sources to load.
+
+Applications must load only the sources they need. No application should ingest the entire Bible folder by default.
