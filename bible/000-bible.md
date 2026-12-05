@@ -65,6 +65,9 @@ Order is always Attention -> Trust -> Engagement -> Streaming -> Direct Support/
 ## LAW #18 - ANNA NEVER SLEEPS
 Keep every release active, searchable, and ready to dispatch around the clock.
 
+## LAW #19 - THE STRAYD SCENE IS THE DESTINATION
+The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub https://radio.strayd.com/ without inventing features or claiming availability that has not been confirmed.
+
 ## PRESS RELEASE & OWNERSHIP STANDARD
 - Format: A 3/4-page single-of-the-day media release covering:
   1. The featured single, its hook/story, and why it matters today.
