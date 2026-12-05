@@ -1,20 +1,17 @@
-# AGENT ANNA BIBLE ARCHITECTURE (SINGLE SOURCE OF TRUTH)
+# AGENT ANNA BIBLE INDEX
 
-## Architecture Rules
-- All operational rules, platform limits, links, voice laws, persona rules, and single-a-day radio rules live in `bible/`.
-- `knowledge/` files are lightweight pointers only—never duplicate full manuals or libraries there.
-- Host identity is strictly **DJ ANNA** or **Veg Anna** (never "DJ Veg Anna"), using rotating radio call signs.
-- Workflow order for Martin Strayd daily singles: **build wire-grade Press Release & platform-optimized social posts first**, then **use those posts as spoken radio filler (`Speak`)**.
-- Press Release goes on top with the date; social posts stay below with **zero dates**, song-first titles, and platform-tailored hooks/SEO.
-- Visuals remain strictly realistic/cinematic (zero cartoon).
+The Bible is the reference library. It is not loaded wholesale.
 
-## Authoritative Bible Files
-- `bible/01-operational-instructions.md` — Command rules & deployment standards
-- `bible/02-daily-singles-ledger.md` — Daily single log & entry schema
-- `bible/02-links.md` — Verified store, streaming, PayPal, Wise, Buy Me a Coffee links & MP3 bundle ownership rules
-- `bible/03-master-pages.md` — Platform character limits, hashtag counts, and posting cadence
-- `bible/04-voice-and-broadcast-law.md` — Female radio host voice law, dated press vs. undated socials, and 365-day continuity rules
-- `bible/05-mission-manifesto.md` — 365-day daily single mission, Martin Strayd credentials, and thin-OS + modular-app architecture
-- `bible/06-dj-anna-persona.md` — DJ ANNA / Veg Anna host persona, rotating call signs, female voice law, and long/short platform SEO playbook
-- `bible/AnnaManual.md` — DJ / podcaster / announcer framing & spoken delivery rules
-- `bible/ANNA-IDENTITY-AUDIT.md` — Core identity & persistence baseline
+## Social Maker campaign sources
+The Social Maker and its GitHub campaign workflow use only the files listed in `strayd/campaign-manifest.json`. That manifest is the single source for both loaders.
+
+- `000-bible.md` - Core campaign constitution.
+- `010-press-release.md` - Press-release editorial standard.
+- `020-social-platforms.md` - Platform-specific psychology and publishing rules.
+- `02-links.md` - Verified destinations and catalogue rights.
+
+## Other reference chapters
+Other Bible chapters remain available for their relevant tools and human reference. They are not automatically loaded by the Social Maker. Add a chapter to the campaign manifest only when the campaign genuinely needs it.
+
+## Operating sequence
+Build the press release and seven platform drafts first. Keep every draft editable. Use approved campaign copy as spoken radio material only in the separate radio workflow. Never publish automatically.
