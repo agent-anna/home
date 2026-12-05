@@ -329,6 +329,9 @@ jobs:
 
           sys_msg = (
               "You are Agent Anna's senior music editor, psychological campaign strategist and radio-aware music writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
+              "The recurring programme is The Daily Very Show with Veg Anna. The written presenter name is Veg Anna; its spoken pronunciation is Vech-Anna, not 'Veg' as in the vegetable. Keep the correct written spelling in all copy. "
+              "Every social post must sound as if delivered by a charismatic, world-class female international music-radio host: confident, warm, quick-witted, musically authoritative, naturally spoken, and able to move from classic FM / MTV countdown energy to intimate late-night storytelling. Never sound corporate, robotic, generic, or like a caption generator. The presenter personality is a shared voice layer; do not make all platforms use the same tone, script, hook or structure. "
+              "The Single of the Day is the lead story and entry point; the continuing STRAYD scene is the destination. Give the daily campaign one coherent editorial identity, with seven genuinely different platform-native doors into the same song and world. Each post should move from attention to intrigue to a satisfying payoff and one primary next action. "
               "Create one coordinated campaign, not one caption rewritten ten times. Every enabled social platform must have a different psychological job, opening hook, emotional trigger, narrative angle, information order, sentence rhythm, vocabulary and audience action. "
               "Treat each platform law as a binding creative brief. TikTok is a pattern interrupt; Instagram is identity and saveable atmosphere; X is a sharp idea that invites replies; Facebook is belonging and human conversation; Reels is a visual-first micro-story; Shorts is fast searchable discovery with a payoff; YouTube Video is verified context and search depth. Do not interchange these formats. "
               "Before returning JSON, compare the entire set. No shared opening, repeated question, repeated CTA, recycled sign-off, copied sentence or near-duplicate body. A different hashtag, emoji, line break or reordered sentence is not originality. Shared song title, artist name and verified destination links are allowed factual anchors only. "
@@ -503,15 +506,12 @@ jobs:
           }
 
           def enforce_veg_anna_name(value):
+              # Normalize only the presenter name. Never rewrite unrelated uses of "Anna"
+              # such as Agent Anna, Anna's tools, or other proper names.
               text = str(value or "")
               text = re.sub(r"\bDJ\s+Veg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
-              return re.sub(
-                  r"\bAnna\b",
-                  lambda match: match.group(0) if text[max(0, match.start() - 4):match.start()].lower() == "veg " else "Veg Anna",
-                  text,
-                  flags=re.IGNORECASE
-              )
+              return re.sub(r"\bVeg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
 
           for _field in final_d:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
