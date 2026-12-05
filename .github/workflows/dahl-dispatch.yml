@@ -106,14 +106,14 @@ jobs:
               bible_files = manifest.get("requiredFiles")
               if not isinstance(bible_files, list) or not bible_files:
                   raise RuntimeError("Campaign source manifest has no requiredFiles list.")
+              if not all(isinstance(name, str) and name.startswith("bible/") and ".." not in pathlib.Path(name).parts for name in bible_files):
+                  raise RuntimeError("Campaign source manifest contains an invalid source path.")
               if manifest.get("platformPsychologyFile") not in bible_files:
                   raise RuntimeError("Platform psychology source must be included in requiredFiles.")
               if len(set(bible_files)) != len(bible_files):
                   raise RuntimeError("Campaign source manifest contains duplicate files.")
               lines = []
               for name in bible_files:
-                  if not isinstance(name, str) or not name.startswith("bible/"):
-                      raise RuntimeError("Invalid campaign source path in manifest: " + str(name))
                   path = pathlib.Path(name)
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
