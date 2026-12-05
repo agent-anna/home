@@ -43,7 +43,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 
 <details class="panel master" id="artistDirectory">
  <summary style="cursor:pointer;font-weight:800;letter-spacing:.06em;color:var(--pink)">STRAYD ARTIST LINKS / STREAMING / SOCIAL / CONTACTS / PAYMENTS <span class="tiny" style="font-weight:400;color:var(--muted)">One verified directory from the Bible</span></summary>
- <div id="linkDirectory" class="grid" style="margin-top:14px"><div class="field full tiny">Loading verified artist links from bible/02-links.md…</div></div>
+ <div id="linkDirectory" class="grid" style="margin-top:14px"><div class="field full tiny">Loading verified artist links from the canonical Bible reference…</div></div>
 </details>
 
 <section class="panel master" id="voiceMaster" style="border-top:3px solid var(--pink)">
@@ -175,7 +175,7 @@ function pressRelease(){
     theme?'At the heart of the song is '+theme.charAt(0).toLowerCase()+theme.slice(1)+'.': 'The song is presented on its own terms, with the music and its meaning left for listeners to discover.',
     facts,
     opening,
-    'The Daily Very Show is a daily music broadcast hosted by DJ VEG ANNA. Each edition brings one song from the catalogue into focus, giving listeners around the world a fresh point of discovery and a reason to return for the next selection.',
+    'The Daily Very Show with Veg Anna is a daily music broadcast. Each edition brings one song from the catalogue into focus, giving listeners around the world a fresh point of discovery and a reason to return for the next selection.',
     bio,
     radio,
     'Listen and explore: '+hub,
@@ -270,13 +270,13 @@ function makeText(p){
  case'shorts':
   s='“'+t+'” by '+artist+' | Daily Single Spotlight\n\n'+pick(['A quick introduction. Stay for the hook.','One song, one clear moment - hear it for yourself.','Today’s STRAYD selection is ready.'])+' '+(detail?'Theme: '+theme+'.':'An original song from the artist-controlled catalogue.')+'\n\nListen through and explore the catalogue: '+hub+'\n\n'+hashtagsFor+' #YouTubeShorts #NewMusic';break;
  case'youtube':
-  s='“'+t+'” - Martin Strayd | The Daily Very Show\n\nToday’s featured single on DVS Radio, hosted by DJ VEG ANNA. '+(detail?'The song explores '+theme+'.':'A daily spotlight on an original song from the STRAYD catalogue.')+'\n\n'+clean($('artistContext').value)+'\n\n'+dvsLine+'\n'+signoff+'\n\nListen and explore: '+hub+'\n\n'+hashtagsFor+' #IndependentMusic';break;
+  s='“'+t+'” - Martin Strayd | The Daily Very Show\n\nToday’s featured single on DVS Radio, hosted by Veg Anna. '+(detail?'The song explores '+theme+'.':'A daily spotlight on an original song from the STRAYD catalogue.')+'\n\n'+clean($('artistContext').value)+'\n\n'+dvsLine+'\n'+signoff+'\n\nListen and explore: '+hub+'\n\n'+hashtagsFor+' #IndependentMusic';break;
  }
  if(p.id==='tiktok'&&$('objective').value==='engagement')s+='\n\nWhat did you hear first - the lyric, the mood, or the groove?';
  if(p.id==='facebook'&&aud)s+='\n\nFor: '+aud+'.';
  return clean(s);
 }
-function makeTitle(p){return p.id==='youtube'?songName()+' | Martin Strayd | DJ ANNA daily single spotlight':p.name+' - '+songName();}
+function makeTitle(p){return p.id==='youtube'?songName()+' | Martin Strayd | Single of the Day':p.name+' - '+songName();}
 function generate(){const pr=pressRelease();$('pressEditor').value=pr;$('cards').innerHTML='';PLATFORM.forEach(p=>{if(enabled[p.id]===undefined)enabled[p.id]=true;if(!drafts[p.id])drafts[p.id]={title:makeTitle(p),text:makeText(p)};else{drafts[p.id].title=makeTitle(p);drafts[p.id].text=makeText(p)}});
 $('cards').innerHTML=PLATFORM.map(p=>cardHtml(p)).join('');bindCards();$('releasePreview')?.remove();window.__pressRelease=pr;refreshMode();renderPressPreview();}
 function cardHtml(p){const d=drafts[p.id]||{title:'',text:''};const tags=hashtags(d.text).length;const over=d.text.length>p.limit||tags>p.hashtags;return '<article class="card '+(!enabled[p.id]?'off':'')+'" data-platform="'+p.id+'" data-objective="'+esc(p.objective)+'" data-psychology="'+esc(platformPsychology(p))+'" data-character-limit="'+p.limit+'" data-hashtag-limit="'+p.hashtags+'" data-title-required="'+p.title+'" data-tags-required="'+p.tags+'"><div class="cardhead"><div><strong>'+p.name+'</strong><div class="tiny">'+esc(p.objective)+'</div></div><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--green)"><input class="toggle" type="checkbox" '+(enabled[p.id]?'checked':'')+' style="width:auto"> INCLUDE</label></div><div class="cardbody"><div class="hint">'+esc(platformPsychology(p))+'</div>'+(p.title?'<label>VIDEO TITLE <input class="titleEditor" data-id="'+p.id+'" value="'+esc(d.title)+'"></label>':'')+'<textarea class="editor" data-id="'+p.id+'">'+esc(d.text)+'</textarea><div class="preview" id="preview-'+p.id+'">'+esc(d.text)+'</div><div class="counter" id="count-'+p.id+'"><span>'+d.text.length+' / '+p.limit+' characters</span><span>'+tags+' / '+p.hashtags+' hashtags</span></div><div class="actions"><button class="copy" data-id="'+p.id+'">Copy text</button><button class="post" data-id="'+p.id+'">Copy + open ↗</button><button class="speak" data-id="'+p.id+'">Read</button><button class="saveTxt" data-id="'+p.id+'">Save TXT</button><button class="saveMp3" data-id="'+p.id+'">Save MP3</button><button class="reset" data-id="'+p.id+'">Reset</button></div><div class="tiny actionStatus" aria-live="polite">Copy + open copies the caption and opens the platform. Add artwork/video separately.</div></div></article>'}
@@ -312,7 +312,7 @@ async function speak(text){
  try{
   const chosen=edgeVoices.find(v=>v.id===$('ttsVoice').value);
   if(!chosen)throw Error('Select an international Microsoft Neural voice first.');
-  const blob=await synthesizeEdgeMp3(text,chosen.id,()=>requestId!==previewRequestId);
+  const blob=await synthesizeEdgeMp3(spokenText(text),chosen.id,()=>requestId!==previewRequestId);
   if(requestId!==previewRequestId)throw Error('Preview stopped.');
   if(!(blob instanceof Blob)||blob.size<1000)throw Error('The selected Neural voice returned no playable audio.');
   previewAudioUrl=URL.createObjectURL(blob);previewAudio=new Audio(previewAudioUrl);
@@ -395,7 +395,7 @@ function saveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
-function spokenText(t){return plainText(t).replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed');}
+function spokenText(t){return plainText(t).replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed').replace(/\bVeg\s+Anna\b/gi,'Vech Anna');}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
 function styleProsody(){return {rate:1,pitch:1};}
 
@@ -714,7 +714,7 @@ async function saveMp3(key,text,button){
   let chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);
   if(!chosen?.edge){await loadEdgeVoiceCatalogue();chosen=availableVoices.find(v=>v.id===$('ttsVoice').value);}
   if(!chosen?.edge)throw Error('Select an international neural voice, then try Save MP3 again.');
-  const blob=await getMp3(key,text);
+  const blob=await getMp3(key,spokenText(text));
   if(blob.size<1000)throw Error('The MP3 returned empty. Try again.');
   const name=fileName(key,'mp3');
   saveBlob(blob,name);
@@ -728,7 +728,7 @@ async function saveMp3(key,text,button){
  }finally{if(button){button.disabled=false;button.textContent=original||'Save MP3';}}
 }
 function markAudioStale(){mp3Cache.clear();$('ttsStatus').textContent='Selection changed — generate fresh MP3s.';$('pressAudioState').textContent='Audio is out of date. Generate again.';}
-function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'DJ ANNA — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'DJ ANNA — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'DJ ANNA — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'DJ ANNA — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'DJ ANNA — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'DJ ANNA — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
+function djSpin(title){const t=String(title||'').toLowerCase();if(/love|heart|angel|desire|girl|kiss|paradise/.test(t))return 'Veg Anna — THE AFTER-DARK ROMANTIC: playful, magnetic and warm.';if(/money|crypto|rich|cash|gold/.test(t))return 'Veg Anna — THE NIGHT-SHIFT DEALMAKER: sharp, cheeky and confident.';if(/devil|bad|crazy|rebel|anti|wasteland|apocalypse/.test(t))return 'Veg Anna — THE REBEL FREQUENCY: mischievous, fearless and high-energy.';if(/blues|lonely|sad|end|goodbye|home/.test(t))return 'Veg Anna — THE MIDNIGHT STORYTELLER: intimate, soulful and hopeful.';if(/party|dance|club|good time|rock/.test(t))return 'Veg Anna — THE CLUB IGNITION: upbeat, charismatic and infectious.';return 'Veg Anna — THE DAILY SPOTLIGHT: bright, curious, positive and confident.';}
 function campaignReadout(text){return djSpin(songName())+' '+text;}
 $('ttsVoice').addEventListener('change',()=>{markAudioStale();});
 ['ttsLanguage','ttsDelivery','songSelect','facts','radioReach','artistContext','angle','pressEditor'].forEach(id=>$(id)?.addEventListener('change',markAudioStale));
