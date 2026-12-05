@@ -110,7 +110,7 @@ These are maximums enforced by Social Maker. Stay within them after final editin
 - Instagram Reels: maximum 2,200 characters; maximum 5 hashtags.
 - YouTube Shorts: maximum 5,000 characters; maximum 5 hashtags.
 - YouTube Video: maximum 5,000 characters; maximum 5 hashtags.
-- YouTube title: 100 characters; no hashtags.
+- YouTube title: maximum 100 characters; no hashtags.
 
 Never exceed a platform limit to preserve a slogan or link. Do not add dates to social posts, YouTube titles or descriptions. Dates belong in press releases and internal scheduling data.
 
