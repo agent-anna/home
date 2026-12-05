@@ -75,7 +75,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="cards mode-command" id="cards"></section>
 
 <section class="agent">
-<div class="panel"><div class="section-head"><h2>CAMPAIGN SOURCES</h2><span class="pill" id="bibleState">LOADING</span></div><div class="tiny" id="bibleSummary">Loading the shared campaign manifest and required source chapters…</div><div class="tiny" style="margin-top:8px">Source list maintained once in strayd/campaign-manifest.json. The Bible is loaded selectively, not wholesale.</div></div>
+<div class="panel"><div class="section-head"><h2>CAMPAIGN SOURCES</h2><span class="pill" id="bibleState">LOADING</span></div><div class="tiny" id="bibleSummary">Loading the Social Bible and required reference pages…</div><div class="tiny" style="margin-top:8px">Source list maintained once in strayd/campaign-manifest.json. ANNA's Bible and Social Media rules remain separate.</div></div>
 </section>
 
 <section class="panel drawer" id="drawer"><div class="section-head"><h2>ANNA PAYLOAD PREVIEW</h2><button id="closeDrawer">Close</button></div><pre id="payload"></pre><div class="row"><button id="copyPayload">Copy JSON</button><button class="primary" id="downloadPayload">Download JSON</button></div></section>
@@ -117,7 +117,7 @@ async function loadSources(){
   const mr=await fetch(CAMPAIGN_MANIFEST_URL,{cache:'no-store'});
   if(!mr.ok)throw Error('Campaign manifest HTTP '+mr.status);
   const manifest=await mr.json();
-  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||!manifest.requiredFiles.every(p=>typeof p==='string'&&p.startsWith('bible/')&&!p.split('/').includes('..'))||new Set(manifest.requiredFiles).size!==manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
+  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||!manifest.requiredFiles.every(p=>typeof p==='string'&&/^(bible|social)\//.test(p)&&!p.split('/').includes('..'))||new Set(manifest.requiredFiles).size!==manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
   BIBLE_FILES=manifest.requiredFiles;
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
@@ -125,14 +125,14 @@ async function loadSources(){
   const missing=docs.filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)throw Error('Missing required sources: '+missing.join(', '));
   $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
-  $('bibleSummary').textContent='Campaign sources loaded from one shared manifest. Required source checks passed.';
+  $('bibleSummary').textContent='Social rules and shared reference pages loaded from one manifest. Required source checks passed.';
   $('generateGroq').disabled=false;
   if(selected)generate();
  }catch(e){
   bible={};BIBLE_FILES=[];PLATFORM_PSYCHOLOGY_FILE='';
   $('generateGroq').disabled=true;
   $('bibleState').textContent='SOURCE ERROR';
-  $('bibleSummary').textContent='Campaign source loading failed. Do not generate until the source files are available. '+e.message;
+  $('bibleSummary').textContent='Social source loading failed. Do not generate until the required files are available. '+e.message;
  }
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');$('cover').src=artwork();$('cover').onerror=()=>{$('cover').style.visibility='hidden'};$('cover').onload=()=>{$('cover').style.visibility='visible'};$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
