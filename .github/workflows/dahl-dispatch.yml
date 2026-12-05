@@ -557,7 +557,7 @@ jobs:
                       _similarities.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
           _closing_seen = {}
           for _channel in _platform_texts:
-              _sentences = [part.strip() for part in re.split(r"(?<=[.!?])\\s+|\\n+", final_d[_channel]) if part.strip()]
+              _sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", final_d[_channel]) if part.strip()]
               if _sentences:
                   _closing = _editorial_core(_sentences[-1])
                   if len(_closing.split()) >= 5:
