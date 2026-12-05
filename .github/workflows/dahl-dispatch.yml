@@ -30,6 +30,9 @@ on:
         default: "{}"
 permissions:
   contents: write
+concurrency:
+  group: dahl-campaign-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   generate:
     runs-on: ubuntu-latest
