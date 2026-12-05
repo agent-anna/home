@@ -1,7 +1,7 @@
 name: Agent Anna Groq Campaign Writer
 on:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "55 4 * * *"
   workflow_dispatch:
     inputs:
       song_index:
@@ -30,6 +30,9 @@ on:
         default: "{}"
 permissions:
   contents: write
+concurrency:
+  group: dahl-campaign-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -47,6 +50,7 @@ jobs:
           RUN_MODE: ${{ github.event.inputs.mode || 'text_only' }}
           DISPATCH_SEED: ${{ github.event.inputs.seed || '' }}
           CAMPAIGN_JSON: ${{ github.event.inputs.campaign_json || '{}' }}
+          CAMPAIGN_TRIGGER: ${{ github.event_name }}
         run: |
           python3 - << 'PY'
           import datetime, difflib, hashlib, json, os, pathlib, re, urllib.error, urllib.request
@@ -587,32 +591,42 @@ jobs:
               "clean_text": dash_clean(raw_txt)
           }
 
-          out_path = pathlib.Path("strayd/last-dahl-dispatch.json")
+          is_scheduled_run = os.environ.get("CAMPAIGN_TRIGGER") == "schedule"
+          output_name = "last-dahl-dispatch.json" if is_scheduled_run else "manual-dahl-preview.json"
+          out_path = pathlib.Path("strayd") / output_name
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-          schedule_data.setdefault("schemaVersion", 2)
-          schedule_data.setdefault("days", {})
-          next_change = datetime.datetime.combine(local_today + datetime.timedelta(days=1), datetime.time(12, 0), tzinfo=ZoneInfo("Asia/Bangkok"))
-          schedule_data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-          schedule_data["timeZone"] = "Asia/Bangkok"
-          schedule_data["dailyBoundaryLocalTime"] = "12:00"
-          schedule_data["current"] = {
-              "singleOfTheDaySongId": payload["catalog_id"],
-              "activatedAt": datetime.datetime.now(ZoneInfo("Asia/Bangkok")).isoformat(),
-              "nextActivationAt": next_change.isoformat(),
-              "campaignDate": today,
-              "campaignDateISO": date_key,
-              "campaignSource": "manager-schedule" if planned_daily_id else "daily-auto"
-          }
-          schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
-          print("Wrote text-only dispatch:", out_path, "status:", api_status)
-          print("Updated shared Radio schedule for", date_key, "with", payload["catalog_id"])
+          print("Wrote text-only campaign:", out_path, "status:", api_status)
+          if is_scheduled_run:
+              schedule_data.setdefault("schemaVersion", 2)
+              schedule_data.setdefault("days", {})
+              activation = datetime.datetime.combine(local_today, datetime.time(12, 0), tzinfo=ZoneInfo("Asia/Bangkok"))
+              next_change = activation + datetime.timedelta(days=1)
+              schedule_data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              schedule_data["timeZone"] = "Asia/Bangkok"
+              schedule_data["dailyBoundaryLocalTime"] = "12:00"
+              schedule_data["current"] = {
+                  "singleOfTheDaySongId": payload["catalog_id"],
+                  "activatedAt": activation.isoformat(),
+                  "nextActivationAt": next_change.isoformat(),
+                  "campaignDate": today,
+                  "campaignDateISO": date_key,
+                  "campaignSource": "manager-schedule" if planned_daily_id else "daily-auto"
+              }
+              schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              print("Prepared official Radio schedule for", date_key, "to activate at 12:00 Asia/Bangkok with", payload["catalog_id"])
+          else:
+              print("Manual preview only. Official Radio schedule and daily campaign record were not changed.")
           PY
       - name: Commit generated dispatch JSON
         run: |
           git config user.name "agent-anna"
           git config user.email "agent-anna@users.noreply.github.com"
-          git add strayd/last-dahl-dispatch.json strayd/radio-schedule.json
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            git add strayd/last-dahl-dispatch.json strayd/radio-schedule.json
+          else
+            git add strayd/manual-dahl-preview.json
+          fi
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
             git pull --rebase origin main --autostash
