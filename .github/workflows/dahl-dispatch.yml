@@ -1,7 +1,7 @@
 name: Agent Anna Groq Campaign Writer
 on:
-  schedule:
-    - cron: "55 4 * * *"
+  # Daily schedule is intentionally held until the artist confirms the launch date.
+  # When activated, use 04:55 UTC (11:55 Asia/Bangkok) for the 12:00 noon boundary.
   workflow_dispatch:
     inputs:
       song_index:
