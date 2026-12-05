@@ -27,13 +27,13 @@ When rules overlap:
 - STRAYD visual identity remains black and hot pink (#FF1E9C). Do not introduce unrelated platform colours into STRAYD brand artwork.
 
 ## Platform psychology
-- TikTok - ATTENTION / AWARENESS. The audience is bored and reactive. Use a fast pattern interrupt, curiosity gap, surprise, reveal or unexpected premise when truthful. Aim for discovery and replay, not a full explanation.
-- Instagram - IDENTITY. Build an atmospheric, saveable identity signal with a short story or feeling. Aim for saves, shares and artist-world recognition, not TikTok-style bait.
-- X - IDEAS / RELEVANCE. Use one concise observation, genuine question or sharp point of view. Aim for replies and ideas, not a shortened Instagram caption.
-- Facebook - COMMUNITY / BELONGING. Use a warm radio-host voice, relatable detail and a genuine invitation to share a memory or opinion. Aim for conversation, not generic engagement bait.
-- YouTube - UNDERSTANDING. Put the exact song title and Martin Strayd early. Give verified story, meaning and wider catalogue context. Build curiosity and trust.
-- Instagram Reels - VISUAL IDENTITY. Use a visual-first micro-story, first-frame/on-screen text and image-to-hook transition. Make it distinct from the Instagram feed caption.
-- YouTube Shorts - FAST DISCOVERY. Use the exact song title and Martin Strayd early, a quick premise and a curiosity payoff. Make it distinct from TikTok and the long YouTube description.
+- TikTok : ATTENTION / AWARENESS. The audience is bored and reactive. Use a fast pattern interrupt, curiosity gap, surprise, reveal or unexpected premise when truthful. Aim for discovery and replay, not a full explanation.
+- Instagram : IDENTITY. Build an atmospheric, saveable identity signal with a short story or feeling. Aim for saves, shares and artist-world recognition, not TikTok-style bait.
+- X : IDEAS / RELEVANCE. Use one concise observation, genuine question or sharp point of view. Aim for replies and ideas, not a shortened Instagram caption.
+- Facebook : COMMUNITY / BELONGING. Use a warm radio-host voice, relatable detail and a genuine invitation to share a memory or opinion. Aim for conversation, not generic engagement bait.
+- YouTube : UNDERSTANDING. Put the exact song title and Martin Strayd early. Give verified story, meaning and wider catalogue context. Build curiosity and trust.
+- Instagram Reels : VISUAL IDENTITY. Use a visual-first micro-story, first-frame/on-screen text and image-to-hook transition. Make it distinct from the Instagram feed caption.
+- YouTube Shorts : FAST DISCOVERY. Use the exact song title and Martin Strayd early, a quick premise and a curiosity payoff. Make it distinct from TikTok and the long YouTube description.
 
 ## Platform limits
 These are the maximum limits used by Social Maker. Keep drafts within them.
