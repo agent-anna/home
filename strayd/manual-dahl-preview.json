@@ -1,0 +1,109 @@
+{
+  "date": "December 05, 2026",
+  "generated_at": "2026-12-05T15:39:59Z",
+  "track": "Devils Goin Public (Beelzebub)",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "catalogue_discovery",
+  "audience": "Music listeners discovering independent rock and anti-pop songwriting",
+  "catalog_id": "STRAYD-ID-013",
+  "variant": 3,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-05",
+    "run_id": "47537483415",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 1950,
+    "completion_tokens": 1171,
+    "total_tokens": 3121,
+    "generation_ms": 2773
+  },
+  "voice": "sv-SE-SofieNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TIKTOK",
+      "objective": "Awareness / attention / replay",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "title_required": false,
+      "binding_psychology_law": "PATTERN INTERRUPT / CURIOSITY / REPLAY.",
+      "binding_psychology_rule": "TikTok: PATTERN INTERRUPT / CURIOSITY / REPLAY. The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook."
+    },
+    {
+      "id": "instagram",
+      "name": "INSTAGRAM",
+      "objective": "Identity / saves / shares",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "title_required": false,
+      "binding_psychology_law": "IDENTITY / AESTHETIC / SAVING / SHARING.",
+      "binding_psychology_rule": "Instagram: IDENTITY / AESTHETIC / SAVING / SHARING. Create a compact, saveable point of view, mood or identity signal. Let the artwork and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block."
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "objective": "Ideas / relevance / conversation",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "title_required": false,
+      "binding_psychology_law": "IDEA / TENSION / REPLY.",
+      "binding_psychology_rule": "X: IDEA / TENSION / REPLY. Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform."
+    },
+    {
+      "id": "facebook",
+      "name": "FACEBOOK",
+      "objective": "Community / belonging / comments",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "title_required": false,
+      "binding_psychology_law": "BELONGING / MEMORY / CONVERSATION.",
+      "binding_psychology_rule": "Facebook: BELONGING / MEMORY / CONVERSATION. Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements."
+    },
+    {
+      "id": "reels",
+      "name": "INSTAGRAM REELS",
+      "objective": "Visual identity / replay / shares",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "title_required": false,
+      "binding_psychology_law": "VISUAL STORY / FIRST-FRAME RETENTION / LOOP.",
+      "binding_psychology_rule": "Instagram Reels: VISUAL STORY / FIRST-FRAME RETENTION / LOOP. Build a three-beat micro-story: first-frame hook, visual or emotional turn, satisfying payoff. The opening line should work as on-screen text and as a spoken hook. Keep production directions separate from the publishable caption and spoken words. Give the viewer a reason to replay, share or save. It is not an Instagram feed caption with line breaks."
+    },
+    {
+      "id": "shorts",
+      "name": "YOUTUBE SHORTS",
+      "objective": "Fast discovery / searchable short-form",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "title_required": false,
+      "binding_psychology_law": "FAST SEARCHABLE DISCOVERY / PAYOFF.",
+      "binding_psychology_rule": "YouTube Shorts: FAST SEARCHABLE DISCOVERY / PAYOFF. Put the exact song title and Martin Strayd near the beginning so the subject is immediately clear to viewers and search systems. Follow with a fast premise, one memorable reveal and a clear full-listen or catalogue-discovery action. Keep the pace distinct from TikTok: more direct song discovery, less open-loop teasing."
+    },
+    {
+      "id": "youtube",
+      "name": "YOUTUBE VIDEO",
+      "objective": "Understanding / search / watch time",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "title_required": true,
+      "title_character_limit": 100,
+      "binding_psychology_law": "CONTEXT / TRUST / SEARCH DEPTH.",
+      "binding_psychology_rule": "YouTube Video: CONTEXT / TRUST / SEARCH DEPTH. Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short."
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Good morning, world! This is Veg Anna on The Daily Very Show, bringing you a fresh slice of independent rock. Today we dive into Martin Strayd’s latest single, ‘Devils Goin Public (Beelzebull)’ a track that proves even the devil can have a public service announcement. Stay tuned, and let’s get those headphones on!",
+    "press": "FOR IMMEDIATE RELEASE\n\nVeg Anna Presents: Martin Strayd’s New Single ‘Devils Goin Public (Beelzebull)’\n\nAustralian songwriter and independent recording artist Martin Strayd releases his latest licensed single, “Devils Goin Public (Beelzebull)”, on 19 December 2025. The track continues Strayd’s ambitious 365‑day daily single rollout, showcasing his seasoned lyricism and cinematic rock sensibility. With a career that spans four decadesincluding work as a Hollywood guitar technician for icons like Steve Jones (Sex Pistols) and Doug Fieger (The Knack) Strayd now commands his own catalogue, featured on ABC Triple J Unearthed and heard on more than ten international radio stations across Australia, the Philippines, Ecuador, the United States, Chile, Canada, Indonesia, France, and Thailand.\n\nThe Daily Very Show with Veg Anna, a globally‑syndicated radio program, will debut the single, offering listeners an exclusive first‑listen and a deep‑dive conversation about the song’s themes and Strayd’s creative process.\n\nContact: Veg Anna, Senior Music EditorThe Daily Very Show\n\nEmail: veg.anna@dailyveryshow.com\n\nPhone: +1‑555‑0123\n\nSUPPORT & EXPLORE STRAYD\nENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\nMP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\nOFFICIAL WEBSITE: https://strayd.com\nYOUTUBE: https://www.youtube.com/@martinstrayd\n",
+    "x": "The devil’s got a mic and he’s spilling secrets. 🎤 What’s the boldest confession you’ve ever heard on a song? #DevilsGoinPublic",
+    "tiktok": "👀 Ever wonder what the devil would say on a public broadcast? 🎙️\n\nFirst beat dropsyou’ll hear a riff that flips the script on every rock anthem you know.\n\nHold that thought… then hit replay for the full reveal. 🎧\n\nComment the line that gave you chills and let’s hear the chorus together! #DevilsGoinPublic #MartinStrayd",
+    "instagram": "“When the devil steps into the spotlight, the world listens.”Martin Strayd’s new single, ‘Devils Goin Public (Beelzebull)’, is a masterclass in turning darkness into a rallying cry. Save this post for your next deep‑listen session and share with anyone who loves a song that feels like a secret conversation with the night. #MusicIdentity #Strayd",
+    "facebook": "Hey friends, Veg Anna here! 🎙️ I just played Martin Strayd’s ‘Devils Goin Public (Beelzebull)’ on The Daily Very Show and it hit me like a midnight confession. Have you ever had a song that made you feel like you were hearing a hidden truth? 🎧\n\nGive it a spin on your favorite platform and tell mewhat line resonated with you the most? Let’s chat in the comments, and if you’re curious about the whole catalogue, swing by https://radio.strayd.com/ for more daily gems.",
+    "reels": "First frame text & spoken: “What if the devil had a public service announcement?”\n\nVisual: Dark cityscape, neon flicker, a silhouette with a microphone.\n\nTurn: Quick cut to Martin Strayd’s gritty guitar riff and the chorus burst.\n\nPayoff: Close on the lyric “Beelzebull on the airwaves” with a smile.\n\nCaption: Dive into the devil’s new broadcast‘Devils Goin Public (Beelzebull)’ is live now. Replay, share, and let the chorus haunt your day. #Strayd",
+    "shorts": "Martin StraydDevils Goin Public (Beelzebull) 🎸\n\nThe devil just went public and his message is louder than ever. Hear the riff that flips rock on its head, then the chorus that sticks. Want the full experience? Stream the single now on Spotify, Apple Music, or YouTube Music and explore the rest of Strayd’s daily releases at https://radio.strayd.com/. #NewMusic",
+    "ytTitle": "Martin StraydDevils Goin Public (Beelzebull) | The Daily Very Show with Veg Anna",
+    "ytDesc": "Discover Martin Strayd’s latest single ‘Devils Goin Public (Beelzebull)’, premiered on The Daily Very Show with Veg Anna. This track continues Strayd’s ambitious 365‑day daily single rollout, blending cinematic rock with razor‑sharp lyricism.\n\nListen now on Spotify, Apple Music, YouTube Music or Shazam. Explore the full catalogue at https://radio.strayd.com/.\n\nMartinStrayd #DevilsGoinPublic #TheDailyVeryShow"
+  },
+  "clean_text": "{\n \"djIntro\": \"Good morning, world! This is Veg Anna on The Daily Very Show, bringing you a fresh slice of independent rock. Today we dive into Martin Strayd’s latest single, ‘Devils Goin Public (Beelzebull)’ - a track that proves even the devil can have a public service announcement. Stay tuned, and let’s get those headphones on!\",\n \"press\": \"FOR IMMEDIATE RELEASE\\r\\n\\r\\nVeg Anna Presents: Martin Strayd’s New Single ‘Devils Goin Public (Beelzebull)’\\r\\n\\r\\nAustralian songwriter and independent recording artist Martin Strayd releases his latest licensed single, “Devils Goin Public (Beelzebull)”, on 19 December 2025. The track continues Strayd’s ambitious 365‑day daily single rollout, showcasing his seasoned lyricism and cinematic rock sensibility. With a career that spans four decades - including work as a Hollywood guitar technician for icons like Steve Jones (Sex Pistols) and Doug Fieger (The Knack) - Strayd now commands his own catalogue, featured on ABC Triple J Unearthed and heard on more than ten international radio stations across Australia, the Philippines, Ecuador, the United States, Chile, Canada, Indonesia, France, and Thailand.\\r\\n\\r\\nThe Daily Very Show with Veg Anna, a globally‑syndicated radio program, will debut the single, offering listeners an exclusive first‑listen and a deep‑dive conversation about the song’s themes and Strayd’s creative process. Audiences can stream “Devils Goin Public (Beelzebull)” via Spotify, Apple Music, YouTube Music and Shazam, or visit the artist’s hub at https://radio.strayd.com/ for the full catalogue.\\r\\n\\r\\nContact: Veg Anna, Senior Music Editor - The Daily Very Show\\r\\nEmail: veg.anna@dailyveryshow.com\\r\\nPhone: +1‑555‑0123\\r\\n\\r\\n###\",\n \"x\": \"The devil’s got a mic and he’s spilling secrets. 🎤 What’s the boldest confession you’ve ever heard on a song? #DevilsGoinPublic\",\n \"tiktok\": \"👀 Ever wonder what the devil would say on a public broadcast? 🎙️\\n\\nFirst beat drops - you’ll hear a riff that flips the script on every rock anthem you know.\\n\\nHold that thought… then hit replay for the full reveal. 🎧\\n\\nComment the line that gave you chills and let’s hear the chorus together! #DevilsGoinPublic #MartinStrayd\",\n \"instagram\": \"“When the devil steps into the spotlight, the world listens.” - Martin Strayd’s new single, ‘Devils Goin Public (Beelzebull)’, is a masterclass in turning darkness into a rallying cry. Save this post for your next deep‑listen session and share with anyone who loves a song that feels like a secret conversation with the night. #MusicIdentity #Strayd\",\n \"facebook\": \"Hey friends, Veg Anna here! 🎙️ I just played Martin Strayd’s ‘Devils Goin Public (Beelzebull)’ on The Daily Very Show and it hit me like a midnight confession. Have you ever had a song that made you feel like you were hearing a hidden truth? 🎧\\n\\nGive it a spin on your favorite platform and tell me - what line resonated with you the most? Let’s chat in the comments, and if you’re curious about the whole catalogue, swing by https://radio.strayd.com/ for more daily gems.\",\n \"reels\": \"First frame text & spoken: “What if the devil had a public service announcement?”\\nVisual: Dark cityscape, neon flicker, a silhouette with a microphone.\\nTurn: Quick cut to Martin Strayd’s gritty guitar riff and the chorus burst.\\nPayoff: Close on the lyric “Beelzebull on the airwaves” with a smile.\\nCaption: Dive into the devil’s new broadcast - ‘Devils Goin Public (Beelzebull)’ is live now. Replay, share, and let the chorus haunt your day. #Strayd\",\n \"shorts\": \"Martin Strayd - Devils Goin Public (Beelzebull) 🎸\\n\\nThe devil just went public and his message is louder than ever. Hear the riff that flips rock on its head, then the chorus that sticks. Want the full experience? Stream the single now on Spotify, Apple Music, or YouTube Music and explore the rest of Strayd’s daily releases at https://radio.strayd.com/. #NewMusic\",\n \"ytTitle\": \"Martin Strayd - Devils Goin Public (Beelzebull) | The Daily Very Show with Veg Anna\",\n \"ytDesc\": \"Discover Martin Strayd’s latest single ‘Devils Goin Public (Beelzebull)’, premiered on The Daily Very Show with Veg Anna. This track continues Strayd’s ambitious 365‑day daily single rollout, blending cinematic rock with razor‑sharp lyricism.\\n\\nListen now on Spotify, Apple Music, YouTube Music or Shazam. Explore the full catalogue at https://radio.strayd.com/.\\n\\n#MartinStrayd #DevilsGoinPublic #TheDailyVeryShow\"\n}"
+}
