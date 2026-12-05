@@ -453,7 +453,30 @@ jobs:
                       ],
                       "temperature": 0.7,
                       "reasoning_effort": "low",
-                      "response_format": {"type": "json_object"},
+                      "response_format": {
+                          "type": "json_schema",
+                          "json_schema": {
+                              "name": "strayd_daily_campaign",
+                              "strict": true,
+                              "schema": {
+                                  "type": "object",
+                                  "properties": {
+                                      "djIntro": {"type": "string"},
+                                      "press": {"type": "string"},
+                                      "x": {"type": "string"},
+                                      "tiktok": {"type": "string"},
+                                      "instagram": {"type": "string"},
+                                      "facebook": {"type": "string"},
+                                      "reels": {"type": "string"},
+                                      "shorts": {"type": "string"},
+                                      "ytTitle": {"type": "string"},
+                                      "ytDesc": {"type": "string"}
+                                  },
+                                  "required": ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"],
+                                  "additionalProperties": false
+                              }
+                          }
+                      },
                       "max_tokens": 2800
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
@@ -476,6 +499,16 @@ jobs:
                       if choices:
                           raw_txt = ((choices[0].get("message") or {}).get("content") or "")
                           api_status = f"http_{resp.status}"
+                          finish_reason = choices[0].get("finish_reason")
+                          try:
+                              returned_keys = sorted(json.loads(raw_txt).keys()) if raw_txt else []
+                          except Exception:
+                              returned_keys = ["<response_not_parseable_as_json>"]
+                          print("Groq response diagnostics:", json.dumps({
+                              "finish_reason": finish_reason,
+                              "returned_keys": returned_keys,
+                              "response_chars": len(raw_txt)
+                          }, ensure_ascii=False))
               except Exception as e:
                   api_status = f"error_{type(e).__name__}"
                   api_error = str(e)[:240]
