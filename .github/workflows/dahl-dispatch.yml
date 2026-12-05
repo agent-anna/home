@@ -102,7 +102,7 @@ jobs:
 
           def load_laws_corpus():
               # One shared manifest controls the exact Social Maker sources for both app and workflow.
-              # Load only the listed files; never scan or ingest the Bible or Social directories.
+              # Read only campaign-generation sections from those canonical files to keep Groq requests compact.
               manifest_path = pathlib.Path("strayd/campaign-manifest.json")
               if not manifest_path.exists():
                   raise RuntimeError("Campaign source manifest is missing: " + str(manifest_path))
@@ -112,20 +112,55 @@ jobs:
                   raise RuntimeError("Campaign source manifest has no requiredFiles list.")
               if not all(isinstance(name, str) and name.startswith(("bible/", "social/")) and ".." not in pathlib.Path(name).parts for name in source_files):
                   raise RuntimeError("Campaign source manifest contains an invalid source path.")
-              if manifest.get("platformPsychologyFile") not in source_files:
+              psychology_file = manifest.get("platformPsychologyFile")
+              if psychology_file not in source_files:
                   raise RuntimeError("Platform psychology source must be included in requiredFiles.")
               if len(set(source_files)) != len(source_files):
                   raise RuntimeError("Campaign source manifest contains duplicate files.")
+
+              section_allowlist = {
+                  psychology_file: {
+                      "4. Seven platform laws - distinct audience psychology",
+                      "5. Originality law - mandatory, measurable",
+                      "6. Ethical promotional click psychology",
+                      "7. Song facts, artist facts and discovery",
+                      "8. Spoken-readiness and later radio dialogue",
+                      "9. Platform limits",
+                      "11. Rights, publishing and final approval"
+                  },
+                  "bible/references/STRAYD-LINKS-AND-RIGHTS.md": {
+                      "Catalogue rights and permissions",
+                      "Approved public rights wording",
+                      "Publishing and link rules"
+                  }
+              }
+
               lines = []
               for name in source_files:
                   path = pathlib.Path(name)
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
-                  for raw_ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                  source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+                  allowed = section_allowlist.get(name)
+                  if allowed is not None:
+                      selected = []
+                      active = False
+                      for raw_ln in source_lines:
+                          heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
+                          if heading:
+                              active = heading.group(1).strip() in allowed
+                          if active:
+                              selected.append(raw_ln)
+                      source_lines = selected
+                      if not source_lines:
+                          raise RuntimeError("No approved campaign sections found in required source: " + name)
+                  for raw_ln in source_lines:
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
                           lines.append(cl)
-              return "\n".join(lines)
+              corpus = "\n".join(lines)
+              print("Campaign law corpus compacted to", len(corpus.encode("utf-8")), "bytes from manifest sources.")
+              return corpus
 
           def extract_bible_limits(corpus_text):
               char_caps = {}
