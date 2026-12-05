@@ -119,7 +119,7 @@ jobs:
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
                           lines.append(cl)
-              return "\\n".join(lines)
+              return "\n".join(lines)
 
           def extract_bible_limits(corpus_text):
               char_caps = {}
@@ -330,7 +330,7 @@ jobs:
               "Use the complete authoritative Agent Anna Bible corpus below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, presenter identity, voice, ownership, verified links, editorial standards and platform limits. Follow the Bible; do not create competing or duplicated rules. "
               "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. Never invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write an original platform-appropriate angle from the known title and theme without pretending to know the sound or lyrics. "
               "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
-              "Return all required JSON keys with original, platform-native writing that obeys the complete Bible below. Preserve natural readable spacing and valid JSON.\\n\\n" + laws_corpus
+              "Return all required JSON keys with original, platform-native writing that obeys the complete Bible below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
           )
           campaign_brief = {
               "date": today, "variant": variant, "song": track, "artist": artist,
@@ -449,7 +449,7 @@ jobs:
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
               "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
-              "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\\n"
+              "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\n"
               "STRAYD BAND: https://strayd.com/band\n"
               "DVS RADIO: https://x.com/dailyveryshow\n"
               "DVS TIKTOK: https://www.tiktok.com/@dailyveryshow\n"
