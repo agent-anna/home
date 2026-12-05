@@ -1,5 +1,5 @@
 # ANNA Living Tree of Life System Map
-_Auto-generated on push to `bible/` at `2026-12-05T07:54:28.957148+00:00`_
+_Auto-generated on push to `bible/` at `2026-12-05T07:54:41.323745+00:00`_
 
 ## The Roots (Core Config & Memory)
 - `memory/brain.json`
@@ -59,7 +59,7 @@ _Auto-generated on push to `bible/` at `2026-12-05T07:54:28.957148+00:00`_
 - **Anna Bible, Catalog & Feed Action** (`.github/workflows/aa01-bible-and-feed.yml`)
 - **AA01 Live Intel Feed** (`.github/workflows/aa01-intel-feed.yml`)
 - **Agent Anna V3 Autonomous Audit** (`.github/workflows/anna-autonomous-audit.yml`)
-- **ANNA Book-Triggered Tree of Life Sync** (`.github/workflows/book-tree-sync.yml`)
+- **ANNA and Social Docs Tree of Life Sync** (`.github/workflows/book-tree-sync.yml`)
 - **Agent Anna Groq Campaign Writer** (`.github/workflows/dahl-dispatch.yml`)
 - **Anna - Marketing - New Song Promo Gate** (`.github/workflows/daily-song-promo.yml`)
 - **STRAYD Free International Voice MP3** (`.github/workflows/strayd-edge-tts.yml`)
