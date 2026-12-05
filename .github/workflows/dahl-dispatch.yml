@@ -633,15 +633,15 @@ jobs:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
-          _press_blocks = [part.strip() for part in re.split(r"\\n\\s*\\n", final_d["press"]) if part.strip()]
+          _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
           if len(_press_blocks) < 8 or len(_press_blocks) > 10:
               raise RuntimeError("Campaign rejected: press release must contain a date line, headline, standfirst and 5 to 7 substantial editorial paragraphs.")
           if title.casefold() not in final_d["press"].casefold():
               raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
-          if re.search(r"(?im)^\\s*(?:contact|press contact|email|phone)\\s*:", final_d["press"]):
+          if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
-          if _release_date and _release_date < local_today.isoformat() and re.search(r"\\b(?:new|latest)\\s+(?:single|release)\\b|\\b(?:released|out)\\s+today\\b", final_d["press"], re.I):
+          if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release)\b|\b(?:released|out)\s+today\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
