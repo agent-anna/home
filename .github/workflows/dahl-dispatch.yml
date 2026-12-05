@@ -325,10 +325,10 @@ jobs:
 
           sys_msg = (
               "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "Use the complete authoritative Agent Anna Bible corpus below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, presenter identity, voice, ownership, verified links, editorial standards and platform limits. Follow the Bible; do not create competing or duplicated rules. "
+              "Use the authoritative campaign source set below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, verified links, editorial standards and platform limits. Follow these sources; do not create competing or duplicated rules. "
               "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. Never invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write an original platform-appropriate angle from the known title and theme without pretending to know the sound or lyrics. "
               "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
-              "Return all required JSON keys with original, platform-native writing that obeys the complete Bible below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
+              "Return all required JSON keys with original, platform-native writing that obeys the campaign source set below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
           )
           campaign_brief = {
               "date": today, "variant": variant, "song": track, "artist": artist,
