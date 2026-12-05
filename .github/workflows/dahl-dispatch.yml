@@ -353,7 +353,7 @@ jobs:
           }
           platform_laws = {}
           for line in laws_corpus.splitlines():
-              match = re.match(r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*(.+)$", line.strip(), flags=re.I)
+              match = re.match(r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*\*\*(.+?)\*\*", line.strip(), flags=re.I)
               if match:
                   platform_laws[match.group(1).strip().lower()] = match.group(2).strip()
           platform_brief = []
