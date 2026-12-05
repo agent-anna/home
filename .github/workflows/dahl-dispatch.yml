@@ -457,7 +457,7 @@ jobs:
                           "type": "json_schema",
                           "json_schema": {
                               "name": "strayd_daily_campaign",
-                              "strict": true,
+                              "strict": True,
                               "schema": {
                                   "type": "object",
                                   "properties": {
@@ -473,7 +473,7 @@ jobs:
                                       "ytDesc": {"type": "string"}
                                   },
                                   "required": ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"],
-                                  "additionalProperties": false
+                                  "additionalProperties": False
                               }
                           }
                       },
