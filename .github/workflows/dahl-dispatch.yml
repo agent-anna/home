@@ -97,24 +97,26 @@ jobs:
               return c
 
           def load_laws_corpus():
-              # Exact authoritative dispatch chapters also loaded by Social Maker.
-              # Read complete files: no line-count or character truncation.
-              bible_files = [
-                  "000-bible.md",
-                  "00-bible-index.md",
-                  "010-press-release.md",
-                  "020-social-platforms.md",
-                  "02-links.md",
-                  "04-voice-and-broadcast-law.md",
-                  "05-mission-manifesto.md",
-                  "06-dj-anna-persona.md",
-                  "07-platform-cadence-and-hashtags.md",
-              ]
+              # One shared manifest controls the exact campaign sources for both app and workflow.
+              # Load complete required files; never scan or ingest the entire Bible directory.
+              manifest_path = pathlib.Path("strayd/campaign-manifest.json")
+              if not manifest_path.exists():
+                  raise RuntimeError("Campaign source manifest is missing: " + str(manifest_path))
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              bible_files = manifest.get("requiredFiles")
+              if not isinstance(bible_files, list) or not bible_files:
+                  raise RuntimeError("Campaign source manifest has no requiredFiles list.")
+              if not all(isinstance(name, str) and name.startswith("bible/") and ".." not in pathlib.Path(name).parts for name in bible_files):
+                  raise RuntimeError("Campaign source manifest contains an invalid source path.")
+              if manifest.get("platformPsychologyFile") not in bible_files:
+                  raise RuntimeError("Platform psychology source must be included in requiredFiles.")
+              if len(set(bible_files)) != len(bible_files):
+                  raise RuntimeError("Campaign source manifest contains duplicate files.")
               lines = []
               for name in bible_files:
-                  path = pathlib.Path("bible") / name
-                  if not path.exists():
-                      raise RuntimeError("Required Agent Anna Bible file is missing: " + str(path))
+                  path = pathlib.Path(name)
+                  if not path.is_file():
+                      raise RuntimeError("Required campaign source is missing: " + str(path))
                   for raw_ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
@@ -327,10 +329,10 @@ jobs:
 
           sys_msg = (
               "You are Agent Anna's senior music editor and campaign writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "Use the complete authoritative Agent Anna Bible corpus below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, presenter identity, voice, ownership, verified links, editorial standards and platform limits. Follow the Bible; do not create competing or duplicated rules. "
+              "Use the authoritative campaign source set below as the single source of truth for campaign mission, scene-first positioning, platform psychology, anti-repetition, verified links, editorial standards and platform limits. Follow these sources; do not create competing or duplicated rules. "
               "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. Never invent lyrics, quotes, recording details, awards, chart positions, release facts, collaborators, station names, audience numbers or personal history. If facts are sparse, write an original platform-appropriate angle from the known title and theme without pretending to know the sound or lyrics. "
               "Keep the press editorial story free of URLs, web addresses, file paths, image filenames, Markdown or HTML links, artwork descriptions and platform-availability filler. The workflow appends the verified support and scene links separately. "
-              "Return all required JSON keys with original, platform-native writing that obeys the complete Bible below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
+              "Return all required JSON keys with original, platform-native writing that obeys the campaign source set below. Preserve natural readable spacing and valid JSON.\n\n" + laws_corpus
           )
           campaign_brief = {
               "date": today, "variant": variant, "song": track, "artist": artist,
@@ -406,6 +408,36 @@ jobs:
                   norm["ytDesc"] = v
 
           bible_chars, bible_tags = extract_bible_limits(laws_corpus)
+          # Platform limits travel with the selected campaign from the Social Maker.
+          # This keeps limits in one place and avoids loading a separate cadence manual.
+          campaign_chars = {}
+          campaign_tags = {}
+          for platform in campaign.get("platforms") or []:
+              if not isinstance(platform, dict):
+                  continue
+              keys = [str(platform.get("id") or "").strip().lower(), str(platform.get("name") or "").strip().lower()]
+              for key_name in keys:
+                  if not key_name:
+                      continue
+                  try:
+                      value = int(platform.get("character_limit"))
+                      if value > 0:
+                          campaign_chars[key_name] = value
+                  except (TypeError, ValueError):
+                      pass
+                  try:
+                      value = int(platform.get("hashtag_limit"))
+                      if value >= 0:
+                          campaign_tags[key_name] = value
+                  except (TypeError, ValueError):
+                      pass
+              if platform.get("title_character_limit"):
+                  try:
+                      campaign_chars["youtube title"] = int(platform["title_character_limit"])
+                  except (TypeError, ValueError):
+                      pass
+          bible_chars.update(campaign_chars)
+          bible_tags.update(campaign_tags)
           seed_post = norm.get("tiktok") or norm.get("instagram") or norm.get("x") or norm.get("djIntro") or ""
 
           def apply_field(raw_val, p_keys, is_press=False, strip_all_tags=False):
@@ -450,11 +482,8 @@ jobs:
               "\n\nSUPPORT & EXPLORE STRAYD\n"
               "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
               "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\n"
-              "STRAYD BAND: https://strayd.com/band\n"
-              "DVS RADIO: https://x.com/dailyveryshow\n"
-              "DVS TIKTOK: https://www.tiktok.com/@dailyveryshow\n"
-              "BUY ME A COFFEE: https://buymeacoffee.com/martinstrayd\n"
               "OFFICIAL WEBSITE: https://strayd.com\n"
+              "YOUTUBE: https://www.youtube.com/@martinstrayd\n"
                )
 
           # Do not silently reuse one platform's text when Groq omits another channel.
