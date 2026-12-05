@@ -85,7 +85,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 'use strict';
 const CATALOG_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json';
 const EDGE_REPO='agent-anna/home';
-const BIBLE_FILES=['bible/000-bible.md','bible/00-bible-index.md','bible/010-press-release.md','bible/020-social-platforms.md','bible/02-links.md','bible/04-voice-and-broadcast-law.md','bible/05-mission-manifesto.md','bible/06-dj-anna-persona.md','bible/07-platform-cadence-and-hashtags.md'];
+const CAMPAIGN_MANIFEST_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/campaign-manifest.json';
+let BIBLE_FILES=[],PLATFORM_PSYCHOLOGY_FILE='';
 const PLATFORM=[
 {id:'tiktok',name:'TIKTOK',objective:'Awareness / attention / replay',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
 {id:'instagram',name:'INSTAGRAM',objective:'Identity / saves / shares',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
@@ -105,15 +106,31 @@ function sourceSong(){return selected||{}}
 function songName(){return selected?.title||'Untitled song'}
 function artwork(){return localArt||selected?.art||''}
 const PLATFORM_LAW_LABEL={tiktok:'TikTok',instagram:'Instagram',x:'X',facebook:'Facebook',reels:'Instagram Reels',shorts:'YouTube Shorts',youtube:'YouTube'};
-function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;const lines=(bible['bible/020-social-platforms.md']||'').split(/\r?\n/);const law=lines.find(line=>line.trim().toLowerCase().startsWith('- '+label.toLowerCase()+' -'));return law?law.trim().replace(/^\s*-\s*/,''):'Authoritative platform law: '+label+' (see Bible 020).';}
+function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;const lines=(bible[PLATFORM_PSYCHOLOGY_FILE]||'').split(/\r?\n/);const law=lines.find(line=>line.trim().toLowerCase().startsWith('- '+label.toLowerCase()+' -'));return law?law.trim().replace(/^\s*-\s*/,''):'Authoritative platform law: '+label+' (see Bible 020).';}
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Bible psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
 function setStatus(t,kind=''){const e=$('catalogState');e.textContent=t;e.style.color=kind==='warn'?'var(--warn)':kind==='good'?'var(--good)':'var(--green)'}
 async function loadSources(){
  setStatus('LOADING SOURCE');$('bibleState').textContent='LOADING';
  try{const r=await fetch(CATALOG_URL,{cache:'no-store'});if(!r.ok)throw Error('Catalog HTTP '+r.status);catalog=await r.json();if(!Array.isArray(catalog.songs))throw Error('Catalog has no songs array');$('songSelect').innerHTML=catalog.songs.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+' · '+esc(s.id)+'</option>').join('');$('songSelect').value='0';selectSong();setStatus(catalog.songs.length+' TRACKS / JSON ORDER','good');}
  catch(e){setStatus('CATALOG LOAD FAILED','warn');$('songTitle').textContent='Could not load core-catalog.json';$('songMeta').textContent=e.message+' - use Import Artist JSON below.';}
- const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
- bible=Object.fromEntries(docs);const ok=docs.filter(x=>x[1]).length;$('bibleState').textContent=ok+'/'+BIBLE_FILES.length+' FILES';$('bibleSummary').textContent=ok?'Loaded source Bible. Distinct platform openings, undated social copy, dated press release, ASCII hyphens, female voice preference, platform limits and cadence are active.':'Bible files unavailable; built-in platform manifests remain active.';
+ try{
+  const mr=await fetch(CAMPAIGN_MANIFEST_URL,{cache:'no-store'});
+  if(!mr.ok)throw Error('Campaign manifest HTTP '+mr.status);
+  const manifest=await mr.json();
+  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string')throw Error('Campaign manifest is invalid');
+  BIBLE_FILES=manifest.requiredFiles;
+  PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
+  const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
+  bible=Object.fromEntries(docs);
+  const missing=docs.filter(x=>!x[1]).map(x=>x[0]);
+  if(missing.length)throw Error('Missing required sources: '+missing.join(', '));
+  $('bibleState').textContent=docs.length+' REQUIRED SOURCES';
+  $('bibleSummary').textContent='Campaign sources loaded from one shared manifest. Required source checks passed.';
+ }catch(e){
+  bible={};BIBLE_FILES=[];PLATFORM_PSYCHOLOGY_FILE='';
+  $('bibleState').textContent='SOURCE ERROR';
+  $('bibleSummary').textContent='Campaign source loading failed. Do not generate until the source files are available. '+e.message;
+ }
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');$('cover').src=artwork();$('cover').onerror=()=>{$('cover').style.visibility='hidden'};$('cover').onload=()=>{$('cover').style.visibility='visible'};$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
 function pressRelease(){
