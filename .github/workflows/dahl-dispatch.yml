@@ -376,7 +376,7 @@ jobs:
               "Each post needs its own hook, angle, structure, vocabulary and one useful action. Shared song title, artist and verified destination are factual anchors only. "
               "Use truthful curiosity, contrast, identity, belonging and emotional payoff. Never invent lyrics, sound, events, endorsements, chart results, station plays, reactions, claims or achievements. "
               "Use only supplied song facts. If context is sparse, create an interpretive question without pretending to know the music. "
-              "Press copy must be publication-ready, with no URLs, artwork/file references or streaming-platform filler. "
+              "Press copy is a separate newspaper-grade editorial feature, never a social caption or generic promo. Output exactly: line 1 FOR IMMEDIATE RELEASE - [campaign date]; blank line; a specific headline; blank line; one-sentence standfirst; blank line; 5 to 7 substantial, distinct editorial paragraphs (about 350 to 500 words total); no extra headings or contact block. The paragraphs must move from the song-specific editorial idea, to its wider cultural or human relevance, to the artist and independently owned catalogue, to The Daily Very Show with Veg Anna and the Single of the Day editorial context, then verified radio reach only if supplied. Use the exact song title character-for-character. Treat releaseDate as historical metadata: if it predates the campaign date, call this a featured catalogue song or daily spotlight, never a new/latest release, premiere, debut or out-today event. Use only supplied artist_context, confirmed_song_facts and verified_radio_reach. If song facts are sparse, explore the question or tension suggested by the title as interpretation; do not invent lyrics, themes, instruments, sound, chorus, recording details, release events or listener reactions. Do not invent station names, countries, awards, chart results, syndication, exclusives, contacts, email addresses or phone numbers. Never output Contact, Email or Phone lines. No URLs, artwork/file references or streaming-platform filler inside the editorial paragraphs; verified destinations are appended separately. "
               "Never call the catalogue royalty-free or free to use; never grant commercial, advertising, redistribution or AI-training rights. "
               "Return complete original copy for every key as valid JSON. No Markdown fences."
           )
@@ -633,6 +633,16 @@ jobs:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
+          _press_blocks = [part.strip() for part in re.split(r"\\n\\s*\\n", final_d["press"]) if part.strip()]
+          if len(_press_blocks) < 8 or len(_press_blocks) > 10:
+              raise RuntimeError("Campaign rejected: press release must contain a date line, headline, standfirst and 5 to 7 substantial editorial paragraphs.")
+          if title.casefold() not in final_d["press"].casefold():
+              raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
+          if re.search(r"(?im)^\\s*(?:contact|press contact|email|phone)\\s*:", final_d["press"]):
+              raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
+          _release_date = str(song_brief.get("releaseDate") or "").strip()
+          if _release_date and _release_date < local_today.isoformat() and re.search(r"\\b(?:new|latest)\\s+(?:single|release)\\b|\\b(?:released|out)\\s+today\\b", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\nSUPPORT & EXPLORE STRAYD\n"
               "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
