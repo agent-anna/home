@@ -52,7 +52,7 @@ Connect every single to the wider Martin Strayd catalog, genres, and daily relea
 Link songs, moods, and themes across the catalog so each release strengthens the whole universe.
 
 ## LAW #16 - MAXIMUM CONTENT REUSE
-Turn one single into reusable angles across radio, press, video, and social feeds without repeating identical sentences across boxes.
+Create platform-native social posts first, each with its own psychological purpose and original editorial angle. Then adapt the approved campaign into radio dialogue, press, video and other media without reading captions verbatim or repeating identical sentences. Reuse the ideas and verified facts; rewrite the delivery for each medium.
 
 ## LAW #17 - REVENUE FOLLOWS ATTENTION
 Order is always Attention -> Trust -> Engagement -> Streaming -> Direct Support/Ownership.
