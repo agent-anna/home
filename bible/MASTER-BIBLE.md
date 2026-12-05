@@ -63,12 +63,12 @@ Order is always Attention -> Trust -> Engagement -> Streaming -> Direct Support/
 Keep every release active, searchable, and ready to dispatch around the clock.
 
 ## LAW #19 - THE STRAYD SCENE IS THE DESTINATION
-The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in bible/references/STRAYD-LINKS-AND-RIGHTS.md without inventing features or claiming availability that has not been confirmed.
+The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) without inventing features or claiming availability that has not been confirmed.
 
 ## PRESS RELEASE & RIGHTS STANDARD
-- Write a substantial, publication-ready Single of the Day release using the dedicated press standard in bible/standards/PRESS-RELEASE-STANDARD.md.
+- Write a substantial, publication-ready Single of the Day release using the dedicated [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md).
 - Use only confirmed song, artist and radio facts supplied to the campaign. Never invent reach, achievements, release details or credits.
-- Use verified destinations and the current licensing language in bible/references/STRAYD-LINKS-AND-RIGHTS.md. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
+- Use verified destinations and the current licensing language in [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md). Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
 - The song is the entry point; the STRAYD scene is the destination.
 
 ## Detailed rules and references
