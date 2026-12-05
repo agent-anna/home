@@ -12,6 +12,21 @@ The campaign has two stages:
 
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
+### The 10-part operating sequence
+
+1. **Catalogue source:** read the selected song and artwork from the one master catalogue JSON. Never retype catalogue facts into another source.
+2. **Single of the Day brief:** confirm the song, campaign objective, audience, theme and any verified facts.
+3. **Psychological plan:** assign each platform its own audience purpose and role in the campaign sequence.
+4. **Platform-native writing:** generate each enabled platform as original writing for that platform, not as a rewrite of a master caption.
+5. **Editorial quality gate:** check factual accuracy, distinct hooks and angles, repeated openings and endings, near-duplicate copy, character limits and hashtag limits.
+6. **Press asset:** create the separate publication-ready press release from verified facts and the press standard. Do not turn social captions into a press release.
+7. **Human approval and export:** keep every draft editable. The operator reviews, approves and exports the campaign. Nothing publishes automatically.
+8. **Radio dialogue adaptation:** Radio later turns the approved campaign ideas into a connected presenter conversation with transitions, questions, reveals and listener invitations. Do not read the posts verbatim.
+9. **Voice and audio:** apply one selected global neural voice to the approved spoken campaign, then create the required MP3 assets. TTS delivers the approved words; it does not decide the editorial content.
+10. **Broadcast, archive and reuse:** use the approved dialogue and audio in Radio, retain the campaign record, and reuse its verified ideas in later media without repeating the same wording.
+
+Each part consumes the approved output of the previous part. Keep the catalogue, Bible, link directory, campaign payload and audio files in their proper roles. Do not create parallel sources or skip the editorial approval gate.
+
 ## 2. Authority and source of truth
 
 - This Bible is the authority for social psychology, platform-native writing, originality and campaign sequencing.
