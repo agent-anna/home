@@ -68,10 +68,8 @@ Keep every release active, searchable, and ready to dispatch around the clock.
 ## LAW #19 - THE STRAYD SCENE IS THE DESTINATION
 The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub https://radio.strayd.com/ without inventing features or claiming availability that has not been confirmed.
 
-## PRESS RELEASE & OWNERSHIP STANDARD
-- Format: A 3/4-page single-of-the-day media release covering:
-  1. The featured single, its hook/story, and why it matters today.
-  2. Martin Strayd and the daily single-a-day global campaign.
-  3. World radio reach across international stations and time zones.
-  4. Direct digital ownership: listeners can get MP3 downloads and cover art directly, share freely with friends for non-commercial listening, with no commercial resale permitted.
-  5. Clear calls to action pointing to https://strayd.com, https://tinyurl.com/martinstrayd, and https://www.youtube.com/@martinstrayd.
+## PRESS RELEASE & RIGHTS STANDARD
+- Write a substantial, publication-ready Single of the Day release using the dedicated press standard in bible/010-press-release.md.
+- Use only confirmed song, artist and radio facts supplied to the campaign. Never invent reach, achievements, release details or credits.
+- Use verified destinations and the current licensing language in bible/02-links.md. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
+- The song is the entry point; the STRAYD scene is the destination.
