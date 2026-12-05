@@ -69,7 +69,7 @@ jobs:
           from pathlib import Path
 
           links = Path("bible/references/STRAYD-LINKS-AND-RIGHTS.md").read_text(encoding="utf-8")
-          match = re.search(r"^- Official website:\\s*(https://\\S+)", links, re.MULTILINE)
+          match = re.search(r"^- Official website:\s*(https://\S+)", links, re.MULTILINE)
           if not match:
               raise SystemExit("Canonical Official website entry is missing from the STRAYD links and rights reference.")
           target = match.group(1)
