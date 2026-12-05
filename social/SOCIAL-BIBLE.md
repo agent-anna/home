@@ -6,6 +6,26 @@
 
 The Single of the Day is the campaign's lead story. Social Maker creates a set of platform-native written posts first. Those approved posts become source material for later radio dialogue, presenter links and spoken segments. This is a media campaign workflow, not a caption factory.
 
+### Shared editorial umbrella: The Daily Very Show with Veg Anna
+
+The recurring daily campaign is presented as **The Daily Very Show with Veg Anna**. The written brand name is **Veg Anna**. The spoken pronunciation is **Vech-Anna**, not “Veg” as in the vegetable. Keep the correct brand spelling in all visible copy; spoken-only TTS must use the approved pronunciation.
+
+Every campaign asset must pass two tests at the same time:
+
+1. **Platform-native:** it must fit that platform's audience mindset, format, discovery behaviour, pace and natural action.
+2. **Presenter-led:** it must sound as though a charismatic, world-class female international music-radio host is speaking directly to a real listener.
+
+Veg Anna's shared presenter character is confident, warm, quick-witted, mischievous when the song allows, culturally curious and musically authoritative. Think classic FM and MTV countdown-host energy with the intimacy of a great late-night radio personality. Use natural spoken rhythm, memorable turns of phrase and purposeful pauses. Never sound corporate, robotic, like generic AI marketing, or like a caption template. Do not force slang, fake familiarity or tired DJ clichés. Adjust the energy to the song and platform without losing the presenter identity.
+
+The presenter voice is the **shared personality layer**, not a reason to make every platform sound alike. TikTok can be punchy, Instagram atmospheric, X incisive, Facebook personable, Reels visual, Shorts fast and YouTube explanatory - all can still sound recognisably hosted by Veg Anna. Do not insert the show name or host name into every post when it adds no value.
+
+### The daily launch umbrella
+
+Each day's Single of the Day is the lead story and the entry point into the continuing STRAYD scene. The Daily Very Show gives the campaign a recognisable daily identity; the selected song supplies that day's unique story. The seven platform posts must feel like seven different editorial doors into the same event, not seven disconnected adverts or seven copies of one announcement.
+
+Build each post around a clear sequence suited to its platform: **attention → intrigue → emotional or intellectual payoff → one useful next action**. The action may be to listen, watch, reply, save, share, revisit or explore the STRAYD scene. Choose one primary action per post. The wider STRAYD world is the destination; today's song is the invitation.
+
+
 The campaign has two stages:
 1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
 2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read seven captions one after another.
@@ -53,13 +73,13 @@ Not every platform needs every step. Each platform owns a different job in the s
 
 ## 4. Seven platform laws - distinct audience psychology
 
-- TikTok: **PATTERN INTERRUPT / CURIOSITY.** Win the first seconds with a truthful unexpected premise, sharp contrast, provocative question or reveal. Keep the language immediate and spoken. Make the viewer want to replay or comment. Do not use an Instagram mood caption or explain everything upfront.
-- Instagram: **IDENTITY / AESTHETIC / SAVING.** Create a compact mood, point of view or identity signal people want to keep, share or associate with. The artwork and visual atmosphere matter. Use evocative but concrete language. Do not imitate TikTok's shouty hook.
-- X: **IDEA / TENSION / REPLY.** Present one sharp observation, surprising thought or genuinely debatable question. Make it concise enough to travel as a standalone idea. Invite a reply, not a generic like. Do not paste a shortened paragraph from another platform.
-- Facebook: **BELONGING / MEMORY / CONVERSATION.** Sound like a personable host speaking to a community. Use a relatable situation, human context or memory prompt, then ask a question people can answer with their own experience. No empty engagement bait.
-- Instagram Reels: **VISUAL STORY / FIRST-FRAME RETENTION.** Write for a moving image: specify a first-frame line or visual premise, then a short progression or reveal that works with the artwork/video. End on a replay, share or save reason. It is not the Instagram feed caption with line breaks.
-- YouTube Shorts: **FAST SEARCHABLE DISCOVERY / PAYOFF.** Put the exact song title and Martin Strayd near the beginning. Establish a fast premise, deliver a compact payoff and encourage a full listen or next discovery. It must differ from TikTok's hook and language.
-- YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Give the exact title and Martin Strayd early, explain only verified song context, connect the release to the continuing catalogue and STRAYD scene, and provide a useful listening destination. It is the long-form context asset, not a longer copy of a short post.
+- TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
+- Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the artwork and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
+- X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
+- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
+- Instagram Reels: **VISUAL STORY / FIRST-FRAME RETENTION / LOOP.** Build a three-beat micro-story: first-frame hook, visual or emotional turn, satisfying payoff. The opening line should work as on-screen text and as a spoken hook. Keep production directions separate from the publishable caption and spoken words. Give the viewer a reason to replay, share or save. It is not an Instagram feed caption with line breaks.
+- YouTube Shorts: **FAST SEARCHABLE DISCOVERY / PAYOFF.** Put the exact song title and Martin Strayd near the beginning so the subject is immediately clear to viewers and search systems. Follow with a fast premise, one memorable reveal and a clear full-listen or catalogue-discovery action. Keep the pace distinct from TikTok: more direct song discovery, less open-loop teasing.
+- YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
 
 ## 5. Originality law - mandatory, measurable
 
@@ -99,18 +119,24 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 - Use the selected record from `strayd/core-catalog.json` and only operator-supplied confirmed facts.
 - Never invent lyrics, sound descriptions, recording details, story origins, collaborators, release facts, rights, audience statistics or radio stations.
 - If the record has little context, build a question or interpretive invitation around the known title/theme. Clearly avoid pretending to know the music.
-- Use "Martin Strayd" and the exact song title naturally where useful for search and AI discovery.
+- Preserve the exact song title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff or force them into every opening.
+- Make the relationship clear where useful: this is a song by Martin Strayd, selected as the Single of the Day for The Daily Very Show with Veg Anna. Use that full context especially in YouTube descriptions and other durable/search-led copy, not as a repeated formula across every platform.
+- Treat title, artist, format, theme and official destination as connected, machine-readable facts. Prefer clear natural sentences over keyword lists, vague pronouns or unexplained hype. Use genre, mood, story and credits only when confirmed in the catalogue or campaign brief.
 - The Single of the Day is the entry point; the continuing STRAYD scene is the destination.
-- Use only the destinations in [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md). Choose the destination that fits the post's purpose. Do not paste the entire directory into every caption.
+- Use only destinations in [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md). Give each post one primary listening or participation route. Use a clickable official destination where the platform supports it; otherwise point to the artist's verified profile or scene hub without claiming a “link in bio” unless that placement is confirmed. Never invent a song-specific streaming URL.
+- Use a small number of genuinely relevant hashtags within the platform ceiling. Avoid generic reach-bait tags, repeated tag blocks and hashtags that do not describe the song or audience.
 - Support and bundle links are optional, selected intentionally, and never mandatory in every post.
 
 ## 8. Spoken-readiness and later radio dialogue
 
-Social posts are written first for their platform. They should still be clear enough to adapt into speech:
+Social posts are written first for their platform, but the copy itself should already sound natural when Veg Anna reads it aloud:
+- Use a charismatic, confident female international radio-host delivery: warm, witty, energetic when appropriate, musically informed and conversational. Speak to one listener at a time.
+- Give every post a performable opening, clear thought progression and satisfying spoken finish. Vary sentence length, rhythm, pauses and transitions. Do not make all seven posts sound like the same radio script.
+- Keep written brand spelling as **Veg Anna**. In spoken-only TTS, pronounce it **Vech-Anna**. The visible post must never be respelled phonetically.
 - Natural conversational sentences; no keyword stuffing or awkward SEO lists.
 - No URLs or hashtags in spoken copy. Links and tags remain visible metadata for the written post.
 - Avoid visual-only instructions in spoken narration. Reels production directions must be separated from spoken words.
-- Use a human presenter voice with varied openings, transitions and pacing.
+- The presenter may introduce the show or today's Single of the Day when that adds context, but must not mechanically announce the show name in every card.
 - Radio must not read every post verbatim in sequence. It should transform the campaign's distinct psychological ideas into a dialogue: a host can pose a question, introduce a new angle, react to a previous idea, invite listener imagination, reveal the song and guide listeners into the wider STRAYD scene.
 - The radio dialogue must preserve each post's distinct idea while avoiding repeated wording. It must not invent listener messages, live callers, audience reactions or events.
 - One global selected voice applies to the complete campaign audio output. TTS is the delivery layer, not the writer.
