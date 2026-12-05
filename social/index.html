@@ -39,7 +39,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <body>
 <header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><a href="../press/">PRESS ARCHIVE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow">ON AIR / DJ ANNA CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. Groq AI builds a distinct, editable media story and campaign from the selected catalogue record, your confirmed facts and the separate STRAYD Social Media Bible. Nothing is published automatically.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
+<section class="hero"><div><div class="eyebrow">THE DAILY VERY SHOW WITH VEG ANNA / CAMPAIGN OPERATIONS</div><h1>THE STRAYD DJ BOOTH</h1><div class="sub">One song in. Groq AI builds a distinct, editable media story and campaign from the selected catalogue record, your confirmed facts and the separate STRAYD Social Media Bible. Nothing is published automatically.</div></div><div class="toolbar"><button id="todayBtn" class="primary">TODAY’S SINGLE</button><button id="reloadBtn">↻ Reload source data</button><label class="filelabel tiny">Import Artist JSON <input id="artistImport" type="file" accept="application/json,.json"></label><button id="payloadBtn">Payload preview</button><button class="primary" id="exportBtn">Export Anna JSON ↓</button></div></section>
 
 <details class="panel master" id="artistDirectory">
  <summary style="cursor:pointer;font-weight:800;letter-spacing:.06em;color:var(--pink)">STRAYD ARTIST LINKS / STREAMING / SOCIAL / CONTACTS / PAYMENTS <span class="tiny" style="font-weight:400;color:var(--muted)">One verified directory from the Bible</span></summary>
@@ -117,7 +117,7 @@ function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;cons
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Social psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
 
 function renderLinkDirectory(){
- const root=$('linkDirectory'),source=bible['bible/02-links.md']||'';
+ const root=$('linkDirectory'),source=bible['bible/references/STRAYD-LINKS-AND-RIGHTS.md']||'';
  if(!root)return;
  if(!source){root.innerHTML='<div class="field full">Verified link directory is unavailable. Do not generate until the Bible source loads.</div>';return;}
  const sections=source.split(/(?=^## )/m).filter(x=>/^## /.test(x));
@@ -419,7 +419,7 @@ function saveBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function plainText(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();}
-function spokenText(t){return plainText(t).replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed').replace(/\bVeg\s+Anna\b/gi,'Vech Anna');}
+function spokenText(t){return plainText(t).replace(/S[\s._-]*T[\s._-]*R[\s._-]*A[\s._-]*Y[\s._-]*D/gi,'Strayed').replace(/Strayd/gi,'Strayed').replace(/\bVeg\s+Anna\b/gi,'Vech-Anna');}
 function voiceFingerprint(text){return [text,$('ttsVoice').value,$('ttsLanguage').value,$('ttsDelivery').value].join('|');}
 function styleProsody(){return {rate:1,pitch:1};}
 
