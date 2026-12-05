@@ -366,19 +366,19 @@ jobs:
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
+          # Compact system prompt. Exact per-platform laws are bound below from the canonical Social Bible.
           sys_msg = (
-              "You are Agent Anna's senior music editor, psychological campaign strategist and radio-aware music writer for Martin Strayd / STRAYD. Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "The recurring programme is The Daily Very Show with Veg Anna. The written presenter name is Veg Anna; its spoken pronunciation is Vech-Anna, not 'Veg' as in the vegetable. Keep the correct written spelling in all copy. "
-              "Every social post must sound as if delivered by a charismatic, world-class female international music-radio host: confident, warm, quick-witted, musically authoritative, naturally spoken, and able to move from classic FM / MTV countdown energy to intimate late-night storytelling. Never sound corporate, robotic, generic, or like a caption generator. The presenter personality is a shared voice layer; do not make all platforms use the same tone, script, hook or structure. "
-              "The Single of the Day is the lead story and entry point; the continuing STRAYD scene is the destination. Give the daily campaign one coherent editorial identity, with seven genuinely different platform-native doors into the same song and world. Each post should move from attention to intrigue to a satisfying payoff and one primary next action. "
-              "Create one coordinated campaign, not one caption rewritten ten times. Every enabled social platform must have a different psychological job, opening hook, emotional trigger, narrative angle, information order, sentence rhythm, vocabulary and audience action. "
-              "Treat each platform law as a binding creative brief. TikTok is a pattern interrupt; Instagram is identity and saveable atmosphere; X is a sharp idea that invites replies; Facebook is belonging and human conversation; Reels is a visual-first micro-story; Shorts is fast searchable discovery with a payoff; YouTube Video is verified context and search depth. Do not interchange these formats. "
-              "Before returning JSON, compare the entire set. No shared opening, repeated question, repeated CTA, recycled sign-off, copied sentence or near-duplicate body. A different hashtag, emoji, line break or reordered sentence is not originality. Shared song title, artist name and verified destination links are allowed factual anchors only. "
-              "Use curiosity gaps, surprise, contrast, identity, belonging, emotional tension and satisfying reveals to earn clicks and listens. Every hook must be truthful and paid off. Never fabricate scandal, urgency, scarcity, audience reactions, endorsements, chart results, station plays, lyrics, quotes or achievements. Be provocative, never deceptive. "
-              "The supplied song record, artist context and confirmed facts are the only authority for biographical and song claims. If facts are sparse, create a truthful interpretive question from the known title or theme; never pretend to know the sound or lyrics. "
-              "Keep press copy free of URLs, web addresses, file paths, image filenames, Markdown links, artwork descriptions and platform-availability filler. The workflow appends verified destinations separately. "
-              "Write social copy so it can later be adapted into natural radio dialogue, but do not write all posts as radio scripts. Radio will later connect the distinct ideas conversationally rather than reading captions verbatim. "
-              "Return every required key with complete, original, platform-native writing. Preserve readable spacing and valid JSON.\n\n" + laws_corpus
+              "You are Agent Anna, senior music editor and campaign strategist for Martin Strayd / STRAYD. "
+              "Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
+              "Write as a charismatic, warm, witty, musically authoritative international female radio host. The show is The Daily Very Show with Veg Anna. "
+              "Write the presenter name as Veg Anna; Vech-Anna is pronunciation guidance for speech only. "
+              "Create seven genuinely different platform-native posts. Follow each platform's supplied binding psychology rule. "
+              "Each post needs its own hook, angle, structure, vocabulary and one useful action. Shared song title, artist and verified destination are factual anchors only. "
+              "Use truthful curiosity, contrast, identity, belonging and emotional payoff. Never invent lyrics, sound, events, endorsements, chart results, station plays, reactions, claims or achievements. "
+              "Use only supplied song facts. If context is sparse, create an interpretive question without pretending to know the music. "
+              "Press copy must be publication-ready, with no URLs, artwork/file references or streaming-platform filler. "
+              "Never call the catalogue royalty-free or free to use; never grant commercial, advertising, redistribution or AI-training rights. "
+              "Return complete original copy for every key as valid JSON. No Markdown fences."
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
@@ -400,6 +400,7 @@ jobs:
           if not psychology_path.is_file():
               raise RuntimeError("Platform psychology source is missing: " + str(psychology_path))
           platform_laws = {}
+          platform_rule_texts = {}
           for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
               source_line = re.sub(r"^\s*(?:[-*]\s+)?", "", raw_line.strip())
               match = re.match(
@@ -408,7 +409,9 @@ jobs:
                   flags=re.I
               )
               if match:
-                  platform_laws[match.group(1).strip().lower()] = match.group(2).strip()
+                  platform_key = match.group(1).strip().lower()
+                  platform_laws[platform_key] = match.group(2).strip()
+                  platform_rule_texts[platform_key] = re.sub(r"^[-*]\s+", "", source_line).replace("**", "").strip()
           platform_brief = []
           for platform in campaign.get("platforms") or []:
               if not isinstance(platform, dict):
@@ -421,7 +424,8 @@ jobs:
               pid = str(platform.get("id") or "").strip().lower()
               label = platform_law_labels.get(pid, str(platform.get("name") or "").strip().lower())
               item["binding_psychology_law"] = platform_laws.get(label.lower(), "")
-              if not item["binding_psychology_law"]:
+              item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")
+              if not item["binding_psychology_law"] or not item["binding_psychology_rule"]:
                   raise RuntimeError("Missing binding platform psychology law for " + (pid or "unnamed platform"))
               platform_brief.append(item)
           campaign_brief = {
@@ -431,44 +435,50 @@ jobs:
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write this campaign from the supplied facts only. Return the complete JSON object.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write the complete campaign from these verified facts and binding platform rules. Return required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
+          usage_data = {}
+          generation_ms = 0
           api_status = "no_api_key" if not key else "empty_response"
           api_url = "https://api.groq.com/openai/v1/chat/completions"
           if key:
               api_error = ""
-              for _attempt in (1,):
-                  try:
-                      request_body = json.dumps({
-                          "model": "openai/gpt-oss-120b",
-                          "messages": [
-                              {"role": "system", "content": sys_msg},
-                              {"role": "user", "content": usr_msg}
-                          ],
-                          "temperature": 0.7,
-                          "reasoning_effort": "low",
-                          "response_format": {"type": "json_object"},
-                          "max_tokens": 5000
-                      }, ensure_ascii=False).encode("utf-8")
-                      print("Groq request size:", len(request_body), "bytes; system:", len(sys_msg), "chars; campaign:", len(usr_msg), "chars")
-                      req = urllib.request.Request(
-                          api_url,
-                          data=request_body,
-                          headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
-                          method="POST"
-                      )
-                      with urllib.request.urlopen(req, timeout=110) as resp:
-                          body = json.loads(resp.read().decode("utf-8"))
-                          choices = body.get("choices") or []
-                          if choices:
-                              raw_txt = ((choices[0].get("message") or {}).get("content") or "")
-                              api_status = f"http_{resp.status}"
-                              api_error = ""
-                              break
-                  except Exception as e:
-                      api_status = f"error_{type(e).__name__}"
-                      api_error = str(e)[:240]
+              try:
+                  request_body = json.dumps({
+                      "model": "openai/gpt-oss-120b",
+                      "messages": [
+                          {"role": "system", "content": sys_msg},
+                          {"role": "user", "content": usr_msg}
+                      ],
+                      "temperature": 0.7,
+                      "reasoning_effort": "low",
+                      "response_format": {"type": "json_object"},
+                      "max_tokens": 2800
+                  }, ensure_ascii=False).encode("utf-8")
+                  estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800")
+                  if len(request_body) > 16000 or estimated_input_tokens > 4000:
+                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 16 KB / 4,000 estimated input-token safety budget.")
+                  import time
+                  _started = time.perf_counter()
+                  req = urllib.request.Request(
+                      api_url,
+                      data=request_body,
+                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                      method="POST"
+                  )
+                  with urllib.request.urlopen(req, timeout=75) as resp:
+                      body = json.loads(resp.read().decode("utf-8"))
+                      generation_ms = int((time.perf_counter() - _started) * 1000)
+                      usage_data = body.get("usage") or {}
+                      choices = body.get("choices") or []
+                      if choices:
+                          raw_txt = ((choices[0].get("message") or {}).get("content") or "")
+                          api_status = f"http_{resp.status}"
+              except Exception as e:
+                  api_status = f"error_{type(e).__name__}"
+                  api_error = str(e)[:240]
 
           if not key:
               raise RuntimeError("GROQ_KEY repository secret is missing.")
@@ -619,6 +629,15 @@ jobs:
           if _similarities:
               raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate writing, opening or closing detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
 
+          usage_record = {
+              "date": local_today.isoformat(),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "model": "openai/gpt-oss-120b",
+              "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
+              "completion_tokens": int(usage_data.get("completion_tokens") or 0),
+              "total_tokens": int(usage_data.get("total_tokens") or 0),
+              "generation_ms": generation_ms
+          }
           payload = {
               "date": today,
               "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -630,6 +649,7 @@ jobs:
               "catalog_id": track.get("id") or track.get("catalogCode") or "",
               "variant": variant,
               "api_status": api_status,
+              "usage": usage_record,
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "platform_editorial_roles": platform_brief,
@@ -642,6 +662,16 @@ jobs:
           out_path = pathlib.Path("strayd") / output_name
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+          usage_path = pathlib.Path("strayd/campaign-usage.json")
+          usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
+          usage_ledger.setdefault("runs", []).append(usage_record)
+          usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+          _month = local_today.strftime("%Y-%m")
+          _monthly = [r for r in usage_ledger["runs"] if str(r.get("date", "")).startswith(_month)]
+          _monthly_tokens = sum(int(r.get("total_tokens") or 0) for r in _monthly)
+          _avg = int(_monthly_tokens / max(1, len(_monthly)))
+          print("Groq usage:", json.dumps(usage_record, ensure_ascii=False))
+          print("Monthly usage so far:", len(_monthly), "campaigns,", _monthly_tokens, "tokens; projected 30-day month:", _avg * 30, "tokens; 365-day year:", _avg * 365, "tokens.")
           print("Wrote text-only campaign:", out_path, "status:", api_status)
           if is_scheduled_run:
               schedule_data.setdefault("schemaVersion", 2)
@@ -669,9 +699,9 @@ jobs:
           git config user.name "agent-anna"
           git config user.email "agent-anna@users.noreply.github.com"
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            git add strayd/last-dahl-dispatch.json strayd/radio-schedule.json
+            git add strayd/last-dahl-dispatch.json strayd/radio-schedule.json strayd/campaign-usage.json
           else
-            git add strayd/manual-dahl-preview.json
+            git add strayd/manual-dahl-preview.json strayd/campaign-usage.json
           fi
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
