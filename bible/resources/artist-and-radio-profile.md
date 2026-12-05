@@ -11,7 +11,7 @@
 ## Direct Ownership and Links
 - Listeners who get MP3 and cover art bundles own them directly and may share freely with friends for non-commercial listening; commercial resale is prohibited.
 - Artist Hub: https://strayd.com
-- MP3 and Cover Art Bundle: https://tinyurl.com/martinstrayd
-- Apple Music: https://music.apple.com/us/album/adhd-i-can-do-that-travillen-disorder/1863323315?i=1863323317
+- MP3 and Cover Art Bundle: https://artist.strayd.com/
+- DVS Radio with Veg Anna: https://radio.strayd.com/
 - YouTube: https://www.youtube.com/@martinstrayd
 - Primary Hashtag: #martinstrayd
