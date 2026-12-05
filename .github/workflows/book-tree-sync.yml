@@ -1,9 +1,10 @@
-name: ANNA Book-Triggered Tree of Life Sync
+name: ANNA and Social Docs Tree of Life Sync
 
 on:
   push:
     paths:
       - "bible/**"
+      - "social/**"
   workflow_dispatch:
     inputs:
       run_intel_after:
