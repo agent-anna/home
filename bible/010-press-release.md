@@ -11,6 +11,7 @@
 - Include world-radio reach only when a confirmed statement has been supplied. Do not inflate or imply unverified station coverage.
 - End with a clear artist/listening destination and the ownership line. Keep links out of spoken audio.
 - The release should feel authoritative, assured, human and internationally readable - the standard of a leading independent record company.
+- After the headline and standfirst, write 5 to 7 substantial, readable editorial paragraphs. Give the daily single a distinct story while situating it within the continuing STRAYD scene and DVS Radio daily launch.
 - No generic filler such as "make your own connection with the music", "another exciting release", or "a journey through sound".
 - Standard ASCII hyphens (-) only. Avoid em-dashes and en-dashes.
 
