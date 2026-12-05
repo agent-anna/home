@@ -117,7 +117,7 @@ async function loadSources(){
   const mr=await fetch(CAMPAIGN_MANIFEST_URL,{cache:'no-store'});
   if(!mr.ok)throw Error('Campaign manifest HTTP '+mr.status);
   const manifest=await mr.json();
-  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
+  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||!manifest.requiredFiles.every(p=>typeof p==='string'&&p.startsWith('bible/')&&!p.split('/').includes('..'))||new Set(manifest.requiredFiles).size!==manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
   BIBLE_FILES=manifest.requiredFiles;
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
