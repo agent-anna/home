@@ -103,13 +103,13 @@ Social posts are written first for their platform. They should still be clear en
 ## 9. Platform limits
 
 These are maximums enforced by Social Maker. Stay within them after final editing:
-- X: 280 characters; maximum 2 hashtags.
-- TikTok: 2,200 characters; maximum 5 hashtags.
-- Instagram: 2,200 characters; maximum 5 hashtags.
-- Facebook: 63,206 characters; maximum 5 hashtags.
-- Instagram Reels: 2,200 characters; maximum 5 hashtags.
-- YouTube Shorts: 5,000 characters; maximum 5 hashtags.
-- YouTube Video description: 5,000 characters; maximum 5 hashtags.
+- X: maximum 280 characters; maximum 2 hashtags.
+- TikTok: maximum 2,200 characters; maximum 5 hashtags.
+- Instagram: maximum 2,200 characters; maximum 5 hashtags.
+- Facebook: maximum 63,206 characters; maximum 5 hashtags.
+- Instagram Reels: maximum 2,200 characters; maximum 5 hashtags.
+- YouTube Shorts: maximum 5,000 characters; maximum 5 hashtags.
+- YouTube Video: maximum 5,000 characters; maximum 5 hashtags.
 - YouTube title: 100 characters; no hashtags.
 
 Never exceed a platform limit to preserve a slogan or link. Do not add dates to social posts, YouTube titles or descriptions. Dates belong in press releases and internal scheduling data.
