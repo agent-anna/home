@@ -14,6 +14,7 @@ Welcome. This is the single starting point for ANNA's shared rules and operating
 
 ## Shared references
 
+- [Artist and Radio Profile](references/ARTIST-AND-RADIO-PROFILE.md) - approved artist biography, radio reach and programme context
 - [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) - canonical destinations, contacts, ownership and permissions
 - [Daily Singles Ledger Schema](references/DAILY-SINGLES-LEDGER-SCHEMA.md) - optional campaign-history record; not a song catalogue
 
