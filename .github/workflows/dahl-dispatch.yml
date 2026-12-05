@@ -482,11 +482,8 @@ jobs:
               "\n\nSUPPORT & EXPLORE STRAYD\n"
               "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
               "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\n"
-              "STRAYD BAND: https://strayd.com/band\n"
-              "DVS RADIO: https://x.com/dailyveryshow\n"
-              "DVS TIKTOK: https://www.tiktok.com/@dailyveryshow\n"
-              "BUY ME A COFFEE: https://buymeacoffee.com/martinstrayd\n"
               "OFFICIAL WEBSITE: https://strayd.com\n"
+              "YOUTUBE: https://www.youtube.com/@martinstrayd\n"
                )
 
           # Do not silently reuse one platform's text when Groq omits another channel.
