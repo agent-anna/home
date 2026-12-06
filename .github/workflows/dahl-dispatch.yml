@@ -95,7 +95,7 @@ jobs:
               c = dash_clean(ln)
               if not c or c.startswith("---") or c.startswith("```"):
                   return ""
-              c = re.sub(r"^\s*#+\s*|\s*[-*]\s+", "", c).strip()
+              c = re.sub(r"^\s*(?:#+\s*|[-*]\s+)", "", c).strip()
               if not c or _junk_re.search(c):
                   return ""
               return c
@@ -141,19 +141,32 @@ jobs:
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
                   source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
-                  allowed = section_allowlist.get(name)
-                  if allowed is not None:
+                  if name == "bible/MASTER-BIBLE.md":
+                      # The Master Bible is the governing law source. Include every law and its press/rights standard.
                       selected = []
                       active = False
                       for raw_ln in source_lines:
                           heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
                           if heading:
-                              active = heading.group(1).strip() in allowed
+                              heading_text = heading.group(1).strip()
+                              active = heading_text.startswith("LAW #") or heading_text == "PRESS RELEASE & RIGHTS STANDARD"
                           if active:
                               selected.append(raw_ln)
                       source_lines = selected
-                      if not source_lines:
-                          raise RuntimeError("No approved campaign sections found in required source: " + name)
+                  else:
+                      allowed = section_allowlist.get(name)
+                      if allowed is not None:
+                          selected = []
+                          active = False
+                          for raw_ln in source_lines:
+                              heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
+                              if heading:
+                                  active = heading.group(1).strip() in allowed
+                              if active:
+                                  selected.append(raw_ln)
+                          source_lines = selected
+                  if not source_lines:
+                      raise RuntimeError("No approved campaign sections found in required source: " + name)
                   for raw_ln in source_lines:
                       cl = clean_line(raw_ln)
                       if cl and cl not in lines:
@@ -369,16 +382,15 @@ jobs:
           # Compact system prompt. Exact per-platform laws are bound below from the canonical Social Bible.
           sys_msg = (
               "You are Agent Anna, senior music editor and campaign strategist for Martin Strayd / STRAYD. "
-              "Return ONLY valid JSON with keys djIntro, press, x, tiktok, instagram, facebook, reels, shorts, ytTitle, ytDesc. "
-              "Write as a charismatic, warm, witty, musically authoritative international female radio host. The show is The Daily Very Show with Veg Anna. "
-              "Write the presenter name as Veg Anna; Vech-Anna is pronunciation guidance for speech only. "
-              "Create seven genuinely different platform-native posts. Follow each platform's supplied binding psychology rule. "
-              "Each post needs its own hook, angle, structure, vocabulary and one useful action. Shared song title, artist and verified destination are factual anchors only. "
-              "Use truthful curiosity, contrast, identity, belonging and emotional payoff. Never invent lyrics, sound, events, endorsements, chart results, station plays, reactions, claims or achievements. "
-              "Use only supplied song facts. If context is sparse, create an interpretive question without pretending to know the music. "
-              "Press copy is a separate newspaper-grade editorial feature, never a social caption or generic promo. Output exactly: line 1 FOR IMMEDIATE RELEASE - [campaign date]; blank line; a specific headline; blank line; one-sentence standfirst; blank line; 5 to 7 substantial, distinct editorial paragraphs (about 350 to 500 words total); no extra headings or contact block. The paragraphs must move from the song-specific editorial idea, to its wider cultural or human relevance, to the artist and independently owned catalogue, to The Daily Very Show with Veg Anna and the Single of the Day editorial context, then verified radio reach only if supplied. Use the exact song title character-for-character. Treat releaseDate as historical metadata: if it predates the campaign date, call this a featured catalogue song or daily spotlight, never a new/latest release, premiere, debut or out-today event. Use only supplied artist_context, confirmed_song_facts and verified_radio_reach. If song facts are sparse, explore the question or tension suggested by the title as interpretation; do not invent lyrics, themes, instruments, sound, chorus, recording details, release events or listener reactions. Do not invent station names, countries, awards, chart results, syndication, exclusives, contacts, email addresses or phone numbers. Never output Contact, Email or Phone lines. No URLs, artwork/file references or streaming-platform filler inside the editorial paragraphs; verified destinations are appended separately. "
-              "Never call the catalogue royalty-free or free to use; never grant commercial, advertising, redistribution or AI-training rights. "
-              "Return complete original copy for every key as valid JSON. No Markdown fences."
+              "The campaign is presented by The Daily Very Show with Veg Anna. "
+              "Treat the canonical laws, specialist standards and references below as binding instructions. "
+              "The Master Bible governs shared identity and laws; the Social Bible governs platform psychology; "
+              "the Press Release Standard governs the media release; the catalogue and verified profile govern facts. "
+              "Do not replace, weaken or invent rules. Where facts are absent, say less rather than guess. "
+              "If no confirmed song description or theme is supplied, do not assert what the recording sounds like or what scenes it depicts; "
+              "make the title itself the subject of a clearly framed editorial question. "
+              "Return only the complete required JSON object.\\n\\n"
+              "CANONICAL CAMPAIGN SOURCES:\\n" + laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
@@ -477,7 +489,7 @@ jobs:
                               }
                           }
                       },
-                      "max_tokens": 2800
+                      "max_tokens": 3600
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
                   print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800")
@@ -633,11 +645,30 @@ jobs:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
+          _press_lines = final_d["press"].splitlines()
+          if not _press_lines or not re.match(r"^\s*FOR IMMEDIATE RELEASE\b", _press_lines[0], re.I):
+              raise RuntimeError("Campaign rejected: press release must begin with the required release marker.")
+          # Render the release date deterministically; never rely on AI spacing or punctuation.
+          _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
+          final_d["press"] = "\n".join(_press_lines)
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
-          if len(_press_blocks) < 8 or len(_press_blocks) > 10:
-              raise RuntimeError("Campaign rejected: press release must contain a date line, headline, standfirst and 5 to 7 substantial editorial paragraphs.")
+          if len(_press_blocks) < 9 or len(_press_blocks) > 11:
+              raise RuntimeError("Campaign rejected: press release needs a date, headline, standfirst, 5 to 7 editorial paragraphs and presenter sign-off.")
+          _editorial_paragraphs = _press_blocks[3:-1]
+          if len(_editorial_paragraphs) < 5 or len(_editorial_paragraphs) > 7:
+              raise RuntimeError("Campaign rejected: press release must contain 5 to 7 distinct editorial paragraphs.")
+          _editorial_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_editorial_paragraphs)))
+          if not 350 <= _editorial_word_count <= 500:
+              raise RuntimeError("Campaign rejected: press release body must be 350 to 500 words; received " + str(_editorial_word_count) + ".")
+          _signoff = _press_blocks[-1]
+          if not re.search(r"\bVeg Anna\b", _signoff, re.I) or not re.search(r"\bSee you tomorrow\b", _signoff, re.I) or not re.search(r"\bStay tuned\b", _signoff, re.I):
+              raise RuntimeError("Campaign rejected: press release must close with the Veg Anna / Daily Very Show sign-off.")
           if title.casefold() not in final_d["press"].casefold():
               raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
+          if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
+              raise RuntimeError("Campaign rejected: press release date line is not professionally formatted.")
+          if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
