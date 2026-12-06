@@ -28,6 +28,19 @@ The catalogue's existing per-song values remain source records. When a value beg
 - Audiomack: https://audiomack.com/search?q=martin+strayd
 - Spotify artist profile: https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0
 
+## Press release destinations
+
+These are the only destinations appended to the Single of the Day press release. The workflow reads this section; do not duplicate these URLs in application code.
+
+- STRAYD Radio / Scene: https://radio.strayd.com/
+- MP3 + cover art bundle: https://tinyurl.com/martinstrayd
+- Official website: https://strayd.com
+- YouTube: https://www.youtube.com/@martinstrayd
+
+## Ownership footer
+
+© Martin Strayd - All music written and owned by the artist.
+
 ## Social profiles
 
 - TikTok: https://www.tiktok.com/@martinstrayd
