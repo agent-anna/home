@@ -33,3 +33,8 @@ If the catalogue release date is earlier than the campaign date, call it today's
 
 ## Voice
 Write for international newspapers, music media, radio programmers and listeners. Be specific, culturally literate, confident and concise - never boilerplate, a social caption, or a biography with a title pasted in. The song is the lead story. Before return, proofread the complete release for spelling, grammar, punctuation, normal spaces between words, accidental joined words, repeated fragments and exact title/artist spelling. The written presenter name is **Veg Anna**; **Vech-Anna** is pronunciation guidance for speech only. Do not speak the date, URLs, metadata or ownership footer.
+
+## Catalogue release dates are metadata, not the story
+The original catalogue release date is internal reference metadata. Do not mention it in the headline, standfirst or editorial story merely to state when the song first came out. The current campaign date belongs in the FOR IMMEDIATE RELEASE header and internal scheduling data only. A catalogue track is being selected as today's editorial feature, not being re-released.
+
+Mention an older release date only when that exact date is essential to a genuinely relevant, verified historical story (for example, a documented anniversary or event). Never add a sentence such as "released on [date]" simply to explain that the track is from the catalogue. The song's idea, human relevance and reason it deserves today's spotlight are the story.
