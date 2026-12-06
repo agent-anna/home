@@ -689,7 +689,7 @@ jobs:
               text = str(value or "")
               if not exact_title:
                   return text
-              pattern = re.escape(exact_title).replace(r"\\ ", r"\\s+")
+              pattern = re.escape(exact_title).replace(r"\ ", r"\s+")
               return re.sub(pattern, lambda _match: exact_title, text, flags=re.I)
 
           for _field in final_d:
