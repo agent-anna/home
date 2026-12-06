@@ -379,6 +379,9 @@ jobs:
                       result[match.group(1).strip()] = match.group(2).strip()
               return result
 
+          # Load the canonical manifest before any profile/link paths are read.
+          manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
+
           profile_path = pathlib.Path(manifest.get("artistProfileFile") or "")
           rights_path = pathlib.Path(manifest.get("linksAndRightsFile") or "")
           if not profile_path.is_file() or not rights_path.is_file():
@@ -429,7 +432,6 @@ jobs:
           }
                     # Read platform labels from the manifest's original Markdown source.
           # Do not depend on the cleaned prompt corpus preserving Markdown syntax.
-          manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
           psychology_path = pathlib.Path(manifest.get("platformPsychologyFile") or "")
           if not psychology_path.is_file():
               raise RuntimeError("Platform psychology source is missing: " + str(psychology_path))
