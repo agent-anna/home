@@ -53,7 +53,7 @@ jobs:
           CAMPAIGN_TRIGGER: ${{ github.event_name }}
         run: |
           python3 - << 'PY'
-          import datetime, difflib, hashlib, html, json, os, pathlib, re, urllib.error, urllib.request
+          import datetime, difflib, hashlib, html, json, os, pathlib, re, urllib.error, urllib.request, sys
           from zoneinfo import ZoneInfo
 
           key = (os.environ.get("GROQ_API_KEY") or "").strip()
@@ -395,6 +395,194 @@ jobs:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
+          run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
+          if run_mode == "press_fit_revision":
+              # A manual-preview-only second editorial pass. The browser supplies the
+              # measured overflow/shortfall from the actual existing A4 preview.
+              if os.environ.get("CAMPAIGN_TRIGGER") == "schedule":
+                  raise RuntimeError("A4 editorial revision is manual-preview only; scheduled dispatch is not permitted.")
+              revision = campaign.get("press_fit_revision") or {}
+              if not isinstance(revision, dict):
+                  raise RuntimeError("A4 revision request is missing its measurement details.")
+              preview_path = pathlib.Path("strayd/manual-dahl-preview.json")
+              if not preview_path.is_file():
+                  raise RuntimeError("The current manual campaign preview is missing; generate the campaign again before A4 revision.")
+              preview = json.loads(preview_path.read_text(encoding="utf-8"))
+              dispatch_data = preview.get("dispatch") or {}
+              current_press = str(dispatch_data.get("press") or "")
+              requested_press = str(revision.get("press_text") or "")
+              if not current_press or requested_press != current_press:
+                  raise RuntimeError("The A4 revision request does not match the latest manual preview. Nothing was overwritten.")
+              if str(preview.get("track") or "").casefold() != title.casefold():
+                  raise RuntimeError("The selected song does not match the current manual preview. Nothing was overwritten.")
+              if not key:
+                  raise RuntimeError("GROQ_KEY repository secret is missing.")
+              fit_state = str(revision.get("fit_state") or "")
+              if fit_state not in ("too_long", "too_short"):
+                  raise RuntimeError("A4 revision requires a measured too_long or too_short state.")
+              try:
+                  delta_mm = float(revision.get("delta_mm"))
+              except (TypeError, ValueError):
+                  raise RuntimeError("A4 revision is missing its measured millimetre difference.")
+              blocks = [part.strip() for part in re.split(r"\n\s*\n", current_press.strip()) if part.strip()]
+              support_index = next((i for i, part in enumerate(blocks) if part.upper().startswith("SUPPORT & EXPLORE STRAYD")), None)
+              if support_index is None:
+                  raise RuntimeError("The canonical STRAYD destinations are missing; the A4 revision was stopped.")
+              editorial = blocks[:support_index]
+              suffix = blocks[support_index:]
+              if len(editorial) < 6:
+                  raise RuntimeError("The press release does not contain the complete date, headline, standfirst, story and sign-off structure.")
+              date_line, headline, old_standfirst = editorial[0], editorial[1], editorial[2]
+              signoff = editorial[-1]
+              story_blocks = editorial[3:-1]
+              radio_blocks = [p for p in story_blocks if re.search(r"more than 10 global radio stations", p, re.I)]
+              bio_blocks = [p for p in story_blocks if re.search(r"Australian|singer-songwriter|40 years|four decades|Thailand|mastering engineer|tour manager|guitar technician|guitar tech", p, re.I)]
+              protected = []
+              for part in story_blocks:
+                  if part in radio_blocks or part in bio_blocks:
+                      if part not in protected:
+                          protected.append(part)
+              if not radio_blocks:
+                  raise RuntimeError("The verified radio-reach paragraph could not be identified and protected. Nothing was shortened.")
+              if not bio_blocks:
+                  raise RuntimeError("The artist biography paragraph could not be identified and protected. Nothing was shortened.")
+              editable_blocks = [p for p in story_blocks if p not in protected]
+              original_story = "\n\n".join(editable_blocks).strip()
+              if not original_story:
+                  raise RuntimeError("There is no editable editorial story left after protecting required facts.")
+              target_instruction = (
+                  "The measured release is " + str(round(delta_mm, 1)) + " mm beyond the three-quarter-page limit."
+                  if fit_state == "too_long" else
+                  str(round(abs(delta_mm), 1)) + " mm below the half-page minimum."
+              )
+              revision_system = (
+                  "You are Agent Anna, revising only the editorial standfirst and story for Martin Strayd's Single of the Day press release. "
+                  "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
+                  "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
+                  "Bring the complete release into the required one-half to three-quarters A4 range without changing the design. "
+                  "The date, exact headline, artist biography paragraph, verified radio-reach paragraph, presenter sign-off, canonical destinations and ownership footer are protected and will be restored unchanged by the workflow. "
+                  "Do not repeat those protected paragraphs in your returned story. "
+                  "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
+                  "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the title's specific human/cultural/editorial meaning using only the supplied material; do not pad or invent. "
+                  "Keep the standfirst to one useful sentence. Use natural paragraphing. There is no fixed word count or paragraph count. "
+                  "Use standard ASCII hyphens only. Return strict JSON with exactly two string fields: standfirst and story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines."
+                  "\n\nCANONICAL BIBLE SOURCES:\n" + laws_corpus
+              )
+              revision_user = {
+                  "song_title": title,
+                  "artist": artist,
+                  "date_line_protected": date_line,
+                  "headline_protected": headline,
+                  "original_standfirst": old_standfirst,
+                  "original_editable_story": original_story,
+                  "protected_artist_biography": bio_blocks,
+                  "protected_verified_radio_reach": radio_blocks,
+                  "presenter_signoff_protected": signoff,
+                  "measured_page_fit": fit_state,
+                  "measured_difference_mm": round(delta_mm, 1),
+                  "task": "Revise only the standfirst and editable story to fit the measured A4 page while preserving all protected content."
+              }
+              request_body = json.dumps({
+                  "model": "openai/gpt-oss-120b",
+                  "messages": [
+                      {"role": "system", "content": revision_system},
+                      {"role": "user", "content": json.dumps(revision_user, ensure_ascii=False)}
+                  ],
+                  "temperature": 0.35,
+                  "reasoning_effort": "low",
+                  "response_format": {
+                      "type": "json_schema",
+                      "json_schema": {
+                          "name": "strayd_press_fit_revision",
+                          "strict": True,
+                          "schema": {
+                              "type": "object",
+                              "properties": {
+                                  "standfirst": {"type": "string"},
+                                  "story": {"type": "string"}
+                              },
+                              "required": ["standfirst", "story"],
+                              "additionalProperties": False
+                          }
+                      }
+                  },
+                  "max_tokens": 1800
+              }, ensure_ascii=False).encode("utf-8")
+              import time
+              revision_started = time.perf_counter()
+              req = urllib.request.Request(
+                  "https://api.groq.com/openai/v1/chat/completions",
+                  data=request_body,
+                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                  method="POST"
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=75) as resp:
+                      response_body = json.loads(resp.read().decode("utf-8"))
+                      if resp.status != 200:
+                          raise RuntimeError("Groq A4 revision returned HTTP " + str(resp.status))
+              except urllib.error.HTTPError as e:
+                  error_body = e.read().decode("utf-8", errors="replace")
+                  try:
+                      error_json = json.loads(error_body) if error_body else {}
+                      error_detail = ((error_json.get("error") or {}).get("message") if isinstance(error_json, dict) else "") or error_body
+                  except Exception:
+                      error_detail = error_body
+                  raise RuntimeError("Groq A4 revision failed: HTTP " + str(e.code) + ": " + str(error_detail or e.reason)[:600])
+              revision_ms = int((time.perf_counter() - revision_started) * 1000)
+              usage = response_body.get("usage") or {}
+              choices = response_body.get("choices") or []
+              raw_revision = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+              if not raw_revision.strip():
+                  raise RuntimeError("Groq returned an empty A4 editorial revision.")
+              try:
+                  revised = json.loads(raw_revision)
+              except Exception as exc:
+                  raise RuntimeError("Groq A4 revision was not valid JSON: " + str(exc)[:180])
+              new_standfirst = dash_clean(revised.get("standfirst"))
+              new_story = dash_clean(revised.get("story"))
+              if len(new_standfirst) < 35 or re.search(r"[.!?].+[.!?]", new_standfirst):
+                  raise RuntimeError("The revised standfirst is missing or is not a concise single sentence.")
+              if not new_story:
+                  raise RuntimeError("Groq returned no editorial story in the A4 revision.")
+              if re.search(r"https?://|www\.|(?:contact|email|phone)\s*:", new_story, re.I):
+                  raise RuntimeError("The revised editorial story introduced a link or unverified contact detail.")
+              revised_press = "\n\n".join([date_line, headline, new_standfirst, new_story] + protected + [signoff] + suffix)
+              if title.casefold() not in headline.casefold() or "martin strayd" not in headline.casefold():
+                  raise RuntimeError("The protected headline lost the exact song title or artist.")
+              if "more than 10 global radio stations" not in revised_press.casefold():
+                  raise RuntimeError("The protected verified radio-reach wording was not preserved.")
+              if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "See you tomorrow" not in signoff or "Stay tuned" not in signoff:
+                  raise RuntimeError("A required programme or presenter detail was lost during A4 revision.")
+              if "© Martin Strayd" not in revised_press:
+                  raise RuntimeError("The canonical ownership footer was not preserved.")
+              dispatch_data["press"] = revised_press
+              preview["press_fit_revision"] = {
+                  "status": "revised",
+                  "fit_before": fit_state,
+                  "difference_mm_before": round(delta_mm, 1),
+                  "revised_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "model": "openai/gpt-oss-120b",
+                  "generation_ms": revision_ms
+              }
+              preview_path.write_text(json.dumps(preview, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              usage_record = {
+                  "date": local_today.isoformat(),
+                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "model": "openai/gpt-oss-120b",
+                  "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                  "completion_tokens": int(usage.get("completion_tokens") or 0),
+                  "total_tokens": int(usage.get("total_tokens") or 0),
+                  "generation_ms": revision_ms,
+                  "task": "press_fit_revision"
+              }
+              usage_path = pathlib.Path("strayd/campaign-usage.json")
+              usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
+              usage_ledger.setdefault("runs", []).append(usage_record)
+              usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              print("A4 editorial revision saved to manual preview only. Protected date, headline, biography, radio reach, sign-off, links and ownership footer were retained.")
+              print("Groq A4 revision usage:", json.dumps(usage_record, ensure_ascii=False))
+              sys.exit(0)
           caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
