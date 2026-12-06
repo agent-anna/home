@@ -732,7 +732,9 @@ jobs:
           if _press_lines and _press_lines[0].lstrip().lower().startswith("for immediate release"):
               _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
           else:
-              _press_lines.insert(0, "FOR IMMEDIATE RELEASE - " + today)
+              _press_lines = ["FOR IMMEDIATE RELEASE - " + today, ""] + _press_lines
+          if len(_press_lines) > 1 and _press_lines[1].strip():
+              _press_lines.insert(1, "")
           final_d["press"] = "\n".join(_press_lines)
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
           if len(_press_blocks) < 5:
