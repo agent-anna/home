@@ -120,18 +120,9 @@ jobs:
 
               section_allowlist = {
                   psychology_file: {
-                      "4. Seven platform laws - distinct audience psychology",
-                      "5. Originality law - mandatory, measurable",
+                      # Full platform-specific rules are passed separately with each enabled platform.
                       "6. Ethical promotional click psychology",
-                      "7. Song facts, artist facts and discovery",
-                      "8. Spoken-readiness and later radio dialogue",
-                      "9. Platform limits",
-                      "11. Rights, publishing and final approval"
-                  },
-                  "bible/references/STRAYD-LINKS-AND-RIGHTS.md": {
-                      "Catalogue rights and permissions",
-                      "Approved public rights wording",
-                      "Publishing and link rules"
+                      "7. Song facts, artist facts and discovery"
                   }
               }
 
@@ -141,15 +132,37 @@ jobs:
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
                   source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+                  if name in ("bible/references/ARTIST-AND-RADIO-PROFILE.md", "bible/references/STRAYD-LINKS-AND-RIGHTS.md"):
+                      # These canonical references are read as structured facts below, not duplicated in the writing prompt.
+                      continue
                   if name == "bible/MASTER-BIBLE.md":
-                      # The Master Bible is the governing law source. Include every law and its press/rights standard.
+                      # Load the laws that govern daily campaign writing, plus the shared press/rights rule.
+                      campaign_laws = {
+                          "LAW #2 - EVERY SONG IS A STORY",
+                          "LAW #3 - EVERY POST HAS A JOB",
+                          "LAW #4 - ATTENTION BEFORE INFORMATION",
+                          "LAW #5 - ANNA IS A RADIO DJ",
+                          "LAW #6 - PLATFORM NATIVE CONTENT",
+                          "LAW #7 - SEO IS FOREVER",
+                          "LAW #8 - AI DISCOVERY OPTIMIZATION",
+                          "LAW #9 - DAILY RELEASE PROTOCOL",
+                          "LAW #10 - SONGS ARE PRODUCTS",
+                          "LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY",
+                          "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
+                          "LAW #13 - PODCAST MODE",
+                          "LAW #14 - CATALOG THINKING",
+                          "LAW #15 - THE NETWORK EFFECT",
+                          "LAW #16 - MAXIMUM CONTENT REUSE",
+                          "LAW #17 - REVENUE FOLLOWS ATTENTION",
+                          "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
+                          "PRESS RELEASE & RIGHTS STANDARD"
+                      }
                       selected = []
                       active = False
                       for raw_ln in source_lines:
                           heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
                           if heading:
-                              heading_text = heading.group(1).strip()
-                              active = heading_text.startswith("LAW #") or heading_text == "PRESS RELEASE & RIGHTS STANDARD"
+                              active = heading.group(1).strip() in campaign_laws
                           if active:
                               selected.append(raw_ln)
                       source_lines = selected
@@ -369,10 +382,41 @@ jobs:
           topic = dash_clean(campaign.get("angle") or angle or track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or "")
           objective = dash_clean(campaign.get("objective") or "catalogue_discovery")
           audience = dash_clean(campaign.get("audience") or "Music listeners discovering independent rock and anti-pop songwriting")
-          artist_context = dash_clean(campaign.get("artist_context") or "")
-          confirmed_facts = dash_clean(campaign.get("confirmed_facts") or "")
-          radio_reach = dash_clean(campaign.get("radio_reach") or "")
-          artist_hub = dash_clean(campaign.get("artist_hub") or "https://radio.strayd.com/")
+          def read_markdown_section(path, heading_name):
+              source = pathlib.Path(path).read_text(encoding="utf-8", errors="ignore").splitlines()
+              active = False
+              found = []
+              for raw_ln in source:
+                  heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
+                  if heading:
+                      if active:
+                          break
+                      active = heading.group(1).strip() == heading_name
+                      continue
+                  if active:
+                      found.append(raw_ln.strip())
+              return "\n".join(line for line in found if line)
+
+          def read_markdown_links(path, heading_name):
+              section = read_markdown_section(path, heading_name)
+              result = {}
+              for raw_ln in section.splitlines():
+                  match = re.match(r"^\s*[-*]\s*(.+?):\s*(https?://\S+)\s*$", raw_ln)
+                  if match:
+                      result[match.group(1).strip()] = match.group(2).strip()
+              return result
+
+          profile_path = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md")
+          rights_path = pathlib.Path("bible/references/STRAYD-LINKS-AND-RIGHTS.md")
+          if not profile_path.is_file() or not rights_path.is_file():
+              raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
+          press_destinations = read_markdown_links(rights_path, "Press release destinations")
+          artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
+          confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
+          radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
+          artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("STRAYD Radio / Scene") or "")
+          if not artist_context or not radio_reach or not artist_hub:
+              raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
           caller_seed = (os.environ.get("DISPATCH_SEED") or "").strip()
@@ -641,7 +685,15 @@ jobs:
               text = re.sub(r"\bDJ\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
               return re.sub(r"\bVeg\s+Anna\b", "Veg Anna", text, flags=re.IGNORECASE)
 
+          def enforce_catalogue_title(value, exact_title):
+              text = str(value or "")
+              if not exact_title:
+                  return text
+              pattern = re.escape(exact_title).replace(r"\\ ", r"\\s+")
+              return re.sub(pattern, lambda _match: exact_title, text, flags=re.I)
+
           for _field in final_d:
+              final_d[_field] = enforce_catalogue_title(final_d[_field], title)
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
@@ -674,13 +726,17 @@ jobs:
           _release_date = str(song_brief.get("releaseDate") or "").strip()
           if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release|track|song)\b|\b(?:released|out)\s+today\b|\b(?:premiered|premiere|debuted|debut)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
+          if not press_destinations:
+              raise RuntimeError("Campaign rejected: canonical press-release destinations are missing from STRAYD Links and Rights.")
+          ownership_footer = read_markdown_section(rights_path, "Ownership footer")
+          if not ownership_footer:
+              raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
+          destination_lines = ["SUPPORT & EXPLORE STRAYD"]
+          destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
           final_d["press"] = (final_d["press"].rstrip() +
-              "\n\nSUPPORT & EXPLORE STRAYD\n"
-              "ENTER THE STRAYD SCENE / RADIO: https://radio.strayd.com/\n"
-              "MP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\n"
-              "OFFICIAL WEBSITE: https://strayd.com\n"
-              "YOUTUBE: https://www.youtube.com/@martinstrayd\n"
-               )
+              "\n\n" + "\n".join(destination_lines) +
+              "\n\n" + ownership_footer
+          )
 
           # Editorial originality gate: remove shared factual anchors, then compare
           # actual writing for repeated openings and near-duplicate bodies.
