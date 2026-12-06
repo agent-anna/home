@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "purpose": "Discovery queue only. Candidates are not playable until matched to a core-catalog song ID, duration-checked, and explicitly approved in radio-allowlist.json.",
-  "updatedAt": "2026-12-05T06:09:58.361632+00:00",
+  "updatedAt": "2026-12-06T06:07:12.749652+00:00",
   "durationRules": {
     "minimumSeconds": 60,
     "maximumSeconds": 600
@@ -8125,7 +8125,7 @@
     "uploadsScanned": 151,
     "studioUrl": "https://studio.youtube.com/channel/UCF_zAC8Wv-9Wqnyebh3W21g/videos/upload",
     "discoveryStatus": "scan-complete",
-    "lastScanAt": "2026-12-05T06:09:58.361654+00:00",
+    "lastScanAt": "2026-12-06T06:07:12.749671+00:00",
     "scannedVideoCount": 272,
     "playlistTitle": "Uploads from Martin Strayd 🦘",
     "note": "Official Artist Channel Releases are the primary source; channel uploads are secondary. Metadata-only scan. No media downloaded. Radio eligibility is strictly > 60 seconds and < 480 seconds; actual live streams and permanently excluded song IDs are blocked. Demo, Outtake and Live titles are flagged for manual review. Matches are suggestions, never approvals."
