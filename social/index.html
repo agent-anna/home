@@ -14,27 +14,27 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 
 /* WORLD-CLASS EDITORIAL PRESS RELEASE PREVIEW */
 .press-preview-wrap{background:#07090b;border:1px solid #3a444b;border-radius:8px;padding:18px;margin:12px 0 18px;overflow:auto}
-.press-preview{max-width:920px;margin:0 auto;background:#f5f2eb;color:#171717;padding:clamp(22px,4vw,52px);font-family:Georgia,'Times New Roman',serif;box-shadow:0 12px 40px #0008}
+.press-preview{width:210mm;max-width:100%;min-height:148.5mm;box-sizing:border-box;margin:0 auto;background:#f5f2eb;color:#171717;padding:10mm 11mm;font-family:Georgia,'Times New Roman',serif;box-shadow:0 12px 40px #0008}
 .pr-topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #151515;padding-bottom:12px;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#343434}
 .pr-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9b145d;margin:24px 0 8px}
 .pr-headline{font-size:clamp(29px,4vw,46px);line-height:1.08;letter-spacing:-.035em;margin:0 0 12px;color:#101010}
 .pr-deck{font:18px/1.5 Arial,sans-serif;color:#454545;margin:0 0 18px;max-width:760px}
 .pr-rule{border:0;border-top:1px solid #bbb;margin:20px 0}
-.pr-hero{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:clamp(22px,4vw,42px);align-items:center;margin:28px 0 30px;padding:0 0 26px;border-bottom:1px solid #c8c3ba}
-.pr-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #c9c3ba;box-shadow:0 8px 24px #0002}
+.pr-hero{display:grid;grid-template-columns:34mm minmax(0,1fr);gap:8mm;align-items:center;margin:7mm 0 6mm;padding:0 0 6mm;border-bottom:1px solid #c8c3ba}
+.pr-art{display:block;width:34mm;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #c9c3ba;box-shadow:0 3mm 6mm #0002}
 .pr-songtitle{font:800 clamp(32px,4.6vw,54px)/1.02 Arial,sans-serif;letter-spacing:-.045em;margin:8px 0 13px;color:#111;overflow-wrap:anywhere}
 .pr-artist{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#8b1555}
 .pr-release-line{font:700 10px/1.4 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#68615b;margin:0 0 10px}
 .pr-story-head{font:700 16px/1.35 Arial,sans-serif;color:#292929;margin:0 0 12px;max-width:560px}
 .pr-deck{font:16px/1.55 Arial,sans-serif;color:#555;margin:0 0 16px;max-width:560px}
-.pr-body{font:16px/1.72 Georgia,'Times New Roman',serif;color:#242424}
-.pr-body p{margin:0 0 15px}
+.pr-body{font:10pt/1.38 Georgia,'Times New Roman',serif;color:#202020}
+.pr-body p{margin:0 0 5pt}
 .pr-section{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8b1555;margin:26px 0 8px;padding-top:12px;border-top:1px solid #c8c3ba}
 .pr-facts{background:#e9e5dc;padding:15px 18px;margin:12px 0 18px;font:14px/1.6 Arial,sans-serif}
-.pr-footer{border-top:2px solid #161616;margin-top:28px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#4a4a4a}
-.pr-link{overflow-wrap:anywhere;color:#741044}.pr-cta{margin:26px 0 8px;padding:18px 20px;background:#e9e5dc;border-left:4px solid #9b145d;font:14px/1.8 Arial,sans-serif;color:#242424}.pr-cta h2{font:800 13px/1.4 Arial,sans-serif;letter-spacing:.14em;color:#8b1555;margin:0 0 10px}.pr-cta p{margin:5px 0}
+.pr-footer{border-top:1px solid #161616;margin-top:5mm;padding-top:3mm;font:8.5pt/1.35 Arial,sans-serif;color:#4a4a4a}
+.pr-link{overflow-wrap:anywhere;color:#741044}.pr-cta{margin:4mm 0 2mm;padding:3mm 4mm;background:#e9e5dc;border-left:3px solid #9b145d;font:8pt/1.4 Arial,sans-serif;color:#242424}.pr-cta h2{font:800 13px/1.4 Arial,sans-serif;letter-spacing:.14em;color:#8b1555;margin:0 0 10px}.pr-cta p{margin:5px 0}
 @media(max-width:620px){.press-preview-wrap{padding:7px}.press-preview{padding:22px 18px}.pr-hero{grid-template-columns:minmax(112px,36%) 1fr;gap:15px;align-items:start;margin:20px 0 22px}.pr-songtitle{font-size:clamp(25px,7vw,38px)}.pr-story-head{font-size:14px}.pr-deck{font-size:14px}.pr-kicker{margin:0 0 8px}}
-@media print{.press-preview-wrap{background:white;border:0;padding:0}.press-preview{box-shadow:none;max-width:none}.pr-topline{color:#111}}
+@media print{.press-preview-wrap{background:white;border:0;padding:0;overflow:visible}.press-preview{box-shadow:none;width:210mm;max-width:none;margin:0}.pr-topline{color:#111}#pressFitStatus{display:none}}
 </style></head>
 <body>
 <header class="top"><div class="brand">STRAYD <span>// SOCIAL INTELLIGENCE</span></div><div class="row"><a href="../">← ANNA HOME</a><a href="../strayd/catalog-filter.html">CATALOGUE</a><a href="../press/">PRESS ARCHIVE</a><span class="pill" id="catalogState">CATALOG LOADING</span></div></header>
@@ -74,6 +74,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 
 <section class="panel master" id="releasePanel"><div class="section-head"><h2>WORLD MEDIA RELEASE / SINGLE OF THE DAY</h2><span class="pill">DATED RELEASE / EDITABLE</span></div>
 <div class="press-preview-wrap"><div class="press-preview" id="pressPreview" aria-live="polite"></div></div>
+<div id="pressFitStatus" class="tiny" role="status" aria-live="polite">A4 layout target: between one-half and three-quarters of a page.</div>
 <label for="pressEditor">EDITABLE PRESS RELEASE TEXT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:360px"></textarea>
 <div class="row" style="margin-top:8px"><button id="generateGroq" class="primary">Generate fresh story with Groq AI</button><span class="tiny" id="groqStatus" aria-live="polite">Groq AI ready · creates a new editorial angle for the selected song.</span><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="downloadPressHtml" class="primary">Download HTML</button><button id="archivePressHtml">Save to Press Archive</button><button id="savePressMp3">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>
 <div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Reset starter drafts</button><span class="tiny">Local starter copy only. Use “Generate fresh story with Groq AI” for the full editorial campaign.</span></div></div>
@@ -284,9 +285,8 @@ async function generateWithGroq(){
 function renderPressPreview(){
  const root=$('pressPreview');if(!root)return;
  const art=artwork(),blocks=($('pressEditor').value||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
- const meta=blocks[0]||'Media release';
- const headline=blocks[1]||'';
- const deck=blocks[2]||'';
+ const meta=blocks[0]||'Media release',headline=blocks[1]||'',deck=blocks[2]||'';
+ const ownership=blocks.find(x=>/^© Martin Strayd/i.test(x))||'';
  const body=blocks.slice(3).filter(x=>!/^© Martin Strayd/i.test(x)).map(block=>{
   if(/^SUPPORT & EXPLORE STRAYD/i.test(block)){
    const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>{const m=line.match(/^([^:]+):\s*(https?:\/\/\S+)\s*$/);return m?'<p><a class="pr-link" href="'+esc(m[2])+'" target="_blank" rel="noopener">'+esc(m[1])+'</a></p>':'<p>'+esc(line)+'</p>';}).join('');
@@ -296,7 +296,13 @@ function renderPressPreview(){
   return '<p>'+esc(block)+'</p>';
  }).join('');
  const song=esc(songName()),cover=art?'<img class="pr-art" src="'+esc(art)+'" alt="Cover artwork for '+song+'" onerror="this.style.visibility=\'hidden\'">':'';
- root.innerHTML='<div class="pr-topline"><span>STRAYD | WORLD MEDIA RELEASE</span><span>'+esc(meta)+'</span></div><div class="pr-hero">'+cover+'<div><div class="pr-release-line">SINGLE OF THE DAY · THE DAILY VERY SHOW / DVS RADIO</div><div class="pr-artist">MARTIN STRAYD</div><h1 class="pr-songtitle">'+song+'</h1><p class="pr-story-head">'+esc(headline)+'</p><p class="pr-deck">'+esc(deck)+'</p></div></div><div class="pr-body">'+body+'</div><div class="pr-footer">© Martin Strayd - All music written and owned by the artist.</div>';
+ root.innerHTML='<div class="pr-topline"><span>STRAYD | WORLD MEDIA RELEASE</span><span>'+esc(meta)+'</span></div><div class="pr-hero">'+cover+'<div><div class="pr-release-line">SINGLE OF THE DAY · THE DAILY VERY SHOW / DVS RADIO</div><div class="pr-artist">MARTIN STRAYD</div><h1 class="pr-songtitle">'+song+'</h1><p class="pr-story-head">'+esc(headline)+'</p><p class="pr-deck">'+esc(deck)+'</p></div></div><div class="pr-body">'+body+'</div><div class="pr-footer">'+esc(ownership)+'</div>';
+ const fit=$('pressFitStatus');
+ if(fit){
+  const height=root.getBoundingClientRect().height,min=148.5*96/25.4,max=222.75*96/25.4;
+  if(height>max){fit.textContent='A4 PAGE FIT: TOO LONG - '+Math.ceil((height-max)*25.4/96)+' mm beyond the three-quarter-page limit. Edit the release to fit.';fit.style.color='#ff8c9d';}
+  else{fit.textContent='A4 PAGE FIT: WITHIN THE REQUIRED HALF TO THREE-QUARTER PAGE RANGE.';fit.style.color='#49dca4';}
+ }
 }
 function titleHash(s){let n=2166136261;for(let i=0;i<s.length;i++){n^=s.charCodeAt(i);n=Math.imul(n,16777619);}return n>>>0;}
 function makeText(p){
@@ -701,9 +707,9 @@ function pressSlug(){
  return date+'-'+slug;
 }
 function pressHtmlDocument(){
- const title=songName(),date=new Date().toISOString().slice(0,10),blocks=($('pressEditor').value||'').trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const title=songName(),blocks=($('pressEditor').value||'').trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  const meta=blocks[0]||'Media release',headline=blocks[1]||'',deck=blocks[2]||'';
- const art=artwork(),hub=clean($('hub').value),song=esc(title);
+ const ownership=blocks.find(x=>/^© Martin Strayd/i.test(x))||'',art=artwork(),song=esc(title);
  const body=blocks.slice(3).filter(x=>!/^© Martin Strayd/i.test(x)).map(block=>{
   if(/^SUPPORT & EXPLORE STRAYD/i.test(block)){
    const rows=block.split(/\n/).slice(1).filter(Boolean).map(line=>{const m=line.match(/^([^:]+):\s*(https?:\/\/\S+)\s*$/);return m?'<p><a class="pr-link" href="'+esc(m[2])+'" target="_blank" rel="noopener">'+esc(m[1])+'</a></p>':'<p>'+esc(line)+'</p>';}).join('\n');
@@ -714,8 +720,8 @@ function pressHtmlDocument(){
  }).join('\n');
  const cover=art?'<img class="pr-art" src="'+esc(art)+'" alt="Cover artwork for '+song+'">':'';
  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="'+esc('Martin Strayd - '+title+' | Single of the Day press release')+'"><title>'+song+' - Martin Strayd | Press Release</title><style>'+
- '*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#111419;color:#171717;font:16px/1.6 Arial,sans-serif;padding:24px}.press-preview{max-width:920px;margin:0 auto;background:#f5f2eb;color:#171717;padding:clamp(22px,4vw,52px);font-family:Georgia,"Times New Roman",serif;box-shadow:0 12px 40px #0008}.pr-topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #151515;padding-bottom:12px;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#343434}.pr-hero{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:clamp(22px,4vw,42px);align-items:center;margin:28px 0 30px;padding:0 0 26px;border-bottom:1px solid #c8c3ba}.pr-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #c9c3ba;box-shadow:0 8px 24px #0002}.pr-songtitle{font:800 clamp(32px,4.6vw,54px)/1.02 Arial,sans-serif;letter-spacing:-.045em;margin:8px 0 13px;color:#111;overflow-wrap:anywhere}.pr-artist{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#8b1555}.pr-release-line{font:700 10px/1.4 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#68615b;margin:0 0 10px}.pr-story-head{font:700 16px/1.35 Arial,sans-serif;color:#292929;margin:0 0 12px;max-width:560px}.pr-deck{font:16px/1.55 Arial,sans-serif;color:#555;margin:0 0 16px;max-width:560px}.pr-body{font:16px/1.72 Georgia,"Times New Roman",serif;color:#242424}.pr-body p{margin:0 0 15px}.pr-contact{font:14px/1.65 Arial,sans-serif;overflow-wrap:anywhere}.pr-link{color:#741044;overflow-wrap:anywhere}.pr-cta{margin:26px 0 8px;padding:18px 20px;background:#e9e5dc;border-left:4px solid #9b145d;font:14px/1.8 Arial,sans-serif;color:#242424}.pr-cta h2{font:800 13px/1.4 Arial,sans-serif;letter-spacing:.14em;color:#8b1555;margin:0 0 10px}.pr-cta p{margin:5px 0}.pr-footer{border-top:2px solid #161616;margin-top:28px;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#4a4a4a}.pr-meta{color:#9b145d}@media(max-width:620px){body{padding:7px}.press-preview{padding:22px 18px}.pr-hero{grid-template-columns:minmax(112px,36%) 1fr;gap:15px;align-items:start;margin:20px 0 22px}.pr-songtitle{font-size:clamp(25px,7vw,38px)}.pr-story-head,.pr-deck{font-size:14px}}@media print{body{background:white;padding:0}.press-preview{box-shadow:none;max-width:none}}'+
- '</style></head><body><main class="press-preview"><div class="pr-topline"><span>STRAYD | WORLD MEDIA RELEASE</span><span>'+esc(meta||date)+'</span></div><section class="pr-hero">'+cover+'<div><div class="pr-release-line">SINGLE OF THE DAY · THE DAILY VERY SHOW / DVS RADIO</div><div class="pr-artist">MARTIN STRAYD</div><h1 class="pr-songtitle">'+song+'</h1><p class="pr-story-head">'+esc(headline)+'</p><p class="pr-deck">'+esc(deck)+'</p></div></section><article class="pr-body">'+body+'</article><footer class="pr-footer"><strong>MARTIN STRAYD / STRAYD</strong><br>STRAYD Radio / Scene: <a class="pr-link" href="'+esc(hub)+'">'+esc(hub)+'</a><br>© Martin Strayd - All music written and owned by the artist.</footer></main></body></html>';
+ '*,*::before,*::after{box-sizing:border-box}@page{size:A4;margin:0}body{margin:0;background:#111419;color:#171717;font:10pt/1.38 Georgia,"Times New Roman",serif;padding:18px}.press-preview{width:210mm;max-width:100%;min-height:148.5mm;margin:0 auto;background:#f5f2eb;color:#171717;padding:10mm 11mm;box-shadow:0 12px 40px #0008}.pr-topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid #151515;padding-bottom:8px;font:700 8pt/1.35 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#343434}.pr-hero{display:grid;grid-template-columns:34mm minmax(0,1fr);gap:8mm;align-items:center;margin:7mm 0 6mm;padding:0 0 6mm;border-bottom:1px solid #c8c3ba}.pr-art{display:block;width:34mm;aspect-ratio:1;object-fit:cover;background:#ddd;border:1px solid #c9c3ba}.pr-songtitle{font:800 25pt/1.02 Arial,sans-serif;letter-spacing:-.045em;margin:2mm 0;color:#111;overflow-wrap:anywhere}.pr-artist{font:700 9pt/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#8b1555}.pr-release-line{font:700 7pt/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#68615b;margin:0 0 2mm}.pr-story-head{font:700 11pt/1.3 Arial,sans-serif;color:#292929;margin:0 0 2mm}.pr-deck{font:10pt/1.4 Arial,sans-serif;color:#555;margin:0}.pr-body{font:10pt/1.38 Georgia,"Times New Roman",serif;color:#202020}.pr-body p{margin:0 0 5pt}.pr-contact{font:8.5pt/1.4 Arial,sans-serif;overflow-wrap:anywhere}.pr-link{color:#741044;overflow-wrap:anywhere}.pr-cta{margin:4mm 0 2mm;padding:3mm 4mm;background:#e9e5dc;border-left:3px solid #9b145d;font:8pt/1.4 Arial,sans-serif;color:#242424}.pr-cta h2{font:800 8pt/1.3 Arial,sans-serif;letter-spacing:.12em;color:#8b1555;margin:0 0 2mm}.pr-cta p{margin:1mm 0}.pr-footer{border-top:1px solid #161616;margin-top:4mm;padding-top:2mm;font:8pt/1.3 Arial,sans-serif;color:#4a4a4a}@media(max-width:620px){body{padding:7px}.press-preview{padding:22px 18px}.pr-hero{grid-template-columns:minmax(112px,36%) 1fr;gap:15px;align-items:start;margin:20px 0 22px}.pr-songtitle{font-size:clamp(25px,7vw,38px)}}@media print{body{background:white;padding:0}.press-preview{box-shadow:none;width:210mm;max-width:none;margin:0}}'+
+ '</style></head><body><main class="press-preview"><div class="pr-topline"><span>STRAYD | WORLD MEDIA RELEASE</span><span>'+esc(meta)+'</span></div><section class="pr-hero">'+cover+'<div><div class="pr-release-line">SINGLE OF THE DAY · THE DAILY VERY SHOW / DVS RADIO</div><div class="pr-artist">MARTIN STRAYD</div><h1 class="pr-songtitle">'+song+'</h1><p class="pr-story-head">'+esc(headline)+'</p><p class="pr-deck">'+esc(deck)+'</p></div></section><article class="pr-body">'+body+'</article><footer class="pr-footer">'+esc(ownership)+'</footer></main></body></html>';
 }
 function pressArchiveIndex(files){
  const entries=files.filter(x=>x.name&&x.name.toLowerCase().endsWith('.html')&&x.name!=='index.html')
