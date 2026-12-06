@@ -759,8 +759,15 @@ jobs:
               raise RuntimeError("Campaign rejected: press release date line is not professionally formatted.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
+          # The verified radio-reach fact is mandatory. If Groq omits it, add the
+          # canonical factual sentence to the editorial body rather than rejecting
+          # an otherwise complete campaign and wasting the successful generation.
+          _radio_reach_sentence = "Martin Strayd's music is currently heard on more than 10 global radio stations."
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
-              raise RuntimeError("Campaign rejected: press release must carry the verified global radio reach.")
+              _press_blocks.insert(-1, _radio_reach_sentence)
+              final_d["press"] = "\n\n".join(_press_blocks)
+          if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: verified global radio reach could not be included.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
