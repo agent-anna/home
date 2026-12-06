@@ -458,7 +458,7 @@ jobs:
                   )
                   with urllib.request.urlopen(request, timeout=8) as response:
                       page = response.read(1500000).decode("utf-8", errors="ignore")
-                  match = re.search(r"ytInitialPlayerResponse\\s*=\\s*(\\{.*?\\})\\s*;", page, re.S)
+                  match = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.*?\})\s*;", page, re.S)
                   if match:
                       payload = json.loads(match.group(1))
                       details = payload.get("videoDetails") or {}
@@ -469,8 +469,8 @@ jobs:
                           "description": description[:2400],
                           "keywords": [str(item)[:100] for item in (details.get("keywords") or [])[:16]]
                       }
-                  title_match = re.search(r'<meta\\s+property=["\\']og:title["\\']\\s+content=["\\']([^"\\']*)', page, re.I)
-                  description_match = re.search(r'<meta\\s+property=["\\']og:description["\\']\\s+content=["\\']([^"\\']*)', page, re.I)
+                  title_match = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', page, re.I)
+                  description_match = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', page, re.I)
                   return {
                       "title": html.unescape(title_match.group(1)) if title_match else "",
                       "description": html.unescape(description_match.group(1))[:2400] if description_match else ""
