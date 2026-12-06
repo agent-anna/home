@@ -729,10 +729,12 @@ jobs:
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
           _press_lines = final_d["press"].splitlines()
-          if not _press_lines or not re.match(r"^\s*FOR IMMEDIATE RELEASE\b", _press_lines[0], re.I):
-              raise RuntimeError("Campaign rejected: press release must begin with the required release marker.")
-          # Render the release date deterministically; never rely on AI spacing or punctuation.
-          _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
+          # The workflow owns the release marker and date. Replace a malformed AI version,
+          # or insert it when the model omitted it; never let spacing damage the publication layout.
+          if _press_lines and _press_lines[0].lstrip().lower().startswith("for immediate release"):
+              _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
+          else:
+              _press_lines.insert(0, "FOR IMMEDIATE RELEASE - " + today)
           final_d["press"] = "\n".join(_press_lines)
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
           if len(_press_blocks) < 5:
