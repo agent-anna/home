@@ -868,7 +868,7 @@ jobs:
               "Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
-              "model": "openai/gpt-oss-120b",
+              "model": "openai/gpt-oss-20b",
               "messages": [
                   {"role": "system", "content": press_only_system},
                   {"role": "user", "content": press_only_user}
@@ -925,7 +925,7 @@ jobs:
           _press_usage_record = {
               "date": local_today.isoformat(),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "model": "openai/gpt-oss-120b",
+              "model": "openai/gpt-oss-20b",
               "prompt_tokens": int(_press_usage.get("prompt_tokens") or 0),
               "completion_tokens": int(_press_usage.get("completion_tokens") or 0),
               "total_tokens": int(_press_usage.get("total_tokens") or 0),
