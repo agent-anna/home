@@ -17,7 +17,7 @@ on:
         required: false
         default: "en-US-LunaNeural"
       mode:
-        description: "text_only (default) or render_mp3_only"
+        description: "text_only (default), press_fit_revision (manual A4 editorial revision), or render_mp3_only"
         required: false
         default: "text_only"
       seed:
