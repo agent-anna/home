@@ -64,7 +64,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <div class="field"><label>CAMPAIGN OBJECTIVE</label><select id="objective"><option value="catalogue_discovery">Catalogue discovery</option><option value="streaming">Streaming discovery</option><option value="direct_bundle">Direct bundle awareness</option><option value="storytelling">Song story / artist identity</option><option value="engagement">Conversation and engagement</option></select></div>
 <div class="field"><label>PRIMARY AUDIENCE</label><input id="audience" value="Music listeners discovering independent rock and anti-pop songwriting"></div>
 <div class="field"><label>SONG THEME / INSPIRATION / TOPIC</label><input id="angle" placeholder="What inspired the song? Theme, subject, mood or topic for DJ Anna"></div>
-<div class="field"><label>STRAYD RADIO / SCENE HUB URL</label><input id="hub" value="https://radio.strayd.com/"></div>
+<div class="field"><label>STRAYD RADIO / SCENE HUB URL</label><input id="hub" placeholder="Loaded from the canonical Links and Rights reference"></div>
 <div class="field wide"><label>VERIFIED ARTIST CONTEXT</label><textarea id="artistContext" rows="5"></textarea></div>
 <div class="field wide"><label>VERIFIED WORLD RADIO REACH</label><textarea id="radioReach" rows="3"></textarea></div>
 <div class="field wide"><label>VERIFIED SONG FACTS / CREDITS (OPTIONAL)</label><textarea id="facts" rows="3" placeholder="Only confirmed details: song story, lyric context, recording credits, video or release information."></textarea></div>
@@ -187,6 +187,8 @@ async function loadSources(){
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
   bible=Object.fromEntries(docs);
+  const canonicalHub=canonicalMapping('STRAYD Radio / Scene');
+  if(canonicalHub)$('hub').value=canonicalHub;
   const profileText=bible['bible/references/ARTIST-AND-RADIO-PROFILE.md']||'';
   const readProfileSection=(heading)=>{
    const lines=profileText.split(/\r?\n/),start=lines.findIndex(line=>line.trim()==='## '+heading);
