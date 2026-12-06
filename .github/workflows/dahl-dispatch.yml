@@ -596,6 +596,17 @@ jobs:
                               "returned_keys": returned_keys,
                               "response_chars": len(raw_txt)
                           }, ensure_ascii=False))
+              except urllib.error.HTTPError as e:
+                  api_status = f"error_HTTP_{e.code}"
+                  try:
+                      error_body = e.read().decode("utf-8", errors="replace")
+                      error_json = json.loads(error_body) if error_body else {}
+                      error_detail = ((error_json.get("error") or {}).get("message")
+                                      if isinstance(error_json, dict) else "") or error_body
+                  except Exception:
+                      error_detail = ""
+                  api_error = ("HTTP " + str(e.code) + ": " + str(error_detail or e.reason))[:700]
+                  print("Groq API rejected request:", api_error)
               except Exception as e:
                   api_status = f"error_{type(e).__name__}"
                   api_error = str(e)[:240]
