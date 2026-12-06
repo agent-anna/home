@@ -282,11 +282,73 @@ async function generateWithGroq(){
   PLATFORM.forEach(p=>{const textValue=result.dispatch[map[p.id]]||'';if(textValue)drafts[p.id]={title:p.id==='youtube'?(result.dispatch.ytTitle||makeTitle(p)):makeTitle(p),text:textValue};});
   $('cards').innerHTML=PLATFORM.map(p=>cardHtml(p)).join('');bindCards();refreshMode();
   window.__groqCampaign=result;markAudioStale();
+  const fitResult=await autoFitPressRelease(token,api,headers);
+  if(fitResult.result)window.__groqCampaign=fitResult.result;
   const fitText=$('pressFitStatus')?.textContent||'';
-  const fitSummary=fitText.includes('WITHIN')?'A4 length is in range':fitText.includes('TOO LONG')?'press release exceeds three-quarter A4':fitText.includes('BELOW HALF')?'press release is shorter than half A4':'A4 length needs review';
-  status.textContent='Groq campaign generated · '+(result.track||songName())+' · '+fitSummary+'. Edit before saving or publishing.';
+  const fitSummary=fitText.includes('WITHIN')?'A4 page fit confirmed':fitText.includes('TOO LONG')?'still exceeds the three-quarter A4 limit':fitText.includes('BELOW HALF')?'still below the half-page minimum':'A4 length needs review';
+  status.textContent='Campaign generated · '+(result.track||songName())+' · '+fitSummary+(fitResult.revisions?' after '+fitResult.revisions+' automatic editorial revision'+(fitResult.revisions===1?'':'s'):'')+'. The release remains editable; nothing is published automatically.';
  }catch(e){status.textContent='CAMPAIGN ERROR: '+(e.message||String(e));}
  finally{button.disabled=false;button.textContent=original;}
+}
+async function settlePressPreviewLayout(){
+ renderPressPreview();
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ renderPressPreview();
+ const fit=$('pressFitStatus');
+ return {state:fit?.dataset.state||'unknown',deltaMm:Number(fit?.dataset.deltaMm||0),text:fit?.textContent||''};
+}
+async function autoFitPressRelease(token,api,headers){
+ let measurement=await settlePressPreviewLayout(),revisions=0;
+ for(let pass=1;pass<=2&&measurement.state!=='within';pass++){
+  const status=$('groqStatus');
+  status.textContent='A4 editorial adjustment '+pass+'/2 - preserving the song story, verified facts, biography, sign-off, links and ownership…';
+  const revision={press_fit_revision:{
+   press_text:$('pressEditor').value,
+   fit_state:measurement.state,
+   delta_mm:measurement.deltaMm
+  }};
+  const started=Date.now();
+  const body={ref:'main',inputs:{
+   mode:'press_fit_revision',
+   song_index:String(Math.max(0,catalog.songs.indexOf(selected))),
+   voice:$('ttsVoice').value||'sv-SE-SofieNeural',
+   seed:'press-fit-'+String(Date.now()),
+   campaign_json:JSON.stringify(revision)
+  }};
+  const dispatch=await fetch(api+'/actions/workflows/dahl-dispatch.yml/dispatches',{
+   method:'POST',headers,body:JSON.stringify(body)
+  });
+  if(!dispatch.ok)throw Error('A4 editorial revision could not start ('+dispatch.status+'): '+(await dispatch.text()).slice(0,240));
+  let run=null;
+  for(let attempt=0;attempt<180;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   const rr=await fetch(api+'/actions/workflows/dahl-dispatch.yml/runs?branch=main&event=workflow_dispatch&per_page=50',{headers});
+   if(!rr.ok)throw Error('A4 revision started, but GitHub status could not be read ('+rr.status+').');
+   const data=await rr.json();
+   const matches=(data.workflow_runs||[]).filter(x=>x.path==='.github/workflows/dahl-dispatch.yml'&&x.event==='workflow_dispatch'&&x.head_branch==='main'&&new Date(x.created_at).getTime()>=started-10000);
+   if(matches.length)run=matches.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at))[0];
+   if(run?.status==='completed')break;
+   status.textContent=run?'A4 editorial adjustment '+pass+'/2 running…':'Waiting for ANNA’s A4 revision job…';
+  }
+  if(!run)throw Error('GitHub accepted the A4 revision but did not show its workflow run.');
+  if(run.status!=='completed')throw Error('A4 editorial revision is still running after 9 minutes. The original press release remains available.');
+  if(run.conclusion!=='success'){
+   const jr=await fetch(api+'/actions/runs/'+run.id+'/jobs',{headers});let detail='Workflow conclusion: '+(run.conclusion||'unknown');
+   if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(step=>step.conclusion==='failure').map(step=>j.name+' / '+step.name));if(failed.length)detail=failed.join('; ');}
+   throw Error('A4 editorial revision failed at '+detail+'. The existing release was not replaced. Run log: https://github.com/agent-anna/home/actions/runs/'+run.id);
+  }
+  const file=await githubContents('strayd/manual-dahl-preview.json',token);
+  if(!file?.content)throw Error('A4 revision completed, but the manual preview file was not available.');
+  const bytes=Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
+  const revised=JSON.parse(new TextDecoder().decode(bytes));
+  if(!revised.dispatch?.press||revised.press_fit_revision?.status!=='revised')throw Error('The workflow completed without returning a verified A4 editorial revision.');
+  $('pressEditor').value=revised.dispatch.press;
+  renderPressPreview();
+  revisions++;
+  measurement=await settlePressPreviewLayout();
+  if(measurement.state==='within')return {result:revised,measurement,revisions};
+ }
+ return {result:null,measurement,revisions};
 }
 function renderPressPreview(){
  const root=$('pressPreview');if(!root)return;
@@ -306,10 +368,21 @@ function renderPressPreview(){
  const fit=$('pressFitStatus');
  if(fit){
   const content=root.querySelector('.pr-content');
-  const height=(content?.getBoundingClientRect().height||0)+(20*96/25.4),min=148.5*96/25.4,max=222.75*96/25.4;
-  if(height>max){fit.textContent='A4 PAGE FIT: TOO LONG - '+Math.ceil((height-max)*25.4/96)+' mm beyond the three-quarter-page limit. Edit the release to fit.';fit.style.color='#ff8c9d';}
-  else if(height<min){fit.textContent='A4 PAGE FIT: BELOW HALF A PAGE - '+Math.ceil((min-height)*25.4/96)+' mm short. The story needs more substance.';fit.style.color='#f0c36d';}
-  else{fit.textContent='A4 PAGE FIT: WITHIN THE REQUIRED HALF TO THREE-QUARTER PAGE RANGE.';fit.style.color='#49dca4';}
+  const height=(content?.getBoundingClientRect().height||0)+(20*96/25.4);
+  const heightMm=height*25.4/96,minMm=148.5,maxMm=222.75;
+  if(heightMm>maxMm){
+   fit.dataset.state='too_long';fit.dataset.deltaMm=String(Math.round((heightMm-maxMm)*10)/10);
+   fit.textContent='A4 PAGE FIT: TOO LONG - '+Math.ceil(heightMm-maxMm)+' mm beyond the three-quarter-page limit. ANNA will revise the editorial copy.';
+   fit.style.color='#ff8c9d';
+  }else if(heightMm<minMm){
+   fit.dataset.state='too_short';fit.dataset.deltaMm=String(Math.round((heightMm-minMm)*10)/10);
+   fit.textContent='A4 PAGE FIT: BELOW HALF A PAGE - '+Math.ceil(minMm-heightMm)+' mm short. ANNA will strengthen the editorial story.';
+   fit.style.color='#f0c36d';
+  }else{
+   fit.dataset.state='within';fit.dataset.deltaMm='0';
+   fit.textContent='A4 PAGE FIT: WITHIN THE REQUIRED HALF TO THREE-QUARTER PAGE RANGE.';
+   fit.style.color='#49dca4';
+  }
  }
 }
 function titleHash(s){let n=2166136261;for(let i=0;i<s.length;i++){n^=s.charCodeAt(i);n=Math.imul(n,16777619);}return n>>>0;}
