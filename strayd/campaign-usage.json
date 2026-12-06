@@ -45,6 +45,15 @@
       "completion_tokens": 1440,
       "total_tokens": 7283,
       "generation_ms": 3553
+    },
+    {
+      "date": "2026-12-06",
+      "run_id": "47647483832",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5919,
+      "completion_tokens": 1178,
+      "total_tokens": 7097,
+      "generation_ms": 3010
     }
   ]
 }
