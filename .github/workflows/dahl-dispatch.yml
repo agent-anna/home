@@ -1033,6 +1033,21 @@ jobs:
               final_d[_field] = enforce_catalogue_title(final_d[_field], title)
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
+          # YouTube Video is the durable search asset: always preserve the exact song
+          # title and Martin Strayd in its title, even if Groq returns a generic headline.
+          _yt_title = str(final_d.get("ytTitle") or "").strip()
+          _yt_identity = title + " - " + artist
+          if title.casefold() not in _yt_title.casefold() or artist.casefold() not in _yt_title.casefold():
+              _yt_extra = _yt_title
+              _yt_title = _yt_identity
+              if _yt_extra and _yt_extra.casefold() not in _yt_identity.casefold():
+                  _yt_candidate = _yt_identity + " | " + _yt_extra
+                  _yt_limit = lookup_cap(bible_chars, ["youtube title", "yt title", "youtube"])
+                  if not _yt_limit or len(_yt_candidate) <= _yt_limit:
+                      _yt_title = _yt_candidate
+          _yt_limit = lookup_cap(bible_chars, ["youtube title", "yt title", "youtube"])
+          final_d["ytTitle"] = smart_trim(_yt_title, _yt_limit) if _yt_limit else _yt_title
+
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
           # Enforce the editorial rule as well as prompting for it: an older catalogue
           # release date is metadata, not a sentence that belongs in today's story.
