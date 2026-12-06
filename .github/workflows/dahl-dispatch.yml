@@ -898,21 +898,36 @@ jobs:
               headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
               method="POST"
           )
-          try:
-              with urllib.request.urlopen(_press_req, timeout=75) as _press_resp:
-                  _press_body = json.loads(_press_resp.read().decode("utf-8"))
-                  _press_choices = _press_body.get("choices") or []
-                  _press_text = ((_press_choices[0].get("message") or {}).get("content") or "") if _press_choices else ""
-                  _press_usage = _press_body.get("usage") or {}
-                  _press_ms = int((time.perf_counter() - _press_started) * 1000)
-          except urllib.error.HTTPError as _press_error:
-              _press_detail = _press_error.read().decode("utf-8", errors="replace")
+          _press_text = ""
+          _press_usage = {}
+          for _press_attempt in range(2):
               try:
-                  _press_json = json.loads(_press_detail) if _press_detail else {}
-                  _press_detail = ((_press_json.get("error") or {}).get("message") if isinstance(_press_json, dict) else "") or _press_detail
-              except Exception:
-                  pass
-              raise RuntimeError("Groq press-release generation failed: HTTP " + str(_press_error.code) + ": " + str(_press_detail)[:700])
+                  with urllib.request.urlopen(_press_req, timeout=75) as _press_resp:
+                      _press_body = json.loads(_press_resp.read().decode("utf-8"))
+                      _press_choices = _press_body.get("choices") or []
+                      _press_text = ((_press_choices[0].get("message") or {}).get("content") or "") if _press_choices else ""
+                      _press_usage = _press_body.get("usage") or {}
+                      _press_ms = int((time.perf_counter() - _press_started) * 1000)
+                  break
+              except urllib.error.HTTPError as _press_error:
+                  _press_detail = _press_error.read().decode("utf-8", errors="replace")
+                  try:
+                      _press_json = json.loads(_press_detail) if _press_detail else {}
+                      _press_detail = ((_press_json.get("error") or {}).get("message") if isinstance(_press_json, dict) else "") or _press_detail
+                  except Exception:
+                      pass
+                  if _press_error.code == 429 and _press_attempt == 0:
+                      _retry_after = (_press_error.headers.get("retry-after") if _press_error.headers else "") or ""
+                      _retry_match = re.search(r"try again in ([0-9.]+)s", _press_detail, re.I)
+                      try:
+                          _retry_seconds = float(_retry_after) if _retry_after else (float(_retry_match.group(1)) if _retry_match else 10.0)
+                      except (TypeError, ValueError):
+                          _retry_seconds = 10.0
+                      _retry_seconds = min(max(int(_retry_seconds) + 1, 1), 60)
+                      print("Groq press request rate-limited; one automatic retry in", _retry_seconds, "seconds.")
+                      time.sleep(_retry_seconds)
+                      continue
+                  raise RuntimeError("Groq press-release generation failed: HTTP " + str(_press_error.code) + ": " + str(_press_detail)[:700])
           if not _press_text.strip():
               raise RuntimeError("Groq returned no press-release text in its dedicated press request.")
           try:
