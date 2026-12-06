@@ -43,5 +43,11 @@
       "7. Song facts, artist facts and discovery",
       "11. Rights, publishing and final approval"
     ]
-  }
+  },
+  "artistProfileFile": "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+  "linksAndRightsFile": "bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+  "structuredReferenceFiles": [
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
+  ]
 }
