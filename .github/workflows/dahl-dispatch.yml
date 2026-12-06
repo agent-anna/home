@@ -1034,6 +1034,29 @@ jobs:
               final_d[_field] = enforce_veg_anna_name(final_d[_field])
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
+          # Enforce the editorial rule as well as prompting for it: an older catalogue
+          # release date is metadata, not a sentence that belongs in today's story.
+          _catalogue_release_date = str(song_brief.get("releaseDate") or "").strip()
+          try:
+              _catalogue_date = datetime.date.fromisoformat(_catalogue_release_date[:10])
+          except (TypeError, ValueError):
+              _catalogue_date = None
+          if _catalogue_date and _catalogue_date < local_today:
+              _date_variants = {
+                  _catalogue_date.strftime("%d %B %Y").lstrip("0"),
+                  _catalogue_date.strftime("%B %d, %Y").replace(" 0", " "),
+                  _catalogue_date.strftime("%Y-%m-%d")
+              }
+              _date_pattern = re.compile("|".join(re.escape(value) for value in sorted(_date_variants, key=len, reverse=True)), re.I)
+              _press_paragraphs = re.split(r"\\n\\s*\\n", final_d["press"].strip())
+              _clean_paragraphs = []
+              for _paragraph in _press_paragraphs:
+                  _sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\"'])", _paragraph.strip())
+                  _sentences = [sentence for sentence in _sentences if not _date_pattern.search(sentence)]
+                  if _sentences:
+                      _clean_paragraphs.append(" ".join(_sentences))
+              final_d["press"] = "\\n\\n".join(_clean_paragraphs)
+              print("Editorial guard: original catalogue release date excluded from today's press story.")
           _press_lines = final_d["press"].splitlines()
           # The workflow owns the release marker and date. Replace a malformed AI version,
           # or insert it when the model omitted it; never let spacing damage the publication layout.
