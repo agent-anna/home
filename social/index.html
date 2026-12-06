@@ -75,7 +75,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;background:#2028
 <section class="panel master" id="releasePanel"><div class="section-head"><h2>WORLD MEDIA RELEASE / SINGLE OF THE DAY</h2><span class="pill">DATED RELEASE / EDITABLE</span></div>
 <div class="press-preview-wrap"><div class="press-preview" id="pressPreview" aria-live="polite"></div></div>
 <div id="pressFitStatus" class="tiny" role="status" aria-live="polite">A4 layout target: between one-half and three-quarters of a page.</div>
-<label for="pressEditor">EDITABLE PRESS RELEASE TEXT - dates appear here only, never in social posts</label><textarea id="pressEditor" style="min-height:360px"></textarea>
+<label for="pressEditor">EDITABLE PRESS RELEASE TEXT</label><div class="tiny">The publication date belongs to this release only; social posts remain undated.</div><textarea id="pressEditor" style="min-height:360px"></textarea>
 <div class="row" style="margin-top:8px"><button id="generateGroq" class="primary">Generate fresh story with Groq AI</button><span class="tiny" id="groqStatus" aria-live="polite">Groq AI ready · creates a new editorial angle for the selected song.</span><button id="resetPress">Reset press release</button><button id="copyPress">Copy press release</button><button id="speakRelease">Speak press release</button><button id="stopSpeak">Stop voice</button><button id="savePressTxt">Save TXT</button><button id="downloadPressHtml" class="primary">Download HTML</button><button id="archivePressHtml">Save to Press Archive</button><button id="savePressMp3">Save MP3</button></div><div class="tiny" id="pressAudioState">No generated MP3 yet.</div></section>
 <div class="controls"><div class="row"><strong>PLATFORM DISPATCH</strong><span class="pill">7 CHANNELS</span><span class="tiny" id="modeLabel">COMMAND MODE</span></div><div class="toolbar"><button id="modeBtn">Switch to Preview Mode</button><button id="allBtn">Disable all cards</button><button id="generateBtn" class="primary">Reset starter drafts</button><span class="tiny">Local starter copy only. Use “Generate fresh story with Groq AI” for the full editorial campaign.</span></div></div>
 <section class="cards mode-command" id="cards"></section>
@@ -262,7 +262,7 @@ async function generateWithGroq(){
    const matches=(data.workflow_runs||[]).filter(x=>x.path==='.github/workflows/dahl-dispatch.yml'&&x.event==='workflow_dispatch'&&x.head_branch==='main'&&new Date(x.created_at).getTime()>=started-15000);
    if(matches.length)run=matches.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at))[0];
    if(run?.status==='completed')break;
-   status.textContent=run?'Groq AI writing the release and channel copy · '+Math.floor((Date.now()-started)/1000)+' seconds…':'Waiting for GitHub to register Groq’s job · '+Math.floor((Date.now()-started)/1000)+' seconds…';
+   status.textContent=run?'Campaign workflow running · '+Math.floor((Date.now()-started)/1000)+' seconds…':'Waiting for GitHub to register Groq’s job · '+Math.floor((Date.now()-started)/1000)+' seconds…';
   }
   if(!run)throw Error('GitHub accepted Groq but did not show the matching workflow run.');
   if(run.status!=='completed')throw Error('Groq is still running after 9 minutes. Check Agent Anna Groq Campaign Writer in GitHub Actions.');
@@ -285,7 +285,7 @@ async function generateWithGroq(){
   const fitText=$('pressFitStatus')?.textContent||'';
   const fitSummary=fitText.includes('WITHIN')?'A4 length is in range':fitText.includes('TOO LONG')?'press release exceeds three-quarter A4':fitText.includes('BELOW HALF')?'press release is shorter than half A4':'A4 length needs review';
   status.textContent='Groq campaign generated · '+(result.track||songName())+' · '+fitSummary+'. Edit before saving or publishing.';
- }catch(e){status.textContent='GROQ ERROR: '+(e.message||String(e));}
+ }catch(e){status.textContent='CAMPAIGN ERROR: '+(e.message||String(e));}
  finally{button.disabled=false;button.textContent=original;}
 }
 function renderPressPreview(){
