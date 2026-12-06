@@ -116,16 +116,13 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 
 ## 7. Song facts, artist facts and discovery
 
-- Use the selected record from `strayd/core-catalog.json` and only operator-supplied confirmed facts.
-- Never invent lyrics, sound descriptions, recording details, story origins, collaborators, release facts, rights, audience statistics or radio stations.
-- If the record has little context, build a question or interpretive invitation around the known title/theme. Clearly avoid pretending to know the music.
-- Preserve the exact song title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff or force them into every opening.
-- Make the relationship clear where useful: this is a song by Martin Strayd, selected as the Single of the Day for The Daily Very Show with Veg Anna. Use that full context especially in YouTube descriptions and other durable/search-led copy, not as a repeated formula across every platform.
-- Treat title, artist, format, theme and official destination as connected, machine-readable facts. Prefer clear natural sentences over keyword lists, vague pronouns or unexplained hype. Use genre, mood, story and credits only when confirmed in the catalogue or campaign brief.
-- The Single of the Day is the entry point; the continuing STRAYD scene is the destination.
-- Use only destinations in [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md). Give each post one primary listening or participation route. Use a clickable official destination where the platform supports it; otherwise point to the artist's verified profile or scene hub without claiming a “link in bio” unless that placement is confirmed. Never invent a song-specific streaming URL.
-- Use a small number of genuinely relevant hashtags within the platform ceiling. Avoid generic reach-bait tags, repeated tag blocks and hashtags that do not describe the song or audience.
-- Support and bundle links are optional, selected intentionally, and never mandatory in every post.
+- Use the selected record in `strayd/core-catalog.json` and only operator-supplied confirmed facts. Never invent lyrics, sound, recording details, story origins, collaborators, release facts, rights, statistics or radio stations.
+- When context is sparse, build curiosity around the known title and frame interpretation as a question. Never pretend to know unheard music.
+- Preserve the exact catalogue title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff.
+- Connect song, artist, Single of the Day and official destination with clear natural sentences. Use genre, mood, theme, credits and recording details only when confirmed.
+- The song is the entry point; the STRAYD scene is the destination.
+- Use destinations only from [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md). Give each post one primary listening or participation route. Never invent song-specific URLs or claim an unverified "link in bio".
+- Use a small number of relevant hashtags within platform limits. Support or bundle links are optional, selected intentionally, never forced into every post.
 
 ## 8. Spoken-readiness and later radio dialogue
 
