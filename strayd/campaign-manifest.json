@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "purpose": "Single source list for Social Maker. Load the Social Bible and only the shared press and rights references it needs.",
+  "purpose": "Single source list for Social Maker and the campaign workflow. Load the governing Master Bible laws, Social Bible, and only the shared press, artist-profile and rights references required for a campaign.",
   "requiredFiles": [
     "social/SOCIAL-BIBLE.md",
+    "bible/MASTER-BIBLE.md",
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
