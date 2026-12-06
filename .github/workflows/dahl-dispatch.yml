@@ -566,8 +566,8 @@ jobs:
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
                   print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=3600")
-                  if len(request_body) > 29000 or estimated_input_tokens > 7200:
-                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 29 KB / 7,200 estimated input-token safety budget.")
+                  if len(request_body) > 29500 or estimated_input_tokens > 7400:
+                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 29.5 KB / 7,400 estimated input-token safety budget.")
                   import time
                   _started = time.perf_counter()
                   req = urllib.request.Request(
