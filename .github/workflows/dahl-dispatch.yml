@@ -456,7 +456,7 @@ jobs:
                       video_url,
                       headers={"User-Agent": "Mozilla/5.0 (compatible; STRAYD-Campaign/1.0)"}
                   )
-                  with urllib.request.urlopen(request, timeout=8) as response:
+                  with urllib.request.urlopen(request, timeout=4) as response:
                       page = response.read(1500000).decode("utf-8", errors="ignore")
                   match = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.*?\})\s*;", page, re.S)
                   if match:
@@ -466,14 +466,14 @@ jobs:
                       return {
                           "title": str(details.get("title") or "").strip(),
                           "channel": str(details.get("author") or "").strip(),
-                          "description": description[:2400],
-                          "keywords": [str(item)[:100] for item in (details.get("keywords") or [])[:16]]
+                          "description": description[:1200],
+                          "keywords": [str(item)[:100] for item in (details.get("keywords") or [])[:8]]
                       }
                   title_match = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', page, re.I)
                   description_match = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', page, re.I)
                   return {
                       "title": html.unescape(title_match.group(1)) if title_match else "",
-                      "description": html.unescape(description_match.group(1))[:2400] if description_match else ""
+                      "description": html.unescape(description_match.group(1))[:1200] if description_match else ""
                   }
               except Exception as exc:
                   print("Official song video metadata unavailable; title and catalogue remain valid sources:", str(exc)[:180])
@@ -486,8 +486,6 @@ jobs:
               "duration_seconds": approved_song_video.get("durationSeconds"),
               "public_metadata": public_video_context
           } if approved_song_video else None
-          if official_song_source:
-              song_brief["official_video_url"] = official_song_source["url"]
           platform_rule_texts = {}
           for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
               source_line = re.sub(r"^\s*(?:[-*]\s+)?", "", raw_line.strip())
