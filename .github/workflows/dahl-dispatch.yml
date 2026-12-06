@@ -136,7 +136,7 @@ jobs:
                           raise RuntimeError("Campaign source subsection names are invalid for " + name)
                       selected = []
                       current_section = ""
-                      active = True
+                      active = False
                       subsection_active = True
                       for raw_ln in source_lines:
                           heading = re.match(r"^\s*(#{2,3})\s+(.+?)\s*$", raw_ln)
@@ -453,7 +453,6 @@ jobs:
           } if approved_song_video else None
           if official_song_source:
               song_brief["official_video_url"] = official_song_source["url"]
-          platform_laws = {}
           platform_rule_texts = {}
           for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
               source_line = re.sub(r"^\s*(?:[-*]\s+)?", "", raw_line.strip())
@@ -464,7 +463,6 @@ jobs:
               )
               if match:
                   platform_key = match.group(1).strip().lower()
-                  platform_laws[platform_key] = match.group(2).strip()
                   platform_rule_texts[platform_key] = re.sub(r"^[-*]\s+", "", source_line).replace("**", "").strip()
           platform_brief = []
           for platform in campaign.get("platforms") or []:
@@ -472,15 +470,14 @@ jobs:
                   continue
               item = {
                   field: platform.get(field) for field in
-                  ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
+                  ("id", "name", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
                   if platform.get(field) is not None
               }
               pid = str(platform.get("id") or "").strip().lower()
               label = platform_law_labels.get(pid, str(platform.get("name") or "").strip().lower())
-              item["binding_psychology_law"] = platform_laws.get(label.lower(), "")
               item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")
-              if not item["binding_psychology_law"] or not item["binding_psychology_rule"]:
-                  raise RuntimeError("Missing binding platform psychology law for " + (pid or "unnamed platform"))
+              if not item["binding_psychology_rule"]:
+                  raise RuntimeError("Missing binding platform psychology rule for " + (pid or "unnamed platform"))
               platform_brief.append(item)
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
