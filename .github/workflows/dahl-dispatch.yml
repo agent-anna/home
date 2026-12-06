@@ -1048,14 +1048,14 @@ jobs:
                   _catalogue_date.strftime("%Y-%m-%d")
               }
               _date_pattern = re.compile("|".join(re.escape(value) for value in sorted(_date_variants, key=len, reverse=True)), re.I)
-              _press_paragraphs = re.split(r"\\n\\s*\\n", final_d["press"].strip())
+              _press_paragraphs = re.split(r"\n\s*\n", final_d["press"].strip())
               _clean_paragraphs = []
               for _paragraph in _press_paragraphs:
-                  _sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\"'])", _paragraph.strip())
+                  _sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'])", _paragraph.strip())
                   _sentences = [sentence for sentence in _sentences if not _date_pattern.search(sentence)]
                   if _sentences:
                       _clean_paragraphs.append(" ".join(_sentences))
-              final_d["press"] = "\\n\\n".join(_clean_paragraphs)
+              final_d["press"] = "\n\n".join(_clean_paragraphs)
               print("Editorial guard: original catalogue release date excluded from today's press story.")
           _press_lines = final_d["press"].splitlines()
           # The workflow owns the release marker and date. Replace a malformed AI version,
