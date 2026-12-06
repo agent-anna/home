@@ -389,8 +389,8 @@ jobs:
               "Do not replace, weaken or invent rules. Where facts are absent, say less rather than guess. "
               "If no confirmed song description or theme is supplied, do not assert what the recording sounds like or what scenes it depicts; "
               "make the title itself the subject of a clearly framed editorial question. "
-              "Return only the complete required JSON object.\\n\\n"
-              "CANONICAL CAMPAIGN SOURCES:\\n" + laws_corpus
+              "Return only the complete required JSON object.\n\n"
+              "CANONICAL CAMPAIGN SOURCES:\n" + laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
