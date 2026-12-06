@@ -214,27 +214,15 @@ async function loadSources(){
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');$('cover').src=artwork();$('cover').onerror=()=>{$('cover').style.visibility='hidden'};$('cover').onload=()=>{$('cover').style.visibility='visible'};$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
 function pressRelease(){
-  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  const title=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),facts=clean($('facts').value),bio=clean($('artistContext').value),radio=clean($('radioReach')?.value||''),theme=clean($('angle').value);
-  const headline=artist+'’s “'+title+'” is today’s featured single on DVS Radio';
-  const deck='A new daily discovery from the Australian songwriter’s independent catalogue, featured on DVS Radio.';
-  const opening='Today’s selection comes from the original catalogue of '+artist+', with the music given room to make its own impression on listeners.';
-  const spokenBio=bio.replace(/^Martin Strayd is/i,'The artist is');
-  const paragraphs=[
-    'Media release | '+date,
-    headline,
-    deck,
-    theme?'At the heart of the song is '+theme.charAt(0).toLowerCase()+theme.slice(1)+'.': 'The song is presented on its own terms, with the music and its meaning left for listeners to discover.',
-    facts,
-    opening,
-    'The Daily Very Show with Veg Anna is a daily music broadcast. Each edition brings one song from the catalogue into focus, giving listeners around the world a fresh point of discovery and a reason to return for the next selection.',
-    bio,
-    radio,
-    'Listen and explore: '+hub,
-    'YouTube: https://www.youtube.com/@martinstrayd',
-    '© Martin Strayd - All music written and owned by the artist.'
-  ];
-  return paragraphs.filter(Boolean).join('\n\n');
+ const date=new Date().toLocaleDateString('en-US',{month:'long',day:'2-digit',year:'numeric'});
+ const title=songName(),artist=catalog.artist||'Martin Strayd';
+ return [
+  'FOR IMMEDIATE RELEASE - '+date,
+  artist+' - "'+title+'" is today\'s Single of the Day',
+  'The Daily Very Show with Veg Anna places this catalogue song in its daily international music spotlight.',
+  'EDITORIAL STORY PENDING: Run the Groq campaign writer to create the finished, title-led international media release. This local placeholder is not approved for publication.',
+  'Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.'
+ ].join('\n\n');
 }
 async function generateWithGroq(){
  const button=$('generateGroq'),status=$('groqStatus'),token=$('ghPat')?.value.trim();
