@@ -712,7 +712,7 @@ jobs:
               "official_song_source": official_song_source,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write the complete campaign from these verified facts and binding platform rules. Return required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write the seven platform-native social posts and DJ intro from these verified facts and binding platform rules. Do not write the press release in this request. Return the required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
@@ -739,7 +739,6 @@ jobs:
                                   "type": "object",
                                   "properties": {
                                       "djIntro": {"type": "string"},
-                                      "press": {"type": "string"},
                                       "x": {"type": "string"},
                                       "tiktok": {"type": "string"},
                                       "instagram": {"type": "string"},
@@ -749,7 +748,7 @@ jobs:
                                       "ytTitle": {"type": "string"},
                                       "ytDesc": {"type": "string"}
                                   },
-                                  "required": ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"],
+                                  "required": ["djIntro", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"],
                                   "additionalProperties": False
                               }
                           }
@@ -851,6 +850,97 @@ jobs:
                   norm["ytTitle"] = v
               elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
                   norm["ytDesc"] = v
+
+          # Generate the world-media press release separately so the seven social channels
+          # cannot crowd it out of the structured response or trigger a missing-key schema error.
+          press_only_system = sys_msg + (
+              "\n\nTASK: Write ONLY the complete Single of the Day press release for Martin Strayd. "
+              "Include the current FOR IMMEDIATE RELEASE date line, a distinctive headline containing the exact song title and Martin Strayd, "
+              "one concise standfirst, a specific editorial story, the verified artist biography and the exact radio-reach fact, "
+              "and the canonical Veg Anna / The Daily Very Show sign-off. "
+              "Do not include destinations or the ownership footer; the workflow appends those from the canonical rights reference. "
+              "Never invent song, recording, lyric, event, station, award or chart facts. "
+              "Return one JSON object with the single required string property press."
+          )
+          press_only_user = (
+              "Write the complete press release now. Use only the verified campaign brief below. "
+              "The song is a catalogue release, not a new release unless its verified release date proves otherwise. "
+              "Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          )
+          press_request = json.dumps({
+              "model": "openai/gpt-oss-120b",
+              "messages": [
+                  {"role": "system", "content": press_only_system},
+                  {"role": "user", "content": press_only_user}
+              ],
+              "temperature": 0.65,
+              "reasoning_effort": "low",
+              "response_format": {
+                  "type": "json_schema",
+                  "json_schema": {
+                      "name": "strayd_press_release",
+                      "strict": True,
+                      "schema": {
+                          "type": "object",
+                          "properties": {"press": {"type": "string"}},
+                          "required": ["press"],
+                          "additionalProperties": False
+                      }
+                  }
+              },
+              "max_tokens": 2200
+          }, ensure_ascii=False).encode("utf-8")
+          import time
+          _press_started = time.perf_counter()
+          _press_req = urllib.request.Request(
+              api_url,
+              data=press_request,
+              headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(_press_req, timeout=75) as _press_resp:
+                  _press_body = json.loads(_press_resp.read().decode("utf-8"))
+                  _press_choices = _press_body.get("choices") or []
+                  _press_text = ((_press_choices[0].get("message") or {}).get("content") or "") if _press_choices else ""
+                  _press_usage = _press_body.get("usage") or {}
+                  _press_ms = int((time.perf_counter() - _press_started) * 1000)
+          except urllib.error.HTTPError as _press_error:
+              _press_detail = _press_error.read().decode("utf-8", errors="replace")
+              try:
+                  _press_json = json.loads(_press_detail) if _press_detail else {}
+                  _press_detail = ((_press_json.get("error") or {}).get("message") if isinstance(_press_json, dict) else "") or _press_detail
+              except Exception:
+                  pass
+              raise RuntimeError("Groq press-release generation failed: HTTP " + str(_press_error.code) + ": " + str(_press_detail)[:700])
+          if not _press_text.strip():
+              raise RuntimeError("Groq returned no press-release text in its dedicated press request.")
+          try:
+              _press_map = json.loads(_press_text)
+          except Exception as _press_parse_error:
+              raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
+          norm["press"] = str(_press_map.get("press") or "").strip()
+          if not norm["press"]:
+              raise RuntimeError("Groq press-release response omitted its required press text.")
+          _press_usage_record = {
+              "date": local_today.isoformat(),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "model": "openai/gpt-oss-120b",
+              "prompt_tokens": int(_press_usage.get("prompt_tokens") or 0),
+              "completion_tokens": int(_press_usage.get("completion_tokens") or 0),
+              "total_tokens": int(_press_usage.get("total_tokens") or 0),
+              "generation_ms": _press_ms,
+              "task": "press_release_generation"
+          }
+          usage_path = pathlib.Path("strayd/campaign-usage.json")
+          usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
+          usage_ledger.setdefault("runs", []).append(_press_usage_record)
+          usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+          print("Dedicated press release generated:", json.dumps({
+              "generation_ms": _press_ms,
+              "response_chars": len(norm["press"]),
+              "usage": _press_usage_record
+          }, ensure_ascii=False))
 
           bible_chars, bible_tags = extract_bible_limits(laws_corpus)
           # Platform limits travel with the selected campaign from the Social Maker.
