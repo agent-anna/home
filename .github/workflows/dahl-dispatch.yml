@@ -766,8 +766,25 @@ jobs:
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
               _press_blocks.insert(-1, _radio_reach_sentence)
               final_d["press"] = "\n\n".join(_press_blocks)
+          # The artist profile is the authority for radio reach. If Groq paraphrases
+          # or omits this fact, insert the exact verified source wording ourselves.
+          # A stylistic variation must not discard an otherwise valid campaign.
+          _radio_fact = radio_reach.strip()
+          if _radio_fact and not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
+              _signoff_marker = "\n\n" + _signoff
+              _signoff_position = final_d["press"].rfind(_signoff_marker)
+              if _signoff_position >= 0:
+                  final_d["press"] = (
+                      final_d["press"][:_signoff_position].rstrip()
+                      + "\n\n" + _radio_fact
+                      + final_d["press"][_signoff_position:]
+                  )
+              else:
+                  final_d["press"] = final_d["press"].rstrip() + "\n\n" + _radio_fact
+              _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
+              _signoff = _press_blocks[-1]
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
-              raise RuntimeError("Campaign rejected: verified global radio reach could not be included.")
+              raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
