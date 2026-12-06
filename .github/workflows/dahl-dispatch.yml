@@ -109,13 +109,16 @@ jobs:
               campaign_sections = manifest.get("campaignSections") or {}
               if not isinstance(campaign_sections, dict):
                   raise RuntimeError("Campaign source manifest campaignSections must be an object.")
+              structured_reference_files = set(manifest.get("structuredReferenceFiles") or [])
+              if not structured_reference_files.issubset(set(source_files)):
+                  raise RuntimeError("Structured reference files must also be declared in requiredFiles.")
 
               lines = []
               for name in source_files:
                   path = pathlib.Path(name)
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
-                  if name in ("bible/references/ARTIST-AND-RADIO-PROFILE.md", "bible/references/STRAYD-LINKS-AND-RIGHTS.md"):
+                  if name in structured_reference_files:
                       # These references are parsed as verified structured facts below.
                       continue
                   source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
@@ -361,8 +364,8 @@ jobs:
                       result[match.group(1).strip()] = match.group(2).strip()
               return result
 
-          profile_path = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md")
-          rights_path = pathlib.Path("bible/references/STRAYD-LINKS-AND-RIGHTS.md")
+          profile_path = pathlib.Path(manifest.get("artistProfileFile") or "")
+          rights_path = pathlib.Path(manifest.get("linksAndRightsFile") or "")
           if not profile_path.is_file() or not rights_path.is_file():
               raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
