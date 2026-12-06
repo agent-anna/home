@@ -10,6 +10,8 @@ Martin Strayd is an Australian singer-songwriter, guitarist and producer with mo
 
 Martin Strayd's music is currently heard on more than 10 global radio stations.
 
+No verified station-by-country breakdown is recorded in this profile. Do not invent station names or broadcast countries, and do not treat radio-player country-selector settings as evidence of broadcast reach.
+
 ## Programme context
 
 The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vech-Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
