@@ -11,8 +11,9 @@ The generated text must follow this exact order so the Social Studio preview can
 1. `FOR IMMEDIATE RELEASE - [campaign date]` on the first line. This is visual metadata, not a spoken sentence.
 2. A distinctive, song-specific headline.
 3. A one-sentence standfirst that adds information rather than repeating the headline.
-4. Five to seven substantial editorial paragraphs, normally 350 to 500 words in total.
-5. The workflow appends the verified STRAYD destinations and ownership footer after the editorial copy.
+4. Five to seven substantial, distinct editorial paragraphs totalling 350 to 500 words.
+5. A final presenter sign-off block: `Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.` The presenter must be clearly credited; keep this warm and brief.
+6. The workflow appends the verified STRAYD destinations and ownership footer after the editorial copy and sign-off.
 
 Do not insert extra headings, bullet lists, contact blocks, email addresses, phone numbers or invented media contacts. Do not put URLs inside the editorial paragraphs.
 
@@ -27,7 +28,7 @@ The 5 to 7 paragraphs should have a clear progression, not repeat the same facts
 - **The reach:** Include radio reach only when a verified statement is supplied. Use only the scope and wording actually supplied. Do not add station names, countries, audience figures or territories.
 - **The close:** End the editorial story with a natural reason to explore the STRAYD scene. The verified listening and artist destinations are appended separately.
 
-Not every paragraph needs every fact. Each paragraph must contribute a new idea, piece of context or meaningful transition.
+Not every paragraph needs every fact. Each paragraph must contribute a new idea, piece of context or meaningful transition. If no confirmed song description, theme or other song facts are supplied, do not claim what the recording sounds like or describe scenes as if they are heard in the music. Make the title itself the subject of a clearly framed editorial question, and distinguish interpretation from fact. Include the verified radio reach exactly as supplied. Name individual countries only when the verified artist/radio profile supplies that country list.
 
 ## Accuracy and date law
 - Use the exact song title character-for-character as supplied by the master catalogue.
