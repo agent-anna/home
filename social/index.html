@@ -278,7 +278,9 @@ async function generateWithGroq(){
   PLATFORM.forEach(p=>{const textValue=result.dispatch[map[p.id]]||'';if(textValue)drafts[p.id]={title:p.id==='youtube'?(result.dispatch.ytTitle||makeTitle(p)):makeTitle(p),text:textValue};});
   $('cards').innerHTML=PLATFORM.map(p=>cardHtml(p)).join('');bindCards();refreshMode();
   window.__groqCampaign=result;markAudioStale();
-  status.textContent='Groq AI campaign ready · '+(result.track||songName())+' · press release and platform drafts updated. Edit before saving or publishing.';
+  const fitText=$('pressFitStatus')?.textContent||'';
+  const fitSummary=fitText.includes('WITHIN')?'A4 length is in range':fitText.includes('TOO LONG')?'press release exceeds three-quarter A4':fitText.includes('BELOW HALF')?'press release is shorter than half A4':'A4 length needs review';
+  status.textContent='Groq campaign generated · '+(result.track||songName())+' · '+fitSummary+'. Edit before saving or publishing.';
  }catch(e){status.textContent='GROQ ERROR: '+(e.message||String(e));}
  finally{button.disabled=false;button.textContent=original;}
 }
