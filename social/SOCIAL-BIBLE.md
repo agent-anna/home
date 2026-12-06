@@ -103,6 +103,7 @@ The generator must:
 5. Regenerate or repair only the failed platform(s) using the other approved drafts as material that must not be copied.
 6. Run a final validation after character and hashtag limits are applied.
 7. Never report a campaign as unique merely because the strings are not identical.
+8. Proofread every field before return for spelling, grammar, punctuation, normal spaces between words, accidental joined words (for example, `hereremember`), repeated fragments and exact title/artist spelling. Repair errors before the campaign is marked ready.
 
 If meaningful distinctness cannot be achieved, fail visibly and request a fresh angle rather than quietly returning generic copy.
 
