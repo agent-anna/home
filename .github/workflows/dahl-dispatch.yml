@@ -92,17 +92,15 @@ jobs:
           )
 
           def clean_line(ln):
-              c = dash_clean(ln)
-              if not c or c.startswith("---") or c.startswith("```"):
-                  return ""
-              c = re.sub(r"^\s*(?:#+\s*|[-*]\s+)", "", c).strip()
-              if not c or _junk_re.search(c):
+              # Preserve the Bible's headings, list structure and punctuation.
+              c = dash_clean(ln).rstrip()
+              if not c or c.strip() == "---" or c.strip().startswith("```"):
                   return ""
               return c
 
           def load_laws_corpus():
-              # One shared manifest controls the exact Social Maker sources for both app and workflow.
-              # Read only campaign-generation sections from those canonical files to keep Groq requests compact.
+              # The manifest selects the authoritative Bible sections. The workflow does not
+              # maintain a second, hard-coded list of laws or platform rules.
               manifest_path = pathlib.Path("strayd/campaign-manifest.json")
               if not manifest_path.exists():
                   raise RuntimeError("Campaign source manifest is missing: " + str(manifest_path))
@@ -117,72 +115,41 @@ jobs:
                   raise RuntimeError("Platform psychology source must be included in requiredFiles.")
               if len(set(source_files)) != len(source_files):
                   raise RuntimeError("Campaign source manifest contains duplicate files.")
-
-              section_allowlist = {
-                  psychology_file: {
-                      # Full platform-specific rules are passed separately with each enabled platform.
-                      "7. Song facts, artist facts and discovery"
-                  }
-              }
+              campaign_sections = manifest.get("campaignSections") or {}
+              if not isinstance(campaign_sections, dict):
+                  raise RuntimeError("Campaign source manifest campaignSections must be an object.")
 
               lines = []
               for name in source_files:
                   path = pathlib.Path(name)
                   if not path.is_file():
                       raise RuntimeError("Required campaign source is missing: " + str(path))
-                  source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
                   if name in ("bible/references/ARTIST-AND-RADIO-PROFILE.md", "bible/references/STRAYD-LINKS-AND-RIGHTS.md"):
-                      # These canonical references are read as structured facts below, not duplicated in the writing prompt.
+                      # These references are parsed as verified structured facts below.
                       continue
-                  if name == "bible/MASTER-BIBLE.md":
-                      # Load the laws that govern daily campaign writing, plus the shared press/rights rule.
-                      campaign_laws = {
-                          "LAW #2 - EVERY SONG IS A STORY",
-                          "LAW #3 - EVERY POST HAS A JOB",
-                          "LAW #4 - ATTENTION BEFORE INFORMATION",
-                          "LAW #5 - ANNA IS A RADIO DJ",
-                          "LAW #6 - PLATFORM NATIVE CONTENT",
-                          "LAW #7 - SEO IS FOREVER",
-                          "LAW #8 - AI DISCOVERY OPTIMIZATION",
-                          "LAW #9 - DAILY RELEASE PROTOCOL",
-                          "LAW #10 - SONGS ARE PRODUCTS",
-                          "LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY",
-                          "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
-                          "LAW #13 - PODCAST MODE",
-                          "LAW #14 - CATALOG THINKING",
-                          "LAW #16 - MAXIMUM CONTENT REUSE",
-                          "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
-                          "PRESS RELEASE & RIGHTS STANDARD"
-                      }
+                  source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+                  allowed = campaign_sections.get(name)
+                  if allowed is not None:
+                      if not isinstance(allowed, list) or not all(isinstance(item, str) for item in allowed):
+                          raise RuntimeError("Campaign source section selection is invalid for " + name)
                       selected = []
-                      active = False
+                      active = True
                       for raw_ln in source_lines:
-                          heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
+                          heading = re.match(r"^\\s*##\\s+(.+?)\\s*$", raw_ln)
                           if heading:
-                              active = heading.group(1).strip() in campaign_laws
+                              active = heading.group(1).strip() in allowed
                           if active:
                               selected.append(raw_ln)
                       source_lines = selected
-                  else:
-                      allowed = section_allowlist.get(name)
-                      if allowed is not None:
-                          selected = []
-                          active = False
-                          for raw_ln in source_lines:
-                              heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
-                              if heading:
-                                  active = heading.group(1).strip() in allowed
-                              if active:
-                                  selected.append(raw_ln)
-                          source_lines = selected
                   if not source_lines:
                       raise RuntimeError("No approved campaign sections found in required source: " + name)
+                  lines.append("SOURCE: " + name)
                   for raw_ln in source_lines:
                       cl = clean_line(raw_ln)
-                      if cl and cl not in lines:
+                      if cl:
                           lines.append(cl)
-              corpus = "\n".join(lines)
-              print("Campaign law corpus compacted to", len(corpus.encode("utf-8")), "bytes from manifest sources.")
+              corpus = "\\n".join(lines)
+              print("Campaign Bible sources loaded from manifest:", len(corpus.encode("utf-8")), "bytes.")
               return corpus
 
           def extract_bible_limits(corpus_text):
@@ -420,18 +387,23 @@ jobs:
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
-          # Compact system prompt. Exact per-platform laws are bound below from the canonical Social Bible.
+          # Complete campaign laws and specialist standards are read from the manifest.
           sys_msg = (
-              "You are Agent Anna, senior music editor and campaign strategist for Martin Strayd / STRAYD. "
-              "The campaign is presented by The Daily Very Show with Veg Anna. "
-              "Treat the canonical laws, specialist standards and references below as binding instructions. "
-              "The Master Bible governs shared identity and laws; the Social Bible governs platform psychology; "
-              "the Press Release Standard governs the media release; the catalogue and verified profile govern facts. "
-              "Do not replace, weaken or invent rules. Where facts are absent, say less rather than guess. "
-              "If no confirmed song description or theme is supplied, do not assert what the recording sounds like or what scenes it depicts; "
-              "make the title itself the subject of a clearly framed editorial question. "
-              "Return only the complete required JSON object.\n\n"
-              "CANONICAL CAMPAIGN SOURCES:\n" + laws_corpus
+              "You are Agent Anna, the senior editor and campaign producer for Martin Strayd / STRAYD. "
+              "The daily Single of the Day is presented by The Daily Very Show with Veg Anna on DVS Radio. "
+              "Follow the complete ten-part Social Bible workflow, all 19 Master Bible laws, the seven platform psychology rules, "
+              "the Voice and Broadcast Standard, and the 2027 Press Release Standard supplied below. "
+              "The catalogue is the song-data authority; the approved Radio allowlist supplies the official song-video reference; "
+              "the artist profile and Links and Rights reference supply verified artist, radio and destination facts. "
+              "Do not invent, replace, shorten or override canonical rules. "
+              "Do not require or ask for a separate Markdown notes file for every song. "
+              "Treat the exact catalogue title as deliberate creative source material: read its words, objects, places, cultural references, contrasts, humour and implied story. "
+              "Build a specific, compelling editorial angle from those clues. Do not retreat to a generic question just because a description field is empty. "
+              "Use accurate public context for real cultural subjects where relevant, but distinguish title interpretation from confirmed facts about the recording. "
+              "Never invent lyrics, instruments, arrangement, recording details, scenes or events. An official video URL confirms the song source, not unverified musical details. "
+              "The press release must fit one-half to three-quarters of the A4 page in the supplied layout. There is no fixed paragraph count or word count. "
+              "Use normal ASCII hyphens only. Return only the complete required JSON object.\\n\\n"
+              "CANONICAL CAMPAIGN SOURCES:\\n" + laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
@@ -441,6 +413,8 @@ jobs:
               ("id", "catalogCode", "title", "genre", "theme", "mood", "description", "sourceType", "releaseDate")
               if track.get(field) not in (None, "")
           }
+          if official_song_source:
+              song_brief["official_video_url"] = official_song_source["url"]
           platform_law_labels = {
               "tiktok": "TikTok", "instagram": "Instagram", "x": "X",
               "facebook": "Facebook", "reels": "Instagram Reels",
@@ -452,6 +426,24 @@ jobs:
           psychology_path = pathlib.Path(manifest.get("platformPsychologyFile") or "")
           if not psychology_path.is_file():
               raise RuntimeError("Platform psychology source is missing: " + str(psychology_path))
+          video_source_path = pathlib.Path(manifest.get("verifiedSongVideoSource") or "")
+          if not video_source_path.is_file() or ".." in video_source_path.parts or not str(video_source_path).startswith("strayd/"):
+              raise RuntimeError("Verified song-video source declared by the campaign manifest is missing or invalid.")
+          video_source = json.loads(video_source_path.read_text(encoding="utf-8"))
+          approved_song_video = next((
+              item for item in video_source.get("entries", [])
+              if item.get("songId") == str(track.get("id") or track.get("catalogCode") or "")
+              and item.get("approvalStatus") == "official-release"
+              and item.get("approved") is True
+              and item.get("enabled") is True
+              and item.get("hold") is not True
+              and item.get("youtubeUrl")
+          ), None)
+          official_song_source = {
+              "type": "approved_official_artist_video",
+              "url": approved_song_video.get("youtubeUrl"),
+              "duration_seconds": approved_song_video.get("durationSeconds")
+          } if approved_song_video else None
           platform_laws = {}
           platform_rule_texts = {}
           for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
@@ -486,6 +478,7 @@ jobs:
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
+              "official_song_source": official_song_source,
               "platform_requirements": platform_brief
           }
           usr_msg = "Write the complete campaign from these verified facts and binding platform rules. Return required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
@@ -533,9 +526,9 @@ jobs:
                       "max_tokens": 3600
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800")
-                  if len(request_body) > 16000 or estimated_input_tokens > 4000:
-                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 16 KB / 4,000 estimated input-token safety budget.")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=3600")
+                  if len(request_body) > 24000 or estimated_input_tokens > 6000:
+                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 24 KB / 6,000 estimated input-token safety budget.")
                   import time
                   _started = time.perf_counter()
                   req = urllib.request.Request(
@@ -729,6 +722,8 @@ jobs:
           if not ownership_footer:
               raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
           destination_lines = ["SUPPORT & EXPLORE STRAYD"]
+          if official_song_source and official_song_source.get("url"):
+              destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
           destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\n" + "\n".join(destination_lines) +
