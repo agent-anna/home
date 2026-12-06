@@ -121,7 +121,6 @@ jobs:
               section_allowlist = {
                   psychology_file: {
                       # Full platform-specific rules are passed separately with each enabled platform.
-                      "6. Ethical promotional click psychology",
                       "7. Song facts, artist facts and discovery"
                   }
               }
@@ -151,9 +150,7 @@ jobs:
                           "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
                           "LAW #13 - PODCAST MODE",
                           "LAW #14 - CATALOG THINKING",
-                          "LAW #15 - THE NETWORK EFFECT",
                           "LAW #16 - MAXIMUM CONTENT REUSE",
-                          "LAW #17 - REVENUE FOLLOWS ATTENTION",
                           "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
                           "PRESS RELEASE & RIGHTS STANDARD"
                       }
