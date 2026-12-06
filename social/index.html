@@ -94,7 +94,7 @@ const EDGE_REPO='agent-anna/home';
 const CAMPAIGN_MANIFEST_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/campaign-manifest.json';
 const DAILY_SCHEDULE_URL='https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json';
 let dailySongId='';
-let BIBLE_FILES=[],PLATFORM_PSYCHOLOGY_FILE='';
+let BIBLE_FILES=[],PLATFORM_PSYCHOLOGY_FILE='',ARTIST_PROFILE_FILE='',LINKS_RIGHTS_FILE='';
 const PLATFORM=[
 {id:'tiktok',name:'TIKTOK',objective:'Awareness / attention / replay',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
 {id:'instagram',name:'INSTAGRAM',objective:'Identity / saves / shares',limit:2200,hashtags:5,title:false,tags:true,kind:'caption'},
@@ -113,7 +113,7 @@ function dailySongIndex(count){return count?0:0;}
 function sourceSong(){return selected||{}}
 function songName(){return selected?.title||'Untitled song'}
 function canonicalMapping(label){
- const source=bible['bible/references/STRAYD-LINKS-AND-RIGHTS.md']||'';
+ const source=bible[LINKS_RIGHTS_FILE]||'';
  const line=source.split(/\r?\n/).find(x=>x.trim().startsWith('- '+label+':'));
  const match=line?.match(/:\s*(https:\/\/\S+)\s*$/);
  return match?match[1]:'';
@@ -134,7 +134,7 @@ function platformPsychology(p){const label=PLATFORM_LAW_LABEL[p.id]||p.name;cons
 function platformGuidance(p){return p.name+' | Objective: '+p.objective+' | Social psychology: '+platformPsychology(p)+' | Character ceiling: '+p.limit+' | Hashtag ceiling: '+p.hashtags+'.'}
 
 function renderLinkDirectory(){
- const root=$('linkDirectory'),source=bible['bible/references/STRAYD-LINKS-AND-RIGHTS.md']||'';
+ const root=$('linkDirectory'),source=bible[LINKS_RIGHTS_FILE]||'';
  if(!root)return;
  if(!source){root.innerHTML='<div class="field full">Verified link directory is unavailable. Do not generate until the Bible source loads.</div>';return;}
  const sections=source.split(/(?=^## )/m).filter(x=>/^## /.test(x));
@@ -182,14 +182,16 @@ async function loadSources(){
   const mr=await fetch(CAMPAIGN_MANIFEST_URL,{cache:'no-store'});
   if(!mr.ok)throw Error('Campaign manifest HTTP '+mr.status);
   const manifest=await mr.json();
-  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||!manifest.requiredFiles.every(p=>typeof p==='string'&&/^(bible|social)\//.test(p)&&!p.split('/').includes('..'))||new Set(manifest.requiredFiles).size!==manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error('Campaign manifest is invalid');
+  if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length||!manifest.requiredFiles.every(p=>typeof p==='string'&&/^(bible|social)\//.test(p)&&!p.split('/').includes('..'))||new Set(manifest.requiredFiles).size!==manifest.requiredFiles.length||typeof manifest.platformPsychologyFile!=='string'||!manifest.requiredFiles.includes(manifest.platformPsychologyFile)||typeof manifest.artistProfileFile!=='string'||!manifest.requiredFiles.includes(manifest.artistProfileFile)||typeof manifest.linksAndRightsFile!=='string'||!manifest.requiredFiles.includes(manifest.linksAndRightsFile))throw Error('Campaign manifest is invalid');
   BIBLE_FILES=manifest.requiredFiles;
   PLATFORM_PSYCHOLOGY_FILE=manifest.platformPsychologyFile;
+  ARTIST_PROFILE_FILE=manifest.artistProfileFile;
+  LINKS_RIGHTS_FILE=manifest.linksAndRightsFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
   bible=Object.fromEntries(docs);
   const canonicalHub=canonicalMapping('STRAYD Radio / Scene');
   if(canonicalHub)$('hub').value=canonicalHub;
-  const profileText=bible['bible/references/ARTIST-AND-RADIO-PROFILE.md']||'';
+  const profileText=bible[ARTIST_PROFILE_FILE]||'';
   const readProfileSection=(heading)=>{
    const lines=profileText.split(/\r?\n/),start=lines.findIndex(line=>line.trim()==='## '+heading);
    if(start<0)return '';
