@@ -109,6 +109,9 @@ jobs:
               campaign_sections = manifest.get("campaignSections") or {}
               if not isinstance(campaign_sections, dict):
                   raise RuntimeError("Campaign source manifest campaignSections must be an object.")
+              campaign_subsections = manifest.get("campaignSubsections") or {}
+              if not isinstance(campaign_subsections, dict):
+                  raise RuntimeError("Campaign source manifest campaignSubsections must be an object.")
               structured_reference_files = set(manifest.get("structuredReferenceFiles") or [])
               if not structured_reference_files.issubset(set(source_files)):
                   raise RuntimeError("Structured reference files must also be declared in requiredFiles.")
@@ -123,16 +126,28 @@ jobs:
                       continue
                   source_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
                   allowed = campaign_sections.get(name)
+                  subsection_map = campaign_subsections.get(name) or {}
                   if allowed is not None:
                       if not isinstance(allowed, list) or not all(isinstance(item, str) for item in allowed):
                           raise RuntimeError("Campaign source section selection is invalid for " + name)
+                      if not isinstance(subsection_map, dict):
+                          raise RuntimeError("Campaign source subsection selection is invalid for " + name)
+                      if any(not isinstance(k, str) or not isinstance(v, list) or not all(isinstance(item, str) for item in v) for k, v in subsection_map.items()):
+                          raise RuntimeError("Campaign source subsection names are invalid for " + name)
                       selected = []
+                      current_section = ""
                       active = True
+                      subsection_active = True
                       for raw_ln in source_lines:
-                          heading = re.match(r"^\s*##\s+(.+?)\s*$", raw_ln)
-                          if heading:
-                              active = heading.group(1).strip() in allowed
-                          if active:
+                          heading = re.match(r"^\s*(#{2,3})\s+(.+?)\s*$", raw_ln)
+                          if heading and len(heading.group(1)) == 2:
+                              current_section = heading.group(2).strip()
+                              active = current_section in allowed
+                              subsection_active = not bool(subsection_map.get(current_section))
+                          elif heading and len(heading.group(1)) == 3:
+                              chosen_subsections = subsection_map.get(current_section)
+                              subsection_active = (heading.group(2).strip() in chosen_subsections) if chosen_subsections else True
+                          if active and subsection_active:
                               selected.append(raw_ln)
                       source_lines = selected
                   if not source_lines:
