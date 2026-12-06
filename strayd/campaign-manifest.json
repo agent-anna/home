@@ -49,5 +49,12 @@
   "structuredReferenceFiles": [
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
-  ]
+  ],
+  "campaignSubsections": {
+    "social/SOCIAL-BIBLE.md": {
+      "1. Purpose: one song, a coordinated media campaign": [
+        "The 10-part operating sequence"
+      ]
+    }
+  }
 }
