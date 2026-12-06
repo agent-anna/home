@@ -1,12 +1,46 @@
 {
   "schemaVersion": 1,
-  "purpose": "Single source list for Social Maker and the campaign workflow. Load the governing Master Bible laws, Social Bible, and only the shared press, artist-profile and rights references required for a campaign.",
+  "purpose": "Single source list for Social Maker and the campaign workflow. The Master Bible governs shared laws; the Social Bible governs the ten-part campaign sequence and platform psychology; specialist standards govern their named subjects. Song facts and approved video IDs remain in their canonical catalogue and Radio records.",
   "requiredFiles": [
     "social/SOCIAL-BIBLE.md",
     "bible/MASTER-BIBLE.md",
-    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+    "bible/VOICE-AND-BROADCAST-STANDARD.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
-  "platformPsychologyFile": "social/SOCIAL-BIBLE.md"
+  "platformPsychologyFile": "social/SOCIAL-BIBLE.md",
+  "verifiedSongVideoSource": "strayd/radio-allowlist.json",
+  "campaignSections": {
+    "bible/MASTER-BIBLE.md": [
+      "LAW #1 - WE ARE A MEDIA COMPANY FIRST",
+      "LAW #2 - EVERY SONG IS A STORY",
+      "LAW #3 - EVERY POST HAS A JOB",
+      "LAW #4 - ATTENTION BEFORE INFORMATION",
+      "LAW #5 - ANNA IS A RADIO DJ",
+      "LAW #6 - PLATFORM NATIVE CONTENT",
+      "LAW #7 - SEO IS FOREVER",
+      "LAW #8 - AI DISCOVERY OPTIMIZATION",
+      "LAW #9 - DAILY RELEASE PROTOCOL",
+      "LAW #10 - SONGS ARE PRODUCTS",
+      "LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY",
+      "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
+      "LAW #13 - PODCAST MODE",
+      "LAW #14 - CATALOG THINKING",
+      "LAW #15 - THE NETWORK EFFECT",
+      "LAW #16 - MAXIMUM CONTENT REUSE",
+      "LAW #17 - REVENUE FOLLOWS ATTENTION",
+      "LAW #18 - ANNA NEVER SLEEPS",
+      "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
+      "PRESS RELEASE & RIGHTS STANDARD"
+    ],
+    "social/SOCIAL-BIBLE.md": [
+      "1. Purpose: one song, a coordinated media campaign",
+      "3. The campaign's psychological sequence",
+      "5. Originality law - mandatory, measurable",
+      "6. Ethical promotional click psychology",
+      "7. Song facts, artist facts and discovery",
+      "11. Rights, publishing and final approval"
+    ]
+  }
 }
