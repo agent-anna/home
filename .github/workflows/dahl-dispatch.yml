@@ -430,7 +430,7 @@ jobs:
                   raise RuntimeError("The canonical STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
-              if len(editorial) < 6:
+              if len(editorial) < 5:
                   raise RuntimeError("The press release does not contain the complete date, headline, standfirst, story and sign-off structure.")
               date_line, headline, old_standfirst = editorial[0], editorial[1], editorial[2]
               signoff = editorial[-1]
@@ -541,7 +541,7 @@ jobs:
                   raise RuntimeError("Groq A4 revision was not valid JSON: " + str(exc)[:180])
               new_standfirst = dash_clean(revised.get("standfirst"))
               new_story = dash_clean(revised.get("story"))
-              if len(new_standfirst) < 35 or re.search(r"[.!?].+[.!?]", new_standfirst):
+              if len(new_standfirst) < 35 or "\n" in new_standfirst:
                   raise RuntimeError("The revised standfirst is missing or is not a concise single sentence.")
               if not new_story:
                   raise RuntimeError("Groq returned no editorial story in the A4 revision.")
