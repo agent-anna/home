@@ -946,6 +946,18 @@ jobs:
           _standfirst = _press_blocks[2]
           _editorial_story = " ".join(_press_blocks[3:-1])
           _signoff = _press_blocks[-1]
+          # The Bible defines one exact written close. Repair it deterministically
+          # after generation instead of throwing away a successful Groq response.
+          _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
+          if not (
+              re.search(r"\bVeg Anna\b", _signoff, re.I)
+              and re.search(r"\bSee you tomorrow\b", _signoff, re.I)
+              and re.search(r"\bStay tuned\b", _signoff, re.I)
+              and re.search(r"\bThe Daily Very Show\b", _signoff, re.I)
+          ):
+              _press_blocks.append(_canonical_signoff)
+              final_d["press"] = "\n\n".join(_press_blocks)
+              _signoff = _canonical_signoff
           # Preserve the editor's headline, but repair missing mandatory identity
           # instead of discarding a successful Groq generation.
           if title.casefold() not in _headline.casefold():
@@ -958,8 +970,8 @@ jobs:
               raise RuntimeError("Campaign rejected: the press release needs a proper one-sentence standfirst.")
           if not _editorial_story.strip():
               raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining why today's song matters.")
-          if not re.search(r"\bVeg Anna\b", _signoff, re.I) or not re.search(r"\bSee you tomorrow\b", _signoff, re.I) or not re.search(r"\bStay tuned\b", _signoff, re.I):
-              raise RuntimeError("Campaign rejected: press release must close with the Veg Anna / Daily Very Show sign-off.")
+          if _signoff != _canonical_signoff:
+              raise RuntimeError("Campaign rejected: canonical Veg Anna / Daily Very Show sign-off could not be applied.")
           if title.casefold() not in final_d["press"].casefold():
               raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
           if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
