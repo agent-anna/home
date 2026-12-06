@@ -693,25 +693,30 @@ jobs:
           # Render the release date deterministically; never rely on AI spacing or punctuation.
           _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
           final_d["press"] = "\n".join(_press_lines)
-          _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
-          if len(_press_blocks) < 9 or len(_press_blocks) > 11:
-              raise RuntimeError("Campaign rejected: press release needs a date, headline, standfirst, 5 to 7 editorial paragraphs and presenter sign-off.")
-          _editorial_paragraphs = _press_blocks[3:-1]
-          if len(_editorial_paragraphs) < 5 or len(_editorial_paragraphs) > 7:
-              raise RuntimeError("Campaign rejected: press release must contain 5 to 7 distinct editorial paragraphs.")
-          _editorial_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_editorial_paragraphs)))
-          if not 350 <= _editorial_word_count <= 500:
-              raise RuntimeError("Campaign rejected: press release body must be 350 to 500 words; received " + str(_editorial_word_count) + ".")
+          _press_blocks = [part.strip() for part in re.split(r"\\n\\s*\\n", final_d["press"]) if part.strip()]
+          if len(_press_blocks) < 5:
+              raise RuntimeError("Campaign rejected: press release needs a date, headline, standfirst, editorial story and Veg Anna sign-off.")
+          _headline = _press_blocks[1]
+          _standfirst = _press_blocks[2]
+          _editorial_story = " ".join(_press_blocks[3:-1])
           _signoff = _press_blocks[-1]
-          if not re.search(r"\bVeg Anna\b", _signoff, re.I) or not re.search(r"\bSee you tomorrow\b", _signoff, re.I) or not re.search(r"\bStay tuned\b", _signoff, re.I):
+          if title.casefold() not in _headline.casefold() or "martin strayd" not in _headline.casefold():
+              raise RuntimeError("Campaign rejected: the press headline must identify the exact song title and Martin Strayd.")
+          if len(_standfirst) < 35:
+              raise RuntimeError("Campaign rejected: the press release needs a proper one-sentence standfirst.")
+          if len(_editorial_story) < 280:
+              raise RuntimeError("Campaign rejected: the press release needs a substantial editorial story explaining why today's song matters.")
+          if not re.search(r"\\bVeg Anna\\b", _signoff, re.I) or not re.search(r"\\bSee you tomorrow\\b", _signoff, re.I) or not re.search(r"\\bStay tuned\\b", _signoff, re.I):
               raise RuntimeError("Campaign rejected: press release must close with the Veg Anna / Daily Very Show sign-off.")
           if title.casefold() not in final_d["press"].casefold():
               raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
           if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
               raise RuntimeError("Campaign rejected: press release date line is not professionally formatted.")
-          if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
+          if not re.search(r"\\bThe Daily Very Show\\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
-          if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
+          if not re.search(r"\\bmore than 10 global radio stations\\b", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: press release must carry the verified global radio reach.")
+          if re.search(r"(?im)^\\s*(?:contact|press contact|email|phone)\\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
           if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release|track|song)\b|\b(?:released|out)\s+today\b|\b(?:premiered|premiere|debuted|debut)\b", final_d["press"], re.I):
