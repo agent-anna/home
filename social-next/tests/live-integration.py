@@ -1,3 +1,4 @@
+# [live-groq-test] Explicit one-time end-to-end test on the isolated branch only.
 import base64
 import datetime as dt
 import io
