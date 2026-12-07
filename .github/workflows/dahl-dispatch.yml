@@ -1106,13 +1106,19 @@ jobs:
           # The Bible defines one exact written close. Repair it deterministically
           # after generation instead of throwing away a successful Groq response.
           _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
-          if not (
+          _signoff_has_required_parts = (
               re.search(r"\bVeg Anna\b", _signoff, re.I)
               and re.search(r"\bSee you tomorrow\b", _signoff, re.I)
               and re.search(r"\bStay tuned\b", _signoff, re.I)
               and re.search(r"\bThe Daily Very Show\b", _signoff, re.I)
-          ):
-              _press_blocks.append(_canonical_signoff)
+          )
+          if _signoff != _canonical_signoff:
+              # Normalize a near-match to the exact canonical close. If the AI
+              # omitted the sign-off entirely, append it without losing the story.
+              if _signoff_has_required_parts:
+                  _press_blocks[-1] = _canonical_signoff
+              else:
+                  _press_blocks.append(_canonical_signoff)
               final_d["press"] = "\n\n".join(_press_blocks)
               _signoff = _canonical_signoff
           # Preserve the editor's headline, but repair missing mandatory identity
