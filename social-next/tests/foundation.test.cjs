@@ -170,6 +170,9 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
   assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
   assert.ok(groq.includes("Canonical press sign-off normalization failed unexpectedly."));
+  assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
+  assert.ok(groq.includes('"editorial_fact_guard": "sound-claims-v1"'));
+  assert.ok(groq.includes("Editorial fact guard removed unsupported sound/recording claims."));
   assert.ok(!groq.includes("Campaign rejected: canonical Veg Anna / Daily Very Show sign-off could not be applied."));
   assert.ok(groq.includes("def _find_similarity_issues():"));
   assert.ok(groq.includes("targeted_platform_originality_repair"));
