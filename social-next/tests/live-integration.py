@@ -1,4 +1,4 @@
-# [live-groq-test] Verify live UI button flow and batch MP3 download in Chromium; isolated branch only.
+# [live-groq-test] Final UI click-through: Groq button, global voice and batch ZIP; isolated branch only.
 import base64
 import datetime as dt
 import io
