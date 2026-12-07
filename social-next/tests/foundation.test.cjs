@@ -104,6 +104,8 @@ test("DJ intro, press release, one global Neural voice and MP3 export are separa
 });
 
 test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
+  assert.ok(!inline[1].includes('x.path===".github/workflows/dahl-dispatch.yml"&&x.path===".github/workflows/strayd-edge-tts.yml"'));
+  assert.ok(inline[1].includes('x.path===".github/workflows/dahl-dispatch.yml"&&x.event==='));
   assert.ok(inline[1].includes("ref:BRANCH_NAME"));
   assert.ok(inline[1].includes("head_branch===BRANCH_NAME"));
   const groq = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
