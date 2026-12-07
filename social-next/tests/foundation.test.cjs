@@ -166,6 +166,10 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
   assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
   assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
+  assert.ok(groq.includes("_signoff_has_required_parts = ("));
+  assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
+  assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
+  assert.ok(groq.includes("Campaign rejected: canonical Veg Anna / Daily Very Show sign-off could not be applied.") === false);
   assert.ok(groq.includes("def _find_similarity_issues():"));
   assert.ok(groq.includes("targeted_platform_originality_repair"));
   assert.ok(groq.includes("(no meaningful editorial text)"));
