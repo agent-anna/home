@@ -55,6 +55,15 @@ test("offline source cache, per-song drafts and exports are present", () => {
   assert.match(sw, /caches\.open\(CACHE\)/);
 });
 
+test("press release has an A4 preview, measured fit status and print-to-PDF path", () => {
+  for (const id of ["previewPress", "printPress", "pressFit", "pressPreviewWrap", "pressPreview"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing press layout control: " + id);
+  }
+  assert.match(html, /@page\{size:A4/);
+  assert.match(html, /page\.scrollHeight/);
+  assert.match(html, /window\.print\(\)/);
+});
+
 test("the app remains draft-only and does not publish", () => {
   assert.match(html, /No auto-publishing/);
   assert.match(html, /publishing:"manual only"/);
