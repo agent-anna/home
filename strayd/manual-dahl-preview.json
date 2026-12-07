@@ -1,29 +1,30 @@
 {
-  "date": "December 06, 2026",
-  "generated_at": "2026-12-06T13:30:17Z",
-  "track": "Devils Goin Public (Beelzebub)",
+  "date": "December 07, 2026",
+  "generated_at": "2026-12-07T07:46:50Z",
+  "track": "ADHD I Can Do That (Travillen Disorder)",
   "artist": "Martin Strayd",
-  "topic": "",
+  "topic": "A title-led editorial exploration grounded only in the master catalogue and approved references.",
   "objective": "catalogue_discovery",
-  "audience": "Music listeners discovering independent rock and anti-pop songwriting",
-  "catalog_id": "STRAYD-ID-013",
-  "variant": 2,
+  "audience": "International music listeners discovering Martin Strayd's independent catalogue",
+  "catalog_id": "STRAYD-ID-001",
+  "variant": 0,
   "api_status": "http_200",
   "usage": {
-    "date": "2026-12-06",
-    "run_id": "47655332962",
+    "date": "2026-12-07",
+    "run_id": "47774594318",
     "model": "openai/gpt-oss-120b",
-    "prompt_tokens": 5927,
-    "completion_tokens": 743,
-    "total_tokens": 6670,
-    "generation_ms": 2062
+    "prompt_tokens": 6194,
+    "completion_tokens": 726,
+    "total_tokens": 6920,
+    "generation_ms": 2304
   },
-  "voice": "sv-SE-SofieNeural",
+  "voice": "en-AU-NatashaNeural",
   "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
   "platform_editorial_roles": [
     {
       "id": "tiktok",
-      "name": "TIKTOK",
+      "name": "TikTok",
+      "objective": "PATTERN INTERRUPT / CURIOSITY / REPLAY.",
       "character_limit": 2200,
       "hashtag_limit": 5,
       "title_required": false,
@@ -31,7 +32,8 @@
     },
     {
       "id": "instagram",
-      "name": "INSTAGRAM",
+      "name": "Instagram",
+      "objective": "IDENTITY / AESTHETIC / SAVING / SHARING.",
       "character_limit": 2200,
       "hashtag_limit": 5,
       "title_required": false,
@@ -40,6 +42,7 @@
     {
       "id": "x",
       "name": "X",
+      "objective": "IDEA / TENSION / REPLY.",
       "character_limit": 280,
       "hashtag_limit": 2,
       "title_required": false,
@@ -47,7 +50,8 @@
     },
     {
       "id": "facebook",
-      "name": "FACEBOOK",
+      "name": "Facebook",
+      "objective": "BELONGING / MEMORY / CONVERSATION.",
       "character_limit": 63206,
       "hashtag_limit": 5,
       "title_required": false,
@@ -55,7 +59,8 @@
     },
     {
       "id": "reels",
-      "name": "INSTAGRAM REELS",
+      "name": "Instagram Reels",
+      "objective": "VISUAL STORY / FIRST-FRAME RETENTION / LOOP.",
       "character_limit": 2200,
       "hashtag_limit": 5,
       "title_required": false,
@@ -63,7 +68,8 @@
     },
     {
       "id": "shorts",
-      "name": "YOUTUBE SHORTS",
+      "name": "YouTube Shorts",
+      "objective": "FAST SEARCHABLE DISCOVERY / PAYOFF.",
       "character_limit": 5000,
       "hashtag_limit": 5,
       "title_required": false,
@@ -71,7 +77,8 @@
     },
     {
       "id": "youtube",
-      "name": "YOUTUBE VIDEO",
+      "name": "YouTube Video",
+      "objective": "CONTEXT / TRUST / SEARCH DEPTH.",
       "character_limit": 5000,
       "hashtag_limit": 5,
       "title_required": true,
@@ -80,16 +87,16 @@
     }
   ],
   "dispatch": {
-    "djIntro": "Hey Strayd fans, Veg Anna here! Today’s Single of the Day is Martin Strayd’s “Devils Goin Public (Beelzebul)”. A mischievous twist on myth and modern rebellion - press play and let the devil walk out of the shadows into your speakers.",
-    "press": "FOR IMMEDIATE RELEASE - December 06, 2026\n\nDevils Goin Public (Beelzebub) - Martin Strayd\n\nA gritty, tongue‑in‑cheek riff on the devil’s own swagger, Martin Strayd turns the spotlight on the classic figure of Beelzebub in a track that blends sharp guitar work with a rebellious lyricism that feels both contemporary and timeless.\n\nThe song, released on 19 December 2025, is a catalogue highlight that showcases Strayd’s long‑standing reputation as a seasoned Australian musician with a career spanning engineering, touring and production across Asia. In “Devils Goin Public (Beelzebub)”, he channels that experience into a punchy, anti‑pop anthem that invites listeners to question authority and embrace their own rebellious edge. The track’s driving rhythm and witty wordplay make it an ideal fit for the daily Single of the Day, offering fresh discovery within Strayd’s diverse catalog.\n\nMartin Strayd’s music is currently heard on more than 10 global radio stations, and today’s feature is broadcast on The Daily Very Show with Veg Anna, giving listeners worldwide a chance to hear a classic riff with a modern twist.\n\nPresented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.\n\nSUPPORT & EXPLORE STRAYD\nOFFICIAL SINGLE VIDEO: https://www.youtube.com/watch?v=BJfkcYHsebk\nSTRAYD RADIO / SCENE: https://radio.strayd.com/\nMP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\nOFFICIAL WEBSITE: https://strayd.com\nYOUTUBE: https://www.youtube.com/@martinstrayd\n\n© Martin Strayd - All music written and owned by the artist.",
-    "x": "Martin Strayd’s “Devils Goin Public (Beelzebul)” flips the classic devil myth into a punchy indie rock anthem. Does myth make better music when it’s turned upside‑down? Share your take. #Strayd",
-    "tiktok": "🚨 What if the devil decided to go public? 🎤 Martin Strayd drops a cheeky anthem titled “Devils Goin Public (Beelzebul)”. Listen, then tell me: would you vote for a demon in a reality show? Drop your verdict in the comments - I’ll replay the chorus for the best answer! #Strayd #DevilsGoinPublic #MusicMystery",
-    "instagram": "When the underworld decides to step into the spotlight, you get Martin Strayd’s “Devils Goin Public (Beelzebul)”. A gritty, anti‑pop riff that feels like a midnight confession in a neon bar. Save this post for those nights when you need a little rebellion in your playlist. #Strayd #IndieRock #MusicMood",
-    "facebook": "Veg Anna here - ever imagined the devil stepping onto a stage? Martin Strayd’s “Devils Goin Public (Beelzebul)” does exactly that, turning a centuries‑old legend into a raw, anti‑pop rally cry. I first heard it on a late‑night set and it stuck with me like a secret. How do you reinterpret old stories in today’s music? Listen here and let’s chat: https://radio.strayd.com/",
-    "reels": "First frame: \" What if the devil went on TV?\" 🎬 Second beat: Martin Strayd’s “Devils Goin Public (Beelzebul)” erupts with gritty guitars. Final hook: Replay for the chorus that makes you grin. #Strayd #ReelStory",
-    "shorts": "Martin Strayd - “Devils Goin Public (Beelzebul)”. A bold indie rock track that imagines the devil stepping into the public eye. Hear the hook that flips myth into a modern anthem and dive into the full catalogue at https://radio.strayd.com/. #Strayd #MusicDiscovery",
-    "ytTitle": "Devils Goin Public (Beelzebul) - Martin Strayd | Daily Single Spotlight",
-    "ytDesc": "Featured today on The Daily Very Show with Veg Anna: Martin Strayd's \"Devils Goin Public (Beelzebul)\" - an indie rock twist on a classic myth. Discover why this track stands out in Strayd's catalogue and stream it via the official hub: https://radio.strayd.com/\n\n#MartinStrayd #DevilsGoinPublic #STRAYD"
+    "djIntro": "Hey music explorers! Veg Anna here on The Daily Very Show, and today’s Single of the Day is a cheeky dive into the mind’s fast lane - Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’. Let’s unpack the title, spark a conversation, and hit the play button together.",
+    "press": "FOR IMMEDIATE RELEASE - December 07, 2026\n\nADHD I Can Do That (Travillen Disorder) - Martin Strayd\n\nA playful yet poignant title invites listeners to explore the restless energy that fuels Martin Strayd’s latest catalogue highlight.\n\nMartin Strayd, the seasoned Australian guitarist‑producer whose career spans four decades, turns the quirky phrase “ADHD I Can Do That (Travillen Disorder)” into a sonic snapshot of restless creativity. The track, part of his long‑standing independent catalogue, captures the frenetic pulse of a mind that refuses to stay still - yet finds focus in the rhythm of a guitar riff and a steady drumbeat. With his hands on the strings and his ears tuned to the world, Strayd channels the chaos of attention‑deficit into a groove that feels both urgent and inviting.\n\nThis song is today’s featured Single of the Day, spotlighting the breadth of Strayd’s catalogue and the independent spirit that has kept his masters and publishing in his own hands. It reminds listeners that the energy of a restless mind can become a musical journey, and that Strayd’s work continues to resonate across continents.\n\nMartin Strayd’s music is currently heard on more than 10 global radio stations.\n\nPresented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.\n\nSUPPORT & EXPLORE STRAYD\nOFFICIAL SINGLE VIDEO: https://www.youtube.com/watch?v=7qWYfoyGq1o\nSTRAYD RADIO / SCENE: https://radio.strayd.com/\nMP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\nOFFICIAL WEBSITE: https://strayd.com\nYOUTUBE: https://www.youtube.com/@martinstrayd\n\n© Martin Strayd - All music written and owned by the artist.",
+    "x": "‘ADHD I Can Do That (Travillen Disorder)’ - a title that turns a diagnosis into a dance floor anthem. Martin Strayd flips the narrative; do you think music can reframe mental health labels? Reply with your take.",
+    "tiktok": "🚨 Ever felt your brain sprinting like a hyper‑active hamster? 🎧 Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ flips that chaos into a beat you can’t stop moving to. Drop a comment with the wildest thing your mind’s ever tackled in a single track! #ADHD #MartinStrayd #MusicDiscovery",
+    "instagram": "When the title reads like a diary entry from a restless mind, you know you’ve found a track that captures the pulse of modern distraction. 🎶 Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ turns that jitter into a groove. Save this for those moments when you need a soundtrack for your own mental sprint. #Strayd #ADHD #IndieMusic",
+    "facebook": "Veg Anna here, and I’m curious - have you ever turned a scattered thought into a creative burst? Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ does exactly that, wrapping restless energy into a single track. Listen via our hub and share the moment when your mind’s chaos became art. What’s your own ‘travillen’ story?",
+    "reels": "First frame: ‘Can your brain run a marathon in 3 minutes?’ 🎬\n\nSecond beat: Martin Strayd drops the beat on ‘ADHD I Can Do That (Travillen Disorder)’.\n\nFinal loop: Watch the rhythm chase your thoughts - hit replay and feel the chase. #MusicLoop #Strayd",
+    "shorts": "Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ - a title that screams focus‑frenzy turned into a catchy track. Listen now and discover why this catalogue gem fits perfectly into today’s fast‑paced world. 👉 https://radio.strayd.com/",
+    "ytTitle": "ADHD I Can Do That (Travillen Disorder) - Martin Strayd | Daily Single Spotlight",
+    "ytDesc": "Discover Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’, today’s Single of the Day on The Daily Very Show with Veg Anna. This track turns the buzz of ADHD into a compelling groove, showcasing Strayd’s independent artistry. Stream the official video here: https://www.youtube.com/watch?v=7qWYfoyGq1o\n\nMartin Strayd’s music reaches listeners on more than 10 global radio stations. Dive deeper into his catalogue at https://radio.strayd.com/.\n\n#MartinStrayd #ADHD #IndieMusic #DailySingle #VegAnna"
   },
-  "clean_text": "{\n \"djIntro\": \"Hey Strayd fans, Veg Anna here! Today’s Single of the Day is Martin Strayd’s “Devils Goin Public (Beelzebul)”. A mischievous twist on myth and modern rebellion - press play and let the devil walk out of the shadows into your speakers.\",\n \"tiktok\": \"🚨 What if the devil decided to go public? 🎤 Martin Strayd drops a cheeky anthem titled “Devils Goin Public (Beelzebul)”. Listen, then tell me: would you vote for a demon in a reality show? Drop your verdict in the comments - I’ll replay the chorus for the best answer! #Strayd #DevilsGoinPublic #MusicMystery\",\n \"instagram\": \"When the underworld decides to step into the spotlight, you get Martin Strayd’s “Devils Goin Public (Beelzebul)”. A gritty, anti‑pop riff that feels like a midnight confession in a neon bar. Save this post for those nights when you need a little rebellion in your playlist. #Strayd #IndieRock #MusicMood\",\n \"x\": \"Martin Strayd’s “Devils Goin Public (Beelzebul)” flips the classic devil myth into a punchy indie rock anthem. Does myth make better music when it’s turned upside‑down? Share your take. #Strayd\",\n \"facebook\": \"Veg Anna here - ever imagined the devil stepping onto a stage? Martin Strayd’s “Devils Goin Public (Beelzebul)” does exactly that, turning a centuries‑old legend into a raw, anti‑pop rally cry. I first heard it on a late‑night set and it stuck with me like a secret. How do you reinterpret old stories in today’s music? Listen here and let’s chat: https://radio.strayd.com/\",\n \"reels\": \"First frame: \\\"What if the devil went on TV?\\\" 🎬 Second beat: Martin Strayd’s “Devils Goin Public (Beelzebul)” erupts with gritty guitars. Final hook: Replay for the chorus that makes you grin. #Strayd #ReelStory\",\n \"shorts\": \"Martin Strayd - “Devils Goin Public (Beelzebul)”. A bold indie rock track that imagines the devil stepping into the public eye. Hear the hook that flips myth into a modern anthem and dive into the full catalogue at https://radio.strayd.com/. #Strayd #MusicDiscovery\",\n \"ytTitle\": \"Devils Goin Public (Beelzebul) - Martin Strayd | Daily Single Spotlight\",\n \"ytDesc\": \"Featured today on The Daily Very Show with Veg Anna: Martin Strayd's \\\"Devils Goin Public (Beelzebul)\\\" - an indie rock twist on a classic myth. Discover why this track stands out in Strayd's catalogue and stream it via the official hub: https://radio.strayd.com/\\n#MartinStrayd #DevilsGoinPublic #STRAYD\"\n}"
+  "clean_text": "{\n \"djIntro\": \"Hey music explorers! Veg Anna here on The Daily Very Show, and today’s Single of the Day is a cheeky dive into the mind’s fast lane - Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’. Let’s unpack the title, spark a conversation, and hit the play button together.\",\n \"tiktok\": \"🚨 Ever felt your brain sprinting like a hyper‑active hamster? 🎧 Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ flips that chaos into a beat you can’t stop moving to. Drop a comment with the wildest thing your mind’s ever tackled in a single track! #ADHD #MartinStrayd #MusicDiscovery\",\n \"instagram\": \"When the title reads like a diary entry from a restless mind, you know you’ve found a track that captures the pulse of modern distraction. 🎶 Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ turns that jitter into a groove. Save this for those moments when you need a soundtrack for your own mental sprint. #Strayd #ADHD #IndieMusic\",\n \"reels\": \"First frame: ‘Can your brain run a marathon in 3 minutes?’ 🎬\\nSecond beat: Martin Strayd drops the beat on ‘ADHD I Can Do That (Travillen Disorder)’. \\nFinal loop: Watch the rhythm chase your thoughts - hit replay and feel the chase. #MusicLoop #Strayd\",\n \"shorts\": \"Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ - a title that screams focus‑frenzy turned into a catchy track. Listen now and discover why this catalogue gem fits perfectly into today’s fast‑paced world. 👉 https://radio.strayd.com/\",\n \"facebook\": \"Veg Anna here, and I’m curious - have you ever turned a scattered thought into a creative burst? Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ does exactly that, wrapping restless energy into a single track. Listen via our hub and share the moment when your mind’s chaos became art. What’s your own ‘travillen’ story?\",\n \"x\": \"‘ADHD I Can Do That (Travillen Disorder)’ - a title that turns a diagnosis into a dance floor anthem. Martin Strayd flips the narrative; do you think music can reframe mental health labels? Reply with your take.\",\n \"ytTitle\": \"ADHD I Can Do That (Travillen Disorder) - Martin Strayd | Daily Single Spotlight\",\n \"ytDesc\": \"Discover Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’, today’s Single of the Day on The Daily Very Show with Veg Anna. This track turns the buzz of ADHD into a compelling groove, showcasing Strayd’s independent artistry. Stream the official video here: https://www.youtube.com/watch?v=7qWYfoyGq1o\\n\\nMartin Strayd’s music reaches listeners on more than 10 global radio stations. Dive deeper into his catalogue at https://radio.strayd.com/.\\n\\n#MartinStrayd #ADHD #IndieMusic #DailySingle #VegAnna\"\n}"
 }
