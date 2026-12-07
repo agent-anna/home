@@ -94,6 +94,7 @@ test("offline source cache, per-song drafts and exports are present", () => {
   assert.match(html, /Export all text/);
   assert.match(html, /Export campaign data/);
   assert.match(sw, /caches\.open\(CACHE\)/);
+  assert.match(sw, /k\.startsWith\("strayd-stage1-shell-"\)/, "service worker must not delete other site caches");
 });
 
 test("press release has an A4 preview, measured fit status and print-to-PDF path", () => {
