@@ -2,6 +2,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const AxeBuilder = require("@axe-core/playwright").default;
 
 const repoRoot = path.resolve(__dirname, "../..");
 const appRoot = path.join(repoRoot, "social-next");
@@ -23,6 +24,9 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  await page.keyboard.press("Tab");
+  const firstKeyboardTarget = await page.evaluate(() => document.activeElement?.tagName);
+  if (!firstKeyboardTarget || firstKeyboardTarget === "BODY") throw new Error("Keyboard navigation did not reach a focusable control.");
 
   await page.route("https://raw.githubusercontent.com/**", async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -63,8 +67,11 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     await page.setViewportSize({ width: 390, height: 844 });
     const mobile = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     if (mobile.scroll > mobile.width + 2) throw new Error("Mobile layout has horizontal overflow: " + JSON.stringify(mobile));
+    const accessibility = await new AxeBuilder({ page }).analyze();
+    const serious = accessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical");
+    if (serious.length) throw new Error("Serious accessibility violations: " + serious.map(v => v.id + ": " + v.help).join(" | "));
     if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, mobileViewport: "PASS", pageErrors }, null, 2));
+    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
