@@ -1063,6 +1063,67 @@ jobs:
           final_d["ytTitle"] = _yt_title
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
+
+          # If no verified song facts exist, remove claims about how the recording
+          # sounds. The title may be interpreted; instruments, vocals, tempo and
+          # production details may not be invented.
+          _unverified_sound_pattern = re.compile(
+              r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
+              r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
+              r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|sonic|soundscape|"
+              r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
+              r"acoustic|electric|catchy|dance[- ]floor anthem)\b",
+              re.I
+          )
+
+          def sanitize_unverified_sound_claims(value, safe_replacement):
+              text = str(value or "").replace("sonic snapshot", "title-led reflection")
+              sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'🚨🎧🎬])", text)
+              kept = []
+              removed = False
+              for sentence in sentences:
+                  unsupported = [
+                      match.group(0) for match in _unverified_sound_pattern.finditer(sentence)
+                      if match.group(0).casefold() not in confirmed_facts.casefold()
+                  ]
+                  if unsupported:
+                      removed = True
+                  else:
+                      kept.append(sentence)
+              result = " ".join(kept).strip()
+              if removed:
+                  result = (result + " " + safe_replacement).strip()
+                  print("Editorial fact guard removed unsupported sound/recording claims.")
+              return result
+
+          _safe_editorial_replacements = {
+              "djIntro": "The title gives us plenty to unpack, so let us hear what it brings to mind.",
+              "tiktok": "The title alone is a conversation starter - what does it make you think of?",
+              "instagram": "The title leaves room for each listener to bring their own interpretation.",
+              "x": "The title itself raises a sharp question about how labels shape the way we see ourselves.",
+              "facebook": "The title opens a conversation about how a restless thought can become a creative idea.",
+              "reels": "Put the title on screen, then give viewers a moment to decide what it means.",
+              "shorts": "The title is the hook; the story behind it is yours to discover.",
+              "ytDesc": "Explore the title, the artist and the wider independent catalogue."
+          }
+          for _asset_id, _safe_line in _safe_editorial_replacements.items():
+              final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
+
+          _press_parts_for_sound_check = [
+              part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()
+          ]
+          _signoff_index_for_sound_check = next(
+              (i for i, part in enumerate(_press_parts_for_sound_check)
+               if re.search(r"\bVeg Anna\b", part, re.I) and re.search(r"\bThe Daily Very Show\b", part, re.I)),
+              len(_press_parts_for_sound_check)
+          )
+          for _press_index in range(3, _signoff_index_for_sound_check):
+              _press_parts_for_sound_check[_press_index] = sanitize_unverified_sound_claims(
+                  _press_parts_for_sound_check[_press_index],
+                  "The title itself offers a playful invitation to consider how restless energy can be redirected into creative momentum."
+              )
+          final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
+
           # Enforce the editorial rule as well as prompting for it: an older catalogue
           # release date is metadata, not a sentence that belongs in today's story.
           _catalogue_release_date = str(song_brief.get("releaseDate") or "").strip()
@@ -1387,6 +1448,7 @@ jobs:
               "usage": usage_record or {},
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+              "editorial_fact_guard": "sound-claims-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
               "clean_text": dash_clean(raw_txt)
