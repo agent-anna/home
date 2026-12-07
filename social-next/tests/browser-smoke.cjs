@@ -21,7 +21,8 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.route("https://raw.githubusercontent.com/**", async route => {
