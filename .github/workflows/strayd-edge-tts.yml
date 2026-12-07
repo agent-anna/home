@@ -30,6 +30,16 @@ on:
         required: false
         type: string
         default: "[]"
+      rate:
+        description: "Global speech rate, for example -5% or +8%"
+        required: false
+        type: string
+        default: "+0%"
+      pitch:
+        description: "Global speech pitch, for example -2Hz or +2Hz"
+        required: false
+        type: string
+        default: "+0Hz"
 
 permissions:
   contents: write
@@ -93,6 +103,8 @@ jobs:
         env:
           TTS_TEXT: ${{ inputs.text }}
           TTS_VOICE: ${{ inputs.voice }}
+          TTS_RATE: ${{ inputs.rate }}
+          TTS_PITCH: ${{ inputs.pitch }}
           TTS_FILENAME: ${{ inputs.filename }}
         run: |
           python - <<'PY'
@@ -103,6 +115,8 @@ jobs:
           text = os.environ.get("TTS_TEXT", "").strip()
           text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
           voice = os.environ.get("TTS_VOICE", "").strip()
+          rate = os.environ.get("TTS_RATE", "+0%").strip()
+          pitch = os.environ.get("TTS_PITCH", "+0Hz").strip()
           raw_name = os.environ.get("TTS_FILENAME", "STRAYD_AUDIO")
           name = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_name).strip("_") or "STRAYD_AUDIO"
           if not text:
@@ -114,13 +128,13 @@ jobs:
           out = Path("social/generated-audio") / f"{name}.mp3"
           out.parent.mkdir(parents=True, exist_ok=True)
 
-          async def generate_with_retry(text, voice, target, label):
+          async def generate_with_retry(text, voice, rate, pitch, target, label):
               delays = [8, 20, 40]
               for attempt in range(4):
                   try:
                       if target.exists():
                           target.unlink()
-                      await edge_tts.Communicate(text, voice).save(str(target))
+                      await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(target))
                       if not target.exists() or target.stat().st_size < 1000:
                           raise RuntimeError("MP3 output was empty or incomplete.")
                       print(f"Generated {target} ({target.stat().st_size} bytes) using {voice}")
@@ -133,7 +147,7 @@ jobs:
                       await asyncio.sleep(wait)
 
           async def main():
-              await generate_with_retry(text, voice, out, name)
+              await generate_with_retry(text, voice, rate, pitch, out, name)
 
           asyncio.run(main())
           PY
@@ -143,6 +157,8 @@ jobs:
         env:
           BATCH_JSON: ${{ inputs.batch_json }}
           TTS_VOICE: ${{ inputs.voice }}
+          TTS_RATE: ${{ inputs.rate }}
+          TTS_PITCH: ${{ inputs.pitch }}
         run: |
           python - <<'PY'
           import asyncio, json, os, re, zipfile
@@ -151,6 +167,8 @@ jobs:
 
           jobs = json.loads(os.environ.get("BATCH_JSON", "[]"))
           voice = os.environ.get("TTS_VOICE", "").strip()
+          rate = os.environ.get("TTS_RATE", "+0%").strip()
+          pitch = os.environ.get("TTS_PITCH", "+0Hz").strip()
           if not voice or not jobs:
               raise SystemExit("A voice and at least one campaign item are required.")
           if len(jobs) > 20:
@@ -158,13 +176,13 @@ jobs:
           outdir = Path("social/generated-audio")
           outdir.mkdir(parents=True, exist_ok=True)
 
-          async def generate_with_retry(content, target, label):
+          async def generate_with_retry(content, rate, pitch, target, label):
               delays = [8, 20, 40]
               for attempt in range(4):
                   try:
                       if target.exists():
                           target.unlink()
-                      await edge_tts.Communicate(content, voice).save(str(target))
+                      await edge_tts.Communicate(content, voice, rate=rate, pitch=pitch).save(str(target))
                       if not target.exists() or target.stat().st_size < 1000:
                           raise RuntimeError("MP3 output was empty or incomplete.")
                       print(f"Generated {target} ({target.stat().st_size} bytes)")
@@ -187,7 +205,7 @@ jobs:
                   if len(content) > 60000:
                       raise SystemExit(f"{label}: text exceeds 60,000 characters.")
                   target = outdir / f"{label}.mp3"
-                  await generate_with_retry(content, target, label)
+                  await generate_with_retry(content, rate, pitch, target, label)
                   generated.append(target)
               if not generated:
                   raise SystemExit("No non-empty campaign text was supplied.")

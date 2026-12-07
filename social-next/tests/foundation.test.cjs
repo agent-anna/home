@@ -1,0 +1,124 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const repoRoot = path.resolve(root, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+const catalogue = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/core-catalog.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/campaign-manifest.json"), "utf8"));
+const socialBible = fs.readFileSync(path.join(repoRoot, "social/SOCIAL-BIBLE.md"), "utf8");
+const radioSchedule = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/radio-schedule.json"), "utf8"));
+const inline = html.match(/<script>([\s\S]*?)<\/script>/);
+
+test("application JavaScript and service worker parse", () => {
+  assert.ok(inline, "inline application script exists");
+  assert.doesNotThrow(() => new vm.Script(inline[1]));
+  assert.doesNotThrow(() => new vm.Script(sw));
+});
+
+test("the live master catalogue is the app's song source", () => {
+  assert.equal(catalogue.songs.length, catalogue.total);
+  assert.ok(catalogue.songs.length > 100);
+  assert.match(html, /strayd\/core-catalog\.json/);
+  assert.match(html, /catalogue\.songs/);
+});
+
+test("campaign references are driven by the manifest", () => {
+  assert.ok(manifest.requiredFiles.includes("social/SOCIAL-BIBLE.md"));
+  assert.ok(manifest.requiredFiles.includes("bible/MASTER-BIBLE.md"));
+  assert.ok(manifest.requiredFiles.includes("bible/VOICE-AND-BROADCAST-STANDARD.md"));
+  assert.ok(manifest.requiredFiles.includes("bible/standards/PRESS-RELEASE-STANDARD.md"));
+  assert.match(html, /manifest\.requiredFiles/);
+});
+
+test("all seven platform laws and limits are read from the Social Bible", () => {
+  const names = ["TikTok", "Instagram", "X", "Facebook", "Instagram Reels", "YouTube Shorts", "YouTube Video"];
+  for (const name of names) {
+    assert.ok(socialBible.includes("- " + name + ": **"), "missing editorial law: " + name);
+    assert.ok(socialBible.includes("- " + name + ": maximum "), "missing platform limit: " + name);
+  }
+  assert.match(html, /function platformRule\(p\)/);
+  assert.match(html, /sources\["social\/SOCIAL-BIBLE\.md"\]/);
+  assert.doesNotMatch(inline[1], /law:"(?:PATTERN INTERRUPT|IDENTITY|IDEA|BELONGING|VISUAL STORY|FAST SEARCHABLE|CONTEXT)/);
+});
+
+test("offline source cache, per-song drafts and exports are present", () => {
+  assert.match(html, /localStorage\.setItem\(CACHE_PREFIX\+path,value\)/);
+  assert.ok(html.includes("localStorage.setItem(DRAFT_KEY+\"_\"+selected.id"));
+  assert.ok(html.includes("localStorage.getItem(DRAFT_KEY+\"_\"+targetId"));
+  assert.match(html, /Export all text/);
+  assert.match(html, /Export campaign data/);
+  assert.match(sw, /caches\.open\(CACHE\)/);
+});
+
+test("the app remains draft-only and does not publish", () => {
+  assert.match(html, /No auto-publishing/);
+  assert.match(html, /publishing:"manual only"/);
+  assert.match(html, /approval:"draft - not approved"/);
+  assert.ok(inline[1].includes("actions/workflows/dahl-dispatch.yml/dispatches"));
+  assert.ok(inline[1].includes("actions/workflows/strayd-edge-tts.yml/dispatches"));
+  assert.doesNotMatch(inline[1], /api\.instagram\.com|graph\.facebook\.com|api\.tiktok\.com|publish_video|create_post/i);
+});
+
+test("seven separate editable platform assets are defined", () => {
+  const start = inline[1].indexOf("const platforms=[");
+  const end = inline[1].indexOf("];", start);
+  const ids = [...inline[1].slice(start, end).matchAll(/id:"([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(ids, ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "youtube"]);
+  for (const id of ids) assert.ok(html.includes('data-asset='));
+});
+
+
+test("Today's Single is read from the Radio schedule, not guessed", () => {
+  assert.ok(radioSchedule.current);
+  assert.ok(radioSchedule.days);
+  assert.match(html, /strayd\/radio-schedule\.json/);
+  assert.match(html, /timeZone:"Asia\/Bangkok"/);
+  assert.match(html, /No verified scheduled single/);
+});
+
+test("DJ intro, press release, one global Neural voice and MP3 export are separate assets", () => {
+  for (const id of ["djIntro", "pressEditor", "voiceSelect", "voiceSearch", "delivery", "generateAi", "singleMp3", "previewDj", "stopPreview", "audioPreview", "djMp3", "pressMp3", "batchMp3"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing control: " + id);
+  }
+  assert.ok(inline[1].includes("function loadGlobalVoices"));
+  assert.ok(inline[1].includes("function allAudioItems"));
+  assert.ok(inline[1].includes("function deliverySettings()"));
+  assert.ok(inline[1].includes("rate:delivery.rate,pitch:delivery.pitch"));
+  assert.ok(inline[1].includes("strayd_stage1_voice"));
+  assert.ok(inline[1].includes("strayd_stage1_delivery"));
+  assert.ok(inline[1].includes("data-preview"));
+  assert.ok(inline[1].includes("data-mp3"));
+  assert.ok(inline[1].includes("async function previewCampaignText"));
+  assert.ok(inline[1].includes("async function saveCampaignMp3"));
+  assert.ok(inline[1].includes("djIntro:$(\"djIntro\")?.value"));
+  assert.ok(inline[1].includes("press:$(\"pressEditor\")?.value"));
+  assert.ok(inline[1].includes("addEventListener(\"input\",scheduleSave)"));
+  assert.ok(inline[1].includes('$("audioPreview").play()'));
+  assert.ok(inline[1].includes('task:"generate_batch"'));
+  assert.ok(inline[1].includes("voice,batch_json"));
+});
+
+test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
+  assert.ok(inline[1].includes("ref:BRANCH_NAME"));
+  assert.ok(inline[1].includes("head_branch===BRANCH_NAME"));
+  const groq = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
+  const tts = fs.readFileSync(path.join(repoRoot, ".github/workflows/strayd-edge-tts.yml"), "utf8");
+  assert.ok(tts.includes("rate=rate, pitch=pitch"));
+  assert.equal(tts.split("TTS_RATE: ${{ inputs.rate }}").length - 1, 2);
+  assert.equal(tts.split("TTS_PITCH: ${{ inputs.pitch }}").length - 1, 2);
+  assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
+  assert.ok(groq.includes("def _find_similarity_issues():"));
+  assert.ok(groq.includes("targeted_platform_originality_repair"));
+  assert.ok(groq.includes("(no meaningful editorial text)"));
+  assert.ok(groq.includes("def apply_platform_field("));
+  assert.ok(groq.includes("def _find_length_issues():"));
+  assert.ok(groq.includes("The canonical identity will not be cut or altered."));
+  assert.ok(!groq.includes('final_d["ytTitle"] = smart_trim(_yt_title'));
+  assert.ok(groq.includes('"id", "name", "objective"'));
+  assert.ok(!groq.includes("git push origin HEAD:main"));
+});

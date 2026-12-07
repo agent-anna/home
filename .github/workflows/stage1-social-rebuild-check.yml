@@ -1,0 +1,70 @@
+name: Stage 1 Social Maker checks
+
+on:
+  push:
+    branches:
+      - stage1-social-rebuild
+    paths:
+      - "social-next/**"
+      - "strayd/core-catalog.json"
+      - "strayd/campaign-manifest.json"
+      - "strayd/radio-schedule.json"
+      - "social/SOCIAL-BIBLE.md"
+      - "bible/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated rebuild branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate the Neural TTS workflow and embedded Python
+        run: |
+          python3 -m pip install --quiet PyYAML
+          python3 - <<'PY'
+          import ast, pathlib, re, yaml
+          path = pathlib.Path(".github/workflows/strayd-edge-tts.yml")
+          doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+          assert isinstance(doc, dict) and "jobs" in doc, "TTS workflow YAML did not parse."
+          workflow_dispatch = doc.get(True) or doc.get("on") or {}
+          inputs = workflow_dispatch.get("workflow_dispatch", {}).get("inputs", {})
+          assert "rate" in inputs and "pitch" in inputs, "Global delivery inputs are missing."
+          steps = doc["jobs"]["generate"]["steps"]
+          checked = 0
+          for step in steps:
+              run = step.get("run", "")
+              match = re.search(r"python\s+-\s+<<'PY'\s*\n([\s\S]*?)\nPY", run)
+              if match:
+                  ast.parse(match.group(1), filename=step.get("name", "TTS step"))
+                  checked += 1
+          assert checked >= 3, f"Expected at least 3 embedded Python scripts, found {checked}."
+          text = path.read_text(encoding="utf-8")
+          assert text.count("rate=rate, pitch=pitch") == 2, "Rate/pitch are not applied to both MP3 paths."
+          print(f"TTS YAML parsed; {checked} embedded Python scripts parsed; delivery settings applied.")
+          dahl_path = pathlib.Path(".github/workflows/dahl-dispatch.yml")
+          dahl = yaml.safe_load(dahl_path.read_text(encoding="utf-8"))
+          dahl_steps = dahl["jobs"]["generate"]["steps"]
+          dahl_checked = 0
+          for step in dahl_steps:
+              run = step.get("run", "")
+              match = re.search(r"python3?\s+-\s+<<\s*'PY'\s*\n([\s\S]*?)\n\s*PY", run)
+              if match:
+                  ast.parse(match.group(1), filename=step.get("name", "Groq campaign step"))
+                  dahl_checked += 1
+          assert dahl_checked >= 1, "Could not locate the embedded Groq campaign Python."
+          dahl_text = dahl_path.read_text(encoding="utf-8")
+          assert "def _find_similarity_issues():" in dahl_text
+          assert "targeted_platform_originality_repair" in dahl_text
+          assert '"id", "name", "objective"' in dahl_text
+          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair and platform objectives present.")
+          PY
+      - name: Run Stage 1 foundation checks
+        run: node --test social-next/tests/*.test.cjs

@@ -695,7 +695,7 @@ jobs:
                   continue
               item = {
                   field: platform.get(field) for field in
-                  ("id", "name", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
+                  ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
                   if platform.get(field) is not None
               }
               pid = str(platform.get("id") or "").strip().lower()
@@ -990,6 +990,15 @@ jobs:
           bible_tags.update(campaign_tags)
           seed_post = norm.get("tiktok") or norm.get("instagram") or norm.get("x") or norm.get("djIntro") or ""
 
+          def apply_platform_field(raw_val, p_keys, paragraphs=True):
+              # Preserve the complete draft. Over-limit copy is rewritten below,
+              # never silently hard-cut before the editorial repair pass.
+              t_lim = lookup_cap(bible_tags, p_keys)
+              txt = polish_field(raw_val, None, paragraphs)
+              if isinstance(t_lim, int) and t_lim >= 0:
+                  txt = cap_tags(txt, t_lim)
+              return txt
+
           def apply_field(raw_val, p_keys, is_press=False, strip_all_tags=False):
               c_lim = lookup_cap(bible_chars, p_keys)
               t_lim = 0 if strip_all_tags else lookup_cap(bible_tags, p_keys)
@@ -1003,14 +1012,14 @@ jobs:
           final_d = {
               "djIntro": apply_field(norm.get("djIntro"), ["dj intro", "djintro"], False, False),
               "press": apply_field(norm.get("press"), ["press release", "press"], True, False),
-              "x": apply_field(norm.get("x"), ["x", "twitter"], False, False),
-              "tiktok": apply_field(norm.get("tiktok"), ["tiktok"], True, False),
-              "instagram": apply_field(norm.get("instagram"), ["instagram"], True, False),
-              "facebook": apply_field(norm.get("facebook"), ["facebook"], True, False),
-              "reels": apply_field(norm.get("reels"), ["reels", "instagram reels"], True, False),
-              "shorts": apply_field(norm.get("shorts"), ["youtube shorts", "shorts"], True, False),
+              "x": apply_platform_field(norm.get("x"), ["x", "twitter"], False),
+              "tiktok": apply_platform_field(norm.get("tiktok"), ["tiktok"], True),
+              "instagram": apply_platform_field(norm.get("instagram"), ["instagram"], True),
+              "facebook": apply_platform_field(norm.get("facebook"), ["facebook"], True),
+              "reels": apply_platform_field(norm.get("reels"), ["reels", "instagram reels"], True),
+              "shorts": apply_platform_field(norm.get("shorts"), ["youtube shorts", "shorts"], True),
               "ytTitle": apply_field(norm.get("ytTitle") or (f"{title} - {artist}" if title else artist), ["youtube title", "yt title", "youtube"], False, True),
-              "ytDesc": apply_field(norm.get("ytDesc"), ["youtube description", "yt desc", "youtube"], True, False),
+              "ytDesc": apply_platform_field(norm.get("ytDesc"), ["youtube description", "yt desc", "youtube"], True),
           }
 
           def enforce_veg_anna_name(value):
@@ -1046,7 +1055,12 @@ jobs:
                   if not _yt_limit or len(_yt_candidate) <= _yt_limit:
                       _yt_title = _yt_candidate
           _yt_limit = lookup_cap(bible_chars, ["youtube title", "yt title", "youtube"])
-          final_d["ytTitle"] = smart_trim(_yt_title, _yt_limit) if _yt_limit else _yt_title
+          if _yt_limit and len(_yt_title) > _yt_limit:
+              if len(_yt_identity) > _yt_limit:
+                  raise RuntimeError("The exact song title plus Martin Strayd exceeds the YouTube title limit. The canonical identity will not be cut or altered.")
+              print("YouTube title editorially reduced to the exact song title and artist identity to stay within the limit.")
+              _yt_title = _yt_identity
+          final_d["ytTitle"] = _yt_title
 
           final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
           # Enforce the editorial rule as well as prompting for it: an older catalogue
@@ -1149,12 +1163,13 @@ jobs:
               "\n\n" + ownership_footer
           )
 
-          # Editorial originality gate: remove shared factual anchors, then compare
-          # actual writing for repeated openings and near-duplicate bodies.
+          # Editorial originality gate: repair only the later member of a failed pair,
+          # then revalidate the complete campaign before allowing export.
           _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
           _missing = [name for name in _platform_texts if not final_d.get(name, "").strip()]
           if _missing:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
+
           def _editorial_core(value):
               text = str(value or "").casefold()
               text = re.sub(r"https?://\S+|www\.\S+", " ", text)
@@ -1164,33 +1179,193 @@ jobs:
                       text = re.sub(re.escape(anchor.casefold()), " ", text, flags=re.I)
               text = re.sub(r"[^a-z0-9 ]+", " ", text)
               return re.sub(r"\s+", " ", text).strip()
-          _editorial = {name: _editorial_core(final_d[name]) for name in _platform_texts}
-          _similarities = []
-          for i, left in enumerate(_platform_texts):
-              for right in _platform_texts[i + 1:]:
-                  a, b = _editorial[left], _editorial[right]
-                  if not a or not b:
-                      raise RuntimeError("Campaign rejected: " + left + " or " + right + " has no meaningful editorial text after factual anchors are removed.")
-                  a_words, b_words = a.split(), b.split()
-                  a_open = " ".join(a_words[:8])
-                  b_open = " ".join(b_words[:8])
-                  seq = difflib.SequenceMatcher(None, a, b).ratio()
-                  aset, bset = set(a_words), set(b_words)
-                  jaccard = len(aset & bset) / max(1, len(aset | bset))
-                  if (a_open and a_open == b_open and len(a_words) >= 8 and len(b_words) >= 8) or (seq >= 0.76 and jaccard >= 0.62):
-                      _similarities.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
-          _closing_seen = {}
-          for _channel in _platform_texts:
-              _sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", final_d[_channel]) if part.strip()]
-              if _sentences:
-                  _closing = _editorial_core(_sentences[-1])
-                  if len(_closing.split()) >= 5:
-                      if _closing in _closing_seen:
-                          _similarities.append(_channel + " / " + _closing_seen[_closing] + " (repeated closing / call to action)")
-                      else:
-                          _closing_seen[_closing] = _channel
+
+          def _find_similarity_issues():
+              editorial = {name: _editorial_core(final_d[name]) for name in _platform_texts}
+              issues = []
+              for i, left in enumerate(_platform_texts):
+                  for right in _platform_texts[i + 1:]:
+                      a, b = editorial[left], editorial[right]
+                      if not a or not b:
+                          issues.append(left + " / " + right + " (no meaningful editorial text)")
+                          continue
+                      a_words, b_words = a.split(), b.split()
+                      a_open = " ".join(a_words[:8])
+                      b_open = " ".join(b_words[:8])
+                      seq = difflib.SequenceMatcher(None, a, b).ratio()
+                      aset, bset = set(a_words), set(b_words)
+                      jaccard = len(aset & bset) / max(1, len(aset | bset))
+                      if (a_open and a_open == b_open and len(a_words) >= 8 and len(b_words) >= 8) or (seq >= 0.76 and jaccard >= 0.62):
+                          issues.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
+              closing_seen = {}
+              for channel in _platform_texts:
+                  sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", final_d[channel]) if part.strip()]
+                  if sentences:
+                      closing = _editorial_core(sentences[-1])
+                      if len(closing.split()) >= 5:
+                          if closing in closing_seen:
+                              issues.append(channel + " / " + closing_seen[closing] + " (repeated closing / call to action)")
+                          else:
+                              closing_seen[closing] = channel
+              return issues
+
+          def _find_length_issues():
+              issues = []
+              platform_id_for_field = {"ytDesc": "youtube"}
+              for field in _platform_texts:
+                  platform_id = platform_id_for_field.get(field, field)
+                  spec = next((item for item in platform_brief if str(item.get("id") or "").lower() == platform_id), {})
+                  limit = spec.get("character_limit")
+                  try:
+                      limit = int(limit) if limit is not None else None
+                  except (TypeError, ValueError):
+                      limit = None
+                  if limit and len(final_d[field]) > limit:
+                      issues.append(field + " / " + field + " (length " + str(len(final_d[field])) + " exceeds " + str(limit) + " characters)")
+              return issues
+
+          _similarities = _find_similarity_issues() + _find_length_issues()
+          _repair_usage_record = None
           if _similarities:
-              raise RuntimeError("Campaign rejected by the platform-originality gate. Near-duplicate writing, opening or closing detected: " + "; ".join(_similarities) + ". Generate a fresh set with genuinely different platform psychology, hooks, structures and audience actions.")
+              # Keep the first platform in each failed pair as the approved reference;
+              # rewrite only the later platform, then re-check every platform.
+              repair_targets = []
+              for issue in _similarities:
+                  pair = issue.split(" (", 1)[0].split(" / ")
+                  if len(pair) == 2:
+                      if "(no meaningful editorial text)" in issue and not _editorial_core(final_d.get(pair[0], "")):
+                          target = pair[0]
+                      else:
+                          target = pair[1]
+                      if target in _platform_texts and target not in repair_targets:
+                          repair_targets.append(target)
+              if not repair_targets:
+                  raise RuntimeError("Campaign originality validation found a problem but could not identify a safe repair target: " + "; ".join(_similarities))
+              platform_id_for_field = {"ytDesc": "youtube"}
+              repair_platforms = []
+              for field in repair_targets:
+                  platform_id = platform_id_for_field.get(field, field)
+                  spec = next((item for item in platform_brief if str(item.get("id") or "").lower() == platform_id), None)
+                  if not spec:
+                      raise RuntimeError("Originality repair stopped: missing Bible-bound platform brief for " + field)
+                  repair_platforms.append({
+                      "asset_field": field,
+                      "platform": spec.get("name"),
+                      "objective": spec.get("objective"),
+                      "character_limit": spec.get("character_limit"),
+                      "hashtag_limit": spec.get("hashtag_limit"),
+                      "binding_psychology_rule": spec.get("binding_psychology_rule")
+                  })
+              repair_properties = {field: {"type": "string"} for field in repair_targets}
+              repair_schema = {
+                  "type": "object",
+                  "properties": repair_properties,
+                  "required": repair_targets,
+                  "additionalProperties": False
+              }
+              repair_context = {
+                  "date": today,
+                  "song": song_brief,
+                  "artist": artist,
+                  "campaign_objective": objective,
+                  "audience": audience,
+                  "confirmed_angle": topic,
+                  "confirmed_song_facts": confirmed_facts,
+                  "verified_radio_reach": radio_reach,
+                  "artist_hub": artist_hub,
+                  "official_song_source": official_song_source,
+                  "platforms_to_rewrite": repair_platforms,
+                  "all_current_platform_drafts": {field: final_d[field] for field in _platform_texts},
+                  "repair_reasons": _similarities
+              }
+              repair_system = sys_msg + (
+                  "\n\nTARGETED ORIGINALITY REPAIR ONLY. Rewrite only the asset fields listed in platforms_to_rewrite. "
+                  "Keep every other platform unchanged. The other current drafts are reference material that must not be copied. "
+                  "Give each repaired platform its own hook, information order, rhythm, vocabulary and one audience action. "
+                  "Follow that platform's exact objective, complete Bible law, character limit and hashtag limit. "
+                  "Use only verified facts supplied. Return JSON containing exactly the requested asset fields."
+              )
+              repair_body = json.dumps({
+                  "model": "openai/gpt-oss-20b",
+                  "messages": [
+                      {"role": "system", "content": repair_system},
+                      {"role": "user", "content": json.dumps(repair_context, ensure_ascii=False)}
+                  ],
+                  "temperature": 0.35,
+                  "reasoning_effort": "low",
+                  "response_format": {
+                      "type": "json_schema",
+                      "json_schema": {
+                          "name": "strayd_targeted_originality_repair",
+                          "strict": True,
+                          "schema": repair_schema
+                      }
+                  },
+                  "max_tokens": 1600
+              }, ensure_ascii=False).encode("utf-8")
+              repair_started = time.perf_counter()
+              repair_req = urllib.request.Request(
+                  api_url,
+                  data=repair_body,
+                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                  method="POST"
+              )
+              repair_response = None
+              for repair_attempt in range(2):
+                  try:
+                      with urllib.request.urlopen(repair_req, timeout=75) as repair_resp:
+                          repair_response = json.loads(repair_resp.read().decode("utf-8"))
+                      break
+                  except urllib.error.HTTPError as repair_error:
+                      repair_detail = repair_error.read().decode("utf-8", errors="replace")
+                      try:
+                          repair_json_error = json.loads(repair_detail) if repair_detail else {}
+                          repair_detail = ((repair_json_error.get("error") or {}).get("message") if isinstance(repair_json_error, dict) else "") or repair_detail
+                      except Exception:
+                          pass
+                      if repair_error.code == 429 and repair_attempt == 0:
+                          print("Targeted originality repair received HTTP 429; one bounded retry in 8 seconds.")
+                          time.sleep(8)
+                          continue
+                      raise RuntimeError("Targeted originality repair failed: HTTP " + str(repair_error.code) + ": " + str(repair_detail or repair_error.reason)[:500])
+              repair_ms = int((time.perf_counter() - repair_started) * 1000)
+              repair_choices = (repair_response or {}).get("choices") or []
+              repair_raw = ((repair_choices[0].get("message") or {}).get("content") or "") if repair_choices else ""
+              if not repair_raw.strip():
+                  raise RuntimeError("Targeted originality repair returned an empty response. Originality issues: " + "; ".join(_similarities))
+              try:
+                  repair_result = json.loads(dash_clean(repair_raw))
+              except Exception as repair_parse_error:
+                  raise RuntimeError("Targeted originality repair returned invalid JSON: " + str(repair_parse_error)[:220])
+              if not isinstance(repair_result, dict) or any(not str(repair_result.get(field) or "").strip() for field in repair_targets):
+                  raise RuntimeError("Targeted originality repair omitted one or more requested platform assets.")
+              for field in repair_targets:
+                  platform_id = platform_id_for_field.get(field, field)
+                  spec = next(item for item in platform_brief if str(item.get("id") or "").lower() == platform_id)
+                  field_keys = [platform_id, str(spec.get("name") or "").lower()]
+                  final_d[field] = apply_platform_field(repair_result[field], field_keys, field != "x")
+              repair_usage = (repair_response or {}).get("usage") or {}
+              _repair_usage_record = {
+                  "date": local_today.isoformat(),
+                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "model": "openai/gpt-oss-20b",
+                  "prompt_tokens": int(repair_usage.get("prompt_tokens") or 0),
+                  "completion_tokens": int(repair_usage.get("completion_tokens") or 0),
+                  "total_tokens": int(repair_usage.get("total_tokens") or 0),
+                  "generation_ms": repair_ms,
+                  "task": "targeted_platform_originality_repair",
+                  "repaired_assets": repair_targets
+              }
+              usage_path = pathlib.Path("strayd/campaign-usage.json")
+              usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
+              usage_ledger.setdefault("runs", []).append(_repair_usage_record)
+              usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              print("Targeted originality repair completed:", json.dumps(_repair_usage_record, ensure_ascii=False))
+              _similarities = _find_similarity_issues() + _find_length_issues()
+          if _similarities:
+              raise RuntimeError("Campaign rejected after targeted originality repair. Remaining near-duplicate writing, openings or closings: " + "; ".join(_similarities) + ". Only the identified failed platform assets were rewritten; the campaign must not be marked ready.");
+          print("Platform originality validation passed after checking all seven platform assets.")
+
 
           payload = {
               "date": today,
@@ -1249,8 +1424,8 @@ jobs:
           fi
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
-            git pull --rebase origin main --autostash
-            git push origin HEAD:main
+            git pull --rebase origin "$GITHUB_REF_NAME" --autostash
+            git push origin "HEAD:$GITHUB_REF_NAME"
           else
             echo "No dispatch changes to commit."
           fi
@@ -1263,8 +1438,8 @@ jobs:
             git add strayd/campaign-usage.json
             if ! git diff --staged --quiet; then
               git commit -m "chore(usage): record Groq campaign token usage"
-              git pull --rebase origin main --autostash
-              git push origin HEAD:main
+              git pull --rebase origin "$GITHUB_REF_NAME" --autostash
+              git push origin "HEAD:$GITHUB_REF_NAME"
             else
               echo "Groq usage ledger already committed."
             fi
