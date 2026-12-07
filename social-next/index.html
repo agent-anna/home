@@ -169,13 +169,13 @@ function campaignRequest(){
  const laws={};
  for(const line of socialBible.split("\n")){
   const match=line.trim().match(/^-\\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\\s*\\*\\*(.+?)\\*\\*/i);
-  if(match)laws[match[1].toLowerCase()]={name:match[1],objective:match[2].replace(/\\*\\*/g,"").trim()};
+  if(match)laws[match[1].toLowerCase()]={name:match[1],objective:match[2].replace(/\*\*/g,"").trim()};
  }
  const limitLines=socialBible.split("\n").map(line=>line.trim());
  const limitFor=(label)=>{
   const line=limitLines.find(x=>x.toLowerCase().startsWith("- "+label.toLowerCase()+": maximum "));
   if(!line)throw Error("The Social Bible has no platform limit for "+label+".");
-  const chars=line.match(/maximum\\s+([\\d,]+)\\s+characters?/i),tags=line.match(/maximum\\s+([\\d,]+)\\s+hashtags?/i);
+  const chars=line.match(/maximum\s+([\d,]+)\s+characters?/i),tags=line.match(/maximum\s+([\d,]+)\s+hashtags?/i);
   if(!chars)throw Error("The Social Bible character limit is unreadable for "+label+".");
   return {character_limit:Number(chars[1].replace(/,/g,"")),hashtag_limit:tags?Number(tags[1].replace(/,/g,"")):0};
  };
@@ -192,7 +192,7 @@ function campaignRequest(){
   if(!law)throw Error("The Social Bible editorial law is missing for "+label+".");
   const limits=limitFor(label);
   const titleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
-  const titleMatch=titleLine?.match(/maximum\\s+([\\d,]+)\\s+characters?/i);
+  const titleMatch=titleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
   const titleRequired=/clear title/i.test(law.objective);
   return {id,name,objective:law.objective,...limits,title_required:titleRequired,title_character_limit:titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null};
  });
