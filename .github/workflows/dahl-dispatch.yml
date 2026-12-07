@@ -1462,7 +1462,7 @@ jobs:
               "usage": usage_record or {},
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
-              "editorial_fact_guard": "sound-claims-v1",
+              "editorial_fact_guard": "sound-claims-v2",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
               "clean_text": dash_clean(raw_txt)
