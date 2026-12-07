@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - main
+      - social-stage1-promotion
     paths:
       - "social/**"
       - ".github/workflows/social-stage1-check.yml"
