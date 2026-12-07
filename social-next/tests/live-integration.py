@@ -143,24 +143,40 @@ campaign = {
     "angle": "A title-led editorial exploration grounded only in the master catalogue and approved references.",
     "platforms": platforms,
 }
-groq_run = dispatch_and_wait("dahl-dispatch.yml", {
-    "mode": "text_only",
-    "song_index": "0",
-    "angle": campaign["angle"],
-    "voice": "en-AU-NatashaNeural",
-    "seed": "stage1-live-integration-" + str(int(time.time())),
-    "campaign_json": json.dumps(campaign, ensure_ascii=False, separators=(",", ":")),
-})
+def read_campaign_payload():
+    _, raw = request("/contents/strayd/manual-dahl-preview.json?ref=" + BRANCH)
+    file_record = json.loads(raw)
+    if file_record.get("encoding") != "base64":
+        raise RuntimeError("Groq result file did not return base64 content.")
+    return json.loads(base64.b64decode(file_record["content"]).decode("utf-8"))
 
-_, raw = request("/contents/strayd/manual-dahl-preview.json?ref=" + BRANCH)
-file_record = json.loads(raw)
-if file_record.get("encoding") != "base64":
-    raise RuntimeError("Groq result file did not return base64 content.")
-payload = json.loads(base64.b64decode(file_record["content"]).decode("utf-8"))
+required = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytTitle", "ytDesc", "djIntro", "press"]
+payload = None
+try:
+    cached = read_campaign_payload()
+    created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
+    age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
+    cached_dispatch = cached.get("dispatch") or {}
+    if cached.get("api_status") == "http_200" and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+        payload = cached
+        print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
+except Exception as exc:
+    print("No reusable recent Groq campaign; generating a fresh one:", type(exc).__name__)
+
+if payload is None:
+    groq_run = dispatch_and_wait("dahl-dispatch.yml", {
+        "mode": "text_only",
+        "song_index": "0",
+        "angle": campaign["angle"],
+        "voice": "en-AU-NatashaNeural",
+        "seed": "stage1-live-integration-" + str(int(time.time())),
+        "campaign_json": json.dumps(campaign, ensure_ascii=False, separators=(",", ":")),
+    })
+    payload = read_campaign_payload()
+
 if payload.get("api_status") != "http_200":
     raise RuntimeError("Groq did not return HTTP 200. Reported status: " + str(payload.get("api_status")))
 dispatch = payload.get("dispatch") or {}
-required = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytTitle", "ytDesc", "djIntro", "press"]
 missing = [key for key in required if not str(dispatch.get(key) or "").strip()]
 if missing:
     raise RuntimeError("Groq campaign result is missing assets: " + ", ".join(missing))
@@ -212,7 +228,16 @@ req = urllib.request.Request(
     API + f"/actions/artifacts/{artifact['id']}/zip",
     headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"},
 )
-with urllib.request.urlopen(req, timeout=120) as response:
+class StripAuthorizationRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            redirected.remove_header("Authorization")
+            redirected.unredirected_hdrs.pop("Authorization", None)
+        return redirected
+
+artifact_opener = urllib.request.build_opener(StripAuthorizationRedirect())
+with artifact_opener.open(req, timeout=120) as response:
     outer_bytes = response.read()
 with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
     inner_name = next((name for name in outer.namelist() if name.lower().endswith(".zip")), None)
