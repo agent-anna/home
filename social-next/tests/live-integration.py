@@ -1,4 +1,4 @@
-# [live-groq-test] Re-run after enforcing verified song-sound facts; isolated branch only.
+# [live-groq-test] Verify expanded sound-claim guard and factual press layout; isolated branch only.
 import base64
 import datetime as dt
 import io
