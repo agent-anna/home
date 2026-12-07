@@ -71,12 +71,12 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
       const button = document.querySelector("#printPress");
       return {
         sheetVisible: getComputedStyle(sheet).visibility !== "hidden" && sheet.getBoundingClientRect().width > 0,
-        buttonHidden: getComputedStyle(button).display === "none",
+        buttonRowHidden: getComputedStyle(button.parentElement).display === "none",
         sheetWidth: sheet.getBoundingClientRect().width,
         bodyWidth: document.documentElement.scrollWidth
       };
     });
-    if (!printState.sheetVisible || !printState.buttonHidden) throw new Error("A4 print stylesheet did not isolate the press sheet: " + JSON.stringify(printState));
+    if (!printState.sheetVisible || !printState.buttonRowHidden) throw new Error("A4 print stylesheet did not isolate the press sheet: " + JSON.stringify(printState));
     const pdf = await page.pdf({ format: "A4", printBackground: true });
     if (pdf.length < 1000 || pdf.toString("latin1", 0, 5) !== "%PDF-") throw new Error("Browser did not produce a valid A4 PDF.");
     const pdfPageMarkers = (pdf.toString("latin1").match(new RegExp("/Type /Page(?!s)", "g")) || []).length;
