@@ -46,6 +46,47 @@ test("all seven platform laws and limits are read from the Social Bible", () => 
   assert.doesNotMatch(inline[1], /law:"(?:PATTERN INTERRUPT|IDENTITY|IDEA|BELONGING|VISUAL STORY|FAST SEARCHABLE|CONTEXT)/);
 });
 
+test("Groq campaign objectives and limits are derived from the live Social Bible", () => {
+  const start = inline[1].indexOf("function campaignRequest(){");
+  const end = inline[1].indexOf("\nasync function runGroqCampaign", start);
+  assert.ok(start >= 0 && end > start, "campaignRequest function is present");
+  const fn = inline[1].slice(start, end);
+  assert.doesNotMatch(fn, /2200|63206|PATTERN INTERRUPT|IDENTITY \/ AESTHETIC|FAST SEARCHABLE DISCOVERY/);
+  const rights = "- STRAYD Radio / Scene: https://radio.strayd.com/";
+  const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nMusic is on more than 10 global radio stations.";
+  const result = vm.runInNewContext(fn + "; campaignRequest()", {
+    selected: { title: "Test Song", description: "Verified test description" },
+    sources: {
+      "social/SOCIAL-BIBLE.md": { text: socialBible },
+      "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: rights },
+      "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: profile }
+    },
+    catalogue: { artist: "Martin Strayd" },
+    $: id => ({ value: id === "objective" ? "catalogue_discovery" : "" })
+  });
+  assert.equal(result.platforms.length, 7);
+  const expected = [
+    ["tiktok", "TikTok", 2200, 5],
+    ["instagram", "Instagram", 2200, 5],
+    ["x", "X", 280, 2],
+    ["facebook", "Facebook", 63206, 5],
+    ["reels", "Instagram Reels", 2200, 5],
+    ["shorts", "YouTube Shorts", 5000, 5],
+    ["youtube", "YouTube Video", 5000, 5]
+  ];
+  for (const [id, label, chars, tags] of expected) {
+    const item = result.platforms.find(p => p.id === id);
+    const law = socialBible.split("\n").find(line => line.trim().startsWith("- " + label + ": **"));
+    const limits = socialBible.split("\n").find(line => line.trim().startsWith("- " + label + ": maximum "));
+    assert.ok(item && law && limits, "Bible contains " + label + " law and limit");
+    assert.equal(item.objective, law.match(/\*\*(.+?)\*\*/)[1]);
+    assert.equal(item.character_limit, chars);
+    assert.equal(item.hashtag_limit, tags);
+  }
+  assert.equal(result.platforms.find(p => p.id === "youtube").title_character_limit, 100);
+  assert.equal(result.platforms.find(p => p.id === "youtube").title_required, true);
+});
+
 test("offline source cache, per-song drafts and exports are present", () => {
   assert.match(html, /localStorage\.setItem\(CACHE_PREFIX\+path,value\)/);
   assert.ok(html.includes("localStorage.setItem(DRAFT_KEY+\"_\"+selected.id"));
