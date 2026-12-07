@@ -28,8 +28,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate gated live integration script
-        run: python3 -m py_compile social-next/tests/live-integration.py
+      - name: Validate gated live integration scripts
+        run: |
+          python3 -m py_compile social-next/tests/live-integration.py
+          node --check social-next/tests/browser-live-smoke.cjs
       - name: Validate the Neural TTS workflow and embedded Python
         run: |
           python3 -m pip install --quiet PyYAML
