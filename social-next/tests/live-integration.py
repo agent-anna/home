@@ -157,7 +157,7 @@ try:
     created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
     age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
     cached_dispatch = cached.get("dispatch") or {}
-    if cached.get("api_status") == "http_200" and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v1" and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
         payload = cached
         print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
 except Exception as exc:
@@ -180,7 +180,20 @@ dispatch = payload.get("dispatch") or {}
 missing = [key for key in required if not str(dispatch.get(key) or "").strip()]
 if missing:
     raise RuntimeError("Groq campaign result is missing assets: " + ", ".join(missing))
-print("PASS Groq campaign: seven distinct platform fields, DJ intro and press release returned.")
+if payload.get("editorial_fact_guard") != "sound-claims-v1":
+    raise RuntimeError("Campaign did not pass the verified song-sound fact guard.")
+sound_claim = re.compile(
+    r"\\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
+    r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
+    r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|sonic|soundscape|"
+    r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
+    r"acoustic|electric|catchy|dance[- ]floor anthem)\\b",
+    re.I
+)
+for key in required:
+    if sound_claim.search(str(dispatch.get(key) or "")):
+        raise RuntimeError("Unsupported sound/recording claim remains in campaign asset: " + key)
+print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
 
 def spoken(text):
