@@ -6,6 +6,7 @@ on:
       - stage1-social-rebuild
     paths:
       - "social-next/**"
+      - ".github/workflows/stage1-social-rebuild-check.yml"
       - "strayd/core-catalog.json"
       - "strayd/campaign-manifest.json"
       - "strayd/radio-schedule.json"
