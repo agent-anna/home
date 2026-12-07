@@ -1,0 +1,80 @@
+name: STRAYD Social Maker Stage 1 checks
+
+on:
+  pull_request:
+    paths:
+      - "social/**"
+      - ".github/workflows/social-stage1-check.yml"
+      - ".github/workflows/dahl-dispatch.yml"
+      - ".github/workflows/strayd-edge-tts.yml"
+      - "strayd/core-catalog.json"
+      - "strayd/campaign-manifest.json"
+      - "strayd/radio-schedule.json"
+      - "social/SOCIAL-BIBLE.md"
+      - "bible/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "social/**"
+      - ".github/workflows/social-stage1-check.yml"
+      - ".github/workflows/dahl-dispatch.yml"
+      - ".github/workflows/strayd-edge-tts.yml"
+      - "strayd/core-catalog.json"
+      - "strayd/campaign-manifest.json"
+      - "strayd/radio-schedule.json"
+      - "social/SOCIAL-BIBLE.md"
+      - "bible/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate integration scripts without dispatching live jobs
+        run: |
+          python3 -m py_compile social/tests/live-integration.py
+          node --check social/tests/browser-live-smoke.cjs
+      - name: Validate workflow YAML and embedded Python
+        run: |
+          python3 -m pip install --quiet PyYAML
+          python3 - <<'PY'
+          import ast, pathlib, re, yaml
+          for filename in [".github/workflows/dahl-dispatch.yml", ".github/workflows/strayd-edge-tts.yml"]:
+              path = pathlib.Path(filename)
+              doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+              assert isinstance(doc, dict) and "jobs" in doc, f"{filename} did not parse"
+              count = 0
+              for job in doc["jobs"].values():
+                  for step in job.get("steps", []):
+                      run = step.get("run", "")
+                      patterns = [r"python3?\s+-\s+<<\s*'PY'\s*\n([\s\S]*?)\n\s*PY", r"python\s+-\s+<<'PY'\s*\n([\s\S]*?)\nPY"]
+                      for pattern in patterns:
+                          for match in re.finditer(pattern, run):
+                              ast.parse(match.group(1), filename=filename)
+                              count += 1
+              assert count > 0, f"No embedded Python scripts parsed in {filename}"
+              print(f"PASS {filename}: YAML and {count} embedded Python script(s)")
+          tts = pathlib.Path(".github/workflows/strayd-edge-tts.yml").read_text(encoding="utf-8")
+          assert "rate=rate, pitch=pitch" in tts
+          groq = pathlib.Path(".github/workflows/dahl-dispatch.yml").read_text(encoding="utf-8")
+          for marker in ["targeted_platform_originality_repair", "sound-claims-v2", "git push origin \"HEAD:$GITHUB_REF_NAME\""]:
+              assert marker in groq, f"Missing Groq release safeguard: {marker}"
+          PY
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright @axe-core/playwright jszip
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Chromium desktop and mobile checks
+        run: node social/tests/browser-smoke.cjs
+      - name: Run Stage 1 foundation tests
+        run: node --test social/tests/foundation.test.cjs
