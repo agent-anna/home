@@ -246,10 +246,11 @@ with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
     inner_bytes = outer.read(inner_name)
 with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
     mp3s = [name for name in inner.namelist() if name.lower().endswith(".mp3")]
-    bad = [name for name in mp3s if len(inner.read(name)) < 1000]
+    mp3_sizes = {name: len(inner.read(name)) for name in mp3s}
+    bad = [name for name, size in mp3_sizes.items() if size < 1000]
     if len(mp3s) != 9 or bad:
         raise RuntimeError(f"Campaign MP3 ZIP verification failed: {len(mp3s)} files; undersized: {bad}")
 print("PASS Neural TTS batch: one selected voice, nine non-empty MP3 files, downloadable ZIP artifact.")
 for name in sorted(mp3s):
-    print("MP3:", name, len(inner.read(name)), "bytes")
+    print("MP3:", name, mp3_sizes[name], "bytes")
 print("LIVE INTEGRATION RESULT: PASS")
