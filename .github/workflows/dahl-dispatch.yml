@@ -1070,9 +1070,9 @@ jobs:
           _unverified_sound_pattern = re.compile(
               r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
               r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
-              r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|sonic|soundscape|"
+              r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-              r"acoustic|electric|catchy|dance[- ]floor anthem)\b",
+              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
               re.I
           )
 
@@ -1091,8 +1091,9 @@ jobs:
                   else:
                       kept.append(sentence)
               result = " ".join(kept).strip()
-              if removed:
+              if removed and safe_replacement:
                   result = (result + " " + safe_replacement).strip()
+              if removed:
                   print("Editorial fact guard removed unsupported sound/recording claims.")
               return result
 
@@ -1117,9 +1118,22 @@ jobs:
                if re.search(r"\bVeg Anna\b", part, re.I) and re.search(r"\bThe Daily Very Show\b", part, re.I)),
               len(_press_parts_for_sound_check)
           )
+          if len(_press_parts_for_sound_check) > 2:
+              _press_parts_for_sound_check[2] = sanitize_unverified_sound_claims(
+                  _press_parts_for_sound_check[2],
+                  "The title invites listeners to consider how restless energy and spontaneity can be understood."
+              )
+          _press_sound_claim_removed = False
           for _press_index in range(3, _signoff_index_for_sound_check):
+              _original_press_paragraph = _press_parts_for_sound_check[_press_index]
               _press_parts_for_sound_check[_press_index] = sanitize_unverified_sound_claims(
-                  _press_parts_for_sound_check[_press_index],
+                  _original_press_paragraph, ""
+              )
+              if _press_parts_for_sound_check[_press_index] != _original_press_paragraph:
+                  _press_sound_claim_removed = True
+          if _press_sound_claim_removed:
+              _press_parts_for_sound_check.insert(
+                  _signoff_index_for_sound_check,
                   "The title itself offers a playful invitation to consider how restless energy can be redirected into creative momentum."
               )
           final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
