@@ -165,16 +165,38 @@ function campaignRequest(){
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
  const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- STRAYD Radio / Scene:"));
- const platformsBrief=[
-  ["tiktok","TikTok","PATTERN INTERRUPT / CURIOSITY / REPLAY",2200,5,false,null],
-  ["instagram","Instagram feed","IDENTITY / AESTHETIC / SAVING / SHARING",2200,5,false,null],
-  ["x","X","IDEA / TENSION / REPLY",280,2,false,null],
-  ["facebook","Facebook","BELONGING / MEMORY / CONVERSATION",63206,5,false,null],
-  ["reels","Instagram Reels","VISUAL STORY / FIRST-FRAME RETENTION / LOOP",2200,5,false,null],
-  ["shorts","YouTube Shorts","FAST SEARCHABLE DISCOVERY / PAYOFF",5000,5,false,null],
-  ["youtube","YouTube Video","CONTEXT / TRUST / SEARCH DEPTH",5000,5,true,100]
- ].map(x=>({id:x[0],name:x[1],objective:x[2],character_limit:x[3],hashtag_limit:x[4],title_required:x[5],title_character_limit:x[6]}));
- return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",platforms:platformsBrief};
+ const socialBible=sources["social/SOCIAL-BIBLE.md"]?.text||"";
+ const laws={};
+ for(const line of socialBible.split("\n")){
+  const match=line.trim().match(/^-\\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\\s*\\*\\*(.+?)\\*\\*/i);
+  if(match)laws[match[1].toLowerCase()]={name:match[1],objective:match[2].replace(/\\*\\*/g,"").trim()};
+ }
+ const limitLines=socialBible.split("\n").map(line=>line.trim());
+ const limitFor=(label)=>{
+  const line=limitLines.find(x=>x.toLowerCase().startsWith("- "+label.toLowerCase()+": maximum "));
+  if(!line)throw Error("The Social Bible has no platform limit for "+label+".");
+  const chars=line.match(/maximum\\s+([\\d,]+)\\s+characters?/i),tags=line.match(/maximum\\s+([\\d,]+)\\s+hashtags?/i);
+  if(!chars)throw Error("The Social Bible character limit is unreadable for "+label+".");
+  return {character_limit:Number(chars[1].replace(/,/g,"")),hashtag_limit:tags?Number(tags[1].replace(/,/g,"")):0};
+ };
+ const specs=[
+  ["tiktok","TikTok","TikTok"],
+  ["instagram","Instagram feed","Instagram"],
+  ["x","X","X"],
+  ["facebook","Facebook","Facebook"],
+  ["reels","Instagram Reels","Instagram Reels"],
+  ["shorts","YouTube Shorts","YouTube Shorts"],
+  ["youtube","YouTube Video","YouTube Video"]
+ ].map(([id,name,label])=>{
+  const law=laws[label.toLowerCase()];
+  if(!law)throw Error("The Social Bible editorial law is missing for "+label+".");
+  const limits=limitFor(label);
+  const titleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
+  const titleMatch=titleLine?.match(/maximum\\s+([\\d,]+)\\s+characters?/i);
+  const titleRequired=/clear title/i.test(law.objective);
+  return {id,name,objective:law.objective,...limits,title_required:titleRequired,title_character_limit:titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null};
+ });
+ return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",platforms:specs};
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
