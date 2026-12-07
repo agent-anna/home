@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   smoke:
@@ -75,3 +76,8 @@ jobs:
         run: node social-next/tests/browser-smoke.cjs
       - name: Run Stage 1 foundation checks
         run: node --test social-next/tests/*.test.cjs
+      - name: Run live Groq and Neural MP3 integration test (explicit marker only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-groq-test]')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 social-next/tests/live-integration.py
