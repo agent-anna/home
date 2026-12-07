@@ -1,4 +1,4 @@
-# [live-groq-test] Rerun after the Groq prompt budget correction; isolated branch only.
+# [live-groq-test] Rerun after deterministic press sign-off repair; isolated branch only.
 import base64
 import datetime as dt
 import io
