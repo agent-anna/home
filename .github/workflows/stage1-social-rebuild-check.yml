@@ -66,5 +66,11 @@ jobs:
           assert '"id", "name", "objective"' in dahl_text
           print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair and platform objectives present.")
           PY
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright
+      - name: Install Chromium for real browser checks
+        run: npx playwright install --with-deps chromium
+      - name: Run real Chromium application checks
+        run: node social-next/tests/browser-smoke.cjs
       - name: Run Stage 1 foundation checks
         run: node --test social-next/tests/*.test.cjs
