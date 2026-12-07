@@ -1133,8 +1133,8 @@ jobs:
               raise RuntimeError("Campaign rejected: the press release needs a proper one-sentence standfirst.")
           if not _editorial_story.strip():
               raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining why today's song matters.")
-          if _signoff != _canonical_signoff:
-              raise RuntimeError("Campaign rejected: canonical Veg Anna / Daily Very Show sign-off could not be applied.")
+          if not _press_blocks or _press_blocks[-1] != _canonical_signoff:
+              raise RuntimeError("Canonical press sign-off normalization failed unexpectedly.")
           if title.casefold() not in final_d["press"].casefold():
               raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
           if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
