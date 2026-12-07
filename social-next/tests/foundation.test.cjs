@@ -164,6 +164,8 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.equal(tts.split("TTS_RATE: ${{ inputs.rate }}").length - 1, 2);
   assert.equal(tts.split("TTS_PITCH: ${{ inputs.pitch }}").length - 1, 2);
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
+  assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
+  assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
   assert.ok(groq.includes("def _find_similarity_issues():"));
   assert.ok(groq.includes("targeted_platform_originality_repair"));
   assert.ok(groq.includes("(no meaningful editorial text)"));
