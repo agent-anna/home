@@ -1,4 +1,4 @@
-# [live-groq-test] Verify the successful Groq output and nine-file TTS artifact download; isolated branch only.
+# [live-groq-test] Final run: verify downloaded campaign ZIP and nine MP3 file sizes; isolated branch only.
 import base64
 import datetime as dt
 import io
