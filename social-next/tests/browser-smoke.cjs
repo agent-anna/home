@@ -24,10 +24,6 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.keyboard.press("Tab");
-  const firstKeyboardTarget = await page.evaluate(() => document.activeElement?.tagName);
-  if (!firstKeyboardTarget || firstKeyboardTarget === "BODY") throw new Error("Keyboard navigation did not reach a focusable control.");
-
   await page.route("https://raw.githubusercontent.com/**", async route => {
     const pathname = new URL(route.request().url()).pathname;
     const marker = "/stage1-social-rebuild/";
@@ -45,6 +41,10 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     await page.goto("http://127.0.0.1:" + address.port + "/index.html", { waitUntil: "domcontentloaded" });
     await page.locator("#sourceStatus").waitFor({ state: "visible" });
     await page.waitForFunction(() => document.querySelector("#catalogueCount")?.textContent.includes("songs"), null, { timeout: 20000 });
+    await page.locator("#todayBtn").focus();
+    await page.keyboard.press("Tab");
+    const nextKeyboardTarget = await page.evaluate(() => document.activeElement?.id);
+    if (!nextKeyboardTarget || nextKeyboardTarget === "todayBtn" || nextKeyboardTarget === "BODY") throw new Error("Keyboard Tab did not move to the next control.");
     const songCount = await page.locator("#songSelect option").count();
     if (songCount < 100) throw new Error("Catalogue did not load: only " + songCount + " song options.");
     const platformCount = await page.locator("[data-asset]").count();
