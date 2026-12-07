@@ -193,7 +193,8 @@ function campaignRequest(){
   const limits=limitFor(label);
   const titleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
   const titleMatch=titleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
-  const titleRequired=/clear title/i.test(law.objective);
+  const youtubeLawLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube video: **"));
+  const titleRequired=id==="youtube"&&/use a clear title/i.test(youtubeLawLine||"");
   return {id,name,objective:law.objective,...limits,title_required:titleRequired,title_character_limit:titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null};
  });
  return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",platforms:specs};
