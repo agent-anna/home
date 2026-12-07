@@ -68,7 +68,7 @@ jobs:
           print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair and platform objectives present.")
           PY
       - name: Install browser test dependencies
-        run: npm install --no-save playwright
+        run: npm install --no-save playwright @axe-core/playwright
       - name: Install Chromium for real browser checks
         run: npx playwright install --with-deps chromium
       - name: Run real Chromium application checks
