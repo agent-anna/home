@@ -168,7 +168,7 @@ function campaignRequest(){
  const socialBible=sources["social/SOCIAL-BIBLE.md"]?.text||"";
  const laws={};
  for(const line of socialBible.split("\n")){
-  const match=line.trim().match(/^-\\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\\s*\\*\\*(.+?)\\*\\*/i);
+  const match=line.trim().match(/^-\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*\*\*(.+?)\*\*/i);
   if(match)laws[match[1].toLowerCase()]={name:match[1],objective:match[2].replace(/\*\*/g,"").trim()};
  }
  const limitLines=socialBible.split("\n").map(line=>line.trim());
