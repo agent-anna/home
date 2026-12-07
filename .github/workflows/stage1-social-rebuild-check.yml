@@ -71,7 +71,7 @@ jobs:
           print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair and platform objectives present.")
           PY
       - name: Install browser test dependencies
-        run: npm install --no-save playwright @axe-core/playwright
+        run: npm install --no-save playwright @axe-core/playwright jszip
       - name: Install Chromium for real browser checks
         run: npx playwright install --with-deps chromium
       - name: Run real Chromium application checks
@@ -83,3 +83,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 social-next/tests/live-integration.py
+      - name: Verify app Groq and MP3 buttons in Chromium (explicit marker only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-groq-test]')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node social-next/tests/browser-live-smoke.cjs
