@@ -183,11 +183,11 @@ if missing:
 if payload.get("editorial_fact_guard") != "sound-claims-v1":
     raise RuntimeError("Campaign did not pass the verified song-sound fact guard.")
 sound_claim = re.compile(
-    r"\\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
+    r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
     r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
     r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|sonic|soundscape|"
     r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-    r"acoustic|electric|catchy|dance[- ]floor anthem)\\b",
+    r"acoustic|electric|catchy|dance[- ]floor anthem)\b",
     re.I
 )
 for key in required:
