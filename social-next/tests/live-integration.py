@@ -252,6 +252,12 @@ class StripAuthorizationRedirect(urllib.request.HTTPRedirectHandler):
 artifact_opener = urllib.request.build_opener(StripAuthorizationRedirect())
 with artifact_opener.open(req, timeout=120) as response:
     outer_bytes = response.read()
+Path("social-next/tests/live-tts-artifact.zip").write_bytes(outer_bytes)
+Path("social-next/tests/live-result.json").write_text(json.dumps({
+    "tts_run_id": tts_run["id"],
+    "artifact_id": artifact["id"],
+    "voice": "en-AU-NatashaNeural"
+}), encoding="utf-8")
 with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
     inner_name = next((name for name in outer.namelist() if name.lower().endswith(".zip")), None)
     if not inner_name:
