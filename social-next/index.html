@@ -185,7 +185,7 @@ async function runGroqCampaign(){
   await new Promise(resolve=>setTimeout(resolve,3000));
   const rr=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/runs?branch="+BRANCH_NAME+"&event=workflow_dispatch&per_page=30",{headers});
   if(!rr.ok)throw Error("Groq started but GitHub status could not be read ("+rr.status+").");
-  const data=await rr.json(),matches=(data.workflow_runs||[]).filter(x=>x.path===".github/workflows/dahl-dispatch.yml"&&x.path===".github/workflows/strayd-edge-tts.yml"&&x.event==="workflow_dispatch"&&x.head_branch===BRANCH_NAME&&new Date(x.created_at).getTime()>=started-15000);
+  const data=await rr.json(),matches=(data.workflow_runs||[]).filter(x=>x.path===".github/workflows/dahl-dispatch.yml"&&x.event==="workflow_dispatch"&&x.head_branch===BRANCH_NAME&&new Date(x.created_at).getTime()>=started-15000);
   if(matches.length)run=matches.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
   if(run?.status==="completed")break;
   $("aiStatus").textContent=run?"Groq campaign running · "+Math.floor((Date.now()-started)/1000)+" seconds…":"Waiting for GitHub to register the Groq run…";
