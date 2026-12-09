@@ -399,6 +399,13 @@ jobs:
           if not press_standard_file or not pathlib.Path(press_standard_file).is_file():
               raise RuntimeError("The manifest-declared Press Release Standard is missing.")
           press_standard_text = pathlib.Path(press_standard_file).read_text(encoding="utf-8", errors="ignore")
+          _headline_match = re.search(r"(?im)^The exact recurring campaign headline:\s*\*\*(.+?)\*\*", press_standard_text)
+          if not _headline_match:
+              raise RuntimeError("The Press Release Standard is missing its exact recurring campaign headline.")
+          approved_campaign_headline = _headline_match.group(1).strip()
+          catalogue_scale = read_markdown_section(profile_path, "Verified catalogue scale")
+          if "150+ songs" not in catalogue_scale.casefold():
+              raise RuntimeError("The artist profile is missing the verified 150+ song catalogue statement.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
               # A manual-preview-only second editorial pass. The browser supplies the
@@ -572,9 +579,7 @@ jobs:
               revised_press = "\n\n".join([date_line, date_value, campaign_headline, headline, new_standfirst, new_story, signoff] + suffix)
               if title.casefold() not in headline.casefold() or "martin strayd" not in headline.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
-              expected_campaign_headline = ("ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
-                  if len(songs) >= 150 else "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.")
-              if campaign_headline != expected_campaign_headline:
+              if campaign_headline != approved_campaign_headline:
                   raise RuntimeError("The protected daily campaign headline changed during A4 revision.")
               if "more than 10 global radio stations" not in revised_press.casefold():
                   raise RuntimeError("The protected verified radio-reach wording was not preserved.")
@@ -732,11 +737,9 @@ jobs:
               if not item["binding_psychology_rule"]:
                   raise RuntimeError("Missing binding platform psychology rule for " + (pid or "unnamed platform"))
               platform_brief.append(item)
-          approved_campaign_headline = ("ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
-              if len(songs) >= 150 else "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.")
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
-              "catalogue_song_count": len(songs), "approved_campaign_headline": approved_campaign_headline,
+              "verified_catalogue_scale": catalogue_scale, "approved_campaign_headline": approved_campaign_headline,
               "press_destinations": press_destinations,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
@@ -1276,69 +1279,10 @@ jobs:
           if not re.search(r"\bmore than 10 global radio stations\b", "\n".join(_press_blocks), re.I):
               _single_section_index = _press_blocks.index("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")
               _press_blocks.insert(_single_section_index, _radio_reach_sentence)
-          # Assemble the final release from the approved daily template. Groq can
-          # suggest editorial copy, but the publication body uses verified artist facts
-          # and a title-led invitation rather than invented instruments or arrangements.
-          _bio_heading = "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."
-          _single_heading = "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
-          _exact_artist_identity = "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music."
-          _verified_artist_bio = str(artist_context or "").strip()
-          _verified_artist_bio = re.sub(r"\s*He retains ownership of his masters and publishing\.?$", "", _verified_artist_bio, flags=re.I).strip()
-          if not _verified_artist_bio.startswith(_exact_artist_identity):
-              _verified_artist_bio = _exact_artist_identity + " " + _verified_artist_bio
-          _verified_radio_reach = str(radio_reach or _radio_reach_sentence).strip()
-          _ownership_line = "He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use."
-          _approved_standfirst = (
-              "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: "
-              "Australian artist Martin Strayd is putting his music in front of the world one song at a time."
-          )
-          _opening_blocks = [
-              "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?",
-              "Meet STRAYD - and the Single of the Day.",
-              "Today’s featured song is “" + title + "”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. "
-              "Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers "
-              "to encounter a different part of an unusually extensive independent catalogue.",
-              "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: "
-              "great music deserves more than one moment of attention."
-          ]
-          _song_description = str(song.get("description") or song.get("editorialDescription") or "").strip()
-          _title_words = set(re.findall(r"[a-z0-9']+", title.casefold()))
-          if _song_description:
-              _title_angle = _song_description
-          elif _title_words.intersection({"car", "drive", "road", "ride"}):
-              _title_angle = (
-                  "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. "
-                  "Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener."
-              )
-          elif _title_words.intersection({"love", "heart", "kiss", "desire", "lover"}):
-              _title_angle = "The title opens a question about connection, longing and the many ways people reveal what matters to them."
-          elif _title_words.intersection({"night", "tonight", "midnight", "after", "hours"}):
-              _title_angle = "Its after-dark framing leaves room for listeners to imagine what might happen when the familiar rules of the day fall away."
-          elif _title_words.intersection({"money", "cash", "crypto", "rich", "price"}):
-              _title_angle = "The title invites a thought about value, risk and the choices people make when ambition meets everyday life."
-          elif _title_words.intersection({"alien", "space", "planet", "universe", "disclosure"}):
-              _title_angle = "The title opens a window on the unknown and leaves each listener free to decide where the idea might lead."
-          elif _title_words.intersection({"party", "dance", "club", "tonight", "good", "time"}):
-              _title_angle = "The title carries an invitation to let go of routine and decide what a good time might mean."
-          else:
-              _title_angle = "The complete catalogue title is presented as one work; its interpretation is left open to the listener."
-          _single_story_blocks = [
-              "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, "
-              "the series turns it into a living programme of discovery.",
-              "Today’s selection is “" + title + "”. " + _title_angle + " The complete title is presented as the artist’s work; its interpretation is left open to the listener. "
-              "No manufactured backstory is required. The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
-              "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
-          ]
-          final_d["press"] = "\n\n".join(
-              ["FOR IMMEDIATE RELEASE", today, approved_campaign_headline,
-               artist + "’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
-               _approved_standfirst]
-              + _opening_blocks
-              + [_bio_heading, _verified_artist_bio, _verified_radio_reach + " " + _ownership_line, _single_heading]
-              + _single_story_blocks
-              + ["Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."]
-          )
-          _editorial_story = " ".join(_opening_blocks + _single_story_blocks)
+          # Keep Groq's song-specific editorial story. The Bible standard is the
+          # authority; this workflow validates it and appends canonical source data only.
+          final_d["press"] = "\n\n".join(_press_blocks)
+          _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
               raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining today's song and the daily discovery series.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
