@@ -27,6 +27,34 @@ Use this order every day. Keep the recurring campaign identity consistent while 
 
 The workflow then appends the `DISCOVER STRAYD` destination block, the daily closing line, and the canonical ownership footer from [STRAYD Links and Rights](../references/STRAYD-LINKS-AND-RIGHTS.md). Do not duplicate those links or the footer in the model-written story.
 
+## Approved daily copy anchors
+
+Use these recurring lines as the campaign's editorial signature. Do not label the standfirst with the word "Standfirst:".
+
+**Opening question**
+
+"What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?"
+
+**STRAYD introduction**
+
+"Meet STRAYD - and the Single of the Day."
+
+**Approved standfirst**
+
+"A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time."
+
+**Daily feature framing**
+
+"Today’s featured song is “[exact complete title]”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers to encounter a different part of an unusually extensive independent catalogue."
+
+"This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention."
+
+**Title-led Single of the Day copy**
+
+When no verified song description or artist-supplied meaning is available, use the complete title as an open creative invitation. State clearly that its interpretation belongs to the listener; do not invent instrumentation, arrangement, production, lyrics, scenes or backstory. A title-led question or clearly signposted interpretation is welcome, but it must not be presented as a fact about the recording.
+
+"Tomorrow brings another selection. Another title. Another opportunity to discover the music."
+
 ## Use the title as the story source
 The exact catalogue title is a valid creative brief. Do not require a separate Markdown notes file for each song. Read the complete title as one deliberate work identity: objects, places, cultural references, contrasts, humour, wordplay and implied human questions may offer an editorial entry point.
 
