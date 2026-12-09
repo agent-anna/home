@@ -85,6 +85,14 @@ Read the exact sentence from the `Approved ownership wording` section of the art
 
 "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
 
+**Discovery destinations heading**
+
+"DISCOVER STRAYD"
+
+**Today's Single label**
+
+"TODAY’S SINGLE OF THE DAY"
+
 **Closing invitation**
 
 "A new day. A new STRAYD discovery. See you tomorrow."
