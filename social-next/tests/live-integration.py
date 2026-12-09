@@ -105,8 +105,8 @@ print("Live press-release fixture (Bible v3):", song.get("title"), "|", song.get
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio, radio reach and ownership are inserted from the verified artist profile, not model paraphrase.")
-print("Groq's song-specific editorial story is retained; exact recurring copy and verified artist facts come from the Bible.")
-print("Live preview reuse requires press_template_version=daily-template-v3; stale legacy previews are regenerated.")
+print("Groq writes only the song-specific story; the complete publication is assembled from Bible anchors and verified profile facts.")
+print("Live preview reuse requires press_template_version=daily-template-v4; stale legacy previews are regenerated.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
@@ -166,7 +166,7 @@ try:
     created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
     age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
     cached_dispatch = cached.get("dispatch") or {}
-    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("press_template_version") == "daily-template-v3" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("press_template_version") == "daily-template-v4" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
         payload = cached
         print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
 except Exception as exc:
