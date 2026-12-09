@@ -1,24 +1,24 @@
 {
-  "date": "December 07, 2026",
-  "generated_at": "2026-12-07T08:01:07Z",
-  "track": "ADHD I Can Do That (Travillen Disorder)",
+  "date": "December 09, 2026",
+  "generated_at": "2026-12-09T01:05:43Z",
+  "track": "Angelic Gorilla (Fantasy Mix)",
   "artist": "Martin Strayd",
-  "topic": "A title-led editorial exploration grounded only in the master catalogue and approved references.",
-  "objective": "catalogue_discovery",
+  "topic": "",
+  "objective": "conversation",
   "audience": "International music listeners discovering Martin Strayd's independent catalogue",
-  "catalog_id": "STRAYD-ID-001",
-  "variant": 0,
+  "catalog_id": "STRAYD-ID-004",
+  "variant": 2,
   "api_status": "http_200",
   "usage": {
-    "date": "2026-12-07",
-    "run_id": "47776549717",
+    "date": "2026-12-09",
+    "run_id": "48201797897",
     "model": "openai/gpt-oss-120b",
-    "prompt_tokens": 6194,
-    "completion_tokens": 700,
-    "total_tokens": 6894,
-    "generation_ms": 2352
+    "prompt_tokens": 6684,
+    "completion_tokens": 743,
+    "total_tokens": 7427,
+    "generation_ms": 2197
   },
-  "voice": "en-AU-NatashaNeural",
+  "voice": "es-ES-ElviraNeural",
   "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
   "editorial_fact_guard": "sound-claims-v2",
   "platform_editorial_roles": [
@@ -33,7 +33,7 @@
     },
     {
       "id": "instagram",
-      "name": "Instagram",
+      "name": "Instagram feed",
       "objective": "IDENTITY / AESTHETIC / SAVING / SHARING.",
       "character_limit": 2200,
       "hashtag_limit": 5,
@@ -88,16 +88,16 @@
     }
   ],
   "dispatch": {
-    "djIntro": "Hey listeners, Veg Anna here on The Daily Very Show! Today’s Single of the Day is Martin Strayd’s intriguingly titled ‘ADHD I Can Do That (Travillen Disorder)’. A quirky mash‑up of focus and wanderlust that begs a second listen. Stay tuned - you won’t want to miss how this track flips the script on everyday chaos.",
-    "press": "FOR IMMEDIATE RELEASE - December 07, 2026\n\nADHD I Can Do That (Travillen Disorder) - Martin Strayd\n\nA playful title that turns a neurological condition into a rallying cry for creativity and resilience. The track invites listeners to reframe the chaos of ADHD as a source of energy and possibility.\n\nMartin Strayd, the Australian singer‑songwriter who spent 25 years in Thailand and Asia, has long blended technical mastery with heartfelt storytelling. With this catalogue highlight, Strayd invites us to see the disorder not as a limitation but as a catalyst for bold ideas.\n\nThe title itself offers a playful invitation to consider how restless energy can be redirected into creative momentum.\n\nThe song is part of Strayd’s independent catalogue, which is now heard on more than 10 global radio stations. It will be featured today on The Daily Very Show with Veg Anna, where the host’s energetic, late‑night FM style will unpack the track’s playful message and its broader cultural relevance.\n\nPresented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.\n\nSUPPORT & EXPLORE STRAYD\nOFFICIAL SINGLE VIDEO: https://www.youtube.com/watch?v=7qWYfoyGq1o\nSTRAYD RADIO / SCENE: https://radio.strayd.com/\nMP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\nOFFICIAL WEBSITE: https://strayd.com\nYOUTUBE: https://www.youtube.com/@martinstrayd\n\n© Martin Strayd - All music written and owned by the artist.",
-    "x": "Does the title make you smile or cringe? Let’s hear your take. #MartinStrayd The title itself raises a sharp question about how labels shape the way we see ourselves.",
-    "tiktok": "What’s the strangest thing you’ve done on autopilot? Drop a comment and replay for the full feel! #MartinStrayd #ADHD #MusicDiscovery The title alone is a conversation starter - what does it make you think of?",
-    "instagram": "A soundtrack for the scatter‑brained wanderer: ‘ADHD I Can Do That (Travillen Disorder)’ by Martin Strayd captures that restless spark we all know. 🌍✨ Save this if you love music that mirrors your mind’s mile‑long itinerary. #MartinStrayd #StraydScene",
-    "facebook": "Veg Anna here - ever notice how the mind jumps from one thought to the next, like a road trip without a map? How do you channel that restless energy in your day? Listen here and share your story: https://radio.strayd.com/ The title opens a conversation about how a restless thought can become a creative idea.",
-    "reels": "Payoff: the track turns that mental sprint into a dance. Replay for the full vibe! #MartinStrayd Put the title on screen, then give viewers a moment to decide what it means.",
-    "shorts": "Martin Strayd - ADHD I Can Do That (Travillen Disorder). Curious? Dive into the full song at the official hub: https://radio.strayd.com/ #MartinStrayd #MusicDiscovery The title is the hook; the story behind it is yours to discover.",
-    "ytTitle": "ADHD I Can Do That (Travillen Disorder) - Martin Strayd | Daily Single Spotlight",
-    "ytDesc": "Discover Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’, the featured Single of the Day on The Daily Very Show with Veg Anna. This track captures the restless, wander‑lust spirit of modern life. Stream the official video here: https://www.youtube.com/watch?v=7qWYfoyGq1o\n\nMartin Strayd’s music reaches listeners on more than 10 global radio stations. Join the STRAYD scene and explore more at https://radio.strayd.com/ #MartinStrayd #ADHD #StraydScene"
+    "djIntro": "Hey listeners, Veg Anna here on The Daily Very Show! Today we dive into a wild contrast - the celestial and the primal collide in Martin Strayd's 'Angelic Gorilla (Fantasy Mix)'. Stay tuned as we unpack the story behind this unexpected mash‑up and why it feels like a soundtrack for a dream‑like jungle adventure. Ready? Let’s go! We have the exact song title; now let the song tell its own story.",
+    "press": "FOR IMMEDIATE RELEASE - December 09, 2026\n\n**Angelic Gorilla (Fantasy Mix) by Martin Strayd - A Surreal Journey Through Sound**\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nStrayd, whose career spans four decades of mastering, tour‑management and guitar‑tech work for icons such as Steve Jones and Doug Fieger, has carved a niche as a creator who blends technical mastery with adventurous songwriting. His recent years in Thailand and across Asia have enriched his palette, and this track reflects that global sensibility.\n\n“Angelic Gorilla (Fantasy Mix)” is a licensed edition that showcases Strayd’s signature blend of melodic craft and experimental edge.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nMartin Strayd's music is currently heard on more than 10 global radio stations.\n\nPresented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.\n\nSUPPORT & EXPLORE STRAYD\nOFFICIAL SINGLE VIDEO: https://www.youtube.com/watch?v=SsB9GztR35I\nSTRAYD RADIO / SCENE: https://radio.strayd.com/\nMP3 + COVER ART BUNDLE: https://tinyurl.com/martinstrayd\nOFFICIAL WEBSITE: https://strayd.com\nYOUTUBE: https://www.youtube.com/@martinstrayd\n\n© Martin Strayd - All music written and owned by the artist.",
+    "x": "Martin Strayd’s 'Angelic Gorilla (Fantasy Mix)' proves contrast can be art. Which side pulls you in more? #MusicDebate A song title can start a first impression. The song gets the final word.",
+    "tiktok": "What if an angelic choir got a jungle remix? 🎧✨\n\n'Angelic Gorilla (Fantasy Mix)' by Martin Strayd drops that surreal clash. Listen, then tell me - which part feels more heavenly, which feels more beastly? 🎤🦍 #MusicMystery #StraydSurprise",
+    "instagram": "One complete song title, one listening moment, and room for your own interpretation.",
+    "facebook": "Martin Strayd’s 'Angelic Gorilla (Fantasy Mix)' does just that, blending the ethereal with the primal. It reminds me of those moments when a memory feels both sweet and wild. How do you experience music that mixes opposite feelings? 🎶 Listen here: https://radio.strayd.com/ and share your story. A song can mean something different to everyone who hears it. What did this one bring to mind?",
+    "reels": "Final loop: the hook repeats, leaving you wanting that contrast again. 🎧 #AngelicGorilla #StraydReel Show the complete song title exactly as written. Let the song and visual carry the reveal.",
+    "shorts": "Martin Strayd's 'Angelic Gorilla (Fantasy Mix)' - an unexpected blend of heavenly choirs and primal beats. Hear the clash, feel the lift, then dive deeper into the STRAYD catalogue at https://radio.strayd.com/. #Strayd #AngelicGorilla",
+    "ytTitle": "Angelic Gorilla (Fantasy Mix) - Martin Strayd | Daily Single of the Day",
+    "ytDesc": "Discover Martin Strayd's 'Angelic Gorilla (Fantasy Mix)', the featured Single of the Day on The Daily Very Show with Veg Anna. Listen now: https://radio.strayd.com/\n\nMartin Strayd's music is currently heard on more than 10 global radio stations.\n\n#AngelicGorilla #MartinStrayd #STRAYD #DailySingle Discover this song and explore Martin Strayd's wider catalogue."
   },
-  "clean_text": "{\n \"djIntro\": \"Hey listeners, Veg Anna here on The Daily Very Show! Today’s Single of the Day is Martin Strayd’s intriguingly titled ‘ADHD I Can Do That (Travillen Disorder)’. A quirky mash‑up of focus and wanderlust that begs a second listen. Stay tuned - you won’t want to miss how this track flips the script on everyday chaos.\",\n \"tiktok\": \"🚨 Ever feel your brain’s on fast‑forward? 🎶 Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ flips that vibe into a groove you can’t ignore. What’s the strangest thing you’ve done on autopilot? Drop a comment and replay for the full feel! #MartinStrayd #ADHD #MusicDiscovery\",\n \"instagram\": \"A soundtrack for the scatter‑brained wanderer: ‘ADHD I Can Do That (Travillen Disorder)’ by Martin Strayd captures that restless spark we all know. 🌍✨ Save this if you love music that mirrors your mind’s mile‑long itinerary. #MartinStrayd #StraydScene\",\n \"x\": \"‘ADHD I Can Do That (Travillen Disorder)’ turns focus‑flips into a catchy anthem. Does the title make you smile or cringe? Let’s hear your take. #MartinStrayd\",\n \"facebook\": \"Veg Anna here - ever notice how the mind jumps from one thought to the next, like a road trip without a map? Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’ nails that feeling with a beat that’s both chaotic and oddly comforting. How do you channel that restless energy in your day? Listen here and share your story: https://radio.strayd.com/\",\n \"reels\": \"First frame: ‘Can your brain sprint and wander at once?’\\nSecond beat: Martin Strayd drops the hook of ‘ADHD I Can Do That (Travillen Disorder)’. \\nPayoff: the track turns that mental sprint into a dance. Replay for the full vibe! #MartinStrayd\",\n \"shorts\": \"Martin Strayd - ADHD I Can Do That (Travillen Disorder). A quirky, high‑energy track that turns scattered focus into a dance‑floor anthem. Curious? Dive into the full song at the official hub: https://radio.strayd.com/ #MartinStrayd #MusicDiscovery\",\n \"ytTitle\": \"ADHD I Can Do That (Travillen Disorder) - Martin Strayd | Daily Single Spotlight\",\n \"ytDesc\": \"Discover Martin Strayd’s ‘ADHD I Can Do That (Travillen Disorder)’, the featured Single of the Day on The Daily Very Show with Veg Anna. This track captures the restless, wander‑lust spirit of modern life. Stream the official video here: https://www.youtube.com/watch?v=7qWYfoyGq1o\\n\\nMartin Strayd’s music reaches listeners on more than 10 global radio stations. Join the STRAYD scene and explore more at https://radio.strayd.com/ #MartinStrayd #ADHD #StraydScene\"\n}"
+  "clean_text": "{\n \"djIntro\": \"Hey listeners, Veg Anna here on The Daily Very Show! Today we dive into a wild contrast - the celestial and the primal collide in Martin Strayd's 'Angelic Gorilla (Fantasy Mix)'. Imagine a soaring choir meeting a thunderous beat - that’s the vibe we’re exploring. Stay tuned as we unpack the story behind this unexpected mash‑up and why it feels like a soundtrack for a dream‑like jungle adventure. Ready? Let’s go!\",\n \"tiktok\": \"What if an angelic choir got a jungle remix? 🎧✨\\n\\n'Angelic Gorilla (Fantasy Mix)' by Martin Strayd drops that surreal clash. Listen, then tell me - which part feels more heavenly, which feels more beastly? 🎤🦍 #MusicMystery #StraydSurprise\",\n \"instagram\": \"A celestial choir meets a jungle rhythm - that’s the pulse of Martin Strayd’s 'Angelic Gorilla (Fantasy Mix)'. 🌟🦍 Let this unexpected blend become your soundtrack for moments when you feel both uplifted and grounded. Save this post for those times you need a reminder that contrast can be beautiful. #StraydSounds #MusicMood\",\n \"facebook\": \"Veg Anna here - have you ever heard a song that feels like an angel singing over a jungle drum? Martin Strayd’s 'Angelic Gorilla (Fantasy Mix)' does just that, blending the ethereal with the primal. It reminds me of those moments when a memory feels both sweet and wild. How do you experience music that mixes opposite feelings? 🎶 Listen here: https://radio.strayd.com/ and share your story.\",\n \"reels\": \"First frame: 'When angels meet gorillas…' 🌟🦍\\nSecond beat: a sudden drop of soaring vocals over a deep bass rumble.\\nFinal loop: the hook repeats, leaving you wanting that contrast again. 🎧 #AngelicGorilla #StraydReel\",\n \"shorts\": \"Martin Strayd's 'Angelic Gorilla (Fantasy Mix)' - an unexpected blend of heavenly choirs and primal beats. Hear the clash, feel the lift, then dive deeper into the STRAYD catalogue at https://radio.strayd.com/. #Strayd #AngelicGorilla\",\n \"x\": \"An angelic choir over a gorilla‑drum beat? Martin Strayd’s 'Angelic Gorilla (Fantasy Mix)' proves contrast can be art. Which side pulls you in more? #MusicDebate\",\n \"ytTitle\": \"Angelic Gorilla (Fantasy Mix) - Martin Strayd | Daily Single of the Day\",\n \"ytDesc\": \"Discover Martin Strayd's 'Angelic Gorilla (Fantasy Mix)', the featured Single of the Day on The Daily Very Show with Veg Anna. This track fuses celestial vocals with a primal rhythm, offering a unique listening experience.\\n\\nListen now: https://radio.strayd.com/\\n\\nMartin Strayd's music is currently heard on more than 10 global radio stations.\\n\\n#AngelicGorilla #MartinStrayd #STRAYD #DailySingle\"\n}"
 }
