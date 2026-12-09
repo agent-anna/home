@@ -81,6 +81,10 @@ Read the exact sentence from the `Approved ownership wording` section of the art
 
 "A new day. A new STRAYD discovery. See you tomorrow."
 
+**Presenter sign-off**
+
+"Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
+
 **Closing invitation**
 
 "A new day. A new STRAYD discovery. See you tomorrow."
