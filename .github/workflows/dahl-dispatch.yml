@@ -437,19 +437,27 @@ jobs:
               story_blocks = editorial[5:-1]
               radio_blocks = [p for p in story_blocks if re.search(r"more than 10 global radio stations", p, re.I)]
               bio_blocks = [p for p in story_blocks if re.search(r"Australian|singer-songwriter|40 years|four decades|Thailand|mastering engineer|tour manager|guitar technician|guitar tech", p, re.I)]
-              protected = []
-              for part in story_blocks:
-                  if part in radio_blocks or part in bio_blocks:
-                      if part not in protected:
-                          protected.append(part)
+              section_heading_blocks = [p for p in story_blocks if p in (
+                  "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
+                  "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
+              )]
               if not radio_blocks:
                   raise RuntimeError("The verified radio-reach paragraph could not be identified and protected. Nothing was shortened.")
               if not bio_blocks:
                   raise RuntimeError("The artist biography paragraph could not be identified and protected. Nothing was shortened.")
-              editable_blocks = [p for p in story_blocks if p not in protected]
+              protected_story_blocks = list(dict.fromkeys(radio_blocks + bio_blocks + section_heading_blocks))
+              protected_map = {}
+              editable_blocks = []
+              for block_index, part in enumerate(story_blocks):
+                  if part in protected_story_blocks:
+                      token = "[[PROTECTED_PRESS_BLOCK_" + str(len(protected_map) + 1) + "]]"
+                      protected_map[token] = part
+                      editable_blocks.append(token)
+                  else:
+                      editable_blocks.append(part)
               original_story = "\n\n".join(editable_blocks).strip()
               if not original_story:
-                  raise RuntimeError("There is no editable editorial story left after protecting required facts.")
+                  raise RuntimeError("There is no editable editorial story left after protecting required facts and section headings.")
               target_instruction = (
                   "The measured release is " + str(round(delta_mm, 1)) + " mm beyond the one-page maximum."
                   if fit_state == "too_long" else
@@ -462,7 +470,7 @@ jobs:
                   "Bring the complete release into the 75-100% A4 target range without changing the design or removing its approved editorial structure. "
                   "The release header, campaign headline, exact-song subhead, artist biography paragraph, verified radio-reach paragraph, section headings, presenter sign-off, canonical destinations and ownership footer are protected and will be restored unchanged by the workflow. "
                   "Do not repeat those protected paragraphs in your returned story. "
-                  "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
+                  "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. Keep every [[PROTECTED_PRESS_BLOCK_n]] placeholder exactly once and in its original order; the workflow restores the exact verified paragraph or section heading at each placeholder. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
                   "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the confirmed human/cultural/editorial angle using only supplied material; do not invent meaning by splitting or comparing the song title and any subtitle or parenthetical wording. "
                   "Keep the standfirst to one useful sentence. Use natural paragraphing. There is no fixed word count or paragraph count. "
                   "Use standard ASCII hyphens only. Return strict JSON with exactly two string fields: standfirst and story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines."
@@ -477,8 +485,7 @@ jobs:
                   "headline_protected": headline,
                   "original_standfirst": old_standfirst,
                   "original_editable_story": original_story,
-                  "protected_artist_biography": bio_blocks,
-                  "protected_verified_radio_reach": radio_blocks,
+                  "protected_story_blocks": protected_map,
                   "presenter_signoff_protected": signoff,
                   "measured_page_fit": fit_state,
                   "measured_difference_mm": round(delta_mm, 1),
@@ -547,12 +554,22 @@ jobs:
                   raise RuntimeError("The revised standfirst is missing or is not a concise single sentence.")
               if not new_story:
                   raise RuntimeError("Groq returned no editorial story in the A4 revision.")
+              protected_tokens = list(protected_map.keys())
+              if any(new_story.count(token) != 1 for token in protected_tokens):
+                  raise RuntimeError("The A4 revision altered or removed a protected biography, radio fact or section heading.")
+              token_positions = [new_story.index(token) for token in protected_tokens]
+              if token_positions != sorted(token_positions):
+                  raise RuntimeError("The A4 revision changed the order of protected press-release sections.")
+              for token, exact_block in protected_map.items():
+                  new_story = new_story.replace(token, exact_block)
               if re.search(r"https?://|www\.|(?:contact|email|phone)\s*:", new_story, re.I):
                   raise RuntimeError("The revised editorial story introduced a link or unverified contact detail.")
-              revised_press = "\n\n".join([date_line, date_value, campaign_headline, headline, new_standfirst, new_story] + protected + [signoff] + suffix)
+              revised_press = "\n\n".join([date_line, date_value, campaign_headline, headline, new_standfirst, new_story, signoff] + suffix)
               if title.casefold() not in headline.casefold() or "martin strayd" not in headline.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
-              if campaign_headline != str(campaign.get("approved_campaign_headline") or ""):
+              expected_campaign_headline = ("ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+                  if len(songs) >= 150 else "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.")
+              if campaign_headline != expected_campaign_headline:
                   raise RuntimeError("The protected daily campaign headline changed during A4 revision.")
               if "more than 10 global radio stations" not in revised_press.casefold():
                   raise RuntimeError("The protected verified radio-reach wording was not preserved.")
