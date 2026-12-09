@@ -927,15 +927,15 @@ jobs:
               "You are Agent Anna, the senior international music publicist and editorial producer for Martin Strayd / STRAYD. "
               "\n\nAUTHORITATIVE PRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8", errors="ignore") +
-              "\n\nTASK: Write only the complete daily Single of the Day press release. Follow the Bible standard and artist profile as the sole authorities for structure, recurring copy, catalogue scale, biography, radio reach, ownership, presenter identity and rights. "
-              "Develop an original, specific song story from confirmed song context or an intelligent, clearly signposted title-led interpretation. Do not invent recording details or backstory. "
-              "Do not include destination links, the daily closing invitation or the ownership footer; the workflow appends these from the canonical Bible and Links and Rights reference. "
-              "Return one JSON object with the single required string property press."
+              "\n\nTASK: Write only the song-specific editorial story for the Single of the Day section: two or three substantial paragraphs, approximately 90-140 words in total. "
+              "Use the complete selected song title and verified song context. Be distinctive, intelligent and publication-quality. If no verified song description is available, offer a thoughtful title-led interpretation and leave its meaning open to the listener. "
+              "Do not output any release header, date, headline, subhead, standfirst, recurring campaign anchors, section headings, artist biography, radio reach, ownership wording, presenter sign-off, destination links or footer. The workflow assembles the complete publication from the Bible and artist profile. "
+              "Do not invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators or backstory. "
+              "Return one JSON object with the single required string property press containing only those story paragraphs."
           )
           press_only_user = (
-              "Write the complete publication-ready release for this exact selected catalogue song. Preserve the complete song title. "
-              "The song is being featured today, not automatically released today. The original release date is metadata only. "
-              "Follow the Press Release Standard exactly and use the verified artist profile without rewriting personal history. "
+              "Write only the two or three song-specific editorial paragraphs for the Single of the Day section. Preserve the complete song title. "
+              "This is a daily catalogue spotlight, not an announcement that the song is newly released today. Do not mention its original release date. "
               "Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
