@@ -37,7 +37,7 @@ The release should normally be a complete, balanced one-page A4 publication asse
 
 "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
 
-These lines establish the campaign's recurring editorial identity. Use them as written unless a verified song-specific fact makes a more relevant editorial opening clearly stronger.
+These lines establish the campaign's recurring editorial identity and must appear exactly as written in every daily release. The song-specific editorial story is the part that changes each day; do not replace the approved campaign identity with generic alternative wording.
 
 **Opening question**
 
