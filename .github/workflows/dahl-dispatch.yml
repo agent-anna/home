@@ -411,6 +411,8 @@ jobs:
               value = next((line.strip() for line in lines[start_index + 1:] if line.strip()), "")
               match = re.fullmatch(r'"([\s\S]*)"', value)
               return match.group(1).strip() if match else ""
+          _release_marker = read_press_anchor("Release marker")
+          _song_subhead_template = read_press_anchor("Song subhead template")
           approved_campaign_headline = read_press_anchor("Campaign headline")
           if not approved_campaign_headline:
               raise RuntimeError("The Press Release Standard is missing its exact recurring campaign headline.")
@@ -430,7 +432,7 @@ jobs:
           _title_interpretation = read_press_anchor("Title-led interpretation")
           _listening_invitation = read_press_anchor("Listening invitation")
           _daily_return = read_press_anchor("Daily return")
-          if not all((_artist_heading, _single_heading, _canonical_signoff, _daily_closing, _discover_heading, _single_label,
+          if not all((_release_marker, _song_subhead_template, _artist_heading, _single_heading, _canonical_signoff, _daily_closing, _discover_heading, _single_label,
                       _opening_question, _strayd_introduction, _approved_standfirst, _daily_feature_intro,
                       _campaign_statement, _single_day_framing, _title_interpretation, _listening_invitation, _daily_return)):
               raise RuntimeError("The Press Release Standard is missing one or more required publication anchors.")
@@ -1212,7 +1214,7 @@ jobs:
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()]
           if len(_press_blocks) < 10:
               raise RuntimeError("Press release rejected: the daily world-media structure is incomplete.")
-          if _press_blocks[0] != "FOR IMMEDIATE RELEASE":
+          if _press_blocks[0] != _release_marker:
               raise RuntimeError("Press release rejected: FOR IMMEDIATE RELEASE must be the first line on its own.")
           try:
               datetime.datetime.strptime(_press_blocks[1], "%B %d, %Y")
@@ -1220,10 +1222,11 @@ jobs:
               raise RuntimeError("Press release rejected: the campaign date must be on the second line.")
           if _press_blocks[2] != approved_campaign_headline:
               raise RuntimeError("Press release rejected: the approved daily campaign headline is missing or has been altered.")
-          if title.casefold() not in _press_blocks[3].casefold() or "martin strayd" not in _press_blocks[3].casefold():
-              raise RuntimeError("Press release rejected: the song subhead must contain the exact catalogue title and Martin Strayd.")
-          if len(_press_blocks[4]) < 90 or len(_press_blocks[4].split()) > 55:
-              raise RuntimeError("Press release rejected: the standfirst is missing or is not a concise informative sentence.")
+          _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
+          if _press_blocks[3] != _approved_song_subhead:
+              raise RuntimeError("Press release rejected: the song subhead does not match the Bible template and exact catalogue title.")
+          if _press_blocks[4] != _approved_standfirst:
+              raise RuntimeError("Press release rejected: the approved standfirst from the Bible is missing or has been changed.")
           if _artist_heading not in final_d["press"]:
               raise RuntimeError("Press release rejected: the artist credentials section heading is missing.")
           if _single_heading not in final_d["press"]:
@@ -1259,7 +1262,7 @@ jobs:
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
           # Keep the approved two-line release header and the recurring campaign
           # identity separate from the exact-song subhead and standfirst.
-          if not _press_blocks or _press_blocks[0].casefold() != "for immediate release":
+          if not _press_blocks or _press_blocks[0].casefold() != _release_marker.casefold():
               raise RuntimeError("Campaign rejected: press release must begin with FOR IMMEDIATE RELEASE on its own line.")
           if len(_press_blocks) < 7:
               raise RuntimeError("Campaign rejected: press release is missing its campaign headline, song subhead, standfirst, story or sign-off.")
@@ -1267,10 +1270,10 @@ jobs:
               raise RuntimeError("Campaign rejected: press release date must match the current campaign date on line two.")
           if _press_blocks[2] != approved_campaign_headline:
               raise RuntimeError("Campaign rejected: press release campaign headline does not match the verified catalogue-count headline.")
-          if title.casefold() not in _press_blocks[3].casefold() or "martin strayd" not in _press_blocks[3].casefold():
-              raise RuntimeError("Campaign rejected: the song subhead must name the exact catalogue title and Martin Strayd.")
-          if len(_press_blocks[4]) < 90:
-              raise RuntimeError("Campaign rejected: the press release needs a substantial, informative standfirst.")
+          if _press_blocks[3] != _approved_song_subhead:
+              raise RuntimeError("Campaign rejected: the song subhead does not match the Bible template and exact catalogue title.")
+          if _press_blocks[4] != _approved_standfirst:
+              raise RuntimeError("Campaign rejected: the approved standfirst from the Bible is missing or has been changed.")
           # Move a near-match to the exact Bible-approved close, and ensure it is last
           # in the editorial body before the canonical destination block is added.
           _press_blocks = [part for part in _press_blocks if not (
