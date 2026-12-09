@@ -164,9 +164,13 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.equal(tts.split("TTS_RATE: ${{ inputs.rate }}").length - 1, 2);
   assert.equal(tts.split("TTS_PITCH: ${{ inputs.pitch }}").length - 1, 2);
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
-  assert.ok(groq.includes("len(request_body) > 40000 or estimated_input_tokens > 9500"));
-  assert.ok(32347 <= 40000 && 7794 <= 9500, "Previously rejected 32,347-byte / 7,794-token request must pass the new preflight budget.");
-  assert.ok(groq.includes("40 KB / 9,500 estimated input-token safety budget"));
+  assert.ok(groq.includes('"max_tokens": 2800'));
+  assert.ok(groq.includes("provider TPM ceiling=8000"));
+  assert.ok(groq.includes("len(request_body) > 33000 or estimated_input_tokens > 8500"));
+  assert.ok(32347 <= 33000 && 7794 <= 8500, "Previously rejected 32,347-byte / 7,794-estimated-token request must pass the revised input guard.");
+  assert.ok(groq.includes("33 KB / 8,500 estimated-input safety guard"));
+  assert.ok(!groq.includes('"max_tokens": 3600'));
+  assert.ok(!groq.includes("40 KB / 9,500 estimated input-token safety budget"));
   assert.ok(!groq.includes("31 KB / 7,400 estimated input-token safety budget"));
   assert.ok(groq.includes("_signoff_has_required_parts = ("));
   assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
