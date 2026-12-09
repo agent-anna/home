@@ -129,6 +129,8 @@ Use, in order of authority:
 
 Do not retreat to bland generic copy when a title offers a strong, defensible angle. Explore its human, cultural, humorous, emotional or social implications with intelligence and originality. But never invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory or listener reactions. A title or video URL does not prove what the recording sounds like.
 
+For the daily press release, the Groq-written song-specific story should be two concise paragraphs totalling approximately 50-65 words. This gives the selected song a distinctive angle while keeping the fixed campaign structure within the one-page publication target. Do not pad the story by repeating the approved campaign anchors.
+
 ## Accuracy, dates and rights
 
 - Preserve the exact complete song title and artist name.
