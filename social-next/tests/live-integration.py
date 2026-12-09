@@ -103,6 +103,7 @@ song = next((item for item in songs if item.get("title") == preferred_title), No
 
 print("Live press-release fixture:", song.get("title"), "|", song.get("id"), "| catalogue records:", len(songs))
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
+print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
