@@ -1276,6 +1276,25 @@ jobs:
           if not re.search(r"\bmore than 10 global radio stations\b", "\n".join(_press_blocks), re.I):
               _single_section_index = _press_blocks.index("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")
               _press_blocks.insert(_single_section_index, _radio_reach_sentence)
+          # Replace generated biography text with the exact approved profile and reach
+          # paragraphs. The model writes the story; the Bible remains the authority for
+          # artist credits, years in music, geography, ownership and radio reach.
+          _bio_heading = "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."
+          _single_heading = "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
+          _bio_heading_index = _press_blocks.index(_bio_heading)
+          _single_heading_index = _press_blocks.index(_single_heading)
+          if _single_heading_index <= _bio_heading_index:
+              raise RuntimeError("Campaign rejected: artist biography and Single of the Day sections are out of order.")
+          _exact_artist_identity = "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music."
+          _verified_artist_bio = str(artist_context or "").strip()
+          if not _verified_artist_bio.startswith(_exact_artist_identity):
+              _verified_artist_bio = _exact_artist_identity + " " + _verified_artist_bio
+          _verified_radio_reach = str(radio_reach or _radio_reach_sentence).strip()
+          _press_blocks = (
+              _press_blocks[:_bio_heading_index + 1]
+              + [_verified_artist_bio, _verified_radio_reach]
+              + _press_blocks[_single_heading_index:]
+          )
           final_d["press"] = "\n\n".join(_press_blocks)
           _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
