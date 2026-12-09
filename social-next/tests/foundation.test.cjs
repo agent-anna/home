@@ -172,10 +172,12 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(!groq.includes('"max_tokens": 3600'));
   assert.ok(!groq.includes("40 KB / 9,500 estimated input-token safety budget"));
   assert.ok(!groq.includes("31 KB / 7,400 estimated input-token safety budget"));
-  assert.ok(groq.includes("_signoff_has_required_parts = ("));
-  assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
-  assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
-  assert.ok(groq.includes("Canonical press sign-off normalization failed unexpectedly."));
+  assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
+  assert.ok(groq.includes("_press_blocks.append(_canonical_signoff)"));
+  assert.ok(groq.includes('if _press_blocks[0].casefold() != "for immediate release"'));
+  assert.ok(groq.includes("if _press_blocks[1] != today:"));
+  assert.ok(groq.includes("Campaign rejected: the daily Single of the Day section heading is missing."));
+  assert.ok(groq.includes("Campaign rejected: the approved artist biography is missing verified detail: "));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
   assert.ok(groq.includes('"editorial_fact_guard": "sound-claims-v2"'));
   assert.ok(groq.includes("Editorial fact guard removed unsupported sound/recording claims."));
