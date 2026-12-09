@@ -1283,9 +1283,11 @@ jobs:
           _single_heading = "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
           _exact_artist_identity = "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music."
           _verified_artist_bio = str(artist_context or "").strip()
+          _verified_artist_bio = re.sub(r"\\s*He retains ownership of his masters and publishing\\.?$", "", _verified_artist_bio, flags=re.I).strip()
           if not _verified_artist_bio.startswith(_exact_artist_identity):
               _verified_artist_bio = _exact_artist_identity + " " + _verified_artist_bio
           _verified_radio_reach = str(radio_reach or _radio_reach_sentence).strip()
+          _ownership_line = "He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use."
           _approved_standfirst = (
               "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: "
               "Australian artist Martin Strayd is putting his music in front of the world one song at a time."
@@ -1332,7 +1334,7 @@ jobs:
                artist + "’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
                _approved_standfirst]
               + _opening_blocks
-              + [_bio_heading, _verified_artist_bio, _verified_radio_reach, _single_heading]
+              + [_bio_heading, _verified_artist_bio, _verified_radio_reach, _ownership_line, _single_heading]
               + _single_story_blocks
               + ["Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."]
           )
