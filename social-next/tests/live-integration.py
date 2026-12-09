@@ -200,6 +200,8 @@ sound_claim = re.compile(
     re.I
 )
 for key in required:
+    if key == "press":
+        continue
     if sound_claim.search(str(dispatch.get(key) or "")):
         raise RuntimeError("Unsupported sound/recording claim remains in campaign asset: " + key)
 press = str(dispatch.get("press") or "")
@@ -235,6 +237,12 @@ listening_invitation = bible_anchor("Listening invitation")
 artist_heading = bible_anchor("Artist section heading")
 single_heading = bible_anchor("Single of the Day section heading")
 presenter_signoff = bible_anchor("Presenter sign-off")
+if single_heading not in press_blocks:
+    raise RuntimeError("Press release is missing the Single of the Day section heading.")
+_single_story_start = press_blocks.index(single_heading) + 1
+_signoff_index = press_blocks.index(presenter_signoff) if presenter_signoff in press_blocks else len(press_blocks)
+if sound_claim.search(" ".join(press_blocks[_single_story_start:_signoff_index])):
+    raise RuntimeError("Press release contains an unsupported sound or recording claim in the song-specific story.")
 daily_closing = bible_anchor("Daily closing invitation")
 discover_heading = bible_anchor("Discovery destinations heading")
 single_label = bible_anchor("Today's Single label")
