@@ -82,7 +82,7 @@ jobs:
           assert "def _find_similarity_issues():" in dahl_text
           assert "targeted_platform_originality_repair" in dahl_text
           assert '"id", "name", "objective"' in dahl_text
-          assert '"max_tokens": 2800' in dahl_text, "Groq completion reservation must leave headroom under the verified 8,000 TPM ceiling."
+          assert '"max_tokens": 2400' in dahl_text, "Groq completion reservation must leave headroom under the verified 8,000 TPM ceiling."
           assert "provider TPM ceiling=8000" in dahl_text
           assert "len(request_body) > 33000" in dahl_text
           assert "estimated_input_tokens > 8500" in dahl_text
@@ -95,6 +95,9 @@ jobs:
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in press_standard
           assert "more than 10 global radio stations" in press_standard
           assert "catalogue_song_count" in dahl_text and "approved_campaign_headline" in dahl_text
+          assert "press_standard_text" in dahl_text and "AUTHORITATIVE 2027 PRESS RELEASE STANDARD" in dahl_text
+          manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
+          assert manifest["campaignSections"]["bible/standards/PRESS-RELEASE-STANDARD.md"] == ["Mission"]
           assert "150+ SONGS" in dahl_text and "if len(songs) >= 150" in dahl_text
           assert "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." in dahl_text
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in dahl_text
