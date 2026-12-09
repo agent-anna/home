@@ -117,8 +117,8 @@ jobs:
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
           assert manifest["campaignSections"]["bible/standards/PRESS-RELEASE-STANDARD.md"] == ["Mission"]
           assert "150+ SONGS" in press_standard and "if len(songs) >= 150" not in dahl_text
-          assert "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." in dahl_text
-          assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in dahl_text
+          assert '_artist_heading = read_press_anchor("Artist section heading")' in dahl_text
+          assert '_single_heading = read_press_anchor("Single of the Day section heading")' in dahl_text
           assert 'destination_lines = [_discover_heading, _single_label]' in dahl_text
           assert 'FOR IMMEDIATE RELEASE - " + today' not in dahl_text, "Legacy one-line press date must not overwrite the approved two-line header."
           assert 'press-fit revision' not in dahl_text.lower() or "protected_story_blocks" in dahl_text
