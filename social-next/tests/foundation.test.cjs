@@ -174,7 +174,7 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(!groq.includes("31 KB / 7,400 estimated input-token safety budget"));
   assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
   assert.ok(groq.includes("_press_blocks.append(_canonical_signoff)"));
-  assert.ok(groq.includes('if _press_blocks[0].casefold() != "for immediate release"'));
+  assert.ok(groq.includes('_press_blocks[0].casefold() != "for immediate release"'));
   assert.ok(groq.includes("if _press_blocks[1] != today:"));
   assert.ok(groq.includes("Campaign rejected: the daily Single of the Day section heading is missing."));
   assert.ok(groq.includes("Campaign rejected: the approved artist biography is missing verified detail: "));
