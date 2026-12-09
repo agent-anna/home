@@ -1,35 +1,39 @@
-# 2027 WORLD MEDIA STANDARD - DAILY SINGLE OF THE DAY
+# WORLD MEDIA STANDARD - DAILY SINGLE OF THE DAY
 
 ## Mission
-Write the international media release for the daily Single of the Day, presented by The Daily Very Show with Veg Anna on DVS Radio. This is a daily editorial spotlight from Martin Strayd's catalogue, not necessarily a new-recording announcement.
 
-The release is the lead publication asset for the day's campaign. It must make the daily feature feel like a genuine editorial event, introduce the song through a specific and defensible idea, establish Martin Strayd's artist credentials, communicate verified radio reach, and invite readers into the wider STRAYD scene. It must not read like a social caption, a generic announcement or a biography with a song title pasted in.
+Create the daily international press release for Martin Strayd / STRAYD. The Single of the Day is an ongoing editorial discovery feature presented by The Daily Very Show with Veg Anna on DVS Radio. It spotlights one selected song from the existing catalogue every day. It is not automatically a new release, premiere or debut.
 
-## Publication length and layout
-- Target one complete A4 page, using approximately 75-95% of the available editorial page area.
-- A normal daily release will usually be around 300-450 words, but this is guidance, not a fixed word count. The story determines the length.
-- Do not compress a meaningful story into a half-page simply to satisfy an arbitrary short target. Do not pad or repeat material to fill space.
-- The release may use a second page only when a genuinely important, verified story cannot be edited responsibly to one page.
-- The selected song's original cover artwork is a companion campaign asset. Preserve it unchanged; do not invent replacement artwork or describe it as a new recording.
+This is the lead publication asset for the daily campaign. It must read like professional international music publicity: distinctive, intelligent, specific, publication-ready and worth reading. The selected song is the story lead; the artist's verified credentials and worldwide radio reach establish context; the daily format gives the reader a reason to return.
 
-## Required editorial architecture
-Use this order every day. Keep the recurring campaign identity consistent while making the song-specific editorial angle original.
+## Artist and catalogue facts
+
+Read the artist biography, catalogue scale and radio reach from `bible/references/ARTIST-AND-RADIO-PROFILE.md`. That file is the single source of truth. Do not rewrite, embellish, shorten into new claims or invent personal history. Use the artist biography as approved. Use the artist-confirmed **150+ songs** figure in the campaign headline. Do not calculate the public count from the number of entries currently present in the operational JSON catalogue.
+
+The verified radio wording is: **Martin Strayd's music is currently heard on more than 10 global radio stations.** This is the approved description of worldwide radio reach. Do not invent station names, countries, territories, audience figures, schedules, syndication, premieres or exclusives.
+
+The written presenter name is **Veg Anna**. The spoken pronunciation is **Vegch Anna**. Never alter the written name to match the pronunciation.
+
+## Required publication structure
+
+Use this order every day:
 
 1. `FOR IMMEDIATE RELEASE` on its own line.
-2. The current campaign date on the next line: `Month DD, YYYY`.
-3. A distinctive campaign headline. Use the supplied verified headline exactly. The normal count-neutral headline is: `ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.` A song-count headline such as `150+ SONGS` may be used only when the current master catalogue verifies that count.
-4. A search-friendly subhead naming the exact complete catalogue title and Martin Strayd, for example: `Martin Strayd's “[exact song title]” takes the spotlight in an international daily music-discovery series.`
-5. One concise standfirst that adds information rather than repeating the headline.
-6. The editorial story. Open with an arresting question, observation or cultural/human point. Introduce STRAYD and the Single of the Day as the continuing daily discovery format. Explain why today's selected song deserves attention, using the song's confirmed description, artist-supplied context or verified public context where relevant. Leave interpretation open when the available facts do not establish a specific meaning.
-7. The section heading `FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.`, followed by the approved artist biography and the exact verified radio-reach statement. After the reach paragraph, include the approved ownership statement: `He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use.` The biography must begin with this exact identity sentence: `Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music.` Then include the verified earlier-career credits and approximately 25 years living and working in Thailand and across Asia. Keep the biography concise and do not repeat it elsewhere.
-8. The section heading `THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN`, followed by the daily-series explanation, today's song-specific editorial point, and the reason to return for tomorrow's selection.
-9. Close the editorial story with this exact sign-off: `Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.`
+2. The current campaign date on the next line, formatted `Month DD, YYYY`.
+3. The exact recurring campaign headline: **ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.**
+4. A search-friendly subhead naming the exact complete catalogue title and Martin Strayd. Example: `Martin Strayd's “[exact complete song title]” takes the spotlight in an international daily music-discovery series.`
+5. The approved standfirst below. It may be refined only when the day's verified story makes a materially stronger, factual alternative.
+6. The opening story: establish the daily discovery idea, introduce STRAYD and the Single of the Day, and explain why this selected song deserves attention today.
+7. The section heading **FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.** followed by the exact approved artist biography from the artist profile, then the exact verified radio-reach sentence and the approved ownership wording from the artist profile.
+8. The section heading **THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN** followed by a substantive song-specific editorial passage, the daily-series context and a reason to return tomorrow.
+9. Close the editorial story with the exact sign-off: `Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.`
+10. Append the approved destinations and the canonical ownership footer from `bible/references/STRAYD-LINKS-AND-RIGHTS.md`. Do not invent or duplicate URLs or add contact details.
 
-The workflow then appends the `DISCOVER STRAYD` destination block, the daily closing line, and the canonical ownership footer from [STRAYD Links and Rights](../references/STRAYD-LINKS-AND-RIGHTS.md). Do not duplicate those links or the footer in the model-written story.
+The release should normally be a complete, balanced one-page A4 publication asset, approximately 300-450 words before the destination block. The page preview is the final layout authority. Do not pad, repeat biography or reduce a meaningful story to generic filler.
 
 ## Approved daily copy anchors
 
-Use these recurring lines as the campaign's editorial signature. Do not label the standfirst with the word "Standfirst:".
+These lines establish the campaign's recurring editorial identity. Use them as written unless a verified song-specific fact makes a more relevant editorial opening clearly stronger.
 
 **Opening question**
 
@@ -49,31 +53,53 @@ Use these recurring lines as the campaign's editorial signature. Do not label th
 
 "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention."
 
-**Title-led Single of the Day copy**
+**Title-led interpretation**
 
-When no verified song description or artist-supplied meaning is available, use the complete title as an open creative invitation. State clearly that its interpretation belongs to the listener; do not invent instrumentation, arrangement, production, lyrics, scenes or backstory. A title-led question or clearly signposted interpretation is welcome, but it must not be presented as a fact about the recording.
+"The complete title is presented as the artist’s work; its interpretation is left open to the listener. No manufactured backstory is required."
+
+**Daily return**
 
 "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
 
-## Use the title as the story source
-The exact catalogue title is a valid creative brief. Do not require a separate Markdown notes file for each song. Read the complete title as one deliberate work identity: objects, places, cultural references, contrasts, humour, wordplay and implied human questions may offer an editorial entry point.
+**Closing invitation**
 
-Do not split a title into separate conceptual parts or treat parentheses, subtitles, punctuation or mix/version notes as proof of a second meaning. Do not invent a song backstory from the title alone. Use confirmed description, artist-supplied context and the approved official video metadata. When those sources do not establish the song's meaning, frame an intelligent open question and leave the interpretation to the listener.
+"A new day. A new STRAYD discovery. See you tomorrow."
 
-When no verified song description or artist-supplied meaning is available, include this approved line: `The complete title is presented as the artist’s work; its interpretation is left open to the listener. No manufactured backstory is required.`
+Do not print labels such as "Standfirst:" in the finished release.
 
-For real cultural subjects named in a title, use accurate public context from reliable sources where relevant. Clearly distinguish public background facts and editorial interpretation from confirmed facts about the recording.
+## Song-specific editorial standard
 
-## Facts, reach and rights
-- Use the exact catalogue title, approved artist profile, verified radio wording, approved song source and reliable public context.
-- Use the verified wording: **Martin Strayd's music is currently heard on more than 10 global radio stations.**
-- Name individual stations or countries only when a verified source supplies them. Do not claim global syndication, a premiere or an exclusive unless confirmed.
-- The master catalogue is the authority for the current song count. Never publish `150+ songs` while the catalogue source reports fewer than 150 records. Never invent or round up the count.
-- If the catalogue release date is earlier than the campaign date, call it today's featured catalogue track or Single of the Day - never a new/latest release, premiere, debut or out-today event.
-- Never invent lyrics, instruments, arrangement, recording details, scenes, collaborators, events, audience figures, stations, countries, awards, charts or endorsements.
-- Never call the catalogue free to use or royalty-free. Masters and publishing remain owned by Martin Strayd. Commercial, brand and advertising use requires explicit approval.
+The exact complete catalogue title is a creative brief, not permission to invent facts. Treat the entire title as one work identity, including parentheses, subtitles, punctuation and version information. Never split the title into separate thoughts or imply a meaning that the artist has not confirmed.
 
-## Voice and proofing
-Write for international newspapers, music media, radio programmers and listeners. Be specific, culturally literate, confident, memorable and concise. Avoid boilerplate, generic AI phrases, empty superlatives and repeated biography. The song is the lead story; the artist's credentials establish authority; the daily series gives the story continuity.
+Use, in order of authority:
+- Verified song description or artist-supplied context.
+- Approved official video metadata from the Radio allowlist.
+- Reliable public context for a real cultural subject named in the title, clearly distinguished from facts about the recording.
+- A clearly signposted editorial interpretation of the complete title, leaving its meaning open to the listener.
 
-Use standard ASCII hyphens (-) only. Never use em dashes or en dashes. Proofread the complete release for spelling, grammar, punctuation, normal spaces between words, accidental joined words, repeated fragments, exact title and artist spelling, and the written presenter name **Veg Anna**. **Vegch Anna** is pronunciation guidance for speech only and must never appear in visible press copy. Do not speak the date, URLs, metadata or ownership footer.
+Do not retreat to bland generic copy when a title offers a strong, defensible angle. Explore its human, cultural, humorous, emotional or social implications with intelligence and originality. But never invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory or listener reactions. A title or video URL does not prove what the recording sounds like.
+
+## Accuracy, dates and rights
+
+- Preserve the exact complete song title and artist name.
+- Do not call an older catalogue song new, latest, newly released, premiered, debuted or released today.
+- The catalogue release date is metadata, not the story. Do not mention it simply to state when the track originally appeared.
+- Do not invent awards, charts, endorsements, contacts, events, station names, countries or audience figures.
+- Do not describe the catalogue as free to use or royalty-free. Rights and permissions must follow the canonical Links and Rights reference.
+- Do not call the programme globally syndicated or claim a premiere or exclusive unless separately verified.
+- Do not speak the date, URLs, metadata or ownership footer in voiceover.
+
+## Quality control
+
+Before returning the release, check:
+- All ten publication elements appear in the required order.
+- The campaign headline says **150+ SONGS**.
+- The exact full song title appears in the subhead and story without being split or altered.
+- The approved biography, radio reach and ownership wording are present and consistent with the artist profile.
+- The story explains why this song is today's feature and makes tomorrow's next discovery feel worth returning for.
+- The written presenter name is Veg Anna.
+- No unverified song-sound details, release claims, dates, credits, stations, countries or achievements have been invented.
+- The copy is grammatically clean, readable aloud, free of repeated fragments and accidental joined words.
+- The result feels like a world-class daily music feature, not a generic caption or an interchangeable press-release shell.
+
+The Bible is the authority. Applications, workflows and offline fallbacks must read and apply this standard; do not duplicate or independently rewrite these rules in code.
