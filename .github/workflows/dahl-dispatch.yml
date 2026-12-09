@@ -473,10 +473,7 @@ jobs:
               story_blocks = editorial[5:-1]
               radio_blocks = [p for p in story_blocks if re.search(r"more than 10 global radio stations", p, re.I)]
               bio_blocks = [p for p in story_blocks if re.search(r"Australian|singer-songwriter|40 years|four decades|Thailand|mastering engineer|tour manager|guitar technician|guitar tech", p, re.I)]
-              section_heading_blocks = [p for p in story_blocks if p in (
-                  "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
-                  "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
-              )]
+              section_heading_blocks = [p for p in story_blocks if p in (_artist_heading, _single_heading)]
               if not radio_blocks:
                   raise RuntimeError("The verified radio-reach paragraph could not be identified and protected. Nothing was shortened.")
               if not bio_blocks:
@@ -1268,8 +1265,7 @@ jobs:
               raise RuntimeError("Campaign rejected: the song subhead must name the exact catalogue title and Martin Strayd.")
           if len(_press_blocks[4]) < 90:
               raise RuntimeError("Campaign rejected: the press release needs a substantial, informative standfirst.")
-          _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
-          # Move a near-match to the exact approved close, and ensure it is last
+          # Move a near-match to the exact Bible-approved close, and ensure it is last
           # in the editorial body before the canonical destination block is added.
           _press_blocks = [part for part in _press_blocks if not (
               re.search(r"\bVeg Anna\b", part, re.I)
@@ -1277,18 +1273,21 @@ jobs:
               and re.search(r"\bSee you tomorrow\b", part, re.I)
           )]
           _press_blocks.append(_canonical_signoff)
-          if "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." not in _press_blocks:
-              raise RuntimeError("Campaign rejected: the artist credentials section heading is missing.")
-          if "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" not in _press_blocks:
-              raise RuntimeError("Campaign rejected: the daily Single of the Day section heading is missing.")
-          # If Groq omits the verified reach sentence, insert it immediately
-          # before the Single of the Day section, after the artist biography.
-          _radio_reach_sentence = "Martin Strayd's music is currently heard on more than 10 global radio stations."
-          if not re.search(r"\bmore than 10 global radio stations\b", "\n".join(_press_blocks), re.I):
-              _single_section_index = _press_blocks.index("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")
-              _press_blocks.insert(_single_section_index, _radio_reach_sentence)
-          # Keep Groq's song-specific editorial story. The Bible standard is the
-          # authority; this workflow validates it and appends canonical source data only.
+          if _artist_heading not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the artist credentials section heading from the Bible is missing.")
+          if _single_heading not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the Single of the Day section heading from the Bible is missing.")
+          # Replace generated biography facts with the exact approved profile fields.
+          # The copy itself lives only in bible/references/ARTIST-AND-RADIO-PROFILE.md.
+          _artist_section_index = _press_blocks.index(_artist_heading)
+          _single_section_index = _press_blocks.index(_single_heading)
+          if _single_section_index <= _artist_section_index:
+              raise RuntimeError("Campaign rejected: the artist profile section is out of order.")
+          _press_blocks = (
+              _press_blocks[:_artist_section_index + 1]
+              + [artist_context, radio_reach, ownership_statement]
+              + _press_blocks[_single_section_index:]
+          )
           final_d["press"] = "\n\n".join(_press_blocks)
           _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
@@ -1297,11 +1296,10 @@ jobs:
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
-          for _bio_fact in ("more than 40 years in music", "Steve Jones", "Doug Fieger", "Thailand", "Asia"):
-              if _bio_fact.casefold() not in final_d["press"].casefold():
-                  raise RuntimeError("Campaign rejected: the approved artist biography is missing verified detail: " + _bio_fact)
-          if not re.search(r"Australian singer-songwriter", final_d["press"], re.I):
-              raise RuntimeError("Campaign rejected: the approved artist biography is missing the artist identity.")
+          if artist_context not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the exact approved artist biography from the profile is missing.")
+          if radio_reach not in _press_blocks or ownership_statement not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the exact approved radio-reach or ownership wording from the profile is missing.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           if title.casefold() not in final_d["press"].casefold():
@@ -1314,13 +1312,13 @@ jobs:
           ownership_footer = read_markdown_section(rights_path, "Ownership footer")
           if not ownership_footer:
               raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
-          destination_lines = ["DISCOVER STRAYD"]
+          destination_lines = [_discover_heading, _single_label]
           if official_song_source and official_song_source.get("url"):
               destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
           destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
           final_d["press"] = (final_d["press"].rstrip() +
               "\n\n" + "\n".join(destination_lines) +
-              "\n\nA new day. A new STRAYD discovery. See you tomorrow." +
+              "\n\n" + _daily_closing +
               "\n\n" + ownership_footer
           )
 
