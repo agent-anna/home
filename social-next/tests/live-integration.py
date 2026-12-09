@@ -101,7 +101,7 @@ if not songs:
 preferred_title = "Let My Car Drive By Itself Tonight"
 song = next((item for item in songs if item.get("title") == preferred_title), None) or next((item for item in songs if str(item.get("description") or "").strip()), songs[0])
 
-print("Live press-release fixture:", song.get("title"), "|", song.get("id"), "| catalogue records:", len(songs))
+print("Live press-release fixture (Bible v3):", song.get("title"), "|", song.get("id"), "| artist-confirmed scale: 150+ songs | operational index:", len(songs))
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio and radio reach are inserted from the verified artist profile, not model paraphrase.")
