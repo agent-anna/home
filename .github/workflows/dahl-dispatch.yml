@@ -1323,8 +1323,8 @@ jobs:
           _single_story_blocks = [
               "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, "
               "the series turns it into a living programme of discovery.",
-              "Today’s selection is “" + title + "”. " + _title_angle + " No manufactured backstory is required. "
-              "The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
+              "Today’s selection is “" + title + "”. " + _title_angle + " The complete title is presented as the artist’s work; its interpretation is left open to the listener. "
+              "No manufactured backstory is required. The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
               "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
           ]
           final_d["press"] = "\n\n".join(
