@@ -210,6 +210,23 @@ expected_headline = (
 )
 if len(press_blocks) < 10:
     raise RuntimeError("Press release is too short or missing its full daily editorial structure.")
+approved_standfirst = (
+    "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: "
+    "Australian artist Martin Strayd is putting his music in front of the world one song at a time."
+)
+if press_blocks[4] != approved_standfirst:
+    raise RuntimeError("Press release standfirst does not match the approved campaign copy.")
+if press_blocks[5] != "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?":
+    raise RuntimeError("Press release is missing the approved opening question.")
+if press_blocks[6] != "Meet STRAYD - and the Single of the Day.":
+    raise RuntimeError("Press release is missing the STRAYD / Single of the Day introduction.")
+if press_blocks[8] != "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention.":
+    raise RuntimeError("Press release is missing the approved daily-discovery statement.")
+if re.search(r"(?i)\\bStandfirst\\s*:", press):
+    raise RuntimeError("Press release must not print the label Standfirst.")
+if re.search(r"(?i)\\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\\b", press):
+    raise RuntimeError("Press release contains an unverified claim about the song's sound or arrangement.")
+
 if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date:
     raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
 if press_blocks[2] != expected_headline:
