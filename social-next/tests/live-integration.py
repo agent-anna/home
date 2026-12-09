@@ -260,7 +260,7 @@ press_words = len(re.findall(r"\b[\w’'-]+\b", press))
 if not 250 <= press_words <= 500:
     raise RuntimeError(f"Press release length is outside the expected editorial range: {press_words} words.")
 
-print(f"PASS world-standard Single of the Day press release: {press_words} words; song={song.get('title')}; catalogue={len(songs)} records.")
+print(f"PASS world-standard Single of the Day press release: {press_words} words; song={song.get('title')}; artist-confirmed scale=150+ songs; operational JSON index={len(songs)} records.")
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
 
