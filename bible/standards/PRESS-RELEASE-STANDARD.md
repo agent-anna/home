@@ -51,15 +51,25 @@ These lines establish the campaign's recurring editorial identity. Use them as w
 
 "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time."
 
-**Daily feature framing**
+**Daily feature intro**
 
 "Today’s featured song is “[exact complete title]”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers to encounter a different part of an unusually extensive independent catalogue."
 
+**Campaign statement**
+
 "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention."
+
+**Single of the Day framing**
+
+"The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, the series turns it into a living programme of discovery."
 
 **Title-led interpretation**
 
 "The complete title is presented as the artist’s work; its interpretation is left open to the listener. No manufactured backstory is required."
+
+**Listening invitation**
+
+"The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue."
 
 **Daily return**
 
