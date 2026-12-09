@@ -176,8 +176,14 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(!groq.includes("40 KB / 9,500 estimated input-token safety budget"));
   assert.ok(!groq.includes("31 KB / 7,400 estimated input-token safety budget"));
   assert.ok(groq.includes('_canonical_signoff = read_press_anchor("Presenter sign-off")'));
+  assert.ok(groq.includes('_release_marker = read_press_anchor("Release marker")'));
+  assert.ok(groq.includes('_song_subhead_template = read_press_anchor("Song subhead template")'));
+  assert.ok(groq.includes("_required_daily_anchors"));
+  assert.ok(groq.includes("_missing_daily_anchors"));
+  assert.ok(!groq.includes("_title_words"));
+  assert.ok(!groq.includes("_title_angle"));
   assert.ok(groq.includes("_press_blocks.append(_canonical_signoff)"));
-  assert.ok(groq.includes('_press_blocks[0].casefold() != "for immediate release"'));
+  assert.ok(groq.includes('_press_blocks[0].casefold() != _release_marker.casefold()'));
   assert.ok(groq.includes("if _press_blocks[1] != today:"));
   assert.ok(groq.includes("Campaign rejected: the Single of the Day section heading from the Bible is missing."));
   assert.ok(groq.includes("Campaign rejected: the exact approved artist biography from the profile is missing."));
