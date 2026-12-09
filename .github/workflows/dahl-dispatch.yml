@@ -1233,72 +1233,54 @@ jobs:
                       _clean_paragraphs.append(" ".join(_sentences))
               final_d["press"] = "\n\n".join(_clean_paragraphs)
               print("Editorial guard: original catalogue release date excluded from today's press story.")
-          _press_lines = final_d["press"].splitlines()
-          # The workflow owns the release marker and date. Replace a malformed AI version,
-          # or insert it when the model omitted it; never let spacing damage the publication layout.
-          if _press_lines and _press_lines[0].lstrip().lower().startswith("for immediate release"):
-              _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
-          else:
-              _press_lines = ["FOR IMMEDIATE RELEASE - " + today, ""] + _press_lines
-          if len(_press_lines) > 1 and _press_lines[1].strip():
-              _press_lines.insert(1, "")
-          final_d["press"] = "\n".join(_press_lines)
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
-          if len(_press_blocks) < 5:
-              raise RuntimeError("Campaign rejected: press release needs a date, headline, standfirst, editorial story and Veg Anna sign-off.")
-          _headline = _press_blocks[1]
-          _standfirst = _press_blocks[2]
-          _editorial_story = " ".join(_press_blocks[3:-1])
-          _signoff = _press_blocks[-1]
-          # The Bible defines one exact written close. Repair it deterministically
-          # after generation instead of throwing away a successful Groq response.
+          # Keep the approved two-line release header and the recurring campaign
+          # identity separate from the exact-song subhead and standfirst.
+          if not _press_blocks or _press_blocks[0].casefold() != "for immediate release":
+              raise RuntimeError("Campaign rejected: press release must begin with FOR IMMEDIATE RELEASE on its own line.")
+          if len(_press_blocks) < 7:
+              raise RuntimeError("Campaign rejected: press release is missing its campaign headline, song subhead, standfirst, story or sign-off.")
+          if _press_blocks[1] != today:
+              raise RuntimeError("Campaign rejected: press release date must match the current campaign date on line two.")
+          if _press_blocks[2] != approved_campaign_headline:
+              raise RuntimeError("Campaign rejected: press release campaign headline does not match the verified catalogue-count headline.")
+          if title.casefold() not in _press_blocks[3].casefold() or "martin strayd" not in _press_blocks[3].casefold():
+              raise RuntimeError("Campaign rejected: the song subhead must name the exact catalogue title and Martin Strayd.")
+          if len(_press_blocks[4]) < 90:
+              raise RuntimeError("Campaign rejected: the press release needs a substantial, informative standfirst.")
           _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
-          _signoff_has_required_parts = (
-              re.search(r"\bVeg Anna\b", _signoff, re.I)
-              and re.search(r"\bSee you tomorrow\b", _signoff, re.I)
-              and re.search(r"\bStay tuned\b", _signoff, re.I)
-              and re.search(r"\bThe Daily Very Show\b", _signoff, re.I)
-          )
-          if _signoff != _canonical_signoff:
-              # Normalize a near-match to the exact canonical close. If the AI
-              # omitted the sign-off entirely, append it without losing the story.
-              if _signoff_has_required_parts:
-                  _press_blocks[-1] = _canonical_signoff
-              else:
-                  _press_blocks.append(_canonical_signoff)
-              final_d["press"] = "\n\n".join(_press_blocks)
-              _signoff = _canonical_signoff
-          # Preserve the editor's headline, but repair missing mandatory identity
-          # instead of discarding a successful Groq generation.
-          if title.casefold() not in _headline.casefold():
-              _headline = title + " - " + _headline
-          if "martin strayd" not in _headline.casefold():
-              _headline = _headline.rstrip(" .:-") + " - Martin Strayd"
-          _press_blocks[1] = _headline
+          # Move a near-match to the exact approved close, and ensure it is last
+          # in the editorial body before the canonical destination block is added.
+          _press_blocks = [part for part in _press_blocks if not (
+              re.search(r"\bVeg Anna\b", part, re.I)
+              and re.search(r"\bThe Daily Very Show\b", part, re.I)
+              and re.search(r"\bSee you tomorrow\b", part, re.I)
+          )]
+          _press_blocks.append(_canonical_signoff)
+          if "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the artist credentials section heading is missing.")
+          if "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" not in _press_blocks:
+              raise RuntimeError("Campaign rejected: the daily Single of the Day section heading is missing.")
+          # If Groq omits the verified reach sentence, insert it immediately
+          # before the Single of the Day section, after the artist biography.
+          _radio_reach_sentence = "Martin Strayd's music is currently heard on more than 10 global radio stations."
+          if not re.search(r"\bmore than 10 global radio stations\b", "\n".join(_press_blocks), re.I):
+              _single_section_index = _press_blocks.index("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")
+              _press_blocks.insert(_single_section_index, _radio_reach_sentence)
           final_d["press"] = "\n\n".join(_press_blocks)
-          if len(_standfirst) < 35:
-              raise RuntimeError("Campaign rejected: the press release needs a proper one-sentence standfirst.")
+          _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
-              raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining why today's song matters.")
-          if not _press_blocks or _press_blocks[-1] != _canonical_signoff:
-              raise RuntimeError("Canonical press sign-off normalization failed unexpectedly.")
-          if title.casefold() not in final_d["press"].casefold():
-              raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
-          if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
-              raise RuntimeError("Campaign rejected: press release date line is not professionally formatted.")
+              raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining today's song and the daily discovery series.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
-          # The verified radio-reach fact is mandatory. If Groq omits it, add the
-          # canonical factual sentence to the editorial body rather than rejecting
-          # an otherwise complete campaign and wasting the successful generation.
-          _radio_reach_sentence = "Martin Strayd's music is currently heard on more than 10 global radio stations."
-          if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
-              _press_blocks.insert(-1, _radio_reach_sentence)
-              final_d["press"] = "\n\n".join(_press_blocks)
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
+          if not re.search(r"Australian singer-songwriter|more than 40 years in music", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: the approved artist biography is missing.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
+          if title.casefold() not in final_d["press"].casefold():
+              raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
           if _release_date and _release_date < local_today.isoformat() and re.search(r"\b(?:new|latest)\s+(?:single|release|track|song)\b|\b(?:released|out)\s+today\b|\b(?:premiered|premiere|debuted|debut)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
