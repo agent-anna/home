@@ -1275,8 +1275,11 @@ jobs:
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
           if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
-          if not re.search(r"Australian singer-songwriter|more than 40 years in music", final_d["press"], re.I):
-              raise RuntimeError("Campaign rejected: the approved artist biography is missing.")
+          for _bio_fact in ("more than 40 years in music", "Steve Jones", "Doug Fieger", "Thailand", "Asia"):
+              if _bio_fact.casefold() not in final_d["press"].casefold():
+                  raise RuntimeError("Campaign rejected: the approved artist biography is missing verified detail: " + _bio_fact)
+          if not re.search(r"Australian singer-songwriter", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: the approved artist biography is missing the artist identity.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           if title.casefold() not in final_d["press"].casefold():
