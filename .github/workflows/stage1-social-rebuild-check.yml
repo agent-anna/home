@@ -87,7 +87,7 @@ jobs:
           assert "len(request_body) > 33000" in dahl_text
           assert "estimated_input_tokens > 8500" in dahl_text
           assert 32347 <= 33000 and 7794 <= 8500, "The previously rejected 32,347-byte / 7,794-token prompt must pass the revised input guard."
-          assert "max_tokens": 3600" not in dahl_text
+          assert '"max_tokens": 3600' not in dahl_text
           print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair, platform objectives and 8,000 TPM-safe completion budget present.")
           PY
       - name: Install browser test dependencies
