@@ -756,12 +756,17 @@ jobs:
                               }
                           }
                       },
-                      "max_tokens": 3600
+                      "max_tokens": 2800
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=3600")
-                  if len(request_body) > 40000 or estimated_input_tokens > 9500:
-                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 40 KB / 9,500 estimated input-token safety budget.")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800; provider TPM ceiling=8000")
+                  # The last provider rejection reported 8,193 TPM tokens with this same
+                  # prompt and max_tokens=3600. Reducing the completion reservation to
+                  # 2,800 leaves approximately 607 tokens of headroom under the verified
+                  # 8,000 TPM ceiling. Keep a tight byte guard so later prompt growth cannot
+                  # silently consume that headroom.
+                  if len(request_body) > 33000 or estimated_input_tokens > 8500:
+                      raise RuntimeError("Campaign stopped before Groq billing: prompt exceeded the verified 33 KB / 8,500 estimated-input safety guard.")
                   import time
                   _started = time.perf_counter()
                   req = urllib.request.Request(
