@@ -218,6 +218,7 @@ if len(press_blocks[4]) < 90:
     raise RuntimeError("Press release standfirst is not substantial enough.")
 for required_press_text in [
     "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
+    "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music.",
     "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN",
     "more than 10 global radio stations",
     "Steve Jones",
