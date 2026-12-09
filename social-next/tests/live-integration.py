@@ -204,8 +204,11 @@ def spoken(text):
     value = re.sub(r"https?://\S+", "", value)
     value = re.sub(r"#[\w]+", "", value)
     value = re.sub(r"\bSTRAYD\b", "Strayed", value, flags=re.I)
-    value = re.sub(r"\bVeg Anna\b", "Vech-Anna", value, flags=re.I)
+    value = re.sub(r"\bVeg Anna\b", "Vegch Anna", value, flags=re.I)
     return re.sub(r"\s+", " ", value).strip()
+
+if spoken("Hello, I am Veg Anna.") != "Hello, I am Vegch Anna.":
+    raise RuntimeError("Live TTS preparation did not apply the spoken-only Vegch Anna pronunciation.")
 
 audio_items = []
 for asset_id in ["tiktok", "instagram", "x", "facebook", "reels", "shorts"]:
