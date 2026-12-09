@@ -1214,19 +1214,14 @@ jobs:
           _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()]
           if len(_press_blocks) < 10:
               raise RuntimeError("Press release rejected: the daily world-media structure is incomplete.")
-          if _press_blocks[0] != _release_marker:
-              raise RuntimeError("Press release rejected: FOR IMMEDIATE RELEASE must be the first line on its own.")
-          try:
-              datetime.datetime.strptime(_press_blocks[1], "%B %d, %Y")
-          except ValueError:
-              raise RuntimeError("Press release rejected: the campaign date must be on the second line.")
-          if _press_blocks[2] != approved_campaign_headline:
-              raise RuntimeError("Press release rejected: the approved daily campaign headline is missing or has been altered.")
+          # The publication header is deterministic Bible content; preserve the
+          # generated editorial paragraphs but normalize the five fixed header blocks.
           _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
-          if _press_blocks[3] != _approved_song_subhead:
-              raise RuntimeError("Press release rejected: the song subhead does not match the Bible template and exact catalogue title.")
-          if _press_blocks[4] != _approved_standfirst:
-              raise RuntimeError("Press release rejected: the approved standfirst from the Bible is missing or has been changed.")
+          _press_blocks[0:5] = [
+              _release_marker, today, approved_campaign_headline,
+              _approved_song_subhead, _approved_standfirst
+          ]
+          final_d["press"] = "\n\n".join(_press_blocks)
           if _artist_heading not in final_d["press"]:
               raise RuntimeError("Press release rejected: the artist credentials section heading is missing.")
           if _single_heading not in final_d["press"]:
