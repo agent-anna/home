@@ -196,7 +196,7 @@ for key in required:
     if sound_claim.search(str(dispatch.get(key) or "")):
         raise RuntimeError("Unsupported sound/recording claim remains in campaign asset: " + key)
 press = str(dispatch.get("press") or "")
-press_blocks = [part.strip() for part in re.split(r"\\n\\s*\\n", press) if part.strip()]
+press_blocks = [part.strip() for part in re.split(r"\n\s*\n", press) if part.strip()]
 campaign_date = dt.datetime.now(ZoneInfo("Asia/Bangkok")).strftime("%B %d, %Y")
 expected_headline = (
     "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
@@ -233,7 +233,7 @@ for required_press_text in [
 ]:
     if required_press_text.casefold() not in press.casefold():
         raise RuntimeError("World-standard press release is missing required copy: " + required_press_text)
-press_words = len(re.findall(r"\\b[\\w’'-]+\\b", press))
+press_words = len(re.findall(r"\b[\w’'-]+\b", press))
 if not 250 <= press_words <= 500:
     raise RuntimeError(f"Press release length is outside the expected editorial range: {press_words} words.")
 if len(songs) < 150 and "150+ songs" in press.casefold():
