@@ -461,7 +461,7 @@ jobs:
               except (TypeError, ValueError):
                   raise RuntimeError("A4 revision is missing its measured millimetre difference.")
               blocks = [part.strip() for part in re.split(r"\n\s*\n", current_press.strip()) if part.strip()]
-              support_index = next((i for i, part in enumerate(blocks) if part.upper().startswith("DISCOVER STRAYD")), None)
+              support_index = next((i for i, part in enumerate(blocks) if part.upper().startswith(_discover_heading.upper())), None)
               if support_index is None:
                   raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
@@ -1218,13 +1218,13 @@ jobs:
               raise RuntimeError("Press release rejected: the song subhead must contain the exact catalogue title and Martin Strayd.")
           if len(_press_blocks[4]) < 90 or len(_press_blocks[4].split()) > 55:
               raise RuntimeError("Press release rejected: the standfirst is missing or is not a concise informative sentence.")
-          if "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." not in final_d["press"]:
+          if _artist_heading not in final_d["press"]:
               raise RuntimeError("Press release rejected: the artist credentials section heading is missing.")
-          if "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" not in final_d["press"]:
+          if _single_heading not in final_d["press"]:
               raise RuntimeError("Press release rejected: the daily Single of the Day editorial section is missing.")
           if not re.search(r"more than 10 global radio stations", final_d["press"], re.I):
               raise RuntimeError("Press release rejected: verified global radio reach is missing.")
-          if "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned." not in final_d["press"]:
+          if _canonical_signoff not in final_d["press"]:
               raise RuntimeError("Press release rejected: the exact presenter sign-off is missing.")
 
           # Enforce the editorial rule as well as prompting for it: an older catalogue
