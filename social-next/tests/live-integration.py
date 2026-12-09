@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 OWNER = "agent-anna"
 REPO = "home"
@@ -97,7 +98,8 @@ catalogue = source_json("strayd/core-catalog.json")
 songs = catalogue if isinstance(catalogue, list) else catalogue.get("songs") or catalogue.get("tracks") or []
 if not songs:
     raise SystemExit("Master catalogue has no songs.")
-song = next((item for item in songs if str(item.get("description") or "").strip()), songs[0])
+preferred_title = "Let My Car Drive By Itself Tonight"
+song = next((item for item in songs if item.get("title") == preferred_title), None) or next((item for item in songs if str(item.get("description") or "").strip()), songs[0])
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
@@ -157,7 +159,7 @@ try:
     created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
     age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
     cached_dispatch = cached.get("dispatch") or {}
-    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
         payload = cached
         print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
 except Exception as exc:
@@ -193,6 +195,50 @@ sound_claim = re.compile(
 for key in required:
     if sound_claim.search(str(dispatch.get(key) or "")):
         raise RuntimeError("Unsupported sound/recording claim remains in campaign asset: " + key)
+press = str(dispatch.get("press") or "")
+press_blocks = [part.strip() for part in re.split(r"\\n\\s*\\n", press) if part.strip()]
+campaign_date = dt.datetime.now(ZoneInfo("Asia/Bangkok")).strftime("%B %d, %Y")
+expected_headline = (
+    "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+    if len(songs) >= 150
+    else "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY."
+)
+if len(press_blocks) < 10:
+    raise RuntimeError("Press release is too short or missing its full daily editorial structure.")
+if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date:
+    raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
+if press_blocks[2] != expected_headline:
+    raise RuntimeError("Press release does not use the catalogue-count-approved daily campaign headline.")
+if song.get("title", "").casefold() not in press_blocks[3].casefold() or "martin strayd" not in press_blocks[3].casefold():
+    raise RuntimeError("Press release song subhead does not contain the complete selected title and Martin Strayd.")
+if len(press_blocks[4]) < 90:
+    raise RuntimeError("Press release standfirst is not substantial enough.")
+for required_press_text in [
+    "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
+    "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN",
+    "more than 10 global radio stations",
+    "Steve Jones",
+    "Doug Fieger",
+    "Thailand",
+    "Asia",
+    "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.",
+    "DISCOVER STRAYD",
+    "A new day. A new STRAYD discovery. See you tomorrow.",
+    "MP3 + cover art bundle",
+    "https://radio.strayd.com/",
+    "https://tinyurl.com/martinstrayd",
+    "https://strayd.com",
+    "https://www.youtube.com/@martinstrayd",
+    "© Martin Strayd - All music written and owned by the artist.",
+]:
+    if required_press_text.casefold() not in press.casefold():
+        raise RuntimeError("World-standard press release is missing required copy: " + required_press_text)
+press_words = len(re.findall(r"\\b[\\w’'-]+\\b", press))
+if not 250 <= press_words <= 500:
+    raise RuntimeError(f"Press release length is outside the expected editorial range: {press_words} words.")
+if len(songs) < 150 and "150+ songs" in press.casefold():
+    raise RuntimeError("Press release claims 150+ songs although the master catalogue has fewer than 150 records.")
+print(f"PASS world-standard Single of the Day press release: {press_words} words; song={song.get('title')}; catalogue={len(songs)} records.")
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
 
