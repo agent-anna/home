@@ -82,11 +82,13 @@ jobs:
           assert "def _find_similarity_issues():" in dahl_text
           assert "targeted_platform_originality_repair" in dahl_text
           assert '"id", "name", "objective"' in dahl_text
-          assert "len(request_body) > 40000" in dahl_text
-          assert "estimated_input_tokens > 9500" in dahl_text
-          assert 32347 <= 40000 and 7794 <= 9500, "The previously rejected 32,347-byte / 7,794-token request must pass preflight."
-          assert "31 KB / 7,400" not in dahl_text
-          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair, platform objectives and raised preflight budget present.")
+          assert '"max_tokens": 2800' in dahl_text, "Groq completion reservation must leave headroom under the verified 8,000 TPM ceiling."
+          assert "provider TPM ceiling=8000" in dahl_text
+          assert "len(request_body) > 33000" in dahl_text
+          assert "estimated_input_tokens > 8500" in dahl_text
+          assert 32347 <= 33000 and 7794 <= 8500, "The previously rejected 32,347-byte / 7,794-token prompt must pass the revised input guard."
+          assert '"max_tokens": 3600' not in dahl_text
+          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair, platform objectives and 8,000 TPM-safe completion budget present.")
           PY
       - name: Install browser test dependencies
         run: npm install --no-save playwright @axe-core/playwright jszip
