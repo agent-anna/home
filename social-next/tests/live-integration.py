@@ -104,7 +104,7 @@ song = next((item for item in songs if item.get("title") == preferred_title), No
 print("Live press-release fixture (Bible v3):", song.get("title"), "|", song.get("id"), "| artist-confirmed scale: 150+ songs | operational index:", len(songs))
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
-print("Press bio and radio reach are inserted from the verified artist profile, not model paraphrase.")
+print("Press bio, radio reach and ownership are inserted from the verified artist profile, not model paraphrase.")
 print("Groq's song-specific editorial story is retained; exact recurring copy and verified artist facts come from the Bible.")
 print("Live preview reuse requires press_template_version=daily-template-v3; stale legacy previews are regenerated.")
 
