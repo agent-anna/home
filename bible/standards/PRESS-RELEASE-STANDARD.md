@@ -61,6 +61,22 @@ These lines establish the campaign's recurring editorial identity. Use them as w
 
 "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
 
+**Artist section heading**
+
+"FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."
+
+**Single of the Day section heading**
+
+"THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
+
+**Ownership wording**
+
+Read the exact sentence from the `Approved ownership wording` section of the artist profile. Do not rewrite it.
+
+**Daily closing invitation**
+
+"A new day. A new STRAYD discovery. See you tomorrow."
+
 **Closing invitation**
 
 "A new day. A new STRAYD discovery. See you tomorrow."
