@@ -8,7 +8,7 @@ The Single of the Day is the campaign's lead story. Social Maker creates a set o
 
 ### Shared editorial umbrella: The Daily Very Show with Veg Anna
 
-The recurring daily campaign is presented as **The Daily Very Show with Veg Anna**. The written brand name is **Veg Anna**. The spoken pronunciation is **Vech-Anna**, not “Veg” as in the vegetable. Keep the correct brand spelling in all visible copy; spoken-only TTS must use the approved pronunciation.
+The recurring daily campaign is presented as **The Daily Very Show with Veg Anna**. The written brand name is **Veg Anna**. The spoken pronunciation is **Vegch Anna**. Keep this pronunciation instruction for spoken TTS only; every visible name and written campaign asset must remain **Veg Anna**. Keep the correct brand spelling in all visible copy; spoken-only TTS must use the approved pronunciation.
 
 Every campaign asset must pass two tests at the same time:
 
