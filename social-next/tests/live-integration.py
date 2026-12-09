@@ -165,7 +165,7 @@ try:
     created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
     age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
     cached_dispatch = cached.get("dispatch") or {}
-    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("press_template_version") == "daily-template-v2" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
         payload = cached
         print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
 except Exception as exc:
