@@ -395,6 +395,10 @@ jobs:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
+          press_standard_file = next((name for name in manifest.get("requiredFiles", []) if name.endswith("PRESS-RELEASE-STANDARD.md")), None)
+          if not press_standard_file or not pathlib.Path(press_standard_file).is_file():
+              raise RuntimeError("The manifest-declared Press Release Standard is missing.")
+          press_standard_text = pathlib.Path(press_standard_file).read_text(encoding="utf-8", errors="ignore")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
               # A manual-preview-only second editorial pass. The browser supplies the
@@ -464,6 +468,7 @@ jobs:
                   str(round(abs(delta_mm), 1)) + " mm below the 75% page target."
               )
               revision_system = (
+                  "AUTHORITATIVE 2027 PRESS RELEASE STANDARD:\n" + press_standard_text + "\n\n"
                   "You are Agent Anna, revising only the editorial standfirst and story for Martin Strayd's Single of the Day press release. "
                   "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
                   "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
@@ -613,7 +618,7 @@ jobs:
               "You are Agent Anna, the senior editor and campaign producer for Martin Strayd / STRAYD. "
               "The daily Single of the Day is presented by The Daily Very Show with Veg Anna on DVS Radio. "
               "Follow the complete ten-part Social Bible workflow, all 19 Master Bible laws, the seven platform psychology rules, "
-              "the Voice and Broadcast Standard, and the 2027 Press Release Standard supplied below. "
+              "and the Voice and Broadcast Standard supplied below. The Press Release Standard is loaded separately for its dedicated publication pass. "
               "The catalogue is the song-data authority; the approved Radio allowlist supplies the official song-video reference; "
               "the artist profile and Links and Rights reference supply verified artist, radio and destination facts. "
               "Do not invent, replace, shorten or override canonical rules. "
@@ -732,6 +737,7 @@ jobs:
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "catalogue_song_count": len(songs), "approved_campaign_headline": approved_campaign_headline,
+              "press_destinations": press_destinations,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
@@ -780,14 +786,13 @@ jobs:
                               }
                           }
                       },
-                      "max_tokens": 2800
+                      "max_tokens": 2400
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800; provider TPM ceiling=8000")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2400; provider TPM ceiling=8000")
                   # The last provider rejection reported 8,193 TPM tokens with this same
                   # prompt and max_tokens=3600. Reducing the completion reservation to
-                  # 2,800 leaves approximately 607 tokens of headroom under the verified
-                  # 8,000 TPM ceiling. Keep a tight byte guard so later prompt growth cannot
+                  # 2,400 leaves more headroom under the verified 8,000 TPM ceiling. Keep a tight byte guard so later prompt growth cannot
                   # silently consume that headroom.
                   if len(request_body) > 33000 or estimated_input_tokens > 8500:
                       raise RuntimeError("Campaign stopped before Groq billing: prompt exceeded the verified 33 KB / 8,500 estimated-input safety guard.")
@@ -885,7 +890,11 @@ jobs:
 
           # Generate the world-media press release separately so the seven social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
-          press_only_system = sys_msg + (
+          press_only_system = (
+              "You are Agent Anna, the senior international music publicist and editorial producer for Martin Strayd / STRAYD. "
+              "\n\nAUTHORITATIVE 2027 PRESS RELEASE STANDARD:\n" + press_standard_text +
+              "\n\nVERIFIED ARTIST BIOGRAPHY:\n" + artist_context +
+              "\n\nVERIFIED RADIO REACH:\n" + radio_reach +
               "\n\nTASK: Write ONLY the complete world-standard daily Single of the Day press release for Martin Strayd. "
               "Follow the supplied 2027 Press Release Standard exactly. This is the main daily publication asset, not a social caption or a short song announcement. "
               "Use this exact architecture and order: "
