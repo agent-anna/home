@@ -95,6 +95,11 @@ jobs:
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in press_standard
           assert "more than 10 global radio stations" in press_standard
           assert "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music." in press_standard
+          artist_profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
+          assert "The written presenter name is Veg Anna." in artist_profile
+          assert "Vegch Anna is pronunciation guidance for speech only." in artist_profile
+          assert "Vech-Anna" not in artist_profile
+          assert "_verified_artist_bio" in dahl_text and "_verified_radio_reach" in dahl_text
           assert "catalogue_song_count" in dahl_text and "approved_campaign_headline" in dahl_text
           assert "press_standard_text" in dahl_text and "AUTHORITATIVE 2027 PRESS RELEASE STANDARD" in dahl_text
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
