@@ -920,34 +920,17 @@ jobs:
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           press_only_system = (
               "You are Agent Anna, the senior international music publicist and editorial producer for Martin Strayd / STRAYD. "
-              "\n\nAUTHORITATIVE 2027 PRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST BIOGRAPHY:\n" + artist_context +
-              "\n\nVERIFIED RADIO REACH:\n" + radio_reach +
-              "\n\nTASK: Write ONLY the complete world-standard daily Single of the Day press release for Martin Strayd. "
-              "Follow the supplied 2027 Press Release Standard exactly. This is the main daily publication asset, not a social caption or a short song announcement. "
-              "Use this exact architecture and order: "
-              "(1) FOR IMMEDIATE RELEASE on its own line; "
-              "(2) the current campaign date alone on the next line; "
-              "(3) the exact approved_campaign_headline supplied in the brief; "
-              "(4) a search-friendly subhead naming the exact complete song title and Martin Strayd; "
-              "(5) one informative standfirst; "
-              "(6) a substantial but tightly edited editorial story with a strong opening, the daily discovery-series context and a song-specific angle; "
-              "(7) the exact section heading FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST. followed by the approved artist biography and verified radio reach; "
-              "(8) the exact section heading THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN followed by the reason this selected catalogue song deserves today's feature and why listeners should return tomorrow; "
-              "(9) the exact sign-off Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned. "
-              "The campaign headline and song subhead are separate lines and both are required. The song subhead must contain the exact title and Martin Strayd. "
-              "Aim for a complete one-page A4 release, normally around 300-450 words; do not collapse it into a few generic paragraphs or pad it with repeated biography. "
-              "Use the song's verified description or supplied angle to make the editorial story specific. If no confirmed story is available, create an intelligent title-led invitation while leaving interpretation open; never invent a backstory. "
-              "Use the exact approved campaign headline extracted from the Press Release Standard. The artist profile confirms 150+ songs; never infer or reduce that figure from operational JSON record counts. "
-              "Do not include destinations or the ownership footer; the workflow appends the DISCOVER STRAYD links, daily closing line and canonical ownership footer. "
-              "Never invent song, recording, lyric, event, station, award, chart or audience facts. Keep the written presenter name Veg Anna. "
+              "\n\nAUTHORITATIVE PRESS RELEASE STANDARD:\n" + press_standard_text +
+              "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8", errors="ignore") +
+              "\n\nTASK: Write only the complete daily Single of the Day press release. Follow the Bible standard and artist profile as the sole authorities for structure, recurring copy, catalogue scale, biography, radio reach, ownership, presenter identity and rights. "
+              "Develop an original, specific song story from confirmed song context or an intelligent, clearly signposted title-led interpretation. Do not invent recording details or backstory. "
+              "Do not include destination links, the daily closing invitation or the ownership footer; the workflow appends these from the canonical Bible and Links and Rights reference. "
               "Return one JSON object with the single required string property press."
           )
           press_only_user = (
-              "Write the complete publication-ready release now. Treat the approved campaign headline, complete song title, verified biography and radio reach as mandatory. "
-              "Use the exact header layout and section headings required by the system instructions. The complete catalogue title is one work identity and must remain intact. "
-              "The song is a catalogue release being featured today, not a new-release announcement. Its original releaseDate is internal metadata only: do not mention it in the headline, standfirst or story. The current campaign date belongs only on the second line under FOR IMMEDIATE RELEASE. "
-              "The campaign headline has already been selected using the current master-catalogue record count. Do not replace it with a different number. "
+              "Write the complete publication-ready release for this exact selected catalogue song. Preserve the complete song title. "
+              "The song is being featured today, not automatically released today. The original release date is metadata only. "
+              "Follow the Press Release Standard exactly and use the verified artist profile without rewriting personal history. "
               "Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
