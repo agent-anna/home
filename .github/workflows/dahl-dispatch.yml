@@ -1276,27 +1276,67 @@ jobs:
           if not re.search(r"\bmore than 10 global radio stations\b", "\n".join(_press_blocks), re.I):
               _single_section_index = _press_blocks.index("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")
               _press_blocks.insert(_single_section_index, _radio_reach_sentence)
-          # Replace generated biography text with the exact approved profile and reach
-          # paragraphs. The model writes the story; the Bible remains the authority for
-          # artist credits, years in music, geography, ownership and radio reach.
+          # Assemble the final release from the approved daily template. Groq can
+          # suggest editorial copy, but the publication body uses verified artist facts
+          # and a title-led invitation rather than invented instruments or arrangements.
           _bio_heading = "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."
           _single_heading = "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
-          _bio_heading_index = _press_blocks.index(_bio_heading)
-          _single_heading_index = _press_blocks.index(_single_heading)
-          if _single_heading_index <= _bio_heading_index:
-              raise RuntimeError("Campaign rejected: artist biography and Single of the Day sections are out of order.")
           _exact_artist_identity = "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music."
           _verified_artist_bio = str(artist_context or "").strip()
           if not _verified_artist_bio.startswith(_exact_artist_identity):
               _verified_artist_bio = _exact_artist_identity + " " + _verified_artist_bio
           _verified_radio_reach = str(radio_reach or _radio_reach_sentence).strip()
-          _press_blocks = (
-              _press_blocks[:_bio_heading_index + 1]
-              + [_verified_artist_bio, _verified_radio_reach]
-              + _press_blocks[_single_heading_index:]
+          _approved_standfirst = (
+              "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: "
+              "Australian artist Martin Strayd is putting his music in front of the world one song at a time."
           )
-          final_d["press"] = "\n\n".join(_press_blocks)
-          _editorial_story = " ".join(_press_blocks[5:-1])
+          _opening_blocks = [
+              "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?",
+              "Meet STRAYD - and the Single of the Day.",
+              "Today’s featured song is “" + title + "”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. "
+              "Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers "
+              "to encounter a different part of an unusually extensive independent catalogue.",
+              "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: "
+              "great music deserves more than one moment of attention."
+          ]
+          _song_description = str(song.get("description") or song.get("editorialDescription") or "").strip()
+          _title_words = set(re.findall(r"[a-z0-9']+", title.casefold()))
+          if _song_description:
+              _title_angle = _song_description
+          elif _title_words.intersection({"car", "drive", "road", "ride"}):
+              _title_angle = (
+                  "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. "
+                  "Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener."
+              )
+          elif _title_words.intersection({"love", "heart", "kiss", "desire", "lover"}):
+              _title_angle = "The title opens a question about connection, longing and the many ways people reveal what matters to them."
+          elif _title_words.intersection({"night", "tonight", "midnight", "after", "hours"}):
+              _title_angle = "Its after-dark framing leaves room for listeners to imagine what might happen when the familiar rules of the day fall away."
+          elif _title_words.intersection({"money", "cash", "crypto", "rich", "price"}):
+              _title_angle = "The title invites a thought about value, risk and the choices people make when ambition meets everyday life."
+          elif _title_words.intersection({"alien", "space", "planet", "universe", "disclosure"}):
+              _title_angle = "The title opens a window on the unknown and leaves each listener free to decide where the idea might lead."
+          elif _title_words.intersection({"party", "dance", "club", "tonight", "good", "time"}):
+              _title_angle = "The title carries an invitation to let go of routine and decide what a good time might mean."
+          else:
+              _title_angle = "The complete catalogue title is presented as one work; its interpretation is left open to the listener."
+          _single_story_blocks = [
+              "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, "
+              "the series turns it into a living programme of discovery.",
+              "Today’s selection is “" + title + "”. " + _title_angle + " No manufactured backstory is required. "
+              "The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
+              "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
+          ]
+          final_d["press"] = "\n\n".join(
+              ["FOR IMMEDIATE RELEASE", today, approved_campaign_headline,
+               artist + "’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
+               _approved_standfirst]
+              + _opening_blocks
+              + [_bio_heading, _verified_artist_bio, _verified_radio_reach, _single_heading]
+              + _single_story_blocks
+              + ["Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."]
+          )
+          _editorial_story = " ".join(_opening_blocks + _single_story_blocks)
           if not _editorial_story.strip():
               raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining today's song and the daily discovery series.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
