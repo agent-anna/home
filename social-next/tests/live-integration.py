@@ -250,14 +250,14 @@ if press_blocks[2] != expected_headline: raise RuntimeError("Press release headl
 if press_blocks[4] != approved_standfirst: raise RuntimeError("Press release standfirst does not match the Bible.")
 if press_blocks[5] != opening_question or press_blocks[6] != introduction: raise RuntimeError("Press release opening does not match the Bible.")
 if press_blocks[8] != discovery_statement: raise RuntimeError("Press release daily-discovery statement does not match the Bible.")
-if re.search(r"(?i)\\bStandfirst\\s*:", press): raise RuntimeError("Press release must not print the label Standfirst.")
-if re.search(r"(?i)\\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\\b", press): raise RuntimeError("Press release contains an unverified claim about the song sound or arrangement.")
+if re.search(r"(?i)\bStandfirst\s*:", press): raise RuntimeError("Press release must not print the label Standfirst.")
+if re.search(r"(?i)\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b", press): raise RuntimeError("Press release contains an unverified claim about the song sound or arrangement.")
 if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date: raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
 if song.get("title", "").casefold() not in press_blocks[3].casefold() or "martin strayd" not in press_blocks[3].casefold(): raise RuntimeError("Press release song subhead does not contain the complete selected title and Martin Strayd.")
 if len(press_blocks[4]) < 90: raise RuntimeError("Press release standfirst is not substantial enough.")
 for required_press_text in [artist_heading, artist_bio, radio_reach, ownership, single_heading, title_interpretation, presenter_signoff, discover_heading, single_label, daily_closing, "MP3 + cover art bundle", "https://radio.strayd.com/", "https://tinyurl.com/martinstrayd", "https://strayd.com", "https://www.youtube.com/@martinstrayd", "© Martin Strayd - All music written and owned by the artist."]:
     if required_press_text.casefold() not in press.casefold(): raise RuntimeError("World-standard press release is missing Bible/profile content: " + required_press_text)
-press_words = len(re.findall(r"\\b[\\w’-]+\\b", press))
+
 press_words = len(re.findall(r"\b[\w’'-]+\b", press))
 if not 250 <= press_words <= 500:
     raise RuntimeError(f"Press release length is outside the expected editorial range: {press_words} words.")
