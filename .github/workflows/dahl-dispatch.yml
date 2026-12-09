@@ -913,7 +913,7 @@ jobs:
               "The campaign headline and song subhead are separate lines and both are required. The song subhead must contain the exact title and Martin Strayd. "
               "Aim for a complete one-page A4 release, normally around 300-450 words; do not collapse it into a few generic paragraphs or pad it with repeated biography. "
               "Use the song's verified description or supplied angle to make the editorial story specific. If no confirmed story is available, create an intelligent title-led invitation while leaving interpretation open; never invent a backstory. "
-              "Use the exact approved campaign headline from the brief. Never use a song-count claim unless the supplied verified catalogue_song_count supports it. "
+              "Use the exact approved campaign headline extracted from the Press Release Standard. The artist profile confirms 150+ songs; never infer or reduce that figure from operational JSON record counts. "
               "Do not include destinations or the ownership footer; the workflow appends the DISCOVER STRAYD links, daily closing line and canonical ownership footer. "
               "Never invent song, recording, lyric, event, station, award, chart or audience facts. Keep the written presenter name Veg Anna. "
               "Return one JSON object with the single required string property press."
