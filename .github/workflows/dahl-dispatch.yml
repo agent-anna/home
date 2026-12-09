@@ -1283,7 +1283,7 @@ jobs:
           _single_heading = "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
           _exact_artist_identity = "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music."
           _verified_artist_bio = str(artist_context or "").strip()
-          _verified_artist_bio = re.sub(r"\\s*He retains ownership of his masters and publishing\\.?$", "", _verified_artist_bio, flags=re.I).strip()
+          _verified_artist_bio = re.sub(r"\s*He retains ownership of his masters and publishing\.?$", "", _verified_artist_bio, flags=re.I).strip()
           if not _verified_artist_bio.startswith(_exact_artist_identity):
               _verified_artist_bio = _exact_artist_identity + " " + _verified_artist_bio
           _verified_radio_reach = str(radio_reach or _radio_reach_sentence).strip()
