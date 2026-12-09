@@ -1,6 +1,16 @@
 name: Stage 1 Social Maker checks
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/dahl-dispatch.yml"
+      - ".github/workflows/stage1-social-rebuild-check.yml"
+      - "social-next/**"
+      - "strayd/core-catalog.json"
+      - "strayd/campaign-manifest.json"
+      - "strayd/radio-schedule.json"
+      - "social/SOCIAL-BIBLE.md"
+      - "bible/**"
   push:
     branches:
       - stage1-social-rebuild
@@ -70,7 +80,10 @@ jobs:
           assert "def _find_similarity_issues():" in dahl_text
           assert "targeted_platform_originality_repair" in dahl_text
           assert '"id", "name", "objective"' in dahl_text
-          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair and platform objectives present.")
+          assert "len(request_body) > 40000" in dahl_text
+          assert "estimated_input_tokens > 9500" in dahl_text
+          assert "31 KB / 7,400" not in dahl_text
+          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair, platform objectives and raised preflight budget present.")
           PY
       - name: Install browser test dependencies
         run: npm install --no-save playwright @axe-core/playwright jszip
