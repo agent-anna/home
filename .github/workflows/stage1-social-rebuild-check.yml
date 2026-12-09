@@ -115,6 +115,10 @@ jobs:
           for anchor in ("Opening question", "STRAYD introduction", "Approved standfirst", "Daily feature intro", "Campaign statement", "Single of the Day framing", "Title-led interpretation", "Listening invitation", "Daily return"):
               assert f'read_press_anchor("{anchor}")' in dahl_text
           assert '"press_template_version": "daily-template-v4"' in dahl_text
+          assert "Write only the song-specific editorial story" in dahl_text
+          assert "two or three substantial paragraphs" in dahl_text
+          assert "_press_story_blocks" in dahl_text and "_press_body_words" in dahl_text
+          assert "_title_words" not in dahl_text and "_title_angle" not in dahl_text
           live_test = pathlib.Path("social-next/tests/live-integration.py").read_text(encoding="utf-8")
           assert 'cached.get("press_template_version") == "daily-template-v4"' in live_test
           assert "verified_catalogue_scale" in dahl_text and "approved_campaign_headline" in dahl_text
