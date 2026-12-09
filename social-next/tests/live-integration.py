@@ -222,18 +222,16 @@ def bible_anchor(label):
     if section < 0: return ""
     start = next((i for i in range(section + 1, len(rows)) if rows[i].strip() == "**" + label + "**"), -1)
     if start < 0: return ""
-    out = []
-    for line in rows[start + 1:]:
-        if line.lstrip().startswith("## ") or (line.strip().startswith("**") and line.strip().endswith("**")): break
-        if line.strip(): out.append(line.strip())
-    value = "\n".join(out).strip()
+    value = next((line.strip() for line in rows[start + 1:] if line.strip()), "")
     return value[1:-1].strip() if len(value) >= 2 and value[0] == chr(34) and value[-1] == chr(34) else ""
 expected_headline = bible_anchor("Campaign headline")
 approved_standfirst = bible_anchor("Approved standfirst")
 opening_question = bible_anchor("Opening question")
 introduction = bible_anchor("STRAYD introduction")
-discovery_statement = bible_anchor("Daily discovery statement")
+discovery_statement = bible_anchor("Campaign statement")
 title_interpretation = bible_anchor("Title-led interpretation")
+daily_series_intro = bible_anchor("Single of the Day framing")
+listening_invitation = bible_anchor("Listening invitation")
 artist_heading = bible_anchor("Artist section heading")
 single_heading = bible_anchor("Single of the Day section heading")
 presenter_signoff = bible_anchor("Presenter sign-off")
@@ -249,13 +247,13 @@ if len(press_blocks) < 10: raise RuntimeError("Press release is too short or mis
 if press_blocks[2] != expected_headline: raise RuntimeError("Press release headline does not match the Bible.")
 if press_blocks[4] != approved_standfirst: raise RuntimeError("Press release standfirst does not match the Bible.")
 if press_blocks[5] != opening_question or press_blocks[6] != introduction: raise RuntimeError("Press release opening does not match the Bible.")
-if press_blocks[8] != discovery_statement: raise RuntimeError("Press release daily-discovery statement does not match the Bible.")
+if press_blocks[8] != discovery_statement: raise RuntimeError("Press release campaign statement does not match the Bible.")
 if re.search(r"(?i)\bStandfirst\s*:", press): raise RuntimeError("Press release must not print the label Standfirst.")
 if re.search(r"(?i)\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b", press): raise RuntimeError("Press release contains an unverified claim about the song sound or arrangement.")
 if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date: raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
 if song.get("title", "").casefold() not in press_blocks[3].casefold() or "martin strayd" not in press_blocks[3].casefold(): raise RuntimeError("Press release song subhead does not contain the complete selected title and Martin Strayd.")
 if len(press_blocks[4]) < 90: raise RuntimeError("Press release standfirst is not substantial enough.")
-for required_press_text in [artist_heading, artist_bio, radio_reach, ownership, single_heading, title_interpretation, presenter_signoff, discover_heading, single_label, daily_closing, "MP3 + cover art bundle", "https://radio.strayd.com/", "https://tinyurl.com/martinstrayd", "https://strayd.com", "https://www.youtube.com/@martinstrayd", "© Martin Strayd - All music written and owned by the artist."]:
+for required_press_text in [artist_heading, artist_bio, radio_reach, ownership, single_heading, daily_series_intro, title_interpretation, listening_invitation, presenter_signoff, discover_heading, single_label, daily_closing, "MP3 + cover art bundle", "https://radio.strayd.com/", "https://tinyurl.com/martinstrayd", "https://strayd.com", "https://www.youtube.com/@martinstrayd", "© Martin Strayd - All music written and owned by the artist."]:
     if required_press_text.casefold() not in press.casefold(): raise RuntimeError("World-standard press release is missing Bible/profile content: " + required_press_text)
 
 press_words = len(re.findall(r"\b[\w’'-]+\b", press))
