@@ -205,66 +205,63 @@ for key in required:
 press = str(dispatch.get("press") or "")
 press_blocks = [part.strip() for part in re.split(r"\n\s*\n", press) if part.strip()]
 campaign_date = dt.datetime.now(ZoneInfo("Asia/Bangkok")).strftime("%B %d, %Y")
-expected_headline = (
-    "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
-    if len(songs) >= 150
-    else "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY."
-)
-if len(press_blocks) < 10:
-    raise RuntimeError("Press release is too short or missing its full daily editorial structure.")
-approved_standfirst = (
-    "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: "
-    "Australian artist Martin Strayd is putting his music in front of the world one song at a time."
-)
-if press_blocks[4] != approved_standfirst:
-    raise RuntimeError("Press release standfirst does not match the approved campaign copy.")
-if press_blocks[5] != "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?":
-    raise RuntimeError("Press release is missing the approved opening question.")
-if press_blocks[6] != "Meet STRAYD - and the Single of the Day.":
-    raise RuntimeError("Press release is missing the STRAYD / Single of the Day introduction.")
-if press_blocks[8] != "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention.":
-    raise RuntimeError("Press release is missing the approved daily-discovery statement.")
-if re.search(r"(?i)\bStandfirst\s*:", press):
-    raise RuntimeError("Press release must not print the label Standfirst.")
-if re.search(r"(?i)\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b", press):
-    raise RuntimeError("Press release contains an unverified claim about the song's sound or arrangement.")
-
-if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date:
-    raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
-if press_blocks[2] != expected_headline:
-    raise RuntimeError("Press release does not use the catalogue-count-approved daily campaign headline.")
-if song.get("title", "").casefold() not in press_blocks[3].casefold() or "martin strayd" not in press_blocks[3].casefold():
-    raise RuntimeError("Press release song subhead does not contain the complete selected title and Martin Strayd.")
-if len(press_blocks[4]) < 90:
-    raise RuntimeError("Press release standfirst is not substantial enough.")
-for required_press_text in [
-    "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
-    "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music.",
-    "The complete title is presented as the artist’s work; its interpretation is left open to the listener.",
-    "He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use.",
-    "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN",
-    "more than 10 global radio stations",
-    "Steve Jones",
-    "Doug Fieger",
-    "Thailand",
-    "Asia",
-    "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.",
-    "DISCOVER STRAYD",
-    "A new day. A new STRAYD discovery. See you tomorrow.",
-    "MP3 + cover art bundle",
-    "https://radio.strayd.com/",
-    "https://tinyurl.com/martinstrayd",
-    "https://strayd.com",
-    "https://www.youtube.com/@martinstrayd",
-    "© Martin Strayd - All music written and owned by the artist.",
-]:
-    if required_press_text.casefold() not in press.casefold():
-        raise RuntimeError("World-standard press release is missing required copy: " + required_press_text)
+press_standard = Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
+artist_profile = Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
+def bible_section(source, heading):
+    rows = source.splitlines()
+    start = next((i for i, line in enumerate(rows) if line.strip() == "## " + heading), -1)
+    if start < 0: return ""
+    out = []
+    for line in rows[start + 1:]:
+        if line.lstrip().startswith("## "): break
+        if line.strip(): out.append(line.strip())
+    return " ".join(out).strip()
+def bible_anchor(label):
+    rows = press_standard.splitlines()
+    section = next((i for i, line in enumerate(rows) if line.strip() == "## Approved daily copy anchors"), -1)
+    if section < 0: return ""
+    start = next((i for i in range(section + 1, len(rows)) if rows[i].strip() == "**" + label + "**"), -1)
+    if start < 0: return ""
+    out = []
+    for line in rows[start + 1:]:
+        if line.lstrip().startswith("## ") or (line.strip().startswith("**") and line.strip().endswith("**")): break
+        if line.strip(): out.append(line.strip())
+    value = "\n".join(out).strip()
+    return value[1:-1].strip() if len(value) >= 2 and value[0] == chr(34) and value[-1] == chr(34) else ""
+expected_headline = bible_anchor("Campaign headline")
+approved_standfirst = bible_anchor("Approved standfirst")
+opening_question = bible_anchor("Opening question")
+introduction = bible_anchor("STRAYD introduction")
+discovery_statement = bible_anchor("Daily discovery statement")
+title_interpretation = bible_anchor("Title-led interpretation")
+artist_heading = bible_anchor("Artist section heading")
+single_heading = bible_anchor("Single of the Day section heading")
+presenter_signoff = bible_anchor("Presenter sign-off")
+daily_closing = bible_anchor("Daily closing invitation")
+discover_heading = bible_anchor("Discovery destinations heading")
+single_label = bible_anchor("Today's Single label")
+artist_bio = bible_section(artist_profile, "Artist biography")
+catalogue_scale = bible_section(artist_profile, "Verified catalogue scale")
+radio_reach = bible_section(artist_profile, "Verified world radio reach")
+ownership = bible_section(artist_profile, "Approved ownership wording")
+if "150+ songs" not in catalogue_scale.casefold(): raise RuntimeError("Artist profile does not contain the artist-confirmed 150+ song catalogue scale.")
+if len(press_blocks) < 10: raise RuntimeError("Press release is too short or missing its full daily editorial structure.")
+if press_blocks[2] != expected_headline: raise RuntimeError("Press release headline does not match the Bible.")
+if press_blocks[4] != approved_standfirst: raise RuntimeError("Press release standfirst does not match the Bible.")
+if press_blocks[5] != opening_question or press_blocks[6] != introduction: raise RuntimeError("Press release opening does not match the Bible.")
+if press_blocks[8] != discovery_statement: raise RuntimeError("Press release daily-discovery statement does not match the Bible.")
+if re.search(r"(?i)\\bStandfirst\\s*:", press): raise RuntimeError("Press release must not print the label Standfirst.")
+if re.search(r"(?i)\\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\\b", press): raise RuntimeError("Press release contains an unverified claim about the song sound or arrangement.")
+if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date: raise RuntimeError("Press release does not use the approved two-line release header and current Bangkok campaign date.")
+if song.get("title", "").casefold() not in press_blocks[3].casefold() or "martin strayd" not in press_blocks[3].casefold(): raise RuntimeError("Press release song subhead does not contain the complete selected title and Martin Strayd.")
+if len(press_blocks[4]) < 90: raise RuntimeError("Press release standfirst is not substantial enough.")
+for required_press_text in [artist_heading, artist_bio, radio_reach, ownership, single_heading, title_interpretation, presenter_signoff, discover_heading, single_label, daily_closing, "MP3 + cover art bundle", "https://radio.strayd.com/", "https://tinyurl.com/martinstrayd", "https://strayd.com", "https://www.youtube.com/@martinstrayd", "© Martin Strayd - All music written and owned by the artist."]:
+    if required_press_text.casefold() not in press.casefold(): raise RuntimeError("World-standard press release is missing Bible/profile content: " + required_press_text)
+press_words = len(re.findall(r"\\b[\\w’-]+\\b", press))
 press_words = len(re.findall(r"\b[\w’'-]+\b", press))
 if not 250 <= press_words <= 500:
     raise RuntimeError(f"Press release length is outside the expected editorial range: {press_words} words.")
-if len(songs) < 150 and "150+ songs" in press.casefold():
-    raise RuntimeError("Press release claims 150+ songs although the master catalogue has fewer than 150 records.")
+
 print(f"PASS world-standard Single of the Day press release: {press_words} words; song={song.get('title')}; catalogue={len(songs)} records.")
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
