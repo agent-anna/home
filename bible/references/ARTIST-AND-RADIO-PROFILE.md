@@ -15,6 +15,10 @@ The STRAYD catalogue contains **150+ songs**. This is the artist-confirmed publi
 Martin Strayd's music is currently heard on more than 10 global radio stations.
 
 
+## Approved ownership wording
+
+He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use.
+
 ## Programme context
 
 The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vegch Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
