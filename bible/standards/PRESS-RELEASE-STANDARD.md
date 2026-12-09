@@ -33,6 +33,10 @@ The release should normally be a complete, balanced one-page A4 publication asse
 
 ## Approved daily copy anchors
 
+**Campaign headline**
+
+"ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+
 These lines establish the campaign's recurring editorial identity. Use them as written unless a verified song-specific fact makes a more relevant editorial opening clearly stronger.
 
 **Opening question**
