@@ -222,9 +222,9 @@ if press_blocks[6] != "Meet STRAYD - and the Single of the Day.":
     raise RuntimeError("Press release is missing the STRAYD / Single of the Day introduction.")
 if press_blocks[8] != "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention.":
     raise RuntimeError("Press release is missing the approved daily-discovery statement.")
-if re.search(r"(?i)\\bStandfirst\\s*:", press):
+if re.search(r"(?i)\bStandfirst\s*:", press):
     raise RuntimeError("Press release must not print the label Standfirst.")
-if re.search(r"(?i)\\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\\b", press):
+if re.search(r"(?i)\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b", press):
     raise RuntimeError("Press release contains an unverified claim about the song's sound or arrangement.")
 
 if press_blocks[0] != "FOR IMMEDIATE RELEASE" or press_blocks[1] != campaign_date:
