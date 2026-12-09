@@ -90,7 +90,7 @@ jobs:
           assert '"max_tokens": 3600' not in dahl_text
           press_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
           master_bible = pathlib.Path("bible/MASTER-BIBLE.md").read_text(encoding="utf-8")
-          assert "FOR IMMEDIATE RELEASE" in press_standard and "current campaign date on the next line" in press_standard
+          assert "FOR IMMEDIATE RELEASE" in press_standard and "Month DD, YYYY" in press_standard
           assert "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY." in press_standard
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in press_standard
           assert "more than 10 global radio stations" in press_standard
