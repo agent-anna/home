@@ -105,7 +105,7 @@ print("Live press-release fixture (Bible v3):", song.get("title"), "|", song.get
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio, radio reach and ownership are inserted from the verified artist profile, not model paraphrase.")
-print("Groq writes only the song-specific story; the complete publication is assembled from Bible anchors and verified profile facts.")
+print("Bible v4 live check: Groq story-only output, exact profile facts, publication anchors and real MP3 exports.")
 print("Live preview reuse requires press_template_version=daily-template-v4; stale legacy previews are regenerated.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
