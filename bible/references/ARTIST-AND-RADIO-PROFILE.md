@@ -13,7 +13,7 @@ Martin Strayd's music is currently heard on more than 10 global radio stations.
 
 ## Programme context
 
-The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vech-Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
+The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vegch Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
 
 ## Claims that must not be inferred
 
