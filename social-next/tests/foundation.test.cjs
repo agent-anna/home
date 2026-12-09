@@ -181,7 +181,7 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(groq.includes("_press_story_blocks"));
   assert.ok(groq.includes("Write only the song-specific editorial story"));
   assert.ok(groq.includes("two or three substantial paragraphs"));
-  assert.ok(groq.includes("_press_body_words < 45"));
+  assert.ok(groq.includes("_press_story_word_count < 45"));
   assert.ok(groq.includes("_press_body_words"));
   assert.ok(!groq.includes("_title_words"));
   assert.ok(!groq.includes("_title_angle"));
