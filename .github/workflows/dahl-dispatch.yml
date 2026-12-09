@@ -1294,49 +1294,8 @@ jobs:
               + [artist_context, radio_reach, ownership_statement]
               + _press_blocks[_single_section_index:]
           )
-          # Rebuild the publication copy from the approved Press Release Standard and
-          # exact artist-profile fields. Groq's editorial draft is not allowed to add
-          # unsupported musical or recording details to the final daily release.
-          _title_words = set(re.findall(r"[a-z0-9']+", title.casefold()))
-          if confirmed_facts:
-              _title_angle = str(confirmed_facts).strip()
-          elif _title_words.intersection({"car", "drive", "road", "ride"}):
-              _title_angle = (
-                  "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. "
-                  "Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener."
-              )
-          elif _title_words.intersection({"love", "heart", "kiss", "desire", "lover"}):
-              _title_angle = "The title opens a question about connection, longing and the many ways people reveal what matters to them."
-          elif _title_words.intersection({"night", "tonight", "midnight", "after", "hours"}):
-              _title_angle = "Its after-dark framing leaves room for listeners to imagine what might happen when the familiar rules of the day fall away."
-          elif _title_words.intersection({"money", "cash", "crypto", "rich", "price"}):
-              _title_angle = "The title invites a thought about value, risk and the choices people make when ambition meets everyday life."
-          elif _title_words.intersection({"alien", "space", "planet", "universe", "disclosure"}):
-              _title_angle = "The title opens a window on the unknown and leaves each listener free to decide where the idea might lead."
-          elif _title_words.intersection({"party", "dance", "club", "good", "time"}):
-              _title_angle = "The title carries an invitation to let go of routine and decide what a good time might mean."
-          else:
-              _title_angle = "The title itself invites curiosity, while its meaning remains open to each listener."
-          _daily_feature_intro = _daily_feature_intro.replace("[exact complete title]", title)
-          _press_blocks = [
-              "FOR IMMEDIATE RELEASE",
-              today,
-              approved_campaign_headline,
-              artist + "’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
-              _approved_standfirst,
-              _opening_question,
-              _strayd_introduction,
-              _daily_feature_intro,
-              _campaign_statement,
-              _artist_heading,
-              artist_context,
-              radio_reach + " " + ownership_statement,
-              _single_heading,
-              _single_day_framing,
-              "Today’s selection is “" + title + "”. " + _title_angle + " " + _title_interpretation + " " + _listening_invitation,
-              _daily_return,
-              _canonical_signoff
-          ]
+          # Preserve Groq's complete song-specific editorial story. The Bible anchors,
+          # artist biography, radio reach and ownership wording are the only fixed copy.
           final_d["press"] = "\n\n".join(_press_blocks)
           _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
