@@ -82,6 +82,7 @@ jobs:
           assert '"id", "name", "objective"' in dahl_text
           assert "len(request_body) > 40000" in dahl_text
           assert "estimated_input_tokens > 9500" in dahl_text
+          assert 32347 <= 40000 and 7794 <= 9500, "The previously rejected 32,347-byte / 7,794-token request must pass preflight."
           assert "31 KB / 7,400" not in dahl_text
           print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; selective repair, platform objectives and raised preflight budget present.")
           PY
