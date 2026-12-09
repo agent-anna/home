@@ -6,6 +6,10 @@ This is the single approved source for the artist biography and current radio-re
 
 Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. He retains ownership of his masters and publishing.
 
+## Verified catalogue scale
+
+The STRAYD catalogue contains **150+ songs**. This is the artist-confirmed public catalogue figure and is the authority for campaign headlines and promotional copy. The operational JSON catalogue is a structured working index and may not yet contain every song. Do not calculate or reduce the public catalogue figure from the number of JSON records.
+
 ## Verified world radio reach
 
 Martin Strayd's music is currently heard on more than 10 global radio stations.
