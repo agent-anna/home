@@ -1334,7 +1334,7 @@ jobs:
                artist + "’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
                _approved_standfirst]
               + _opening_blocks
-              + [_bio_heading, _verified_artist_bio, _verified_radio_reach, _ownership_line, _single_heading]
+              + [_bio_heading, _verified_artist_bio, _verified_radio_reach + " " + _ownership_line, _single_heading]
               + _single_story_blocks
               + ["Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."]
           )
