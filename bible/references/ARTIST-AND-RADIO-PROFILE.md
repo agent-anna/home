@@ -1,6 +1,6 @@
 # VERIFIED ARTIST AND RADIO PROFILE
 
-This is the single approved source for the artist biography and current radio-reach wording used by Social Maker, press copy and related campaign tools. Do not create separate hard-coded biographies or station lists in applications.
+This is the single approved source for the artist biography, 150+ song catalogue scale, current worldwide radio reach, ownership wording and presenter identity used by Social Maker, press copy and related campaign tools. Do not create separate hard-coded biographies, catalogue counts or station lists in applications.
 
 ## Artist biography
 
