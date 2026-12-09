@@ -102,6 +102,7 @@ preferred_title = "Let My Car Drive By Itself Tonight"
 song = next((item for item in songs if item.get("title") == preferred_title), None) or next((item for item in songs if str(item.get("description") or "").strip()), songs[0])
 
 print("Live press-release fixture:", song.get("title"), "|", song.get("id"), "| catalogue records:", len(songs))
+print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
