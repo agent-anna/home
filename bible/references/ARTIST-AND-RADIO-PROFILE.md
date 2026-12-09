@@ -1,19 +1,27 @@
 # VERIFIED ARTIST AND RADIO PROFILE
 
-This is the single approved source for the artist biography and current radio-reach wording used by Social Maker, press copy and related campaign tools. Do not create separate hard-coded biographies or station lists in applications.
+This is the single approved source for the artist biography, 150+ song catalogue scale, current worldwide radio reach, ownership wording and presenter identity used by Social Maker, press copy and related campaign tools. Do not create separate hard-coded biographies, catalogue counts or station lists in applications.
 
 ## Artist biography
 
-Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. He retains ownership of his masters and publishing.
+Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia.
+
+## Verified catalogue scale
+
+The STRAYD catalogue contains **150+ songs**. This is the artist-confirmed public catalogue figure and is the authority for campaign headlines and promotional copy. The operational JSON catalogue is a structured working index and may not yet contain every song. Do not calculate or reduce the public catalogue figure from the number of JSON records.
 
 ## Verified world radio reach
 
 Martin Strayd's music is currently heard on more than 10 global radio stations.
 
 
+## Approved ownership wording
+
+He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use.
+
 ## Programme context
 
-The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vech-Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
+The Single of the Day campaign is presented through The Daily Very Show with Veg Anna. The written presenter name is Veg Anna. Vegch Anna is pronunciation guidance for speech only. Describe the programme as the campaign's daily editorial and radio presentation; do not call it globally syndicated or claim a broadcast premiere or exclusive unless separately confirmed.
 
 ## Claims that must not be inferred
 
