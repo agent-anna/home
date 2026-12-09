@@ -927,7 +927,7 @@ jobs:
               "You are Agent Anna, the senior international music publicist and editorial producer for Martin Strayd / STRAYD. "
               "\n\nAUTHORITATIVE PRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8", errors="ignore") +
-              "\n\nTASK: Write only the song-specific editorial story for the Single of the Day section: two or three substantial paragraphs, approximately 90-140 words in total. "
+              "\n\nTASK: Write only the song-specific editorial story for the Single of the Day section: two concise, substantial paragraphs, approximately 50-65 words in total. "
               "Use the complete selected song title and verified song context. Be distinctive, intelligent and publication-quality. If no verified song description is available, offer a thoughtful title-led interpretation and leave its meaning open to the listener. "
               "Do not output any release header, date, headline, subhead, standfirst, recurring campaign anchors, section headings, artist biography, radio reach, ownership wording, presenter sign-off, destination links or footer. The workflow assembles the complete publication from the Bible and artist profile. "
               "Do not invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators or backstory. "
@@ -959,7 +959,7 @@ jobs:
                       }
                   }
               },
-              "max_tokens": 2200
+              "max_tokens": 600
           }, ensure_ascii=False).encode("utf-8")
           import time
           _press_started = time.perf_counter()
@@ -1200,7 +1200,7 @@ jobs:
               print("Press story fact guard removed unsupported sound/recording claims.")
           _press_story_blocks = _press_story_clean
           _press_story_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_press_story_blocks)))
-          if _press_story_word_count < 45:
+          if not 40 <= _press_story_word_count <= 80:
               raise RuntimeError("Press release rejected: the verified song-specific story is too short after fact checking.")
           _daily_feature_intro_today = _daily_feature_intro.replace("[exact complete title]", title)
           _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
@@ -1237,7 +1237,7 @@ jobs:
           if radio_reach not in _press_blocks or ownership_statement not in _press_blocks:
               raise RuntimeError("Campaign rejected: the exact approved radio-reach or ownership wording from the profile is missing.")
           _press_body_words = len(re.findall(r"\b[\w’'-]+\b", final_d["press"]))
-          if not 250 <= _press_body_words <= 500:
+          if not 300 <= _press_body_words <= 475:
               raise RuntimeError("Campaign rejected: the Bible-assembled press release is outside the one-page editorial word range (" + str(_press_body_words) + " words).")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
