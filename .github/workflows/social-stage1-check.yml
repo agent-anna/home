@@ -70,6 +70,14 @@ jobs:
           groq = pathlib.Path(".github/workflows/dahl-dispatch.yml").read_text(encoding="utf-8")
           for marker in ["targeted_platform_originality_repair", "sound-claims-v2", "git push origin \"HEAD:$GITHUB_REF_NAME\""]:
               assert marker in groq, f"Missing Groq release safeguard: {marker}"
+          press_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
+          artist_profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
+          for marker in ["press_standard_file = next(", "def read_press_anchor(label):", "_campaign_headline = read_press_anchor(\"Campaign headline\")", "_press_story_blocks =", "AUTHORITATIVE PRESS RELEASE STANDARD:", "The complete publication, fixed campaign copy", "ownership_statement = dash_clean(read_markdown_section(profile_path, \"Approved ownership wording\"))"]:
+              assert marker in groq, f"Groq press workflow is not Bible-driven: {marker}"
+          for marker in ["ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.", "The complete title is presented as the artist’s work", "The Single of the Day gives one selected STRAYD song", "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."]:
+              assert marker in press_standard, f"Missing canonical press rule in Bible: {marker}"
+          for marker in ["150+ songs", "more than 10 global radio stations", "Vegch Anna is pronunciation guidance for speech only."]:
+              assert marker in artist_profile, f"Missing approved artist fact in Bible profile: {marker}"
           PY
       - name: Install browser test dependencies
         run: npm install --no-save playwright @axe-core/playwright jszip
