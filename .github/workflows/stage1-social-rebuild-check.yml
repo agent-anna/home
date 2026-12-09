@@ -94,6 +94,7 @@ jobs:
           assert "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY." in press_standard
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in press_standard
           assert "more than 10 global radio stations" in press_standard
+          assert "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music." in press_standard
           assert "catalogue_song_count" in dahl_text and "approved_campaign_headline" in dahl_text
           assert "press_standard_text" in dahl_text and "AUTHORITATIVE 2027 PRESS RELEASE STANDARD" in dahl_text
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
