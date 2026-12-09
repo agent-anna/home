@@ -106,6 +106,7 @@ print("Press prompt context: compact Social Bible for social copy; complete Pres
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio and radio reach are inserted from the verified artist profile, not model paraphrase.")
 print("Final release is assembled from the approved daily campaign template; unsupported sound claims are rejected.")
+print("Live preview reuse requires press_template_version=daily-template-v2; stale legacy previews are regenerated.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
