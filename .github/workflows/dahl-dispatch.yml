@@ -1297,48 +1297,22 @@ jobs:
               + [artist_context, radio_reach, ownership_statement]
               + _press_blocks[_single_section_index:]
           )
-          # Assemble the publication from the approved Bible anchors and exact artist
-          # profile fields. Groq's draft is not allowed to invent song-sound or recording details.
-          _title_words = set(re.findall(r"[a-z0-9']+", title.casefold()))
-          if confirmed_facts:
-              _title_angle = str(confirmed_facts).strip()
-          elif _title_words.intersection({"car", "drive", "road", "ride"}):
-              _title_angle = (
-                  "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. "
-                  "Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener."
-              )
-          elif _title_words.intersection({"love", "heart", "kiss", "desire", "lover"}):
-              _title_angle = "The title opens a question about connection, longing and the many ways people reveal what matters to them."
-          elif _title_words.intersection({"night", "tonight", "midnight", "after", "hours"}):
-              _title_angle = "Its after-dark framing leaves room for listeners to imagine what might happen when the familiar rules of the day fall away."
-          elif _title_words.intersection({"money", "cash", "crypto", "rich", "price"}):
-              _title_angle = "The title invites a thought about value, risk and the choices people make when ambition meets everyday life."
-          elif _title_words.intersection({"alien", "space", "planet", "universe", "disclosure"}):
-              _title_angle = "The title opens a window on the unknown and leaves each listener free to decide where the idea might lead."
-          elif _title_words.intersection({"party", "dance", "club", "good", "time"}):
-              _title_angle = "The title carries an invitation to let go of routine and decide what a good time might mean."
-          else:
-              _title_angle = "The title itself invites curiosity, while its meaning remains open to each listener."
-          _daily_feature_intro = _daily_feature_intro.replace("[exact complete title]", title)
-          _press_blocks = [
-              "FOR IMMEDIATE RELEASE",
-              today,
-              approved_campaign_headline,
-              "Martin Strayd’s “" + title + "” takes the spotlight in an international daily music-discovery series.",
-              _approved_standfirst,
-              _opening_question,
-              _strayd_introduction,
-              _daily_feature_intro,
-              _campaign_statement,
-              _artist_heading,
-              artist_context,
-              radio_reach + " " + ownership_statement,
-              _single_heading,
-              _single_day_framing,
-              "Today’s selection is “" + title + "”. " + _title_angle + " " + _title_interpretation + " " + _listening_invitation,
-              _daily_return,
-              _canonical_signoff
-          ]
+          _daily_feature_intro_today = _daily_feature_intro.replace("[exact complete title]", title)
+          _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
+          _required_daily_anchors = (
+              _opening_question, _strayd_introduction, _approved_standfirst,
+              _daily_feature_intro_today, _campaign_statement, _single_day_framing,
+              _title_interpretation, _listening_invitation, _daily_return
+          )
+          _missing_daily_anchors = [anchor for anchor in _required_daily_anchors if anchor not in _press_blocks]
+          if _missing_daily_anchors:
+              raise RuntimeError("Press release rejected: the generated copy omitted exact Bible anchors: " + " | ".join(_missing_daily_anchors))
+          if _press_blocks[0] != _release_marker or _press_blocks[1] != today:
+              raise RuntimeError("Press release rejected: release marker or campaign date differs from the Bible.")
+          if _press_blocks[2] != approved_campaign_headline or _press_blocks[3] != _approved_song_subhead:
+              raise RuntimeError("Press release rejected: recurring headline or song subhead differs from the Bible.")
+          if _press_blocks[4] != _approved_standfirst:
+              raise RuntimeError("Press release rejected: approved standfirst differs from the Bible.")
           final_d["press"] = "\n\n".join(_press_blocks)
           _editorial_story = " ".join(_press_blocks[5:-1])
           if not _editorial_story.strip():
