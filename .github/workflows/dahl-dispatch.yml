@@ -471,14 +471,15 @@ jobs:
               date_line, date_value, campaign_headline, headline, old_standfirst = editorial[0], editorial[1], editorial[2], editorial[3], editorial[4]
               signoff = editorial[-1]
               story_blocks = editorial[5:-1]
-              radio_blocks = [p for p in story_blocks if re.search(r"more than 10 global radio stations", p, re.I)]
-              bio_blocks = [p for p in story_blocks if re.search(r"Australian|singer-songwriter|40 years|four decades|Thailand|mastering engineer|tour manager|guitar technician|guitar tech", p, re.I)]
+              radio_blocks = [p for p in story_blocks if p == radio_reach]
+              bio_blocks = [p for p in story_blocks if p == artist_context]
+              ownership_blocks = [p for p in story_blocks if p == ownership_statement]
               section_heading_blocks = [p for p in story_blocks if p in (_artist_heading, _single_heading)]
               if not radio_blocks:
                   raise RuntimeError("The verified radio-reach paragraph could not be identified and protected. Nothing was shortened.")
               if not bio_blocks:
                   raise RuntimeError("The artist biography paragraph could not be identified and protected. Nothing was shortened.")
-              protected_story_blocks = list(dict.fromkeys(radio_blocks + bio_blocks + section_heading_blocks))
+              protected_story_blocks = list(dict.fromkeys(radio_blocks + bio_blocks + ownership_blocks + section_heading_blocks))
               protected_map = {}
               editable_blocks = []
               for block_index, part in enumerate(story_blocks):
@@ -603,7 +604,7 @@ jobs:
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
               if campaign_headline != approved_campaign_headline:
                   raise RuntimeError("The protected daily campaign headline changed during A4 revision.")
-              if "more than 10 global radio stations" not in revised_press.casefold():
+              if radio_reach.casefold() not in revised_press.casefold():
                   raise RuntimeError("The protected verified radio-reach wording was not preserved.")
               if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "See you tomorrow" not in signoff or "Stay tuned" not in signoff:
                   raise RuntimeError("A required programme or presenter detail was lost during A4 revision.")
@@ -1222,7 +1223,7 @@ jobs:
               raise RuntimeError("Press release rejected: the artist credentials section heading is missing.")
           if _single_heading not in final_d["press"]:
               raise RuntimeError("Press release rejected: the daily Single of the Day editorial section is missing.")
-          if not re.search(r"more than 10 global radio stations", final_d["press"], re.I):
+          if radio_reach not in final_d["press"]:
               raise RuntimeError("Press release rejected: verified global radio reach is missing.")
           if _canonical_signoff not in final_d["press"]:
               raise RuntimeError("Press release rejected: the exact presenter sign-off is missing.")
@@ -1294,7 +1295,7 @@ jobs:
               raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining today's song and the daily discovery series.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
-          if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
+          if radio_reach not in final_d["press"]:
               raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
           if artist_context not in _press_blocks:
               raise RuntimeError("Campaign rejected: the exact approved artist biography from the profile is missing.")
