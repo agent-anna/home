@@ -387,11 +387,12 @@ jobs:
           if not profile_path.is_file() or not rights_path.is_file():
               raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
-          artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
+          artist_context = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
-          radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
+          radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+          ownership_statement = dash_clean(read_markdown_section(profile_path, "Approved ownership wording"))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("STRAYD Radio / Scene") or "")
-          if not artist_context or not radio_reach or not artist_hub:
+          if not artist_context or not radio_reach or not ownership_statement or not artist_hub:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
@@ -399,11 +400,35 @@ jobs:
           if not press_standard_file or not pathlib.Path(press_standard_file).is_file():
               raise RuntimeError("The manifest-declared Press Release Standard is missing.")
           press_standard_text = pathlib.Path(press_standard_file).read_text(encoding="utf-8", errors="ignore")
-          _headline_match = re.search(r"(?im)^The exact recurring campaign headline:\s*\*\*(.+?)\*\*", press_standard_text)
-          if not _headline_match:
+          def read_press_anchor(label):
+              lines = press_standard_text.splitlines()
+              section_index = next((i for i, line in enumerate(lines) if line.strip() == "## Approved daily copy anchors"), -1)
+              if section_index < 0:
+                  return ""
+              start_index = next((i for i in range(section_index + 1, len(lines)) if lines[i].strip() == "**" + label + "**"), -1)
+              if start_index < 0:
+                  return ""
+              content = []
+              for line in lines[start_index + 1:]:
+                  if re.match(r"^\s*##\s|^\s*\*\*.+\*\*\s*$", line):
+                      break
+                  if line.strip():
+                      content.append(line.strip())
+              value = "\n".join(content).strip()
+              match = re.fullmatch(r'"([\s\S]*)"', value)
+              return match.group(1).strip() if match else ""
+          approved_campaign_headline = read_press_anchor("Campaign headline")
+          if not approved_campaign_headline:
               raise RuntimeError("The Press Release Standard is missing its exact recurring campaign headline.")
-          approved_campaign_headline = _headline_match.group(1).strip()
           catalogue_scale = read_markdown_section(profile_path, "Verified catalogue scale")
+          _artist_heading = read_press_anchor("Artist section heading")
+          _single_heading = read_press_anchor("Single of the Day section heading")
+          _canonical_signoff = read_press_anchor("Presenter sign-off")
+          _daily_closing = read_press_anchor("Daily closing invitation")
+          _discover_heading = read_press_anchor("Discovery destinations heading")
+          _single_label = read_press_anchor("Today's Single label")
+          if not all((_artist_heading, _single_heading, _canonical_signoff, _daily_closing, _discover_heading, _single_label)):
+              raise RuntimeError("The Press Release Standard is missing one or more required publication anchors.")
           if "150+ songs" not in catalogue_scale.casefold():
               raise RuntimeError("The artist profile is missing the verified 150+ song catalogue statement.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
