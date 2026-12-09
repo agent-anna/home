@@ -89,38 +89,39 @@ jobs:
           assert 32347 <= 33000 and 7794 <= 8500, "The previously rejected 32,347-byte / 7,794-token prompt must pass the revised input guard."
           assert '"max_tokens": 3600' not in dahl_text
           press_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
-          master_bible = pathlib.Path("bible/MASTER-BIBLE.md").read_text(encoding="utf-8")
-          assert "FOR IMMEDIATE RELEASE" in press_standard and "Month DD, YYYY" in press_standard
-          assert "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY." in press_standard
+          assert "FOR IMMEDIATE RELEASE" in press_standard
+          assert "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY." in press_standard
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in press_standard
-          assert "more than 10 global radio stations" in press_standard
-          assert "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music." in press_standard
-          assert "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected:" in press_standard
-          assert "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?" in press_standard
+          assert "Approved standfirst" in press_standard and "Opening question" in press_standard
+          assert "Daily feature intro" in press_standard and "Campaign statement" in press_standard
+          assert "Single of the Day framing" in press_standard and "Listening invitation" in press_standard
           assert "The complete title is presented as the artist’s work; its interpretation is left open to the listener." in press_standard
-          assert "He retains ownership of his masters and publishing - an independent artist with control of the music" in press_standard
           artist_profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
+          assert "Martin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music." in artist_profile
+          assert "150+ songs" in artist_profile and "more than 10 global radio stations" in artist_profile
+          assert "He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use." in artist_profile
           assert "The written presenter name is Veg Anna." in artist_profile
           assert "Vegch Anna is pronunciation guidance for speech only." in artist_profile
           assert "Vech-Anna" not in artist_profile
-          assert "_verified_artist_bio" in dahl_text and "_verified_radio_reach" in dahl_text
+          assert 'approved_campaign_headline = read_press_anchor("Campaign headline")' in dahl_text
+          assert 'artist_context = dash_clean(read_markdown_section(profile_path, "Artist biography"))' in dahl_text
+          assert 'radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))' in dahl_text
+          assert 'ownership_statement = dash_clean(read_markdown_section(profile_path, "Approved ownership wording"))' in dahl_text
+          for anchor in ("Opening question", "STRAYD introduction", "Approved standfirst", "Daily feature intro", "Campaign statement", "Single of the Day framing", "Title-led interpretation", "Listening invitation", "Daily return"):
+              assert f'read_press_anchor("{anchor}")' in dahl_text
           assert '"press_template_version": "daily-template-v2"' in dahl_text
           live_test = pathlib.Path("social-next/tests/live-integration.py").read_text(encoding="utf-8")
           assert 'cached.get("press_template_version") == "daily-template-v2"' in live_test
-          assert "catalogue_song_count" in dahl_text and "approved_campaign_headline" in dahl_text
+          assert "verified_catalogue_scale" in dahl_text and "approved_campaign_headline" in dahl_text
           assert "press_standard_text" in dahl_text and "AUTHORITATIVE 2027 PRESS RELEASE STANDARD" in dahl_text
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
           assert manifest["campaignSections"]["bible/standards/PRESS-RELEASE-STANDARD.md"] == ["Mission"]
-          assert "150+ SONGS" in dahl_text and "if len(songs) >= 150" in dahl_text
+          assert "150+ SONGS" in press_standard and "if len(songs) >= 150" not in dahl_text
           assert "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST." in dahl_text
           assert "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN" in dahl_text
-          assert 'destination_lines = ["DISCOVER STRAYD"]' in dahl_text
-          assert "A new day. A new STRAYD discovery. See you tomorrow." in dahl_text
+          assert 'destination_lines = [_discover_heading, _single_label]' in dahl_text
           assert 'FOR IMMEDIATE RELEASE - " + today' not in dahl_text, "Legacy one-line press date must not overwrite the approved two-line header."
-          assert '_press_blocks[0].casefold() != "for immediate release"' in dahl_text
-          assert 'for _bio_fact in ("more than 40 years in music", "Steve Jones", "Doug Fieger", "Thailand", "Asia")' in dahl_text
           assert 'press-fit revision' not in dahl_text.lower() or "protected_story_blocks" in dahl_text
-          print(f"Groq workflow YAML parsed; {dahl_checked} embedded Python scripts parsed; TPM budget and complete daily world-media press-release standard enforced.")
           PY
       - name: Install browser test dependencies
         run: npm install --no-save playwright @axe-core/playwright jszip
