@@ -387,14 +387,61 @@ jobs:
           if not profile_path.is_file() or not rights_path.is_file():
               raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
-          artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
+          artist_context = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
-          radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
+          radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+          ownership_statement = dash_clean(read_markdown_section(profile_path, "Approved ownership wording"))
+          catalogue_scale = dash_clean(read_markdown_section(profile_path, "Verified catalogue scale"))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("STRAYD Radio / Scene") or "")
           if not artist_context or not radio_reach or not artist_hub:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
+          press_standard_file = next((name for name in manifest.get("requiredFiles", []) if name.endswith("PRESS-RELEASE-STANDARD.md")), None)
+          if not press_standard_file or not pathlib.Path(press_standard_file).is_file():
+              raise RuntimeError("The manifest-declared Press Release Standard is missing.")
+          press_standard_text = pathlib.Path(press_standard_file).read_text(encoding="utf-8", errors="ignore")
+          def read_press_anchor(label):
+              lines = press_standard_text.splitlines()
+              section_index = next((i for i, line in enumerate(lines) if line.strip() == "## Approved daily copy anchors"), -1)
+              if section_index < 0:
+                  return ""
+              start_index = next((i for i in range(section_index + 1, len(lines)) if lines[i].strip() == "**" + label + "**"), -1)
+              if start_index < 0:
+                  return ""
+              value = next((line.strip() for line in lines[start_index + 1:] if line.strip()), "")
+              match = re.fullmatch(r'"([\s\S]*)"', value)
+              return match.group(1).strip() if match else ""
+          _release_marker = read_press_anchor("Release marker")
+          _song_subhead_template = read_press_anchor("Song subhead template")
+          _campaign_headline = read_press_anchor("Campaign headline")
+          _artist_heading = read_press_anchor("Artist section heading")
+          _single_heading = read_press_anchor("Single of the Day section heading")
+          _canonical_signoff = read_press_anchor("Presenter sign-off")
+          _daily_closing = read_press_anchor("Daily closing invitation")
+          _discover_heading = read_press_anchor("Discovery destinations heading")
+          _single_label = read_press_anchor("Today's Single label")
+          _opening_question = read_press_anchor("Opening question")
+          _strayd_introduction = read_press_anchor("STRAYD introduction")
+          _approved_standfirst = read_press_anchor("Approved standfirst")
+          _daily_feature_intro = read_press_anchor("Daily feature intro")
+          _campaign_statement = read_press_anchor("Campaign statement")
+          _single_day_framing = read_press_anchor("Single of the Day framing")
+          _title_interpretation = read_press_anchor("Title-led interpretation")
+          _listening_invitation = read_press_anchor("Listening invitation")
+          _daily_return = read_press_anchor("Daily return")
+          _required_press_anchors = (
+              _release_marker, _song_subhead_template, _campaign_headline, _artist_heading, _single_heading,
+              _canonical_signoff, _daily_closing, _discover_heading, _single_label, _opening_question,
+              _strayd_introduction, _approved_standfirst, _daily_feature_intro, _campaign_statement,
+              _single_day_framing, _title_interpretation, _listening_invitation, _daily_return
+          )
+          if not all(_required_press_anchors):
+              raise RuntimeError("The Press Release Standard is missing one or more required publication anchors.")
+          if "150+ songs" not in catalogue_scale.casefold():
+              raise RuntimeError("The artist profile is missing the verified 150+ song catalogue statement.")
+          if not artist_context or not radio_reach or not ownership_statement:
+              raise RuntimeError("The artist profile is missing the approved biography, worldwide radio reach or ownership wording.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
               # A manual-preview-only second editorial pass. The browser supplies the
@@ -856,19 +903,19 @@ jobs:
 
           # Generate the world-media press release separately so the seven social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
-          press_only_system = sys_msg + (
-              "\n\nTASK: Write ONLY the complete Single of the Day press release for Martin Strayd. "
-              "Include the current FOR IMMEDIATE RELEASE date line, a distinctive headline containing the exact song title and Martin Strayd, "
-              "one concise standfirst, a specific editorial story, the verified artist biography and the exact radio-reach fact, "
-              "and the canonical Veg Anna / The Daily Very Show sign-off. "
-              "Do not include destinations or the ownership footer; the workflow appends those from the canonical rights reference. "
-              "Never invent song, recording, lyric, event, station, award or chart facts. "
-              "Return one JSON object with the single required string property press."
+          press_only_system = (
+              "You are writing the song-specific editorial story for the STRAYD Single of the Day daily international music feature. "
+              "The complete publication, fixed campaign copy, artist biography, worldwide radio fact, headings, sign-off, destinations and ownership footer are assembled by the workflow from the authoritative Bible. "
+              "Write ONLY the changing song-specific story: two concise, intelligent paragraphs totalling approximately 50-65 words. "
+              "Use the exact complete catalogue title as one work identity. Build a strong, defensible human, cultural, humorous, emotional or social angle from verified song context; if none exists, use a clearly signposted interpretation and leave the meaning open to the listener. "
+              "Do not invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory, audience reactions or release claims. "
+              "Do not write a headline, date, standfirst, biography, radio-reach claim, section heading, sign-off, URL or footer. "
+              "Return one JSON object with the single required string property press.\n\nAUTHORITATIVE PRESS RELEASE STANDARD:\n" + press_standard_text
           )
           press_only_user = (
-              "Write the complete press release now. Use only the verified campaign brief below. "
-              "The song is a catalogue release being featured today, not a new-release announcement. Its original releaseDate is internal catalogue metadata only: do not mention the original release date in the headline, standfirst or editorial story, and do not write phrases such as 'released on [date]'. The current campaign date belongs only in the FOR IMMEDIATE RELEASE header. Mention an older date only if essential to a specific, verified historical story. "
-              "Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+              "Write only the 50-65 word song-specific editorial story for today's selected STRAYD song. "
+              "The song is an existing catalogue selection, not automatically a new release or premiere. Its original releaseDate is internal metadata and must not appear in the story. "
+              "Use only the verified campaign brief below; do not invent details. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
               "model": "openai/gpt-oss-20b",
@@ -1065,169 +1112,65 @@ jobs:
               _yt_title = _yt_identity
           final_d["ytTitle"] = _yt_title
 
-          final_d["press"] = editorial_press_cleanup(final_d.get("press", ""))
-
-          # If no verified song facts exist, remove claims about how the recording
-          # sounds. The title may be interpreted; instruments, vocals, tempo and
-          # production details may not be invented.
-          _unverified_sound_pattern = re.compile(
-              r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
-              r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
-              r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
-              r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
-              re.I
-          )
-
-          def sanitize_unverified_sound_claims(value, safe_replacement):
-              text = str(value or "").replace("sonic snapshot", "title-led reflection")
-              sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'🚨🎧🎬])", text)
-              kept = []
-              removed = False
-              for sentence in sentences:
-                  unsupported = [
-                      match.group(0) for match in _unverified_sound_pattern.finditer(sentence)
-                      if match.group(0).casefold() not in confirmed_facts.casefold()
-                  ]
-                  if unsupported:
-                      removed = True
-                  else:
-                      kept.append(sentence)
-              result = " ".join(kept).strip()
-              if removed and safe_replacement:
-                  result = (result + " " + safe_replacement).strip()
-              if removed:
-                  print("Editorial fact guard removed unsupported sound/recording claims.")
-              return result
-
-          _safe_editorial_replacements = {
-              "djIntro": "We have the exact song title; now let the song tell its own story.",
-              "tiktok": "Here is the complete song title. Listen, then tell us what the song actually made you think about.",
-              "instagram": "One complete song title, one listening moment, and room for your own interpretation.",
-              "x": "A song title can start a first impression. The song gets the final word.",
-              "facebook": "A song can mean something different to everyone who hears it. What did this one bring to mind?",
-              "reels": "Show the complete song title exactly as written. Let the song and visual carry the reveal.",
-              "shorts": "Discover the song by its exact title, then decide what stays with you.",
-              "ytDesc": "Discover this song and explore Martin Strayd's wider catalogue."
-          }
-          for _asset_id, _safe_line in _safe_editorial_replacements.items():
-              final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
-
-          _press_parts_for_sound_check = [
-              part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()
+          # Groq returns only the changing song story. Every recurring line and verified
+          # artist fact is read from the Bible; the workflow does not maintain a second copy.
+          _press_story_blocks = [
+              part.strip() for part in re.split(r"\n\s*\n", str(final_d.get("press") or "").strip()) if part.strip()
           ]
-          _signoff_index_for_sound_check = next(
-              (i for i, part in enumerate(_press_parts_for_sound_check)
-               if re.search(r"\bVeg Anna\b", part, re.I) and re.search(r"\bThe Daily Very Show\b", part, re.I)),
-              len(_press_parts_for_sound_check)
-          )
-          if len(_press_parts_for_sound_check) > 2:
-              _press_parts_for_sound_check[2] = sanitize_unverified_sound_claims(
-                  _press_parts_for_sound_check[2],
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
-              )
+          if not _press_story_blocks:
+              raise RuntimeError("Press release rejected: Groq returned no song-specific editorial story.")
+          _press_story_clean = []
           _press_sound_claim_removed = False
-          for _press_index in range(3, _signoff_index_for_sound_check):
-              _original_press_paragraph = _press_parts_for_sound_check[_press_index]
-              _press_parts_for_sound_check[_press_index] = sanitize_unverified_sound_claims(
-                  _original_press_paragraph, ""
-              )
-              if _press_parts_for_sound_check[_press_index] != _original_press_paragraph:
+          for _story_paragraph in _press_story_blocks:
+              _clean_story_paragraph = sanitize_unverified_sound_claims(_story_paragraph, "")
+              if _clean_story_paragraph != _story_paragraph:
                   _press_sound_claim_removed = True
+              if _clean_story_paragraph:
+                  _press_story_clean.append(_clean_story_paragraph)
           if _press_sound_claim_removed:
-              _press_parts_for_sound_check.insert(
-                  _signoff_index_for_sound_check,
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
-              )
-          final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
-
-          # Enforce the editorial rule as well as prompting for it: an older catalogue
-          # release date is metadata, not a sentence that belongs in today's story.
-          _catalogue_release_date = str(song_brief.get("releaseDate") or "").strip()
-          try:
-              _catalogue_date = datetime.date.fromisoformat(_catalogue_release_date[:10])
-          except (TypeError, ValueError):
-              _catalogue_date = None
-          if _catalogue_date and _catalogue_date < local_today:
-              _date_variants = {
-                  _catalogue_date.strftime("%d %B %Y").lstrip("0"),
-                  _catalogue_date.strftime("%B %d, %Y").replace(" 0", " "),
-                  _catalogue_date.strftime("%Y-%m-%d")
-              }
-              _date_pattern = re.compile("|".join(re.escape(value) for value in sorted(_date_variants, key=len, reverse=True)), re.I)
-              _press_paragraphs = re.split(r"\n\s*\n", final_d["press"].strip())
-              _clean_paragraphs = []
-              for _paragraph in _press_paragraphs:
-                  _sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'])", _paragraph.strip())
-                  _sentences = [sentence for sentence in _sentences if not _date_pattern.search(sentence)]
-                  if _sentences:
-                      _clean_paragraphs.append(" ".join(_sentences))
-              final_d["press"] = "\n\n".join(_clean_paragraphs)
-              print("Editorial guard: original catalogue release date excluded from today's press story.")
-          _press_lines = final_d["press"].splitlines()
-          # The workflow owns the release marker and date. Replace a malformed AI version,
-          # or insert it when the model omitted it; never let spacing damage the publication layout.
-          if _press_lines and _press_lines[0].lstrip().lower().startswith("for immediate release"):
-              _press_lines[0] = "FOR IMMEDIATE RELEASE - " + today
-          else:
-              _press_lines = ["FOR IMMEDIATE RELEASE - " + today, ""] + _press_lines
-          if len(_press_lines) > 1 and _press_lines[1].strip():
-              _press_lines.insert(1, "")
-          final_d["press"] = "\n".join(_press_lines)
-          _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
-          if len(_press_blocks) < 5:
-              raise RuntimeError("Campaign rejected: press release needs a date, headline, standfirst, editorial story and Veg Anna sign-off.")
-          _headline = _press_blocks[1]
-          _standfirst = _press_blocks[2]
-          _editorial_story = " ".join(_press_blocks[3:-1])
-          _signoff = _press_blocks[-1]
-          # The Bible defines one exact written close. Repair it deterministically
-          # after generation instead of throwing away a successful Groq response.
-          _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
-          _signoff_has_required_parts = (
-              re.search(r"\bVeg Anna\b", _signoff, re.I)
-              and re.search(r"\bSee you tomorrow\b", _signoff, re.I)
-              and re.search(r"\bStay tuned\b", _signoff, re.I)
-              and re.search(r"\bThe Daily Very Show\b", _signoff, re.I)
-          )
-          if _signoff != _canonical_signoff:
-              # Normalize a near-match to the exact canonical close. If the AI
-              # omitted the sign-off entirely, append it without losing the story.
-              if _signoff_has_required_parts:
-                  _press_blocks[-1] = _canonical_signoff
-              else:
-                  _press_blocks.append(_canonical_signoff)
-              final_d["press"] = "\n\n".join(_press_blocks)
-              _signoff = _canonical_signoff
-          # Preserve the editor's headline, but repair missing mandatory identity
-          # instead of discarding a successful Groq generation.
-          if title.casefold() not in _headline.casefold():
-              _headline = title + " - " + _headline
-          if "martin strayd" not in _headline.casefold():
-              _headline = _headline.rstrip(" .:-") + " - Martin Strayd"
-          _press_blocks[1] = _headline
+              print("Press story fact guard removed unsupported sound/recording claims.")
+          _press_story_blocks = _press_story_clean
+          _press_story_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_press_story_blocks)))
+          if not 40 <= _press_story_word_count <= 80:
+              raise RuntimeError("Press release rejected: the verified song-specific story is outside the approved concise range after fact checking.")
+          _daily_feature_intro_today = _daily_feature_intro.replace("[exact complete title]", title)
+          _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
+          _press_blocks = [
+              _release_marker,
+              today,
+              _campaign_headline,
+              _approved_song_subhead,
+              _approved_standfirst,
+              _opening_question,
+              _strayd_introduction,
+              _daily_feature_intro_today,
+              _campaign_statement,
+              _artist_heading,
+              artist_context,
+              radio_reach,
+              ownership_statement,
+              _single_heading,
+              _single_day_framing,
+              *_press_story_blocks,
+              _title_interpretation,
+              _listening_invitation,
+              _daily_return,
+              _canonical_signoff
+          ]
           final_d["press"] = "\n\n".join(_press_blocks)
-          if len(_standfirst) < 35:
-              raise RuntimeError("Campaign rejected: the press release needs a proper one-sentence standfirst.")
-          if not _editorial_story.strip():
-              raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining why today's song matters.")
-          if not _press_blocks or _press_blocks[-1] != _canonical_signoff:
-              raise RuntimeError("Canonical press sign-off normalization failed unexpectedly.")
+          _press_body_words = len(re.findall(r"\b[\w’'-]+\b", final_d["press"]))
+          if not 300 <= _press_body_words <= 500:
+              raise RuntimeError("Campaign rejected: the Bible-assembled press release is outside the 300-500 word editorial range (" + str(_press_body_words) + " words).")
           if title.casefold() not in final_d["press"].casefold():
-              raise RuntimeError("Campaign rejected: press release does not preserve the exact catalogue song title.")
-          if not re.search(r"^FOR IMMEDIATE RELEASE - " + re.escape(today) + r"$", _press_blocks[0], re.I):
-              raise RuntimeError("Campaign rejected: press release date line is not professionally formatted.")
+              raise RuntimeError("Campaign rejected: press release does not preserve the exact complete catalogue title.")
+          if "martin strayd" not in final_d["press"].casefold():
+              raise RuntimeError("Campaign rejected: press release is missing Martin Strayd's artist identity.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
-          # The verified radio-reach fact is mandatory. If Groq omits it, add the
-          # canonical factual sentence to the editorial body rather than rejecting
-          # an otherwise complete campaign and wasting the successful generation.
-          _radio_reach_sentence = "Martin Strayd's music is currently heard on more than 10 global radio stations."
-          if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
-              _press_blocks.insert(-1, _radio_reach_sentence)
-              final_d["press"] = "\n\n".join(_press_blocks)
-          if not re.search(r"\bmore than 10 global radio stations\b", final_d["press"], re.I):
-              raise RuntimeError("Campaign rejected: canonical verified radio reach could not be inserted into the press release.")
+          if radio_reach not in final_d["press"] or artist_context not in final_d["press"] or ownership_statement not in final_d["press"]:
+              raise RuntimeError("Campaign rejected: the exact biography, worldwide radio reach and ownership wording from the Bible are required.")
+          if _campaign_headline != "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.":
+              raise RuntimeError("Campaign rejected: the recurring campaign headline in the Bible is not the approved 150+ song headline.")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
@@ -1238,13 +1181,15 @@ jobs:
           ownership_footer = read_markdown_section(rights_path, "Ownership footer")
           if not ownership_footer:
               raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
-          destination_lines = ["SUPPORT & EXPLORE STRAYD"]
+          destination_lines = [_discover_heading, _single_label]
           if official_song_source and official_song_source.get("url"):
               destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
           destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
-          final_d["press"] = (final_d["press"].rstrip() +
-              "\n\n" + "\n".join(destination_lines) +
-              "\n\n" + ownership_footer
+          final_d["press"] = (
+              final_d["press"].rstrip()
+              + "\n\n" + "\n".join(destination_lines)
+              + "\n\n" + _daily_closing
+              + "\n\n" + ownership_footer
           )
 
           # Editorial originality gate: repair only the later member of a failed pair,
