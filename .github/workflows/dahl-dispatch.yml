@@ -427,7 +427,18 @@ jobs:
           _daily_closing = read_press_anchor("Daily closing invitation")
           _discover_heading = read_press_anchor("Discovery destinations heading")
           _single_label = read_press_anchor("Today's Single label")
-          if not all((_artist_heading, _single_heading, _canonical_signoff, _daily_closing, _discover_heading, _single_label)):
+          _opening_question = read_press_anchor("Opening question")
+          _strayd_introduction = read_press_anchor("STRAYD introduction")
+          _approved_standfirst = read_press_anchor("Approved standfirst")
+          _daily_feature_intro = read_press_anchor("Daily feature intro")
+          _campaign_statement = read_press_anchor("Campaign statement")
+          _single_day_framing = read_press_anchor("Single of the Day framing")
+          _title_interpretation = read_press_anchor("Title-led interpretation")
+          _listening_invitation = read_press_anchor("Listening invitation")
+          _daily_return = read_press_anchor("Daily return")
+          if not all((_artist_heading, _single_heading, _canonical_signoff, _daily_closing, _discover_heading, _single_label,
+                      _opening_question, _strayd_introduction, _approved_standfirst, _daily_feature_intro,
+                      _campaign_statement, _single_day_framing, _title_interpretation, _listening_invitation, _daily_return)):
               raise RuntimeError("The Press Release Standard is missing one or more required publication anchors.")
           if "150+ songs" not in catalogue_scale.casefold():
               raise RuntimeError("The artist profile is missing the verified 150+ song catalogue statement.")
