@@ -253,6 +253,25 @@
       "total_tokens": 7032,
       "generation_ms": 1571,
       "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-09",
+      "run_id": "48259554048",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 6706,
+      "completion_tokens": 865,
+      "total_tokens": 7571,
+      "generation_ms": 2598
+    },
+    {
+      "date": "2026-12-09",
+      "run_id": "48259554048",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 6816,
+      "completion_tokens": 383,
+      "total_tokens": 7199,
+      "generation_ms": 1075,
+      "task": "press_release_generation"
     }
   ]
 }
