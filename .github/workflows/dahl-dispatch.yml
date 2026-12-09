@@ -1236,6 +1236,9 @@ jobs:
               raise RuntimeError("Campaign rejected: the exact approved artist biography from the profile is missing.")
           if radio_reach not in _press_blocks or ownership_statement not in _press_blocks:
               raise RuntimeError("Campaign rejected: the exact approved radio-reach or ownership wording from the profile is missing.")
+          _press_body_words = len(re.findall(r"\b[\w’'-]+\b", final_d["press"]))
+          if not 250 <= _press_body_words <= 500:
+              raise RuntimeError("Campaign rejected: the Bible-assembled press release is outside the one-page editorial word range (" + str(_press_body_words) + " words).")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           if title.casefold() not in final_d["press"].casefold():
@@ -1477,7 +1480,7 @@ jobs:
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "editorial_fact_guard": "sound-claims-v2",
-              "press_template_version": "daily-template-v3",
+              "press_template_version": "daily-template-v4",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
               "clean_text": dash_clean(raw_txt)
