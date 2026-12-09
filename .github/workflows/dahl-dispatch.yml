@@ -1181,137 +1181,53 @@ jobs:
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
               final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
 
-          _press_parts_for_sound_check = [
-              part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()
+          # Groq returns only the song-specific editorial story. All recurring copy,
+          # profile facts, headings, sign-off and layout are assembled from the Bible.
+          _press_story_blocks = [
+              part.strip() for part in re.split(r"\n\s*\n", str(final_d.get("press") or "").strip()) if part.strip()
           ]
-          _signoff_index_for_sound_check = next(
-              (i for i, part in enumerate(_press_parts_for_sound_check)
-               if re.search(r"\bVeg Anna\b", part, re.I) and re.search(r"\bThe Daily Very Show\b", part, re.I)),
-              len(_press_parts_for_sound_check)
-          )
-          if len(_press_parts_for_sound_check) > 4:
-              _press_parts_for_sound_check[4] = sanitize_unverified_sound_claims(
-                  _press_parts_for_sound_check[4],
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
-              )
+          if not _press_story_blocks:
+              raise RuntimeError("Press release rejected: Groq returned no song-specific editorial story.")
+          _press_story_clean = []
           _press_sound_claim_removed = False
-          for _press_index in range(5, _signoff_index_for_sound_check):
-              _original_press_paragraph = _press_parts_for_sound_check[_press_index]
-              _press_parts_for_sound_check[_press_index] = sanitize_unverified_sound_claims(
-                  _original_press_paragraph, ""
-              )
-              if _press_parts_for_sound_check[_press_index] != _original_press_paragraph:
+          for _story_paragraph in _press_story_blocks:
+              _clean_story_paragraph = sanitize_unverified_sound_claims(_story_paragraph, "")
+              if _clean_story_paragraph != _story_paragraph:
                   _press_sound_claim_removed = True
+              if _clean_story_paragraph:
+                  _press_story_clean.append(_clean_story_paragraph)
           if _press_sound_claim_removed:
-              _press_parts_for_sound_check.insert(
-                  _signoff_index_for_sound_check,
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
-              )
-          final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
-
-          # A press release is not considered ready merely because the model returned text.
-          # Enforce the approved daily editorial architecture before appending destinations.
-          _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()]
-          if len(_press_blocks) < 10:
-              raise RuntimeError("Press release rejected: the daily world-media structure is incomplete.")
-          # The publication header is deterministic Bible content; preserve the
-          # generated editorial paragraphs but normalize the five fixed header blocks.
-          _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
-          _press_blocks[0:5] = [
-              _release_marker, today, approved_campaign_headline,
-              _approved_song_subhead, _approved_standfirst
-          ]
-          final_d["press"] = "\n\n".join(_press_blocks)
-          if _artist_heading not in final_d["press"]:
-              raise RuntimeError("Press release rejected: the artist credentials section heading is missing.")
-          if _single_heading not in final_d["press"]:
-              raise RuntimeError("Press release rejected: the daily Single of the Day editorial section is missing.")
-          if radio_reach not in final_d["press"]:
-              raise RuntimeError("Press release rejected: verified global radio reach is missing.")
-          if _canonical_signoff not in final_d["press"]:
-              raise RuntimeError("Press release rejected: the exact presenter sign-off is missing.")
-
-          # Enforce the editorial rule as well as prompting for it: an older catalogue
-          # release date is metadata, not a sentence that belongs in today's story.
-          _catalogue_release_date = str(song_brief.get("releaseDate") or "").strip()
-          try:
-              _catalogue_date = datetime.date.fromisoformat(_catalogue_release_date[:10])
-          except (TypeError, ValueError):
-              _catalogue_date = None
-          if _catalogue_date and _catalogue_date < local_today:
-              _date_variants = {
-                  _catalogue_date.strftime("%d %B %Y").lstrip("0"),
-                  _catalogue_date.strftime("%B %d, %Y").replace(" 0", " "),
-                  _catalogue_date.strftime("%Y-%m-%d")
-              }
-              _date_pattern = re.compile("|".join(re.escape(value) for value in sorted(_date_variants, key=len, reverse=True)), re.I)
-              _press_paragraphs = re.split(r"\n\s*\n", final_d["press"].strip())
-              _clean_paragraphs = []
-              for _paragraph in _press_paragraphs:
-                  _sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'])", _paragraph.strip())
-                  _sentences = [sentence for sentence in _sentences if not _date_pattern.search(sentence)]
-                  if _sentences:
-                      _clean_paragraphs.append(" ".join(_sentences))
-              final_d["press"] = "\n\n".join(_clean_paragraphs)
-              print("Editorial guard: original catalogue release date excluded from today's press story.")
-          _press_blocks = [part.strip() for part in re.split(r"\n\s*\n", final_d["press"]) if part.strip()]
-          # Keep the approved two-line release header and the recurring campaign
-          # identity separate from the exact-song subhead and standfirst.
-          if not _press_blocks or _press_blocks[0].casefold() != _release_marker.casefold():
-              raise RuntimeError("Campaign rejected: press release must begin with FOR IMMEDIATE RELEASE on its own line.")
-          if len(_press_blocks) < 7:
-              raise RuntimeError("Campaign rejected: press release is missing its campaign headline, song subhead, standfirst, story or sign-off.")
-          if _press_blocks[1] != today:
-              raise RuntimeError("Campaign rejected: press release date must match the current campaign date on line two.")
-          if _press_blocks[2] != approved_campaign_headline:
-              raise RuntimeError("Campaign rejected: press release campaign headline does not match the verified catalogue-count headline.")
-          if _press_blocks[3] != _approved_song_subhead:
-              raise RuntimeError("Campaign rejected: the song subhead does not match the Bible template and exact catalogue title.")
-          if _press_blocks[4] != _approved_standfirst:
-              raise RuntimeError("Campaign rejected: the approved standfirst from the Bible is missing or has been changed.")
-          # Move a near-match to the exact Bible-approved close, and ensure it is last
-          # in the editorial body before the canonical destination block is added.
-          _press_blocks = [part for part in _press_blocks if not (
-              re.search(r"\bVeg Anna\b", part, re.I)
-              and re.search(r"\bThe Daily Very Show\b", part, re.I)
-              and re.search(r"\bSee you tomorrow\b", part, re.I)
-          )]
-          _press_blocks.append(_canonical_signoff)
-          if _artist_heading not in _press_blocks:
-              raise RuntimeError("Campaign rejected: the artist credentials section heading from the Bible is missing.")
-          if _single_heading not in _press_blocks:
-              raise RuntimeError("Campaign rejected: the Single of the Day section heading from the Bible is missing.")
-          # Replace generated biography facts with the exact approved profile fields.
-          # The copy itself lives only in bible/references/ARTIST-AND-RADIO-PROFILE.md.
-          _artist_section_index = _press_blocks.index(_artist_heading)
-          _single_section_index = _press_blocks.index(_single_heading)
-          if _single_section_index <= _artist_section_index:
-              raise RuntimeError("Campaign rejected: the artist profile section is out of order.")
-          _press_blocks = (
-              _press_blocks[:_artist_section_index + 1]
-              + [artist_context, radio_reach, ownership_statement]
-              + _press_blocks[_single_section_index:]
-          )
+              print("Press story fact guard removed unsupported sound/recording claims.")
+          _press_story_blocks = _press_story_clean
+          _press_story_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_press_story_blocks)))
+          if _press_story_word_count < 45:
+              raise RuntimeError("Press release rejected: the verified song-specific story is too short after fact checking.")
           _daily_feature_intro_today = _daily_feature_intro.replace("[exact complete title]", title)
           _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
-          _required_daily_anchors = (
-              _opening_question, _strayd_introduction, _approved_standfirst,
-              _daily_feature_intro_today, _campaign_statement, _single_day_framing,
-              _title_interpretation, _listening_invitation, _daily_return
-          )
-          _missing_daily_anchors = [anchor for anchor in _required_daily_anchors if anchor not in _press_blocks]
-          if _missing_daily_anchors:
-              raise RuntimeError("Press release rejected: the generated copy omitted exact Bible anchors: " + " | ".join(_missing_daily_anchors))
-          if _press_blocks[0] != _release_marker or _press_blocks[1] != today:
-              raise RuntimeError("Press release rejected: release marker or campaign date differs from the Bible.")
-          if _press_blocks[2] != approved_campaign_headline or _press_blocks[3] != _approved_song_subhead:
-              raise RuntimeError("Press release rejected: recurring headline or song subhead differs from the Bible.")
-          if _press_blocks[4] != _approved_standfirst:
-              raise RuntimeError("Press release rejected: approved standfirst differs from the Bible.")
+          _press_blocks = [
+              _release_marker,
+              today,
+              approved_campaign_headline,
+              _approved_song_subhead,
+              _approved_standfirst,
+              _opening_question,
+              _strayd_introduction,
+              _daily_feature_intro_today,
+              _campaign_statement,
+              _artist_heading,
+              artist_context,
+              radio_reach,
+              ownership_statement,
+              _single_heading,
+              _single_day_framing,
+              *_press_story_blocks,
+              _title_interpretation,
+              _listening_invitation,
+              _daily_return,
+              _canonical_signoff
+          ]
           final_d["press"] = "\n\n".join(_press_blocks)
           _editorial_story = " ".join(_press_blocks[5:-1])
-          if not _editorial_story.strip():
-              raise RuntimeError("Campaign rejected: the press release needs an editorial story explaining today's song and the daily discovery series.")
           if not re.search(r"\bThe Daily Very Show\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
           if radio_reach not in final_d["press"]:
