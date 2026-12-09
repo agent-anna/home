@@ -105,6 +105,7 @@ print("Live press-release fixture:", song.get("title"), "|", song.get("id"), "| 
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio and radio reach are inserted from the verified artist profile, not model paraphrase.")
+print("Final release is assembled from the approved daily campaign template; unsupported sound claims are rejected.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
