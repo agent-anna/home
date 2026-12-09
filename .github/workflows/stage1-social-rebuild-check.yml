@@ -48,7 +48,7 @@ jobs:
         run: |
           python3 -m pip install --quiet PyYAML
           python3 - <<'PY'
-          import ast, pathlib, re, yaml
+          import ast, json, pathlib, re, yaml
           path = pathlib.Path(".github/workflows/strayd-edge-tts.yml")
           doc = yaml.safe_load(path.read_text(encoding="utf-8"))
           assert isinstance(doc, dict) and "jobs" in doc, "TTS workflow YAML did not parse."
