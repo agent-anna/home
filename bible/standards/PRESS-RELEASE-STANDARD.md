@@ -33,6 +33,14 @@ The release should normally be a complete, balanced one-page A4 publication asse
 
 ## Approved daily copy anchors
 
+**Release marker**
+
+"FOR IMMEDIATE RELEASE"
+
+**Song subhead template**
+
+"Martin Strayd’s “[exact complete song title]” takes the spotlight in an international daily music-discovery series."
+
 **Campaign headline**
 
 "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
