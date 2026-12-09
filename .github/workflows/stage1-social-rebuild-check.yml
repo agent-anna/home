@@ -104,6 +104,11 @@ jobs:
           assert "Vegch Anna is pronunciation guidance for speech only." in artist_profile
           assert "Vech-Anna" not in artist_profile
           assert 'approved_campaign_headline = read_press_anchor("Campaign headline")' in dahl_text
+          assert '_release_marker = read_press_anchor("Release marker")' in dahl_text
+          assert '_song_subhead_template = read_press_anchor("Song subhead template")' in dahl_text
+          assert "What happens when an artist with more than four decades in music" not in dahl_text
+          assert "A growing radio presence, a remarkable independent catalogue" not in dahl_text
+          assert "len(songs) >= 150" not in dahl_text
           assert 'artist_context = dash_clean(read_markdown_section(profile_path, "Artist biography"))' in dahl_text
           assert 'radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))' in dahl_text
           assert 'ownership_statement = dash_clean(read_markdown_section(profile_path, "Approved ownership wording"))' in dahl_text
