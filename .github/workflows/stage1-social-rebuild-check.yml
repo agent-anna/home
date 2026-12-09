@@ -116,7 +116,8 @@ jobs:
               assert f'read_press_anchor("{anchor}")' in dahl_text
           assert '"press_template_version": "daily-template-v5"' in dahl_text
           assert "Write only the song-specific editorial story" in dahl_text
-          assert "two or three substantial paragraphs" in dahl_text
+          assert "two concise, substantial paragraphs, approximately 50-65 words in total" in dahl_text
+          assert "not 40 <= _press_story_word_count <= 80" in dahl_text
           assert "_press_story_blocks" in dahl_text and "_press_body_words" in dahl_text
           assert "_title_words" not in dahl_text and "_title_angle" not in dahl_text
           live_test = pathlib.Path("social-next/tests/live-integration.py").read_text(encoding="utf-8")
