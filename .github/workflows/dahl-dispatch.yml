@@ -1312,8 +1312,8 @@ jobs:
           if _artist_heading not in final_d["press"] or _single_heading not in final_d["press"]:
               raise RuntimeError("Campaign rejected: required artist or Single of the Day section heading is missing.")
           _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks)))
-          if not 300 <= _editorial_words <= 475:
-              raise RuntimeError("Campaign rejected: complete press editorial is outside the 300-475 word publication range (" + str(_editorial_words) + " words).")
+          if not 300 <= _editorial_words <= 450:
+              raise RuntimeError("Campaign rejected: complete press editorial is outside the 300-450 word publication range (" + str(_editorial_words) + " words).")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           _release_date = str(song_brief.get("releaseDate") or "").strip()
