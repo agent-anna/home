@@ -858,6 +858,18 @@ jobs:
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           press_standard_path = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md")
           press_standard_text = press_standard_path.read_text(encoding="utf-8")
+          _story_range_match = re.search(
+              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              press_standard_text, re.I
+          )
+          _release_range_match = re.search(
+              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              press_standard_text, re.I
+          )
+          if not _story_range_match or not _release_range_match:
+              raise RuntimeError("The Press Release Standard is missing its story or total editorial word-count rule.")
+          _story_word_min, _story_word_max = map(int, _story_range_match.groups())
+          _release_word_min, _release_word_max = map(int, _release_range_match.groups())
           def press_anchor(label):
               lines = press_standard_text.splitlines()
               heading = "**" + label + "**"
@@ -870,7 +882,8 @@ jobs:
           press_only_system = (
               "You are Agent Anna, the senior international press editor for Martin Strayd / STRAYD. "
               "Follow the complete Press Release Standard supplied below. The workflow, not the language model, owns the recurring campaign headline, artist biography, worldwide radio wording, ownership wording, destinations, and footer. "
-              "Write only a concise standfirst and a two-paragraph 90-120 word song-specific editorial story. "
+              "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words. "
+              "The workflow inserts the exact approved standfirst from the Bible; do not generate or rewrite a standfirst. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
@@ -891,10 +904,10 @@ jobs:
                   "daily_feature_intro": press_anchor("Daily feature intro").replace("[exact complete title]", "“" + title + "”"),
                   "daily_return": press_anchor("Daily return")
               },
-              "song_story_instruction": "90-120 words, exactly two substantial paragraphs. The story must be specific to this song but may only make claims supported by confirmed song facts or clearly labelled open-ended editorial interpretation."
+              "song_story_instruction": str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. The story must be specific to this song but may only make claims supported by confirmed song facts or clearly labelled open-ended editorial interpretation."
           }
           press_only_user = (
-              "Write the standfirst and song_story fields only. Use the verified facts and verbatim profile text below. "
+              "Write the song_story field only. The standfirst and all recurring campaign wording are fixed Bible copy and will be inserted verbatim. Use the verified facts and profile text below. "
               "The song is an existing catalogue work featured today, not a new release. Do not mention its original releaseDate or imply a premiere, debut or release today. "
               "Do not paraphrase the approved biography or radio facts; they will be inserted verbatim by the workflow. "
               "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
@@ -914,13 +927,13 @@ jobs:
                       "strict": True,
                       "schema": {
                           "type": "object",
-                          "properties": {"standfirst": {"type": "string"}, "song_story": {"type": "string"}},
-                          "required": ["standfirst", "song_story"],
+                          "properties": {"song_story": {"type": "string"}},
+                          "required": ["song_story"],
                           "additionalProperties": False
                       }
                   }
               },
-              "max_tokens": 2200
+              "max_tokens": 700
           }, ensure_ascii=False).encode("utf-8")
           import time
           _press_started = time.perf_counter()
@@ -966,13 +979,13 @@ jobs:
               _press_map = json.loads(_press_text)
           except Exception as _press_parse_error:
               raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
-          _press_standfirst = dash_clean(_press_map.get("standfirst"))
+          _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
           _press_story = dash_clean(_press_map.get("song_story"))
           _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
-          if len(_press_standfirst) < 45 or "\n" in _press_standfirst:
-              raise RuntimeError("Groq press editorial response omitted a proper one-sentence standfirst.")
-          if not 90 <= _story_words <= 120:
-              raise RuntimeError("Groq song-specific press story must contain 90-120 words in two substantial paragraphs; received " + str(_story_words) + ".")
+          if not _press_standfirst or "\n" in _press_standfirst:
+              raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
+          if not _story_word_min <= _story_words <= _story_word_max:
+              raise RuntimeError("Groq song-specific press story is outside the Bible word range; received " + str(_story_words) + ", allowed " + str(_story_word_min) + "-" + str(_story_word_max) + ".")
           _story_paragraphs = [part.strip() for part in re.split(r"\n\s*\n", _press_story) if part.strip()]
           if len(_story_paragraphs) != 2:
               raise RuntimeError("Groq song-specific press story must contain exactly two paragraphs.")
@@ -984,6 +997,11 @@ jobs:
           _opening = press_anchor("Opening question")
           _introduction = press_anchor("STRAYD introduction")
           _daily_intro = press_anchor("Daily feature intro").replace("[exact complete title]", "“" + title + "”")
+          _campaign_statement = press_anchor("Campaign statement")
+          _single_day_framing = press_anchor("Single of the Day framing")
+          _title_interpretation = press_anchor("Title-led interpretation")
+          _listening_invitation = press_anchor("Listening invitation")
+          _daily_closing = press_anchor("Daily closing invitation")
           _artist_heading = press_anchor("Artist section heading")
           _single_heading = press_anchor("Single of the Day section heading")
           _daily_return = press_anchor("Daily return")
@@ -994,17 +1012,22 @@ jobs:
           _verified_video_line = ("OFFICIAL SINGLE VIDEO: " + official_song_source["url"]) if official_song_source and official_song_source.get("url") else ""
           _press_blocks_assembled = [
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
-              _opening, _introduction, _daily_intro, _artist_heading, approved_artist_bio,
-              approved_radio_reach, approved_ownership, _single_heading, _press_story,
-              _daily_return, _presenter_signoff, _discovery_heading, _single_label,
-              "“" + title + "” - " + artist,
+              _opening, _introduction, _daily_intro, _campaign_statement,
+              _artist_heading, approved_artist_bio, approved_radio_reach, approved_ownership,
+              _single_heading, _single_day_framing, _press_story, _title_interpretation,
+              _listening_invitation, _daily_return, _presenter_signoff,
+              _discovery_heading, _single_label, "“" + title + "” - " + artist,
               *([_verified_video_line] if _verified_video_line else []),
               *[label.upper() + ": " + url for label, url in press_destinations.items()],
-              _ownership_footer
+              _daily_closing, _ownership_footer
           ]
           if any(not str(item or "").strip() for item in _press_blocks_assembled):
               raise RuntimeError("Bible-assembled press release is missing a required publication anchor or verified fact.")
           norm["press"] = "\n\n".join(_press_blocks_assembled)
+          _press_editorial = "\n\n".join(_press_blocks_assembled[:_press_blocks_assembled.index(_discovery_heading)])
+          _press_editorial_words = len(re.findall(r"\b[\w’'-]+\b", _press_editorial))
+          if not _release_word_min <= _press_editorial_words <= _release_word_max:
+              raise RuntimeError("Bible-assembled press release is outside the Bible word range: " + str(_press_editorial_words) + ", allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ".")
           _press_usage_record = {
               "date": local_today.isoformat(),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
@@ -1560,7 +1583,7 @@ jobs:
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "editorial_fact_guard": "sound-claims-v2",
-              "press_template_version": "daily-template-v6",
+              "press_template_version": "daily-template-v7",
               "hashtag_policy_version": "required-platform-tags-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
