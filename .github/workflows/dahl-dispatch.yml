@@ -398,6 +398,23 @@ jobs:
           social_laws_corpus = re.sub(r"(?ms)^SOURCE: bible/standards/PRESS-RELEASE-STANDARD\.md\s*\n.*?(?=^SOURCE: |\Z)", "", laws_corpus).strip()
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
+              _revision_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
+              _revision_story_range = re.search(
+                  r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+                  _revision_standard, re.I
+              )
+              if not _revision_story_range:
+                  raise RuntimeError("The Press Release Standard is missing the A4 story word range.")
+              _revision_story_min, _revision_story_max = map(int, _revision_story_range.groups())
+              def _revision_anchor(label):
+                  rows = _revision_standard.splitlines()
+                  heading = "**" + label + "**"
+                  for index, row in enumerate(rows):
+                      if row.strip() == heading:
+                          for following in rows[index + 1:]:
+                              if following.strip():
+                                  return following.strip().strip('"')
+                  raise RuntimeError("The Press Release Standard is missing the A4 anchor: " + label)
               # A manual-preview-only second editorial pass. The browser supplies the
               # measured overflow/shortfall from the actual existing A4 preview.
               if os.environ.get("CAMPAIGN_TRIGGER") == "schedule":
@@ -431,16 +448,18 @@ jobs:
                   raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
-              if len(editorial) < 17:
-                  raise RuntimeError("The press release does not contain the complete Bible v6 header, biography, song story and sign-off structure.")
+              if len(editorial) < 21:
+                  raise RuntimeError("The press release does not contain the complete Bible v7 header, biography, song story and sign-off structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
               signoff = editorial[-1]
               story_blocks = editorial[5:-1]
-              if len(story_blocks) != 11:
-                  raise RuntimeError("The press release has an unexpected Bible v6 editorial section count; A4 revision stopped without changing the copy.")
-              protected_before = story_blocks[:8]
-              original_story = "\n\n".join(story_blocks[8:10]).strip()
-              protected_after = story_blocks[10:]
+              if len(story_blocks) != 15:
+                  raise RuntimeError("The press release has an unexpected Bible v7 editorial section count; A4 revision stopped without changing the copy.")
+              if old_standfirst != _revision_anchor("Approved standfirst"):
+                  raise RuntimeError("The current press standfirst differs from the Bible-approved wording; regenerate the release before A4 revision.")
+              protected_before = story_blocks[:10]
+              original_story = "\n\n".join(story_blocks[10:12]).strip()
+              protected_after = story_blocks[12:]
               bio_blocks = [p for p in protected_before if re.search(r"Australian singer-songwriter", p, re.I)]
               radio_blocks = [p for p in protected_before if re.search(r"more than 10 global radio stations", p, re.I)]
               if not radio_blocks or not bio_blocks:
@@ -453,7 +472,7 @@ jobs:
                   str(round(abs(delta_mm), 1)) + " mm below the half-page minimum."
               )
               revision_system = (
-                  "You are Agent Anna, revising only the editorial standfirst and story for Martin Strayd's Single of the Day press release. "
+                  "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst is protected and must not be changed. "
                   "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
                   "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
                   "Bring the complete release into the required one-half to three-quarters A4 range without changing the design. "
@@ -461,8 +480,8 @@ jobs:
                   "Do not repeat those protected paragraphs in your returned story. "
                   "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
                   "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the confirmed human/cultural/editorial angle using only supplied material; do not invent meaning by splitting or comparing the song title and any subtitle or parenthetical wording. "
-                  "Keep the standfirst to one useful sentence. The song story must remain two substantial paragraphs totalling 90-120 words. Preserve every fixed Bible paragraph in its original order. "
-                  "Use standard ASCII hyphens only. Return strict JSON with exactly two string fields: standfirst and story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines."
+                  "The song story must remain exactly two substantial paragraphs totalling " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words. Preserve the Bible-approved standfirst and every fixed Bible paragraph in their original order. "
+                  "Use standard ASCII hyphens only. Return strict JSON with exactly one string field: story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines."
                   "\n\nCANONICAL BIBLE SOURCES:\n" + laws_corpus
               )
               revision_user = {
@@ -470,14 +489,14 @@ jobs:
                   "artist": artist,
                   "date_line_protected": date_line,
                   "headline_protected": headline,
-                  "original_standfirst": old_standfirst,
+                  "approved_standfirst_protected": old_standfirst,
                   "original_editable_story": original_story,
                   "protected_artist_biography": bio_blocks,
                   "protected_verified_radio_reach": radio_blocks,
                   "presenter_signoff_protected": signoff,
                   "measured_page_fit": fit_state,
                   "measured_difference_mm": round(delta_mm, 1),
-                  "task": "Revise only the standfirst and editable story to fit the measured A4 page while preserving all protected content."
+                  "task": "Revise only the song-specific story to fit the measured A4 page while preserving the exact Bible-approved standfirst and all other protected content."
               }
               request_body = json.dumps({
                   "model": "openai/gpt-oss-120b",
@@ -495,10 +514,9 @@ jobs:
                           "schema": {
                               "type": "object",
                               "properties": {
-                                  "standfirst": {"type": "string"},
                                   "story": {"type": "string"}
                               },
-                              "required": ["standfirst", "story"],
+                              "required": ["story"],
                               "additionalProperties": False
                           }
                       }
@@ -536,17 +554,15 @@ jobs:
                   revised = json.loads(raw_revision)
               except Exception as exc:
                   raise RuntimeError("Groq A4 revision was not valid JSON: " + str(exc)[:180])
-              new_standfirst = dash_clean(revised.get("standfirst"))
+              new_standfirst = old_standfirst
               new_story = dash_clean(revised.get("story"))
-              if len(new_standfirst) < 35 or "\n" in new_standfirst:
-                  raise RuntimeError("The revised standfirst is missing or is not a concise single sentence.")
               if not new_story:
                   raise RuntimeError("Groq returned no editorial story in the A4 revision.")
               if re.search(r"https?://|www\.|(?:contact|email|phone)\s*:", new_story, re.I):
                   raise RuntimeError("The revised editorial story introduced a link or unverified contact detail.")
               _new_story_words = len(re.findall(r"\b[\w’'-]+\b", new_story))
-              if not 90 <= _new_story_words <= 120 or len([p for p in re.split(r"\n\s*\n", new_story.strip()) if p.strip()]) != 2:
-                  raise RuntimeError("A4 revision must preserve the 90-120 word, two-paragraph song story.")
+              if not _revision_story_min <= _new_story_words <= _revision_story_max or len([p for p in re.split(r"\n\s*\n", new_story.strip()) if p.strip()]) != 2:
+                  raise RuntimeError("A4 revision must preserve the Bible word range of " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words in two paragraphs.")
               revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + protected_before + [new_story] + protected_after + [signoff] + suffix)
               if title.casefold() not in subhead.casefold() or "martin strayd" not in subhead.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
