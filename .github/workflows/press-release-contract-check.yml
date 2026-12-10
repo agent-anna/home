@@ -1,0 +1,121 @@
+name: STRAYD Press Release Bible Contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dahl-dispatch.yml"
+      - "bible/standards/PRESS-RELEASE-STANDARD.md"
+      - "bible/references/ARTIST-AND-RADIO-PROFILE.md"
+      - ".github/workflows/press-release-contract-check.yml"
+      - "social/tests/foundation.test.cjs"
+  pull_request:
+    paths:
+      - ".github/workflows/dahl-dispatch.yml"
+      - "bible/standards/PRESS-RELEASE-STANDARD.md"
+      - "bible/references/ARTIST-AND-RADIO-PROFILE.md"
+      - ".github/workflows/press-release-contract-check.yml"
+      - "social/tests/foundation.test.cjs"
+
+permissions:
+  contents: read
+
+jobs:
+  press-release-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run existing production foundation tests
+        run: node --test social/tests/foundation.test.cjs
+      - name: Validate the Bible and production press workflow
+        run: |
+          python -m pip install --quiet pyyaml
+          python - <<'PY'
+          import ast
+          import pathlib
+          import re
+          import yaml
+
+          workflow_path = pathlib.Path(".github/workflows/dahl-dispatch.yml")
+          workflow_text = workflow_path.read_text(encoding="utf-8")
+          workflow = yaml.safe_load(workflow_text)
+          steps = workflow["jobs"]["generate"]["steps"]
+          embedded = 0
+          for step in steps:
+              run = step.get("run", "")
+              match = re.search(r"python3?\s+-\s+<<\s*'PY'\s*\n([\s\S]*?)\n\s*PY", run)
+              if match:
+                  ast.parse(match.group(1), filename=step.get("name", "Groq campaign step"))
+                  embedded += 1
+          if not embedded:
+              raise SystemExit("No embedded campaign Python was found.")
+
+          standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
+          profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
+          story_rule = re.search(
+              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              standard, re.I
+          )
+          release_rule = re.search(
+              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              standard, re.I
+          )
+          if not story_rule or not release_rule:
+              raise SystemExit("The Bible does not define both press word-count ranges.")
+          if tuple(map(int, story_rule.groups())) != (45, 55):
+              raise SystemExit("The Bible song-story range is not the approved 45–55 words.")
+          if tuple(map(int, release_rule.groups())) != (300, 450):
+              raise SystemExit("The Bible editorial-release range is not the approved 300–450 words.")
+
+          for anchor in (
+              "Release marker", "Song subhead template", "Campaign headline",
+              "Approved standfirst", "Opening question", "STRAYD introduction",
+              "Daily feature intro", "Campaign statement", "Artist section heading",
+              "Single of the Day section heading", "Single of the Day framing",
+              "Title-led interpretation", "Listening invitation", "Daily return",
+              "Presenter sign-off", "Discovery destinations heading",
+              "Today's Single label", "Daily closing invitation"
+          ):
+              if "**" + anchor + "**" not in standard:
+                  raise SystemExit("The Press Release Standard is missing anchor: " + anchor)
+
+          for fact in ("150+ songs", "more than 10 global radio stations", "Vegch Anna is pronunciation guidance for speech only."):
+              if fact.casefold() not in profile.casefold():
+                  raise SystemExit("The artist profile is missing the approved fact: " + fact)
+
+          required_workflow_logic = (
+              "_story_range_match = re.search",
+              "_release_range_match = re.search",
+              "press_anchor(\"Approved standfirst\")",
+              "press_anchor(\"Campaign statement\")",
+              "press_anchor(\"Single of the Day framing\")",
+              "press_anchor(\"Title-led interpretation\")",
+              "press_anchor(\"Listening invitation\")",
+              "_story_words",
+              "_press_editorial_words",
+              "daily-template-v7",
+              "new_standfirst = old_standfirst",
+              "_revision_story_min",
+              "return an empty press field"
+          )
+          for item in required_workflow_logic:
+              if item not in workflow_text:
+                  raise SystemExit("The production workflow is missing Bible-driven logic: " + item)
+
+          if re.search(r"90\s*-\s*120", workflow_text):
+              raise SystemExit("An obsolete 90–120 word press-story rule remains in the production workflow.")
+          if '"standfirst": {"type": "string"}' in workflow_text:
+              raise SystemExit("The dedicated press model must not generate or rewrite the Bible-approved standfirst.")
+
+          print(
+              "PASS: Bible word ranges 45–55 / 300–450; 150+ songs and worldwide radio facts; "
+              "all daily anchors present; production and A4 workflows parse and follow the Bible."
+          )
+          print(f"PASS: {embedded} embedded Python workflow blocks parsed.")
+          PY

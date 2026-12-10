@@ -101,8 +101,14 @@ test("publishable social copy always receives Bible-limited hashtags", () => {
 
 test("daily press is assembled from Bible anchors and exact artist facts", () => {
   assert.match(pressStandard, /300-450 words before the destination block/);
-  assert.match(pressStandard, /90-120 words/);
-  assert.match(groqWorkflow, /Write only a concise standfirst and a two-paragraph 90-120 word song-specific editorial story/);
+  assert.match(pressStandard, /45-55 words/);
+  assert.match(groqWorkflow, /Write only the song-specific editorial story in exactly two substantial paragraphs/);
+  assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
+  assert.match(groqWorkflow, /_story_range_match = re\.search/);
+  assert.match(groqWorkflow, /_release_range_match = re\.search/);
+  assert.match(groqWorkflow, /_press_editorial_words/);
+  assert.match(groqWorkflow, /new_standfirst = old_standfirst/);
+  assert.doesNotMatch(groqWorkflow, /90-120 words/);
   assert.match(groqWorkflow, /approved_artist_bio = dash_clean/);
   assert.match(groqWorkflow, /approved_ownership = dash_clean/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
@@ -200,7 +206,7 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
   assert.ok(groq.includes("approved_artist_bio = dash_clean"));
   assert.ok(groq.includes("approved_ownership = dash_clean"));
-  assert.ok(groq.includes("daily-template-v6"));
+  assert.ok(groq.includes("daily-template-v7"));
 
   assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
