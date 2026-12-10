@@ -1289,24 +1289,15 @@ jobs:
               _catalogue_date = None
           if _catalogue_date and _catalogue_date < local_today and re.search(r"\b(?:new|latest)\s+(?:single|release|track|song)\b|\b(?:released|out)\s+today\b|\b(?:premiered|premiere|debuted|debut)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
-          _press_discovery_heading = press_anchor("Discovery destinations heading")
-          if not _press_discovery_heading:
-              raise RuntimeError("Campaign rejected: canonical discovery heading is missing from the Press Release Standard.");
-          destination_lines = [_press_discovery_heading]
-          if official_song_source and official_song_source.get("url"):
-              destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
-          destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
-          final_d["press"] = (final_d["press"].rstrip() +
-              "\n\n" + "\n".join(destination_lines) +
-              "\n\n" + ownership_footer
-          )
-
           if not press_destinations:
               raise RuntimeError("Campaign rejected: canonical press-release destinations are missing from STRAYD Links and Rights.")
           ownership_footer = read_markdown_section(rights_path, "Ownership footer")
           if not ownership_footer:
               raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
-          destination_lines = ["SUPPORT & EXPLORE STRAYD"]
+          _press_discovery_heading = press_anchor("Discovery destinations heading")
+          if not _press_discovery_heading:
+              raise RuntimeError("Campaign rejected: canonical discovery heading is missing from the Press Release Standard.");
+          destination_lines = [_press_discovery_heading]
           if official_song_source and official_song_source.get("url"):
               destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
           destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
