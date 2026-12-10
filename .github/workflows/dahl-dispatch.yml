@@ -395,7 +395,8 @@ jobs:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official STRAYD scene destination.")
 
           laws_corpus = load_laws_corpus()
-          social_laws_corpus = re.sub(r"(?ms)^SOURCE: bible/standards/PRESS-RELEASE-STANDARD\\.md\\s*\\n.*?(?=^SOURCE: |\\Z)", "", laws_corpus).strip()\n          run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
+          social_laws_corpus = re.sub(r"(?ms)^SOURCE: bible/standards/PRESS-RELEASE-STANDARD\.md\s*\n.*?(?=^SOURCE: |\Z)", "", laws_corpus).strip()
+          run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
               # A manual-preview-only second editorial pass. The browser supplies the
               # measured overflow/shortfall from the actual existing A4 preview.
@@ -758,7 +759,7 @@ jobs:
                       "max_tokens": 2800
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=3600")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800")
                   if len(request_body) > 31000 or estimated_input_tokens > 7400:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 31 KB / 7,400 estimated input-token safety budget.")
                   import time
