@@ -90,7 +90,7 @@ jobs:
               "press_anchor(\"Single of the Day framing\")",
               "press_anchor(\"Title-led interpretation\")",
               "press_anchor(\"Listening invitation\")",
-              "_press_story_words",
+              "_story_words",
               "_press_editorial_words",
               "daily-template-v7",
               "new_standfirst = old_standfirst",
