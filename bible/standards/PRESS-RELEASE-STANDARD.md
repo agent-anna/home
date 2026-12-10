@@ -129,7 +129,7 @@ Use, in order of authority:
 
 Do not retreat to bland generic copy when a title offers a strong, defensible angle. Explore its human, cultural, humorous, emotional or social implications with intelligence and originality. But never invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory or listener reactions. A title or video URL does not prove what the recording sounds like.
 
-For the daily press release, the Groq-written song-specific story should be two concise paragraphs totalling approximately 50-65 words. This gives the selected song a distinctive angle while keeping the fixed campaign structure within the one-page publication target. Do not pad the story by repeating the approved campaign anchors.
+For the daily press release, the song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately 45-55 words. This is the original editorial centre of the publication: it must make a compelling, defensible case for why this particular song is today's feature. Do not reduce it to a one-line title observation, a generic invitation or a repeat of the campaign anchors. The complete release should normally contain 300-450 words before the destination block. If the supplied song context is too thin to support a factual story, write a clearly signposted, open-ended title-led editorial exploration rather than inventing a backstory or claiming what the recording sounds like.
 
 ## Accuracy, dates and rights
 
