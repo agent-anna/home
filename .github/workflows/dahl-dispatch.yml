@@ -997,7 +997,8 @@ jobs:
               _opening, _introduction, _daily_intro, _artist_heading, approved_artist_bio,
               approved_radio_reach, approved_ownership, _single_heading, _press_story,
               _daily_return, _presenter_signoff, _discovery_heading, _single_label,
-              "“" + title + "” - " + artist, _verified_video_line,
+              "“" + title + "” - " + artist,
+              *([_verified_video_line] if _verified_video_line else []),
               *[label.upper() + ": " + url for label, url in press_destinations.items()],
               _ownership_footer
           ]
