@@ -137,6 +137,8 @@ Use, in order of authority:
 
 Do not retreat to bland generic copy when a title offers a strong, defensible angle. Explore its human, cultural, humorous, emotional or social implications with intelligence and originality. But never invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory or listener reactions. A title or video URL does not prove what the recording sounds like.
 
+The `Title-led interpretation` and `Listening invitation` anchors are editorial guidance, not extra paragraphs to append after the song story. Integrate those ideas naturally into the song-specific story. The two approved Offline story paragraphs already combine the title-led interpretation and listener invitation for offline use. Do not repeat these ideas as separate blocks in the same release.
+
 For the daily press release, the song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately 45-55 words. This is the original editorial centre of the publication: it must make a compelling, defensible case for why this particular song is today's feature. Do not reduce it to a one-line title observation, a generic invitation or a repeat of the campaign anchors. The complete release should normally contain 300-450 words before the destination block. If the supplied song context is too thin to support a factual story, write a clearly signposted, open-ended title-led editorial exploration rather than inventing a backstory or claiming what the recording sounds like.
 
 ## Accuracy, dates and rights
