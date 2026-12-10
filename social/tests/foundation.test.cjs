@@ -107,6 +107,7 @@ test("daily press is assembled from Bible anchors and exact artist facts", () =>
   assert.match(groqWorkflow, /_story_range_match = re\.search/);
   assert.match(groqWorkflow, /_release_range_match = re\.search/);
   assert.match(groqWorkflow, /_press_editorial_words/);
+  assert.doesNotMatch(groqWorkflow, /_title_interpretation,\\s*_listening_invitation/);
   assert.match(groqWorkflow, /new_standfirst = old_standfirst/);
   assert.doesNotMatch(groqWorkflow, /90-120 words/);
   assert.match(groqWorkflow, /approved_artist_bio = dash_clean/);
@@ -206,7 +207,7 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
   assert.ok(groq.includes("approved_artist_bio = dash_clean"));
   assert.ok(groq.includes("approved_ownership = dash_clean"));
-  assert.ok(groq.includes("daily-template-v7"));
+  assert.ok(groq.includes("daily-template-v8"));
 
   assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
