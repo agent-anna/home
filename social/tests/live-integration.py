@@ -193,18 +193,64 @@ sound_claim = re.compile(
 for key in required:
     if sound_claim.search(str(dispatch.get(key) or "")):
         raise RuntimeError("Unsupported sound/recording claim remains in campaign asset: " + key)
+# Verify the generated campaign obeys the mandatory Social Bible hashtag floors and ceilings.
+for asset_id in ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]:
+    spec = next(item for item in platforms if item["id"] == ("youtube" if asset_id == "ytDesc" else asset_id))
+    tag_count = len(re.findall(r"#[A-Za-z0-9_]+", str(dispatch.get(asset_id) or "")))
+    minimum = min(2 if asset_id == "x" else 3, spec["hashtag_limit"])
+    if not minimum <= tag_count <= spec["hashtag_limit"]:
+        raise RuntimeError(f"Hashtag count for {asset_id} is {tag_count}; expected {minimum}-{spec['hashtag_limit']}.")
+
+if re.search(r"#[A-Za-z0-9_]+", str(dispatch.get("ytTitle") or "")):
+    raise RuntimeError("YouTube title must not contain hashtags.")
+
+press = str(dispatch.get("press") or "")
+press_blocks = [part.strip() for part in re.split(r"\n\s*\n", press) if part.strip()]
+if len(press_blocks) < 18 or press_blocks[0] != "FOR IMMEDIATE RELEASE":
+    raise RuntimeError("Press release is missing the complete Bible v6 header or required publication sections.")
+if press_blocks[2] != "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.":
+    raise RuntimeError("Press release is missing the exact recurring 150+ song campaign headline.")
+if payload.get("track") not in press_blocks[3] or "Martin Strayd" not in press_blocks[3]:
+    raise RuntimeError("Press release song subhead does not identify the exact song and artist.")
+
+def markdown_section(path, heading):
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    active, values = False, []
+    for line in lines:
+        if line.startswith("## "):
+            if active:
+                break
+            active = line[3:].strip() == heading
+            continue
+        if active and line.strip():
+            values.append(line.strip())
+    return " ".join(values)
+
+profile_path = "bible/references/ARTIST-AND-RADIO-PROFILE.md"
+for heading in ["Artist biography", "Verified world radio reach", "Approved ownership wording"]:
+    exact = markdown_section(profile_path, heading)
+    if not exact or exact not in press:
+        raise RuntimeError("Press release did not reproduce the exact approved profile section: " + heading)
+for required_heading in ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.", "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN", "DISCOVER STRAYD"]:
+    if required_heading not in press:
+        raise RuntimeError("Press release is missing the required section: " + required_heading)
+editorial_press = press.split("DISCOVER STRAYD", 1)[0]
+press_words = len(re.findall(r"\b[\w’'-]+\b", editorial_press))
+if not 300 <= press_words <= 475:
+    raise RuntimeError("Press release editorial length is " + str(press_words) + " words; expected 300-475.")
+
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
 
 def spoken(text):
     value = str(text or "")
-    value = re.sub(r"^FOR IMMEDIATE RELEASE[^\n]*\n?", "", value, flags=re.I | re.M)
+    value = re.sub(r"^FOR IMMEDIATE RELEASE[^\n]*\n(?:\s*\n)?(?:[A-Za-z]+\s+\d{1,2},\s+\d{4}\n?)?", "", value, flags=re.I | re.M)
     value = re.sub(r"^© Martin Strayd[^\n]*$", "", value, flags=re.I | re.M)
-    value = re.sub(r"^SUPPORT & EXPLORE STRAYD[\s\S]*$", "", value, flags=re.I | re.M)
+    value = re.sub(r"^(?:DISCOVER STRAYD|SUPPORT & EXPLORE STRAYD)[\s\S]*$", "", value, flags=re.I | re.M)
     value = re.sub(r"https?://\S+", "", value)
     value = re.sub(r"#[\w]+", "", value)
     value = re.sub(r"\bSTRAYD\b", "Strayed", value, flags=re.I)
-    value = re.sub(r"\bVeg Anna\b", "Vech-Anna", value, flags=re.I)
+    value = re.sub(r"\bVeg Anna\b", "Vegch Anna", value, flags=re.I)
     return re.sub(r"\s+", " ", value).strip()
 
 audio_items = []
