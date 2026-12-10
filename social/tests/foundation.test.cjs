@@ -95,7 +95,7 @@ test("publishable social copy always receives Bible-limited hashtags", () => {
   assert.match(socialBible, /include 3-5 relevant hashtags/);
   assert.match(groqWorkflow, /_tag_specs =/);
   assert.match(groqWorkflow, /_minimum_tags = min\(2 if _field == "x" else 3, _tag_limit\)/);
-  assert.match(groqWorkflow, /required relevant hashtags were added/);
+  assert.match(groqWorkflow, /required hashtags were added/);
   assert.match(groqWorkflow, /_song_tag = "#"/);
 });
 
@@ -196,10 +196,13 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
   assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
   assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
-  assert.ok(groq.includes("_signoff_has_required_parts = ("));
   assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
+  assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
+  assert.ok(groq.includes("approved_artist_bio = dash_clean"));
+  assert.ok(groq.includes("approved_ownership = dash_clean"));
+  assert.ok(groq.includes("daily-template-v6"));
+
   assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
-  assert.ok(groq.includes("Canonical press sign-off normalization failed unexpectedly."));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
   assert.ok(groq.includes('"editorial_fact_guard": "sound-claims-v2"'));
   assert.ok(groq.includes("Editorial fact guard removed unsupported sound/recording claims."));
