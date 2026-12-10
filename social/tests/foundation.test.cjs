@@ -11,6 +11,8 @@ const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const catalogue = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/core-catalog.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/campaign-manifest.json"), "utf8"));
 const socialBible = fs.readFileSync(path.join(repoRoot, "social/SOCIAL-BIBLE.md"), "utf8");
+const pressStandard = fs.readFileSync(path.join(repoRoot, "bible/standards/PRESS-RELEASE-STANDARD.md"), "utf8");
+const groqWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
 const radioSchedule = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/radio-schedule.json"), "utf8"));
 const inline = html.match(/<script>([\s\S]*?)<\/script>/);
 
@@ -85,6 +87,31 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   }
   assert.equal(result.platforms.find(p => p.id === "youtube").title_character_limit, 100);
   assert.equal(result.platforms.find(p => p.id === "youtube").title_required, true);
+});
+
+test("publishable social copy always receives Bible-limited hashtags", () => {
+  assert.match(socialBible, /Every publishable social caption must include relevant, searchable hashtags/);
+  assert.match(socialBible, /X: include 1-2 relevant hashtags/);
+  assert.match(socialBible, /include 3-5 relevant hashtags/);
+  assert.match(groqWorkflow, /_tag_specs =/);
+  assert.match(groqWorkflow, /_minimum_tags = min\(2 if _field == "x" else 3, _tag_limit\)/);
+  assert.match(groqWorkflow, /required relevant hashtags were added/);
+  assert.match(groqWorkflow, /_song_tag = "#"/);
+});
+
+test("daily press is assembled from Bible anchors and exact artist facts", () => {
+  assert.match(pressStandard, /300-450 words before the destination block/);
+  assert.match(pressStandard, /90-120 words/);
+  assert.match(groqWorkflow, /Write ONLY the two original editorial fields/);
+  assert.match(groqWorkflow, /approved_artist_bio = dash_clean/);
+  assert.match(groqWorkflow, /approved_ownership = dash_clean/);
+  assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
+  assert.match(groqWorkflow, /exact approved artist biography was not reproduced verbatim/);
+  assert.match(groqWorkflow, /exact approved ownership wording was not reproduced verbatim/);
+  assert.match(groqWorkflow, /FOR IMMEDIATE RELEASE/);
+  assert.match(groqWorkflow, /_press_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
+  assert.doesNotMatch(groqWorkflow, /destination_lines = \["SUPPORT & EXPLORE STRAYD"\]/);
+  assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*\. The spoken pronunciation is \*\*Vegch Anna\*\*/);
 });
 
 test("offline source cache, per-song drafts and exports are present", () => {
