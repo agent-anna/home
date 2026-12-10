@@ -1559,6 +1559,8 @@ jobs:
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "editorial_fact_guard": "sound-claims-v2",
+              "press_template_version": "daily-template-v6",
+              "hashtag_policy_version": "required-platform-tags-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
               "clean_text": dash_clean(raw_txt)
