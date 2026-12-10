@@ -82,6 +82,25 @@ jobs:
               txt = re.sub(r"[ \t]+", " ", txt)
               return txt.strip()
 
+          def ensure_two_paragraphs(value):
+              text = dash_clean(value)
+              paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+              if len(paragraphs) == 2:
+                  return "\n\n".join(paragraphs)
+              sentences = []
+              for paragraph in paragraphs or [text]:
+                  sentences.extend(part.strip() for part in re.split(r"(?<=[.!?])\s+", paragraph) if part.strip())
+              if len(sentences) < 2:
+                  raise RuntimeError("The song story needs at least two complete sentences so it can be formatted as two paragraphs.")
+              best_split = min(
+                  range(1, len(sentences)),
+                  key=lambda split: abs(
+                      len(re.findall(r"\b[\w’'-]+\b", " ".join(sentences[:split])))
+                      - len(re.findall(r"\b[\w’'-]+\b", " ".join(sentences[split:])))
+                  )
+              )
+              return " ".join(sentences[:best_split]) + "\n\n" + " ".join(sentences[best_split:])
+
           def clean_line(ln):
               # Preserve the Bible's headings, list structure and punctuation.
               c = dash_clean(ln).rstrip()
@@ -555,7 +574,7 @@ jobs:
               except Exception as exc:
                   raise RuntimeError("Groq A4 revision was not valid JSON: " + str(exc)[:180])
               new_standfirst = old_standfirst
-              new_story = dash_clean(revised.get("story"))
+              new_story = ensure_two_paragraphs(revised.get("story"))
               if not new_story:
                   raise RuntimeError("Groq returned no editorial story in the A4 revision.")
               if re.search(r"https?://|www\.|(?:contact|email|phone)\s*:", new_story, re.I):
@@ -898,7 +917,7 @@ jobs:
           press_only_system = (
               "You are Agent Anna, the senior international press editor for Martin Strayd / STRAYD. "
               "Follow the complete Press Release Standard supplied below. The workflow, not the language model, owns the recurring campaign headline, artist biography, worldwide radio wording, ownership wording, destinations, and footer. "
-              "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words. "
+              "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words, separated by one blank line. "
               "The workflow inserts the exact approved standfirst from the Bible; do not generate or rewrite a standfirst. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
@@ -996,7 +1015,7 @@ jobs:
           except Exception as _press_parse_error:
               raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
           _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
-          _press_story = dash_clean(_press_map.get("song_story"))
+          _press_story = ensure_two_paragraphs(_press_map.get("song_story"))
           _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
           if not _press_standfirst or "\n" in _press_standfirst:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
@@ -1598,7 +1617,7 @@ jobs:
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "editorial_fact_guard": "sound-claims-v2",
-              "press_template_version": "daily-template-v8",
+              "press_template_version": "daily-template-v9",
               "hashtag_policy_version": "required-platform-tags-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
