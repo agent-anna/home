@@ -180,9 +180,10 @@ test("AI and audio jobs are pinned to the isolated rebuild branch", () => {
   assert.ok(groq.includes('_song_subhead_template = read_press_anchor("Song subhead template")'));
   assert.ok(groq.includes("_press_story_blocks"));
   assert.ok(groq.includes("Write only the song-specific editorial story"));
-  assert.ok(groq.includes("two concise, substantial paragraphs, approximately 50-65 words in total"));
-  assert.ok(groq.includes("not 40 <= _press_story_word_count <= 80"));
+  assert.ok(groq.includes("_story_range_match = re.search") && groq.includes("_story_word_min, _story_word_max"));
+  assert.ok(groq.includes("if not _story_word_min <= _press_story_word_count <= _story_word_max"));
   assert.ok(groq.includes("_press_body_words"));
+  assert.ok(groq.includes("if not _release_word_min <= _press_body_words <= _release_word_max"));
   assert.ok(!groq.includes("_title_words"));
   assert.ok(!groq.includes("_title_angle"));
   assert.ok(groq.includes("_canonical_signoff") && groq.includes("_press_blocks = ["));
