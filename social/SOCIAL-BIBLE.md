@@ -8,7 +8,7 @@ The Single of the Day is the campaign's lead story. Social Maker creates a set o
 
 ### Shared editorial umbrella: The Daily Very Show with Veg Anna
 
-The recurring daily campaign is presented as **The Daily Very Show with Veg Anna**. The written brand name is **Veg Anna**. The spoken pronunciation is **Vech-Anna**, not “Veg” as in the vegetable. Keep the correct brand spelling in all visible copy; spoken-only TTS must use the approved pronunciation.
+The recurring daily campaign is presented as **The Daily Very Show with Veg Anna**. The written brand name is **Veg Anna**. The spoken pronunciation is **Vegch Anna**, not “Veg” as in the vegetable. Keep the correct brand spelling in all visible copy; spoken-only TTS must use the approved pronunciation.
 
 Every campaign asset must pass two tests at the same time:
 
@@ -81,6 +81,18 @@ Not every platform needs every step. Each platform owns a different job in the s
 - YouTube Shorts: **FAST SEARCHABLE DISCOVERY / PAYOFF.** Put the exact song title and Martin Strayd near the beginning so the subject is immediately clear to viewers and search systems. Follow with a fast premise, one memorable reveal and a clear full-listen or catalogue-discovery action. Keep the pace distinct from TikTok: more direct song discovery, less open-loop teasing.
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
 
+## 4A. Hashtag requirement - mandatory for publishable social copy
+
+Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
+
+- X: include 1-2 relevant hashtags; never exceed 2.
+- TikTok, Instagram feed, Facebook, Instagram Reels, YouTube Shorts and YouTube Video description: include 3-5 relevant hashtags; never exceed 5.
+- YouTube title: no hashtags.
+- Prefer a useful mix of artist identity, the daily Single of the Day campaign and the exact song/theme. Do not pad with unrelated trending tags or repeat a generic block mechanically when a more relevant song tag is available.
+- Place hashtags at the end of the publishable caption or description, separated from the editorial copy. Do not let hashtags replace the hook, story, useful action or platform-native writing.
+- The offline starter generator must also include hashtags. A Groq failure must never be the reason a publishable draft has no hashtags.
+- Run hashtag count and character-limit validation after hashtags are added. Never silently truncate the editorial copy to make room.
+
 ## 5. Originality law - mandatory, measurable
 
 Every enabled platform must have its own:
@@ -141,7 +153,7 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 Social posts are written first for their platform, but the copy itself should already sound natural when Veg Anna reads it aloud:
 - Use a charismatic, confident female international radio-host delivery: warm, witty, energetic when appropriate, musically informed and conversational. Speak to one listener at a time.
 - Give every post a performable opening, clear thought progression and satisfying spoken finish. Vary sentence length, rhythm, pauses and transitions. Do not make all seven posts sound like the same radio script.
-- Keep written brand spelling as **Veg Anna**. In spoken-only TTS, pronounce it **Vech-Anna**. The visible post must never be respelled phonetically.
+- Keep written brand spelling as **Veg Anna**. In spoken-only TTS, pronounce it **Vegch Anna**. The visible post must never be respelled phonetically.
 - Natural conversational sentences; no keyword stuffing or awkward SEO lists.
 - No URLs or hashtags in spoken copy. Links and tags remain visible metadata for the written post.
 - Avoid visual-only instructions in spoken narration. Reels production directions must be separated from spoken words.
