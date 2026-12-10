@@ -400,6 +400,18 @@ jobs:
           if not press_standard_file or not pathlib.Path(press_standard_file).is_file():
               raise RuntimeError("The manifest-declared Press Release Standard is missing.")
           press_standard_text = pathlib.Path(press_standard_file).read_text(encoding="utf-8", errors="ignore")
+          _story_range_match = re.search(
+              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              press_standard_text, re.I
+          )
+          _release_range_match = re.search(
+              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              press_standard_text, re.I
+          )
+          if not _story_range_match or not _release_range_match:
+              raise RuntimeError("The Press Release Standard is missing its story or total editorial word-count rule.")
+          _story_word_min, _story_word_max = map(int, _story_range_match.groups())
+          _release_word_min, _release_word_max = map(int, _release_range_match.groups())
           def read_press_anchor(label):
               lines = press_standard_text.splitlines()
               section_index = next((i for i, line in enumerate(lines) if line.strip() == "## Approved daily copy anchors"), -1)
@@ -927,7 +939,8 @@ jobs:
               "You are Agent Anna, the senior international music publicist and editorial producer for Martin Strayd / STRAYD. "
               "\n\nAUTHORITATIVE PRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8", errors="ignore") +
-              "\n\nTASK: Write only the song-specific editorial story for the Single of the Day section: two concise, substantial paragraphs, approximately 45-55 words in total. "
+              "\n\nTASK: Write only the song-specific editorial story for the Single of the Day section. "
+              "Write two concise, substantial paragraphs totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words. "
               "Use the complete selected song title and verified song context. Be distinctive, intelligent and publication-quality. If no verified song description is available, offer a thoughtful title-led interpretation and leave its meaning open to the listener. "
               "Do not output any release header, date, headline, subhead, standfirst, recurring campaign anchors, section headings, artist biography, radio reach, ownership wording, presenter sign-off, destination links or footer. The workflow assembles the complete publication from the Bible and artist profile. "
               "Do not invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators or backstory. "
@@ -1200,7 +1213,7 @@ jobs:
               print("Press story fact guard removed unsupported sound/recording claims.")
           _press_story_blocks = _press_story_clean
           _press_story_word_count = len(re.findall(r"\b[\w’'-]+\b", " ".join(_press_story_blocks)))
-          if not 45 <= _press_story_word_count <= 55:
+          if not _story_word_min <= _press_story_word_count <= _story_word_max:
               raise RuntimeError("Press release rejected: the verified song-specific story is too short after fact checking.")
           _daily_feature_intro_today = _daily_feature_intro.replace("[exact complete title]", title)
           _approved_song_subhead = _song_subhead_template.replace("[exact complete song title]", title)
@@ -1237,8 +1250,8 @@ jobs:
           if radio_reach not in _press_blocks or ownership_statement not in _press_blocks:
               raise RuntimeError("Campaign rejected: the exact approved radio-reach or ownership wording from the profile is missing.")
           _press_body_words = len(re.findall(r"\b[\w’'-]+\b", final_d["press"]))
-          if not 300 <= _press_body_words <= 450:
-              raise RuntimeError("Campaign rejected: the Bible-assembled press release is outside the 450-word one-page editorial limit (" + str(_press_body_words) + " words).")
+          if not _release_word_min <= _press_body_words <= _release_word_max:
+              raise RuntimeError("Campaign rejected: the Bible-assembled press release is outside the Bible editorial word range (" + str(_press_body_words) + " words; allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ").")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
               raise RuntimeError("Campaign rejected: press release contains an unverified contact block.")
           if title.casefold() not in final_d["press"].casefold():
