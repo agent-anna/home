@@ -79,6 +79,14 @@ These lines establish the campaign's recurring editorial identity and must appea
 
 "The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue."
 
+**Offline story paragraph one**
+
+"Today’s selection, “[exact complete title]”, opens another door into the STRAYD catalogue. The title is a starting point, not an instruction for what to think; its meaning belongs to each listener."
+
+**Offline story paragraph two**
+
+"Listen in full, bring your own experience, and decide what stays with you. A new discovery begins with one song."
+
 **Daily return**
 
 "Tomorrow brings another selection. Another title. Another opportunity to discover the music."
