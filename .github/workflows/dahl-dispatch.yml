@@ -1178,6 +1178,41 @@ jobs:
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
               final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
 
+          # A successful Groq response must still include the Social Bible's required hashtags.
+          _tag_specs = {
+              "x": ["x", "twitter"],
+              "tiktok": ["tiktok"],
+              "instagram": ["instagram"],
+              "facebook": ["facebook"],
+              "reels": ["reels", "instagram reels"],
+              "shorts": ["youtube shorts", "shorts"],
+              "ytDesc": ["youtube description", "yt desc", "youtube"]
+          }
+          _song_tag = "#" + re.sub(r"[^A-Za-z0-9]+", "", title)
+          _base_tags = ["#MartinStrayd", "#STRAYD", "#SingleOfTheDay", _song_tag]
+          for _field, _keys in _tag_specs.items():
+              _tag_limit = lookup_cap(bible_tags, _keys)
+              if not isinstance(_tag_limit, int) or _tag_limit < 1:
+                  raise RuntimeError("Campaign rejected: the Social Bible hashtag limit is missing for " + _field + ".")
+              _minimum_tags = min(2 if _field == "x" else 3, _tag_limit)
+              _text = str(final_d.get(_field) or "").strip()
+              _existing_tags = re.findall(r"#[A-Za-z0-9_]+", _text)
+              _add_tags = []
+              for _tag in _base_tags:
+                  if len(_existing_tags) + len(_add_tags) >= _minimum_tags:
+                      break
+                  if _tag.casefold() not in {item.casefold() for item in _existing_tags + _add_tags}:
+                      _add_tags.append(_tag)
+              if len(_existing_tags) + len(_add_tags) < _minimum_tags:
+                  raise RuntimeError("Campaign rejected: could not supply the minimum relevant hashtags for " + _field + ".")
+              if _add_tags:
+                  _text = _text.rstrip() + "\n\n" + " ".join(_add_tags)
+              _text = cap_tags(_text, _tag_limit)
+              _char_limit = lookup_cap(bible_chars, _keys)
+              if isinstance(_char_limit, int) and len(_text) > _char_limit:
+                  raise RuntimeError("Campaign rejected: " + _field + " exceeds its Social Bible character limit after required hashtags were added.")
+              final_d[_field] = _text
+
           _press_parts_for_sound_check = [
               part.strip() for part in re.split(r"\n\s*\n", final_d["press"].strip()) if part.strip()
           ]
