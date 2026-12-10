@@ -430,16 +430,16 @@ jobs:
                   raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
-              if len(editorial) < 16:
+              if len(editorial) < 17:
                   raise RuntimeError("The press release does not contain the complete Bible v6 header, biography, song story and sign-off structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
               signoff = editorial[-1]
               story_blocks = editorial[5:-1]
-              if len(story_blocks) != 10:
+              if len(story_blocks) != 11:
                   raise RuntimeError("The press release has an unexpected Bible v6 editorial section count; A4 revision stopped without changing the copy.")
               protected_before = story_blocks[:8]
-              original_story = story_blocks[8].strip()
-              protected_after = story_blocks[9:]
+              original_story = "\\n\\n".join(story_blocks[8:10]).strip()
+              protected_after = story_blocks[10:]
               bio_blocks = [p for p in protected_before if re.search(r"Australian singer-songwriter", p, re.I)]
               radio_blocks = [p for p in protected_before if re.search(r"more than 10 global radio stations", p, re.I)]
               if not radio_blocks or not bio_blocks:
