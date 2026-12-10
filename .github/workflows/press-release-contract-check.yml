@@ -99,7 +99,7 @@ jobs:
               "press_anchor(\"Listening invitation\")",
               "_story_words",
               "_press_editorial_words",
-              "daily-template-v7",
+              "daily-template-v8",
               "new_standfirst = old_standfirst",
               "_revision_story_min",
               "return an empty press field"

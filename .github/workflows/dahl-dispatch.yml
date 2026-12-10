@@ -448,13 +448,13 @@ jobs:
                   raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
-              if len(editorial) < 21:
-                  raise RuntimeError("The press release does not contain the complete Bible v7 header, biography, song story and sign-off structure.")
+              if len(editorial) < 19:
+                  raise RuntimeError("The press release does not contain the complete Bible v8 header, biography, song story and sign-off structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
               signoff = editorial[-1]
               story_blocks = editorial[5:-1]
-              if len(story_blocks) != 15:
-                  raise RuntimeError("The press release has an unexpected Bible v7 editorial section count; A4 revision stopped without changing the copy.")
+              if len(story_blocks) != 13:
+                  raise RuntimeError("The press release has an unexpected Bible v8 editorial section count; A4 revision stopped without changing the copy.")
               if old_standfirst != _revision_anchor("Approved standfirst"):
                   raise RuntimeError("The current press standfirst differs from the Bible-approved wording; regenerate the release before A4 revision.")
               protected_before = story_blocks[:10]
@@ -1030,8 +1030,7 @@ jobs:
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
               _opening, _introduction, _daily_intro, _campaign_statement,
               _artist_heading, approved_artist_bio, approved_radio_reach, approved_ownership,
-              _single_heading, _single_day_framing, _press_story, _title_interpretation,
-              _listening_invitation, _daily_return, _presenter_signoff,
+              _single_heading, _single_day_framing, _press_story, _daily_return, _presenter_signoff,
               _discovery_heading, _single_label, "“" + title + "” - " + artist,
               *([_verified_video_line] if _verified_video_line else []),
               *[label.upper() + ": " + url for label, url in press_destinations.items()],
@@ -1599,7 +1598,7 @@ jobs:
               "voice": tts_voice,
               "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
               "editorial_fact_guard": "sound-claims-v2",
-              "press_template_version": "daily-template-v7",
+              "press_template_version": "daily-template-v8",
               "hashtag_policy_version": "required-platform-tags-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
