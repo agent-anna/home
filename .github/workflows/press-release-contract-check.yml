@@ -79,7 +79,7 @@ jobs:
               "Daily feature intro", "Campaign statement", "Artist section heading",
               "Single of the Day section heading", "Single of the Day framing",
               "Title-led interpretation", "Listening invitation", "Daily return",
-              "Presenter sign-off", "Discovery destinations heading",
+              "Presenter sign-off", "Discovery destinations heading", "Offline story paragraph one", "Offline story paragraph two",
               "Today's Single label", "Daily closing invitation"
           ):
               if "**" + anchor + "**" not in standard:
@@ -112,6 +112,23 @@ jobs:
               raise SystemExit("An obsolete 90–120 word press-story rule remains in the production workflow.")
           if '"standfirst": {"type": "string"}' in workflow_text:
               raise SystemExit("The dedicated press model must not generate or rewrite the Bible-approved standfirst.")
+
+          def read_anchor(label):
+              lines = standard.splitlines()
+              section = next((i for i, line in enumerate(lines) if line.strip() == "## Approved daily copy anchors"), -1)
+              start = next((i for i in range(section + 1, len(lines)) if lines[i].strip() == "**" + label + "**"), -1)
+              if start < 0:
+                  raise SystemExit("Missing Bible anchor: " + label)
+              value = next((line.strip() for line in lines[start + 1:] if line.strip()), "")
+              return value.strip('"')
+
+          fallback_story = " ".join((
+              read_anchor("Offline story paragraph one"),
+              read_anchor("Offline story paragraph two")
+          ))
+          fallback_words = len(re.findall(r"\b[\w’'-]+\b", fallback_story))
+          if not story_rule or not int(story_rule.group(1)) <= fallback_words <= int(story_rule.group(2)):
+              raise SystemExit("Offline fallback story does not meet the Bible story word range.")
 
           print(
               "PASS: Bible word ranges 45–55 / 300–450; 150+ songs and worldwide radio facts; "
