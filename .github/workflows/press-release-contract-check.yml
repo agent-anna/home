@@ -8,12 +8,14 @@ on:
       - "bible/standards/PRESS-RELEASE-STANDARD.md"
       - "bible/references/ARTIST-AND-RADIO-PROFILE.md"
       - ".github/workflows/press-release-contract-check.yml"
+      - "social/tests/foundation.test.cjs"
   pull_request:
     paths:
       - ".github/workflows/dahl-dispatch.yml"
       - "bible/standards/PRESS-RELEASE-STANDARD.md"
       - "bible/references/ARTIST-AND-RADIO-PROFILE.md"
       - ".github/workflows/press-release-contract-check.yml"
+      - "social/tests/foundation.test.cjs"
 
 permissions:
   contents: read
@@ -26,6 +28,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run existing production foundation tests
+        run: node --test social/tests/foundation.test.cjs
       - name: Validate the Bible and production press workflow
         run: |
           python -m pip install --quiet pyyaml
