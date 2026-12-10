@@ -105,8 +105,8 @@ print("Live press-release fixture (Bible v3):", song.get("title"), "|", song.get
 print("Press prompt context: compact Social Bible for social copy; complete Press Release Standard loaded separately for press copy.")
 print("Press quality gate: exact approved Australian singer-songwriter identity sentence required.")
 print("Press bio, radio reach and ownership are inserted from the verified artist profile, not model paraphrase.")
-print("Bible v5 live check: concise Groq story-only output, exact profile facts, publication anchors and real MP3 exports.")
-print("Live preview reuse requires press_template_version=daily-template-v5; stale v2/v3/v4 previews are regenerated.")
+print("Bible v6 live check: concise Groq story-only output, exact profile facts, publication anchors and real MP3 exports.")
+print("Live preview reuse requires press_template_version=daily-template-v6; stale v2/v3/v4 previews are regenerated.")
 
 social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
@@ -166,7 +166,7 @@ try:
     created = dt.datetime.fromisoformat(str(cached.get("generated_at") or "").replace("Z", "+00:00"))
     age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
     cached_dispatch = cached.get("dispatch") or {}
-    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("press_template_version") == "daily-template-v5" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
+    if cached.get("api_status") == "http_200" and cached.get("editorial_fact_guard") == "sound-claims-v2" and cached.get("press_template_version") == "daily-template-v6" and cached.get("catalog_id") == song.get("id") and cached.get("track") == song.get("title") and 0 <= age < 3600 and all(str(cached_dispatch.get(k) or "").strip() for k in required):
         payload = cached
         print("PASS reused the immediately preceding live Groq campaign; no second Groq charge.")
 except Exception as exc:
@@ -252,6 +252,12 @@ artist_bio = bible_section(artist_profile, "Artist biography")
 catalogue_scale = bible_section(artist_profile, "Verified catalogue scale")
 radio_reach = bible_section(artist_profile, "Verified world radio reach")
 ownership = bible_section(artist_profile, "Approved ownership wording")
+story_range_match = re.search(r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\\d+)[–-](\\d+) words", press_standard, re.I)
+release_range_match = re.search(r"complete release should normally contain (\\d+)[–-](\\d+) words before the destination block", press_standard, re.I)
+if not story_range_match or not release_range_match:
+    raise RuntimeError("The Bible is missing the press story or total editorial word-count rule.")
+story_min, story_max = map(int, story_range_match.groups())
+release_min, release_max = map(int, release_range_match.groups())
 if "150+ songs" not in catalogue_scale.casefold(): raise RuntimeError("Artist profile does not contain the artist-confirmed 150+ song catalogue scale.")
 if len(press_blocks) < 10: raise RuntimeError("Press release is too short or missing its full daily editorial structure.")
 if press_blocks[2] != expected_headline: raise RuntimeError("Press release headline does not match the Bible.")
@@ -266,10 +272,16 @@ if len(press_blocks[4]) < 90: raise RuntimeError("Press release standfirst is no
 for required_press_text in [release_marker, song_subhead, artist_heading, artist_bio, radio_reach, ownership, single_heading, daily_series_intro, title_interpretation, listening_invitation, presenter_signoff, discover_heading, single_label, daily_closing, "MP3 + cover art bundle", "https://radio.strayd.com/", "https://tinyurl.com/martinstrayd", "https://strayd.com", "https://www.youtube.com/@martinstrayd", "© Martin Strayd - All music written and owned by the artist."]:
     if required_press_text.casefold() not in press.casefold(): raise RuntimeError("World-standard press release is missing Bible/profile content: " + required_press_text)
 
+single_heading_index = press_blocks.index(single_heading)
+interpretation_index = press_blocks.index(title_interpretation)
+story_text = " ".join(press_blocks[single_heading_index + 2:interpretation_index])
+story_words = len(re.findall(r"\b[\w’'-]+\b", story_text))
+if not story_min <= story_words <= story_max:
+    raise RuntimeError(f"Bible song-story length is outside its approved range: {story_words}; allowed {story_min}-{story_max}.")
 press_editorial = "\n\n".join(press_blocks[:press_blocks.index(discover_heading)])
 press_words = len(re.findall(r"\b[\w’'-]+\b", press_editorial))
-if not 300 <= press_words <= 475:
-    raise RuntimeError("Bible-assembled press editorial body is outside the one-page word range: " + str(press_words))
+if not release_min <= press_words <= release_max:
+    raise RuntimeError(f"Bible press editorial length is outside its approved range: {press_words}; allowed {release_min}-{release_max}.")
 
 print(f"PASS world-standard Single of the Day press release: {press_words} words; song={song.get('title')}; artist-confirmed scale=150+ songs; operational JSON index={len(songs)} records.")
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
