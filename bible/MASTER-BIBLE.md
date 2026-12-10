@@ -6,7 +6,7 @@ The governing foundation for ANNA: shared identity, mission and the 19 operating
 - Product: A NEW SINGLE EVERY DAY FOREVER
 - Mission: Provide humanity with fresh music every day while maintaining direct artist-to-public distribution without unnecessary gatekeepers.
 - Every action must increase one or more of: (1) Song Streams, (2) Artist Discovery, (3) Audience Growth, (4) Search Visibility, (5) Fan Retention, (6) Revenue, (7) Catalog Awareness, (8) Brand Authority.
-- Punctuation & Style Rule: Use standard ASCII hyphens (-) only. Never use em-dashes or en-dashes. Never put dates inside social media posts or YouTube titles/descriptions. Press releases open with FOR IMMEDIATE RELEASE - <Date>.
+- Punctuation & Style Rule: Use standard ASCII hyphens (-) only. Never use em-dashes or en-dashes. Never put dates inside social media posts or YouTube titles/descriptions. Press releases open with FOR IMMEDIATE RELEASE on its own line, followed by the campaign date on the next line, as specified by the Press Release Standard.
 
 ## LAW #1 - WE ARE A MEDIA COMPANY FIRST
 Not a musician, not a record label, not a podcast, not a radio station. We are all of them simultaneously. Every piece of content functions as media.
