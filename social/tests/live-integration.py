@@ -236,8 +236,8 @@ for required_heading in ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.", "THE 
         raise RuntimeError("Press release is missing the required section: " + required_heading)
 editorial_press = press.split("DISCOVER STRAYD", 1)[0]
 press_words = len(re.findall(r"\b[\w’'-]+\b", editorial_press))
-if not 300 <= press_words <= 475:
-    raise RuntimeError("Press release editorial length is " + str(press_words) + " words; expected 300-475.")
+if not 300 <= press_words <= 450:
+    raise RuntimeError("Press release editorial length is " + str(press_words) + " words; expected 300-450.")
 
 print("PASS Groq campaign: seven platform fields, DJ intro, press release and sound-fact guard.")
 print("Song selected for private test:", payload.get("track"))
