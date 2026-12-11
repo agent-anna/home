@@ -125,6 +125,22 @@ Read the exact sentence from the `Approved ownership wording` section of the art
 
 Do not print labels such as "Standfirst:" in the finished release.
 
+## Fixed master publication design - mandatory daily lock
+
+The press release is a **recognisable recurring publication**, not a new creative design exercise every day. Preserve 90-95% of the approved master release's editorial presentation and visual identity from one day to the next. The same page architecture, typography, spacing, hierarchy, recurring headline, section headings, artist credentials, approved radio statement, ownership language, destination block and footer remain stable.
+
+Daily variation is deliberately narrow:
+- Update the campaign date.
+- Replace the Single of the Day with the exact selected catalogue title.
+- Update only the short song-specific SEO subhead / description and the concise editorial discovery passage needed to make that day's selection accurately discoverable.
+- Keep the artist identity, recurring campaign proposition and publication structure unchanged.
+
+Do not redesign, re-theme, re-order, expand or substantially rewrite the master release for a daily edition. Do not generate a different visual style, layout, headline system or biography treatment each day. The page should be immediately recognisable as the same professional DVS Radio / The Daily Very Show with Veg Anna publication, featuring Martin Strayd.
+
+The SEO wording must be fresh enough to build useful long-term search coverage across the catalogue, but it must not become a rigid repeated keyword formula. Vary natural search language around the exact song title, Martin Strayd, the relevant theme or verified subject, and the Single of the Day discovery context. Avoid repeating the same descriptive phrase across consecutive editions. Never add unverified genre, sound, lyric, mood, story or recording claims merely to create keywords. Search wording is metadata-rich editorial language, not keyword stuffing.
+
+The one-page A4 master look is the design authority. If a daily edition needs more space, tighten the variable SEO/story wording; do not change the template or shrink the established design unpredictably. The approved master layout should be maintained by the publication template, not reinvented by the language model.
+
 ## Song-specific editorial standard
 
 The exact complete catalogue title is a creative brief, not permission to invent facts. Treat the entire title as one work identity, including parentheses, subtitles, punctuation and version information. Never split the title into separate thoughts or imply a meaning that the artist has not confirmed.
