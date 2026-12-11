@@ -101,6 +101,15 @@
       "total_tokens": 4955,
       "generation_ms": 684,
       "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-11",
+      "run_id": "48711155881",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 6048,
+      "completion_tokens": 733,
+      "total_tokens": 6781,
+      "generation_ms": 2071
     }
   ]
 }
