@@ -799,41 +799,52 @@ jobs:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 31 KB / 7,400 estimated input-token safety budget.")
                   import time
                   _started = time.perf_counter()
-                  req = urllib.request.Request(
-                      api_url,
-                      data=request_body,
-                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
-                      method="POST"
-                  )
-                  with urllib.request.urlopen(req, timeout=75) as resp:
-                      body = json.loads(resp.read().decode("utf-8"))
-                      generation_ms = int((time.perf_counter() - _started) * 1000)
-                      usage_data = body.get("usage") or {}
-                      choices = body.get("choices") or []
-                      if choices:
-                          raw_txt = ((choices[0].get("message") or {}).get("content") or "")
-                          api_status = f"http_{resp.status}"
-                          finish_reason = choices[0].get("finish_reason")
+                  for _groq_attempt in range(3):
+                      req = urllib.request.Request(
+                          api_url,
+                          data=request_body,
+                          headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                          method="POST"
+                      )
+                      try:
+                          with urllib.request.urlopen(req, timeout=75) as resp:
+                              body = json.loads(resp.read().decode("utf-8"))
+                              generation_ms = int((time.perf_counter() - _started) * 1000)
+                              usage_data = body.get("usage") or {}
+                              choices = body.get("choices") or []
+                              if choices:
+                                  raw_txt = ((choices[0].get("message") or {}).get("content") or "")
+                                  api_status = f"http_{resp.status}"
+                                  finish_reason = choices[0].get("finish_reason")
+                                  try:
+                                      returned_keys = sorted(json.loads(raw_txt).keys()) if raw_txt else []
+                                  except Exception:
+                                      returned_keys = ["<response_not_parseable_as_json>"]
+                                  print("Groq response diagnostics:", json.dumps({
+                                      "finish_reason": finish_reason,
+                                      "returned_keys": returned_keys,
+                                      "response_chars": len(raw_txt)
+                                  }, ensure_ascii=False))
+                          break
+                      except urllib.error.HTTPError as e:
                           try:
-                              returned_keys = sorted(json.loads(raw_txt).keys()) if raw_txt else []
+                              error_body = e.read().decode("utf-8", errors="replace")
+                              error_json = json.loads(error_body) if error_body else {}
+                              error_detail = ((error_json.get("error") or {}).get("message")
+                                              if isinstance(error_json, dict) else "") or error_body
                           except Exception:
-                              returned_keys = ["<response_not_parseable_as_json>"]
-                          print("Groq response diagnostics:", json.dumps({
-                              "finish_reason": finish_reason,
-                              "returned_keys": returned_keys,
-                              "response_chars": len(raw_txt)
-                          }, ensure_ascii=False))
-              except urllib.error.HTTPError as e:
-                  api_status = f"error_HTTP_{e.code}"
-                  try:
-                      error_body = e.read().decode("utf-8", errors="replace")
-                      error_json = json.loads(error_body) if error_body else {}
-                      error_detail = ((error_json.get("error") or {}).get("message")
-                                      if isinstance(error_json, dict) else "") or error_body
-                  except Exception:
-                      error_detail = ""
-                  api_error = ("HTTP " + str(e.code) + ": " + str(error_detail or e.reason))[:700]
-                  print("Groq API rejected request:", api_error)
+                              error_detail = ""
+                          if e.code == 429 and _groq_attempt < 2:
+                              retry_match = re.search(r"try again in ([0-9.]+)s", str(error_detail), re.I)
+                              retry_seconds = float(retry_match.group(1)) if retry_match else 30.0
+                              retry_seconds = min(65.0, max(2.0, retry_seconds + 2.0))
+                              print("Groq rate limit (HTTP 429). Automatic retry " + str(_groq_attempt + 1) + "/2 after " + str(round(retry_seconds, 1)) + " seconds; no user action required.")
+                              time.sleep(retry_seconds)
+                              continue
+                          api_status = f"error_HTTP_{e.code}"
+                          api_error = ("HTTP " + str(e.code) + ": " + str(error_detail or e.reason))[:700]
+                          print("Groq API rejected request:", api_error)
+                          break
               except Exception as e:
                   api_status = f"error_{type(e).__name__}"
                   api_error = str(e)[:240]
