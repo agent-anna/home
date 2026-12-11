@@ -35,7 +35,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <div><label for="angle">Optional confirmed song fact or angle</label><input id="angle" type="text" placeholder="Only add something you know is true"></div></div>
 <p class="small">Do not add lyrics, instruments, recording stories, collaborators or claims unless confirmed. The title itself can be used as a creative clue without pretending it proves anything about the recording.</p></section>
 <section class="panel"><h2>3. AI, DJ intro, press release and global voice</h2>
-<p>AI replaces the editable starter drafts when requested. The DJ intro and press release are separate assets. One selected Microsoft Neural voice is shared by all campaign audio. Nothing is published automatically.</p>
+<p>AI replaces the editable starter drafts when requested. The DJ intro and press release are separate assets. One selected global Neural voice is shared by all campaign audio. Nothing is published automatically.</p>
 <label for="ghPat">GitHub access token (session only - never saved)</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste your GitHub token when you are ready to run AI or MP3 jobs">
 <div class="grid"><div><label for="voiceSearch">Find an international Neural voice</label><input id="voiceSearch" type="search" placeholder="Search voice, language or accent"><label for="voiceSelect">One global campaign voice</label><select id="voiceSelect"><option value="">Loading international voices…</option></select><p id="voiceStatus" class="small" role="status" aria-live="polite">Voice list loading from the existing Edge TTS catalogue.</p><label for="delivery">GLOBAL PRESENTER DELIVERY</label><select id="delivery"><option value="natural">Natural presenter</option><option value="warm">Warm broadcast</option><option value="bright">Bright and energetic</option><option value="calm">Late-night calm</option></select><p class="small">This setting changes the actual Neural MP3 rate and pitch for previews, individual files and the full batch.</p></div><div><label for="aiAngle">Confirmed story angle (optional)</label><input id="aiAngle" type="text" placeholder="Only facts or angles you know are true"><label for="aiFacts">Confirmed song facts (optional)</label><textarea id="aiFacts" rows="3" placeholder="Do not guess lyrics, instruments, recording details or credits."></textarea></div></div>
 <div class="row"><button id="generateAi">GENERATE CAMPAIGN WITH GROQ</button><button id="singleMp3" class="secondary">MAKE SELECTED MP3</button><button id="previewDj" class="secondary">PREVIEW DJ VOICE</button><button id="stopPreview" class="secondary">STOP PREVIEW</button><button id="batchMp3" class="secondary">MAKE ALL CAMPAIGN MP3s (ZIP)</button></div>
@@ -155,7 +155,7 @@ async function loadGlobalVoices(){
   voiceSearchRender();
   const preferred=edgeVoiceList.find(v=>v.ShortName==="en-AU-NatashaNeural")||edgeVoiceList.find(v=>v.Locale==="en-AU"&&v.Gender==="Female")||edgeVoiceList.find(v=>v.Gender==="Female")||edgeVoiceList[0];
   const savedVoice=localStorage.getItem("strayd_stage1_voice");if(savedVoice&&edgeVoiceList.some(v=>v.ShortName===savedVoice))$("voiceSelect").value=savedVoice;else if(preferred)$("voiceSelect").value=preferred.ShortName;const savedDelivery=localStorage.getItem("strayd_stage1_delivery");if(savedDelivery&&["natural","warm","bright","calm"].includes(savedDelivery))$("delivery").value=savedDelivery;
-  $("voiceStatus").textContent=edgeVoiceList.length+" international Microsoft Neural voices loaded. One selection applies to every audio asset.";
+  $("voiceStatus").textContent=edgeVoiceList.length+" international Neural voices loaded. One selection applies to every audio asset.";
  }catch(e){$("voiceStatus").textContent="Voice catalogue unavailable: "+e.message+". Existing starter drafts remain usable."}
 }
 function campaignRequest(){
@@ -239,7 +239,7 @@ async function runGroqCampaign(){
  $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";
 }
 function speechText(text){
- return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg Anna\b/gi,"Vech-Anna").replace(/\s+/g," ").trim();
+ return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
 }
 function zipFind(bytes,accept){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;
