@@ -29,7 +29,7 @@ Use this order every day:
 9. Close the editorial story with the exact sign-off: `Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.`
 10. Append the approved destinations and the canonical ownership footer from `bible/references/STRAYD-LINKS-AND-RIGHTS.md`. Do not invent or duplicate URLs or add contact details.
 
-The release should normally be a complete, balanced one-page A4 publication asset, approximately 300-450 words before the destination block. The page preview is the final layout authority. Do not pad, repeat biography or reduce a meaningful story to generic filler.
+The release should normally be a complete, balanced one-page A4 publication asset, approximately 300-475 words before the destination block. The page preview is the final layout authority. Do not pad, repeat biography or reduce a meaningful story to generic filler.
 
 ## Approved daily copy anchors
 
