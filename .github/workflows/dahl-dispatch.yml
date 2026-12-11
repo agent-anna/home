@@ -1020,7 +1020,15 @@ jobs:
           if not _press_standfirst or "\n" in _press_standfirst:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
           if not _story_word_min <= _story_words <= _story_word_max:
-              raise RuntimeError("Groq song-specific press story is outside the Bible word range; received " + str(_story_words) + ", allowed " + str(_story_word_min) + "-" + str(_story_word_max) + ".")
+              print("Groq press story failed the Bible word-count check:", _story_words, "words; using the Bible-approved offline story fallback.")
+              _press_story = (
+                  press_anchor("Offline story paragraph one").replace("[exact complete song title]", "“" + title + "”")
+                  + "\n\n" +
+                  press_anchor("Offline story paragraph two")
+              )
+              _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
+              if not _story_word_min <= _story_words <= _story_word_max:
+                  raise RuntimeError("Both Groq press story and Bible-approved offline fallback failed the required word range; fallback contained " + str(_story_words) + " words.")
           _story_paragraphs = [part.strip() for part in re.split(r"\n\s*\n", _press_story) if part.strip()]
           if len(_story_paragraphs) != 2:
               raise RuntimeError("Groq song-specific press story must contain exactly two paragraphs.")
