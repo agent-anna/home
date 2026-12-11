@@ -119,6 +119,21 @@ The generator must:
 
 If meaningful distinctness cannot be achieved, fail visibly and request a fresh angle rather than quietly returning generic copy.
 
+## 5A. Daily originality across campaign dates - mandatory
+
+"Always new" applies across days as well as across the seven platforms within one day.
+
+- Every day's seven enabled social assets must be newly conceived and written for that day's selected song, confirmed context and campaign objective.
+- Do not carry yesterday's hooks, opening sentences, metaphors, questions, punchlines, story angles, sentence structures, calls to action or sign-offs into today's campaign with only the title changed.
+- Do not rotate a small bank of reusable caption templates and present the result as original. The platform laws are permanent editorial principles, not copy templates.
+- Re-read the complete selected song title and its verified context each day. Build a fresh psychological route into the song: a different truthful tension, human recognition, cultural clue, point of view, curiosity gap or listener action where the available facts allow it.
+- Keep each platform's distinct audience psychology intact. Freshness must not flatten TikTok, Instagram, X, Facebook, Reels, Shorts and YouTube into one shared voice or one shared caption.
+- When prior approved campaign records are available, compare today's drafts against recent editions and reject recycled or near-duplicate editorial language. Shared factual anchors (song title, artist name, verified campaign identity and official destination) are allowed and excluded from the originality comparison.
+- If prior campaign history is not available, do not claim that cross-day duplication has been checked. Still write from a fresh angle and run the within-day originality gate.
+- A campaign is not "new" merely because its song title, date, hashtags, emoji or links have changed. The editorial idea and wording must be genuinely new.
+
+The daily campaign should accumulate a broad catalogue of distinct searchable ideas over time. Use natural, varied, song-relevant SEO language where it belongs, especially in YouTube metadata, but never sacrifice platform psychology, human readability or factual accuracy to keyword repetition.
+
 ## 6. Ethical promotional click psychology
 
 Use curiosity gaps, open loops, surprise, contrast, specificity, social identity, belonging, recognition, emotional tension and a satisfying payoff. Make the audience curious enough to click, listen, watch, reply or return.
