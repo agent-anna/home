@@ -10,7 +10,6 @@ on:
       - "strayd/core-catalog.json"
       - "strayd/campaign-manifest.json"
       - "strayd/radio-schedule.json"
-      - "social/SOCIAL-BIBLE.md"
       - "bible/**"
   push:
     branches:
@@ -24,7 +23,6 @@ on:
       - "strayd/core-catalog.json"
       - "strayd/campaign-manifest.json"
       - "strayd/radio-schedule.json"
-      - "social/SOCIAL-BIBLE.md"
       - "bible/**"
   workflow_dispatch:
 
