@@ -277,7 +277,8 @@ function buildDrafts(song){
   facebook:"There is always that one title that brings a place, a memory or a question straight to mind. Today's Single of the Day is "+identity+" by "+artist+". What did it make you think of before you pressed play? And did listening change that first thought? Hear it here: "+radio,
   reels:"FIRST FRAME / ON-SCREEN: "+identity+"\nVOICE HOOK: “You have the title. Now make your prediction.”\nVISUAL TURN: Reveal the STRAYD artwork and artist identity as the track begins.\nPUBLISHABLE CAPTION: "+identity+" by "+artist+" is today's visual discovery. Make your first call, listen, then replay with a fresh perspective. "+radio,
   shorts:artist+" - "+identity+" | Single of the Day\nA quick introduction to today's STRAYD catalogue discovery. Hear the complete work, decide what stands out, then explore more of Martin Strayd's independent catalogue. "+radio,
-  youtube:identity+" by "+artist+" | Daily Very Show\n\nToday's STRAYD catalogue spotlight is "+identity+". Discover the complete work, then explore the wider independent catalogue through the official STRAYD scene: "+radio+"\nPresented in the context of The Daily Very Show with Veg Anna."
+  youtubeTitle:title+" - "+artist+" | SINGLE OF THE DAY",
+  youtube:"Today's SINGLE OF THE DAY: "+identity+" by "+artist+".\n\nThe Daily Very Show on DVS RADIO brings one selection from the 150+ song STRAYD catalogue into focus. Hear the complete official recording, form your own view, and explore the wider catalogue: "+radio
  };
  Object.keys(drafts).forEach(id=>{drafts[id]=withFallbackHashtags(id,drafts[id],song)});
  return drafts;
