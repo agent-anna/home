@@ -142,7 +142,11 @@ test("offline press fallback follows the current standard and contains no owners
   assert.match(release, /FOR IMMEDIATE RELEASE/);
   assert.match(release, /ONE ARTIST\. 150\+ SONGS\. A NEW STRAYD DISCOVERY EVERY DAY\./);
   assert.match(release, /Martin Strayd's Test Song takes the spotlight/);
-  assert.match(release, /more than 10 global radio stations/);
+  assert.match(release, /11 countries across six continents, with 12 radio spins/);
+  for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
+    assert.ok(release.includes(country), "press release includes confirmed radio country: " + country);
+  }
+  assert.doesNotMatch(release, /more than 10 global radio stations/);
   assert.match(release, /The Daily Very Show with Veg Anna/);
   assert.match(release, /DVS RADIO/);
   assert.match(release, /DISCOVER STRAYD/);
