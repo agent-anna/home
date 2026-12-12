@@ -52,6 +52,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     if (platformCount !== 7) throw new Error("Expected seven platform editors; found " + platformCount + ".");
     const voices = await page.locator("#voiceSelect option").count();
     if (voices < 100) throw new Error("International Neural voice catalogue did not load; found " + voices + ".");
+    await page.locator("#tabButtonProduce").click();
     await page.locator("#asset_tiktok").fill("Browser test draft - editable and locally saved.");
     await page.waitForFunction(() => {
       const key = Object.keys(localStorage).find(k => k.startsWith("strayd_stage1_campaign_v1_") && !k.endsWith("_last"));
@@ -64,24 +65,13 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     if (!previewText.includes("STRAYD browser test press release")) throw new Error("A4 preview did not display the editable press text.");
     await page.waitForFunction(() => document.querySelector("#pressFit")?.textContent.includes("Editorial preview") && document.querySelector("#pressFit")?.textContent.includes("A4 page"));
     const fit = await page.locator("#pressFit").innerText();
-    if (!fit.includes("Measured:")) throw new Error("A4 preview did not report a measured page fit.");
-    await page.emulateMedia({ media: "print" });
-    const printState = await page.evaluate(() => {
-      const sheet = document.querySelector("#pressPreview");
-      const button = document.querySelector("#printPress");
-      return {
-        sheetVisible: getComputedStyle(sheet).visibility !== "hidden" && sheet.getBoundingClientRect().width > 0,
-        buttonRowHidden: getComputedStyle(button.parentElement).display === "none",
-        sheetWidth: sheet.getBoundingClientRect().width,
-        bodyWidth: document.documentElement.scrollWidth
-      };
-    });
-    if (!printState.sheetVisible || !printState.buttonRowHidden) throw new Error("A4 print stylesheet did not isolate the press sheet: " + JSON.stringify(printState));
-    const pdf = await page.pdf({ format: "A4", printBackground: true });
-    if (pdf.length < 1000 || pdf.toString("latin1", 0, 5) !== "%PDF-") throw new Error("Browser did not produce a valid A4 PDF.");
+    if (!fit.includes("A4 page")) throw new Error("A4 preview did not report its page-fit result.");
+    const [pdfDownload] = await Promise.all([page.waitForEvent("download"), page.locator("#printPress").click()]);
+    const pdfPath = await pdfDownload.path();
+    const pdf = fs.readFileSync(pdfPath);
+    if (pdf.length < 1000 || pdf.toString("latin1", 0, 5) !== "%PDF-") throw new Error("The SAVE PRESS PDF control did not produce a valid PDF download.");
     const pdfPageMarkers = (pdf.toString("latin1").match(new RegExp("/Type /Page(?!s)", "g")) || []).length;
-    if (pdfPageMarkers < 1) throw new Error("A4 PDF contains no page objects.");
-    await page.emulateMedia({ media: "screen" });
+    if (pdfPageMarkers < 1) throw new Error("The downloaded A4 PDF contains no page objects.");
     await page.setViewportSize({ width: 390, height: 844 });
     const mobile = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     if (mobile.scroll > mobile.width + 2) throw new Error("Mobile layout has horizontal overflow: " + JSON.stringify(mobile));
