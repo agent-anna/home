@@ -35,9 +35,9 @@ Keep this order in every daily edition:
 
 ## Length and writing discipline
 
-Target **180-260 words before the destination block**, normally fitting a clean half-to-three-quarter A4 page with the artwork. The page template, not the language model, controls typography and spacing.
+Target **300-450 words before the destination block**, normally fitting a clean half-to-three-quarter A4 page with the artwork. The page template, not the language model, controls typography and spacing.
 
-Be concise and editorial. Every paragraph must add a new fact, angle or useful invitation. Do not repeat the campaign headline in the body, explain the daily concept several times, stack multiple generic invitations, pad the biography, or add empty section headings. The song-specific story is the centre of the release; it should normally be two strong paragraphs of approximately 60-90 words combined, adjusted only when verified context justifies more.
+Be concise and editorial. Every paragraph must add a new fact, angle or useful invitation. Do not repeat the campaign headline in the body, explain the daily concept several times, stack multiple generic invitations, pad the biography, or add empty section headings. The song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately 45-55 words, adjusted only when verified context justifies more.
 
 The fixed visual identity must remain 90-95% consistent each day. Only the date, selected song and artwork, accurate song-specific subhead and editorial story should change. Do not redesign the page or invent new recurring headline systems.
 
@@ -53,33 +53,89 @@ Use information in this order:
 
 Never invent lyrics, instruments, vocals, tempo, arrangement, production, recording details, scenes, collaborators, backstory or listener reactions. A title or video URL does not prove what the recording sounds like. Do not retreat to bland filler when a title offers a strong, defensible angle.
 
-## Approved recurring copy
+## Approved daily copy anchors
 
-**Campaign headline**
+**Release marker**
 
-\`ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.\`
+"FOR IMMEDIATE RELEASE"
 
 **Song subhead template**
 
-\`Martin Strayd's “[exact complete song title]” takes the spotlight in an international daily music-discovery series.\`
+"Martin Strayd's “[exact complete song title]” takes the spotlight in an international daily music-discovery series."
+
+**Campaign headline**
+
+"ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+
+**Opening question**
+
+"What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?"
+
+**STRAYD introduction**
+
+"Meet STRAYD - and the Single of the Day."
+
+**Approved standfirst**
+
+"A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time."
+
+**Daily feature intro**
+
+"Today's featured song is “[exact complete title]”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. Each day brings another STRAYD selection into focus."
+
+**Campaign statement**
+
+"This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention."
+
+**Single of the Day framing**
+
+"The Single of the Day gives one selected STRAYD song its own moment in the spotlight. The series turns the catalogue into a living programme of discovery."
+
+**Title-led interpretation**
+
+"The complete title is presented as the artist's work; its interpretation is left open to the listener. No manufactured backstory is required."
+
+**Listening invitation**
+
+"The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue."
+
+**Daily return**
+
+"Tomorrow brings another selection. Another title. Another opportunity to discover the music."
 
 **Artist section heading**
 
-\`FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.\`
+"FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."
 
-**Single feature label**
+**Single of the Day section heading**
 
-\`TODAY'S SINGLE OF THE DAY\`
+"THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"
 
-**Destinations heading**
+**Daily closing invitation**
 
-\`DISCOVER STRAYD\`
+"A new day. A new STRAYD discovery. See you tomorrow."
 
 **Presenter sign-off**
 
-\`Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.\`
+"Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
 
-Use these anchors once, in their intended positions. They are not extra paragraphs to append to an already complete story.
+**Discovery destinations heading**
+
+"DISCOVER STRAYD"
+
+**Today's Single label**
+
+"TODAY'S SINGLE OF THE DAY"
+
+**Offline story paragraph one**
+
+"“[exact complete title]” is today's selected STRAYD work. Its complete title opens the conversation, without dictating what a listener must hear in it."
+
+**Offline story paragraph two**
+
+"The invitation is to listen with an open mind, decide what stays with you, and discover another part of the catalogue for yourself tomorrow."
+
+Use these anchors once, in their intended positions. They are approved copy components, not extra paragraphs to append to an already complete story.
 
 ## Rights, dates and quality control
 
