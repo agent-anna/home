@@ -107,6 +107,8 @@ test("daily press is assembled from Bible anchors and exact artist facts", () =>
   assert.match(pressStandard, /45-55 words/);
   assert.match(groqWorkflow, /Write only the song-specific editorial story in exactly two substantial paragraphs/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
+  assert.match(groqWorkflow, /song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately/);
+  assert.match(groqWorkflow, /complete release should normally contain/);
   assert.match(groqWorkflow, /_story_range_match = re\.search/);
   assert.match(groqWorkflow, /_release_range_match = re\.search/);
   assert.match(groqWorkflow, /_press_editorial_words/);
@@ -147,7 +149,11 @@ test("press release has an A4 preview, measured fit status and print-to-PDF path
   assert.match(html, /page\.scrollHeight/);
   assert.match(inline[1], /function renderPressPreview\(\)/);
   assert.match(inline[1], /page\.scrollHeight/);
-  assert.match(inline[1], /function makePdfBlob\(title,text\)/);
+  assert.match(inline[1], /function makePdfBlob\(title,text,kind\)/);
+  assert.match(inline[1], /const pressMode=String\(kind/);
+  assert.match(inline[1], /document\.querySelector\("#pressPreview \.pr-art"\)/);
+  assert.ok(html.includes('id="htmlPress"'), "standalone styled HTML export control exists");
+  assert.match(inline[1], /STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE\.html/);
   assert.match(inline[1], /function savePdf\(title,text,kind\)/);
 });
 
