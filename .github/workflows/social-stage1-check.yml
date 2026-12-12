@@ -3,7 +3,12 @@ name: STRAYD Social Maker Stage 1 checks
 on:
   pull_request:
     paths:
-      - "social/**"
+      - "social/index.html"
+      - "social/tests/**"
+      - "social/edge-tts-worker.js"
+      - "social/tts-worker.js"
+      - "social/sw.js"
+      - "social/voice-data/**"
       - ".github/workflows/social-stage1-check.yml"
       - ".github/workflows/dahl-dispatch.yml"
       - ".github/workflows/strayd-edge-tts.yml"
@@ -16,7 +21,12 @@ on:
       - main
       - social-stage1-promotion
     paths:
-      - "social/**"
+      - "social/index.html"
+      - "social/tests/**"
+      - "social/edge-tts-worker.js"
+      - "social/tts-worker.js"
+      - "social/sw.js"
+      - "social/voice-data/**"
       - ".github/workflows/social-stage1-check.yml"
       - ".github/workflows/dahl-dispatch.yml"
       - ".github/workflows/strayd-edge-tts.yml"
