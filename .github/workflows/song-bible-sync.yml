@@ -1,0 +1,96 @@
+name: STRAYD Song Bible Sync
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "strayd/core-catalog.json"
+      - ".github/workflows/song-bible-sync.yml"
+permissions:
+  contents: write
+concurrency:
+  group: strayd-song-bible-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Validate master catalogue and sync stable-ID Song Bible pages
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          source = pathlib.Path("strayd/core-catalog.json")
+          data = json.loads(source.read_text(encoding="utf-8-sig"))
+          songs = data if isinstance(data, list) else data.get("songs") or data.get("tracks") or []
+          if not isinstance(songs, list) or not songs:
+              raise SystemExit("Master catalogue contains no songs.")
+          seen = set()
+          for song in songs:
+              if not isinstance(song, dict):
+                  raise SystemExit("Every catalogue entry must be an object.")
+              sid = str(song.get("id") or song.get("catalogCode") or "").strip()
+              title = str(song.get("title") or song.get("name") or "").strip()
+              if not sid or not title:
+                  raise SystemExit("Every song requires a stable ID and exact title.")
+              if sid in seen:
+                  raise SystemExit("Duplicate catalogue ID: " + sid)
+              if not re.fullmatch(r"STRAYD-ID-[A-Za-z0-9-]+", sid):
+                  raise SystemExit("Invalid stable song ID: " + sid)
+              seen.add(sid)
+          root = pathlib.Path("song-bible")
+          root.mkdir(exist_ok=True)
+          start = "<!-- MASTER-CATALOG-FACTS:START -->"
+          end = "<!-- MASTER-CATALOG-FACTS:END -->"
+          def val(x):
+              return str(x).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").strip() if x not in (None, "") else "Not supplied in master catalogue"
+          created = updated = 0
+          for song in songs:
+              sid = str(song.get("id") or song.get("catalogCode")).strip()
+              title = str(song.get("title") or song.get("name")).strip()
+              path = root / (sid + ".md")
+              facts = "\n".join([
+                  start,
+                  "## Master catalogue facts (generated - do not edit)",
+                  "",
+                  "| Field | Current master value |",
+                  "|---|---|",
+                  "| Catalogue ID | " + val(sid) + " |",
+                  "| Exact title | " + val(title) + " |",
+                  "| Artist | " + val(song.get("artist") or data.get("artist") or "Martin Strayd") + " |",
+                  "| ISRC | " + val(song.get("isrc")) + " |",
+                  "| ISWC | " + val(song.get("iswc")) + " |",
+                  "| Release date | " + val(song.get("releaseDate")) + " |",
+                  "| Artwork | " + val(song.get("art")) + " |",
+                  "| Audio reference | " + val(song.get("audio")) + " |",
+                  "| Official video reference | " + val(song.get("youtube")) + " |",
+                  "| Catalogue record | [core-catalog.json](../strayd/core-catalog.json) |",
+                  end
+              ])
+              if path.exists():
+                  text = path.read_text(encoding="utf-8")
+                  if start in text and end in text:
+                      before, rest = text.split(start, 1)
+                      _, after = rest.split(end, 1)
+                      text = before.rstrip() + "\n\n" + facts + after
+                  else:
+                      text = text.rstrip() + "\n\n" + facts + "\n"
+                  updated += 1
+              else:
+                  text = "# " + title + "\n\n- Catalogue ID: `" + sid + "`\n- Status: Song Bible page created from the master catalogue. Editorial research is not yet complete.\n\n" + facts + "\n\n## Artist-supplied history and background\n\n_To be completed from confirmed artist information._\n\n## Verified achievements and evidence\n\n_Add only sourced claims. Record source, date, territory/scope and verification status._\n\n## Dated statistics and milestones\n\n_Add dated snapshots with source. Preserve history._\n\n## Editorial story angles and use cases\n\n_Label ideas as editorial angles, not verified facts or assumed artist intent._\n\n## Publisher, sync and media context\n\n_Add substantiated context only. Do not imply a placement or licence._\n\n## Research gaps and review history\n\n- Last reviewed: not yet reviewed\n"
+                  created += 1
+              path.write_text(text, encoding="utf-8")
+          print(f"Validated {len(songs)} unique master records; created {created} Song Bible pages; refreshed {updated} generated catalogue blocks.")
+          PY
+      - name: Commit Song Bible pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add song-bible/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(song-bible): sync pages from master catalogue"
+            git push
+          else
+            echo "Song Bible already matches the master catalogue."
+          fi
