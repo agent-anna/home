@@ -820,7 +820,7 @@ function renderPressPreview(){
   if(/^© Martin Strayd/i.test(block))return '<div class="pr-footer">'+escHtml(block)+'</div>';
   return '<p>'+linkify(block)+'</p>';
  }).join("");
- const cover=art?'<img class="pr-art" src="'+escHtml(art)+'" alt="Official CD cover artwork for '+escHtml(selected?.title||"the selected song")+'" onerror="this.outerHTML=\\'<div class=&quot;pr-art-missing&quot; role=&quot;img&quot; aria-label=&quot;Artwork unavailable&quot;>COVER ARTWORK</div>\\'">':'<div class="pr-art-missing" role="img" aria-label="No catalogue artwork supplied">COVER ARTWORK</div>';
+ const cover=art?'<img class="pr-art" src="'+escHtml(art)+'" alt="Official CD cover artwork for '+escHtml(selected?.title||"the selected song")+'">':'<div class="pr-art-missing" role="img" aria-label="No catalogue artwork supplied">COVER ARTWORK</div>';
  const title=escHtml(selected?.title||"Select a catalogue song");
  const date=escHtml(dateLine||"DAILY EDITION");
  const deck=subhead?'<p class="pr-deck">'+escHtml(subhead)+'</p>':'';
