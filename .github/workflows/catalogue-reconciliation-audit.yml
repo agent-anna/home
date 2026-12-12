@@ -1,0 +1,31 @@
+name: Catalogue reconciliation baseline
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "strayd/core-catalog.json"
+      - "strayd/songs-db.json"
+      - "strayd/radio-allowlist.json"
+      - "strayd/radio-controls.json"
+      - "strayd/radio-selection-review.json"
+      - "strayd/radio-test-pool.json"
+      - "strayd/radio-youtube-intake.json"
+      - "strayd/audit/**"
+      - ".github/workflows/catalogue-reconciliation-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-no-loss:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run read-only reconciliation baseline tests
+        run: node --test strayd/audit/catalogue-reconciliation.test.mjs
