@@ -2,6 +2,44 @@
 
 The governing foundation for ANNA: shared identity, mission and the 19 operating laws. Detailed procedures and specialist standards are linked below; they do not create competing constitutions.
 
+## PROJECT ARCHITECTURE LAW - THREE AREAS, ONE SOURCE OF TRUTH
+
+**Three areas. One catalogue. One set of Bibles. No duplicated song lists.**
+
+This is the governing architecture rule for the entire STRAYD / DVS RADIO project. It takes priority over convenience-driven additions, duplicate data stores, and competing implementations.
+
+### The three areas
+
+1. **Bibles** - one authoritative `bible/` area containing the Markdown rules and procedures. Consolidate useful existing material, resolve contradictions explicitly, and link specialist standards from the master index. Do not create parallel or competing Bibles. Write Markdown cleanly so it can become GitBook pages later without rewriting.
+2. **Social Media** - one maintained Social Maker that reads the authoritative Bibles and the master catalogue. Keep the workflow simple and accessible. Do not maintain a second song list or copy catalogue records into app-specific data files.
+3. **Catalogue** - one master JSON catalogue and its visual interface. The JSON is the only source of truth for song records. The visual interface reads it; it is not another manually maintained catalogue.
+
+### Consolidation means preserve, reconcile and verify
+
+- **Consolidate, do not ditch.** Before changing or retiring anything, inventory it and identify useful records, code, rules, links, artwork, metadata, research, approvals, decisions and history.
+- Preserve originals and establish rollback points during migration. Retain legacy files as clearly identified archives or migration backups until their useful content has been reconciled and validation has passed.
+- Merge song records by stable song ID, never by title alone. Preserve every unique record and all useful metadata; document conflicts and unresolved matches rather than silently choosing or deleting data.
+- Preserve the distinction between licensed releases and social-only bonus songs. Social-only bonus songs are real songs, not demos by default.
+- Preserve separate states for discovery, review, user approval, content verification, test approval, production approval and radio selection. One state must never be silently treated as another.
+- Video is optional. Missing video must not remove a song from the catalogue or block its visual display; use its artwork where video is unavailable. A recording may be selected for radio only when its actual playback source is verified.
+- The catalogue must support multiple platform references and multiple recordings or versions without creating duplicate song lists.
+
+### Required workflow and migration order
+
+1. Audit all relevant repositories, files, data sources, dependencies and live behaviour. Record counts, IDs, links, status fields and known discrepancies before editing.
+2. Protect the current working state and preserve originals so every migration step can be rolled back.
+3. Consolidate the Bibles into one authoritative Markdown set. Resolve contradictions and retain useful specialist guidance.
+4. Reconcile the catalogue into one master JSON by stable ID. Validate record counts, unique IDs, metadata retention, classifications and approval history before switching readers.
+5. Clean and validate Social first. It must read the Bibles and the one master catalogue.
+6. Only after Social and the consolidated catalogue pass validation, migrate Radio to read the same catalogue and its explicit radio-selection data.
+7. Do not disturb, replace, disable or redirect the existing live Radio during Social cleanup or catalogue consolidation. Keep it running until a replacement has been tested and a deliberate cutover is approved.
+8. GitBook is a later publishing step. Markdown is the source format now; do not add GitBook complexity to the current build.
+
+### Architecture acceptance test
+
+The project is compliant only when adding a song once to the master JSON makes that record available to the visual catalogue, Social Maker and (when explicitly selected and playback-verified) Radio, without re-entering the song in another list. All original useful data remains accounted for, and the live Radio remains undisturbed until cutover.
+
+
 - Artist: MARTIN STRAYD
 - Product: A NEW SINGLE EVERY DAY FOREVER
 - Mission: Provide humanity with fresh music every day while maintaining direct artist-to-public distribution without unnecessary gatekeepers.
