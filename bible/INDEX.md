@@ -22,6 +22,10 @@ Welcome. This is the single starting point for ANNA's shared rules and operating
 
 - [STRAYD Social Media Bible](SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
 
+## Catalogue governance
+
+- [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) - stable-ID field map, source preservation, conflicts and no-loss acceptance gates. Audit/design only until an approved migration is implemented.
+
 ## System and data
 
 - [System Map](system/SYSTEM-MAP.md) - generated technical overview; informative, not an authority
