@@ -35,7 +35,7 @@ Keep this order in every daily edition:
 
 ## Length and writing discipline
 
-Target **300-450 words before the destination block**, normally fitting a clean half-to-three-quarter A4 page with the artwork. The page template, not the language model, controls typography and spacing.
+The complete release should normally contain **300-450 words before the destination block**, fitting a clean half-to-three-quarter A4 page with the artwork. The page template, not the language model, controls typography and spacing.
 
 Be concise and editorial. Every paragraph must add a new fact, angle or useful invitation. Do not repeat the campaign headline in the body, explain the daily concept several times, stack multiple generic invitations, pad the biography, or add empty section headings. The song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately 45-55 words, adjusted only when verified context justifies more.
 
