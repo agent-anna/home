@@ -1,3 +1,5 @@
+<!-- ARCHIVED MIGRATION COPY: Historical source retained for rollback and audit only. The active authority is bible/SOCIAL-BIBLE.md. Do not edit this copy or load it in applications. -->
+
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
 [ANNA Master Bible](../bible/MASTER-BIBLE.md) · [Operating Instructions](../bible/OPERATING-PROTOCOL.md) · [Voice and Broadcast Law](../bible/VOICE-AND-BROADCAST-STANDARD.md) · [Press Release Standard](../bible/standards/PRESS-RELEASE-STANDARD.md) · [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md) · [Master Catalogue](../strayd/core-catalog.json)
