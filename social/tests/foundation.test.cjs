@@ -107,6 +107,8 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
   assert.match(pressStandard, /approximately 220-320 words of editorial copy before destinations/);
   assert.match(pressStandard, /ownership or rights-management language/);
   assert.match(groqWorkflow, /song-specific story should normally contain approximately/);
+  assert.match(groqWorkflow, /11 countries across six continents, with 12 radio spins/);
+  assert.doesNotMatch(groqWorkflow, /more than 10 global radio stations/);
   assert.match(groqWorkflow, /Never include masters, publishing, ownership, licensing/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
