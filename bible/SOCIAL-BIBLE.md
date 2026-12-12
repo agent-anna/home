@@ -61,6 +61,14 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - The campaign manifest in `strayd/campaign-manifest.json` tells applications which sources to load.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
+## 2A. Verified international radio reach
+
+Use the current artist-confirmed radio activity accurately when it adds genuine value to a campaign. The approved figures are **11 countries, six continents and 12 radio spins**.
+
+The 11 countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.
+
+Keep the measures distinct: **12 radio spins is not 12 radio stations.** Do not invent station names, audience figures, broadcast schedules or a one-to-one station-to-country mapping. Do not force the figures into every social post; use them selectively where they strengthen the story, and use the full verified statement in the press release when appropriate.
+
 ## 3. The campaign's psychological sequence
 
 The set must work together as a sequence, not seven versions of one advertisement.
