@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "purpose": "Discovery queue only. Candidates are not playable until matched to a core-catalog song ID, duration-checked, and explicitly approved in radio-allowlist.json.",
-  "updatedAt": "2026-12-11T21:58:04.170318+00:00",
+  "updatedAt": "2026-12-12T20:44:15.722307+00:00",
   "durationRules": {
     "minimumSeconds": 60,
     "maximumSeconds": 600
@@ -6791,6 +6791,29 @@
       "approved": false,
       "discoverySource": "channel-uploads",
       "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval."
+    },
+    {
+      "youtubeVideoId": "lxsU3nRT_Dw",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lxsU3nRT_Dw",
+      "discoveredTitle": "Paradise (Thailand) by Martin Strayd 🎶 The STRAYD Soundtrack to Your Escape Daily Very Show",
+      "discoveredChannel": "Martin Strayd 🦘",
+      "songId": null,
+      "matchedCatalogueTitle": null,
+      "durationSeconds": 137,
+      "availability": null,
+      "liveStatus": null,
+      "wasLive": false,
+      "isLive": false,
+      "playableInEmbed": null,
+      "matchScore": null,
+      "reviewFlags": [],
+      "radioExcluded": false,
+      "durationEligible": true,
+      "eligibleForRadioReview": true,
+      "status": "metadata-found-content-review-required",
+      "approved": false,
+      "discoverySource": "channel-uploads",
+      "notes": "Automatically discovered. Confirm the actual video is the correct finished song before Radio approval."
     }
   ],
   "catalogueReviewNotes": [
@@ -8421,11 +8444,11 @@
     "officialReleasesStatus": "read",
     "officialReleaseGroupsFound": 111,
     "officialReleaseTracksFound": 148,
-    "uploadsScanned": 164,
+    "uploadsScanned": 165,
     "studioUrl": "https://studio.youtube.com/channel/UCF_zAC8Wv-9Wqnyebh3W21g/videos/upload",
     "discoveryStatus": "scan-complete",
-    "lastScanAt": "2026-12-11T21:58:04.170341+00:00",
-    "scannedVideoCount": 285,
+    "lastScanAt": "2026-12-12T20:44:15.722331+00:00",
+    "scannedVideoCount": 286,
     "playlistTitle": "Uploads from Martin Strayd 🦘",
     "note": "Official Artist Channel Releases are the primary source; channel uploads are secondary. Metadata-only scan. No media downloaded. Radio eligibility is strictly > 60 seconds and < 480 seconds; actual live streams and permanently excluded song IDs are blocked. Demo, Outtake and Live titles are flagged for manual review. Matches are suggestions, never approvals."
   },
@@ -12287,6 +12310,32 @@
       "reviewFlags": [
         "LIVE"
       ],
+      "radioExcluded": false,
+      "durationEligible": true,
+      "eligibleForRadioReview": true,
+      "approved": false
+    },
+    {
+      "youtubeVideoId": "lxsU3nRT_Dw",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lxsU3nRT_Dw",
+      "title": "Paradise (Thailand) by Martin Strayd 🎶 The STRAYD Soundtrack to Your Escape Daily Very Show",
+      "durationSeconds": 137,
+      "channelId": "UCF_zAC8Wv-9Wqnyebh3W21g",
+      "channel": "Martin Strayd 🦘",
+      "uploadDate": null,
+      "availability": null,
+      "liveStatus": null,
+      "wasLive": false,
+      "isLive": false,
+      "playableInEmbed": null,
+      "metadataError": null,
+      "discoverySource": "channel-uploads",
+      "releaseTitle": null,
+      "matchedSongId": null,
+      "matchedCatalogueTitle": null,
+      "matchScore": null,
+      "matchStatus": "unmatched-needs-review",
+      "reviewFlags": [],
       "radioExcluded": false,
       "durationEligible": true,
       "eligibleForRadioReview": true,
