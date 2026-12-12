@@ -98,6 +98,15 @@ Not every platform needs every step. Each platform owns a different job in the s
 
 Create both Instagram Reels and YouTube Shorts as promotional content for the song selected for that day's campaign. They are separate visual deliverables alongside the five core written platform outputs. Give each its own opening visual beat, hook, edit structure, on-screen text and call to action; tailor each to its platform rather than blindly duplicating one export.
 
+### Required video-production brief structure
+
+Each generated Reel and Short must be a usable, editable production brief, not just a caption:
+
+- **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card and a separate publishable caption with hashtags.
+- **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card, a separate title (maximum 100 characters) and a separate description with hashtags.
+- Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing.
+- The edit brief must identify the source song by its stable catalogue ID and title. The final video is a promotional adaptation of that song, not a new recording or catalogue entry.
+
 - The artist selects the song or adds it to the master JSON. The campaign must not select a song merely because a clip, Reel or Short exists.
 - Use only verified, approved song media and artist-approved excerpts. Do not invent lyrics, audio, footage or recording details.
 - A Reel or Short is not a song record, a new version, a Radio playback item or permission to add its source to the playable catalogue.
