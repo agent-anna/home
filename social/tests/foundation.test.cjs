@@ -132,7 +132,7 @@ test("offline press fallback follows the current standard and contains no owners
       sources: {
         "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: fs.readFileSync(path.join(repoRoot, "bible/references/ARTIST-AND-RADIO-PROFILE.md"), "utf8") },
         "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: fs.readFileSync(path.join(repoRoot, "bible/references/STRAYD-LINKS-AND-RIGHTS.md"), "utf8") },
-        "bible/standards/PRESS-RELEASE-STANDARD.md": pressStandard
+        "bible/standards/PRESS-RELEASE-STANDARD.md": { text: pressStandard }
       },
       catalogue: { artist: "Martin Strayd" },
       verifiedVideos: {},
