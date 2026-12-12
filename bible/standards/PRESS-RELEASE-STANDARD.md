@@ -56,7 +56,7 @@ Keep this order in every edition:
 6. The song story: a specific, interesting editorial angle that explains what makes this selection worth a listener's attention. Use verified song context where available. If the song's backstory is not documented, build a thoughtful interpretation from confirmed information without pretending it is the artist's stated intention.
 7. The artist and international radio context: a compact, factual paragraph using relevant biography facts and the approved global radio reach statement. Make the scale clear without padding.
 8. A brief DVS RADIO / The Daily Very Show context paragraph explaining the daily discovery format only where it adds news value.
-9. A restrained **DISCOVER STRAYD** block with canonical listening and artist destinations.
+9. A restrained **DISCOVER DVS RADIO** block with canonical listening and artist destinations.
 10. A short editorial close that gives readers a reason to listen or return for the next daily selection.
 
 Do not add an ownership paragraph, legal footer or rights statement.
