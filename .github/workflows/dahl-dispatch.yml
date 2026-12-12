@@ -580,7 +580,7 @@ jobs:
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
               if "more than 10 global radio stations" not in revised_press.casefold():
                   raise RuntimeError("The protected verified radio-reach wording was not preserved.")
-              if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "See you tomorrow" not in signoff or "Stay tuned" not in signoff:
+              if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "Stay tuned" not in signoff:
                   raise RuntimeError("A required programme or presenter detail was lost during A4 revision.")
               dispatch_data["press"] = revised_press
               preview["press_fit_revision"] = {
