@@ -36,6 +36,8 @@ The following do not belong in a SINGLE OF THE DAY press release:
 - Corporate self-congratulation about being independent or in control.
 - Generic legal/copyright paragraphs or ownership footers.
 
+No ownership or rights-management language belongs in the release.
+
 Do not use or paraphrase the sentence: "He retains ownership of his masters and publishing - an independent artist with control of the music, the catalogue and the decisions surrounding its use."
 
 Do not retrieve ownership wording from the Artist and Radio Profile for press copy. That profile is a shared factual source for multiple workflows; its ownership field is not press-release material. Rights and licensing questions belong in the dedicated Links and Rights reference and in the appropriate licensing workflow, never in this editorial release.
