@@ -933,8 +933,8 @@ jobs:
               "The workflow inserts the approved standfirst; do not generate or rewrite it. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
-              "\\n\\nPRESS RELEASE STANDARD:\\n" + press_standard_text +
-              "\\n\\nVERIFIED ARTIST PROFILE:\\n" + profile_path.read_text(encoding="utf-8")
+              "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
+              "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8")
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
@@ -952,7 +952,7 @@ jobs:
               "Do not write about masters, publishing, ownership, licensing, royalties, permissions or rights. "
               "The song is an existing catalogue work featured today, not a new release. Do not mention its original releaseDate or imply a premiere, debut or release today. "
               "Do not invent song history, lyrics, sound, recording details, achievements, countries, stations or listener reactions. "
-              "Return JSON only.\\n" + json.dumps(press_brief, ensure_ascii=False)
+              "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
               "model": "openai/gpt-oss-20b",
@@ -1059,9 +1059,9 @@ jobs:
           ]
           if any(not str(item or "").strip() for item in _press_blocks_assembled):
               raise RuntimeError("Bible-assembled press release is missing a required publication anchor or verified fact.")
-          norm["press"] = "\\n\\n".join(_press_blocks_assembled)
-          _press_editorial = "\\n\\n".join(_press_blocks_assembled[:_press_blocks_assembled.index(_discovery_heading)])
-          _press_editorial_words = len(re.findall(r"\\b[\\w’'-]+\\b", _press_editorial))
+          norm["press"] = "\n\n".join(_press_blocks_assembled)
+          _press_editorial = "\n\n".join(_press_blocks_assembled[:_press_blocks_assembled.index(_discovery_heading)])
+          _press_editorial_words = len(re.findall(r"\b[\w’'-]+\b", _press_editorial))
           if not _release_word_min <= _press_editorial_words <= _release_word_max:
               raise RuntimeError("Bible-assembled press release is outside the Bible word range: " + str(_press_editorial_words) + ", allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ".")
           _press_usage_record = {
@@ -1338,15 +1338,16 @@ jobs:
           _headline = _press_blocks[2]
           _subhead = _press_blocks[3]
           _standfirst = _press_blocks[4]
-          _editorial_story = "\n\n".join(_press_blocks[5:-1])
-          _signoff = _press_blocks[-1]
-          _canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."
-          if _signoff != _canonical_signoff:
-              if re.search(r"\bVeg Anna\b", _signoff, re.I) and re.search(r"\bSee you tomorrow\b", _signoff, re.I) and re.search(r"\bStay tuned\b", _signoff, re.I) and re.search(r"\bThe Daily Very Show\b", _signoff, re.I):
-                  _press_blocks[-1] = _canonical_signoff
-              else:
-                  _press_blocks.append(_canonical_signoff)
-              _signoff = _canonical_signoff
+          _canonical_signoff = press_anchor("Presenter sign-off")
+          _signoff_index = next((i for i, part in enumerate(_press_blocks) if "Presented by Veg Anna" in part), -1)
+          if _signoff_index < 0:
+              _destination_index = next((i for i, part in enumerate(_press_blocks) if part == press_anchor("Discovery heading")), len(_press_blocks))
+              _press_blocks.insert(_destination_index, _canonical_signoff)
+              _signoff_index = _destination_index
+          else:
+              _press_blocks[_signoff_index] = _canonical_signoff
+          _editorial_story = "\n\n".join(_press_blocks[5:_signoff_index])
+          _signoff = _press_blocks[_signoff_index]
           _campaign_headline = press_anchor("Campaign headline")
           if _headline != _campaign_headline:
               _press_blocks[2] = _campaign_headline
@@ -1367,9 +1368,10 @@ jobs:
               raise RuntimeError("Campaign rejected: exact approved artist biography was not reproduced verbatim.")
           if approved_radio_reach not in final_d["press"]:
               raise RuntimeError("Campaign rejected: exact approved worldwide radio-reach wording was not reproduced verbatim.")
-          if re.search(r"\\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\\b", final_d["press"], re.I):
+          if re.search(r"\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release contains forbidden ownership or rights-management copy.")
-                    _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks)))
+                    _destination_index_for_count = next((i for i, part in enumerate(_press_blocks) if part == press_anchor("Discovery heading")), len(_press_blocks))
+          _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks[:_destination_index_for_count])))
           if not _release_word_min <= _editorial_words <= _release_word_max:
               raise RuntimeError("Campaign rejected: complete press editorial is outside the Bible publication range (" + str(_editorial_words) + " words; allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ").")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
