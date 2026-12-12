@@ -431,3 +431,16 @@ This pass traces what each remaining old page reads, writes, and preserves. The 
 - No change to the master catalogue, Radio allowlist, controls, schedule or live Radio runtime is authorized by this audit.
 
 These are audit findings and acceptance requirements, not a completed loader refactor.
+
+
+### Follow-up: manifest-to-loader trace
+
+A direct source trace found additional concrete mismatches:
+
+- `campaign-manifest.json` declares six required Markdown files. The app currently fetches all six, but direct runtime reads in `social/index.html` reference only four of those paths: Social Bible, Press Release Standard, Artist and Radio Profile, and Links and Rights. Master Bible and Voice and Broadcast Standard are fetched but have no direct read in this app file. Confirm whether their laws are already represented in the Social Bible or whether they should be loaded only for a specific task.
+- The manifest declares `campaignSections` and `campaignSubsections`, but the loader does not validate or consume those declarations. They currently provide metadata rather than an enforced loading contract.
+- The manifest's declared section names must be checked against the actual Markdown headings. A missing or renamed heading currently cannot be detected by the loader before production.
+- The Bible index links to `OPERATING-PROTOCOL.md`, while the current manifest does not list it as a Social Maker source. That is not automatically a defect: the index is a human navigation map, not an instruction to load every linked page. Keep it out of the app bundle unless a defined task requires it.
+- The loader has two `cache: "no-store"` source-fetch sites in the application (the shared source loader and voice catalogue loader). Any cache improvement must preserve deliberate voice refresh and current source freshness.
+
+**Implementation order recommended:** first build a test-only manifest validator that verifies every required path exists, declared headings exist exactly once, and each app-consumed source is declared. Then use that validator to simplify the runtime loader. Do not remove Master Bible or Voice Standard from the manifest until their purpose has been resolved and the artist-approved source contract is updated.
