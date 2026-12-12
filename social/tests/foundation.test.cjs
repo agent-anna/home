@@ -57,13 +57,16 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   const rights = "- STRAYD Radio / Scene: https://radio.strayd.com/";
   const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nMusic is on more than 10 global radio stations.";
   const result = vm.runInNewContext(fn + "; campaignRequest()", {
-    selected: { title: "Test Song", description: "Verified test description" },
+    selected: { id: "test-song", title: "Test Song", description: "Verified test description" },
+    campaignSong: { id: "test-song", title: "Test Song", description: "Verified test description" },
+    campaignVoice: "en-US-AriaNeural",
+    verifiedVideos: {},
     sources: {
       "social/SOCIAL-BIBLE.md": { text: socialBible },
       "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: rights },
       "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: profile }
     },
-    catalogue: { artist: "Martin Strayd" },
+    catalogue: { artist: "Martin Strayd", songs: [{ id: "test-song", title: "Test Song", description: "Verified test description" }] },
     $: id => ({ value: id === "objective" ? "catalogue_discovery" : "" })
   });
   assert.equal(result.platforms.length, 7);
@@ -119,7 +122,7 @@ test("daily press is assembled from Bible anchors and exact artist facts", () =>
   assert.match(groqWorkflow, /exact approved artist biography was not reproduced verbatim/);
   assert.match(groqWorkflow, /exact approved ownership wording was not reproduced verbatim/);
   assert.match(groqWorkflow, /FOR IMMEDIATE RELEASE/);
-  assert.match(groqWorkflow, /_press_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
+  assert.match(groqWorkflow, /_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
   assert.doesNotMatch(groqWorkflow, /destination_lines = \["SUPPORT & EXPLORE STRAYD"\]/);
   assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*\. The spoken pronunciation is \*\*Vegch Anna\*\*/);
 });
@@ -128,8 +131,10 @@ test("offline source cache, per-song drafts and exports are present", () => {
   assert.match(html, /localStorage\.setItem\(CACHE_PREFIX\+path,value\)/);
   assert.ok(html.includes("localStorage.setItem(DRAFT_KEY+\"_\"+selected.id"));
   assert.ok(html.includes("localStorage.getItem(DRAFT_KEY+\"_\"+targetId"));
-  assert.match(html, /Export all text/);
-  assert.match(html, /Export campaign data/);
+  assert.ok(html.includes('id="exportText"'));
+  assert.ok(html.includes('id="exportJson"'));
+  assert.ok(inline[1].includes('$("exportText").addEventListener("click"'));
+  assert.ok(inline[1].includes('$("exportJson").addEventListener("click"'));
   assert.match(sw, /caches\.open\(CACHE\)/);
   assert.match(sw, /k\.startsWith\("strayd-stage1-shell-"\)/, "service worker must not delete other site caches");
 });
@@ -140,11 +145,15 @@ test("press release has an A4 preview, measured fit status and print-to-PDF path
   }
   assert.match(html, /@page\{size:A4/);
   assert.match(html, /page\.scrollHeight/);
-  assert.match(html, /window\.print\(\)/);
+  assert.match(inline[1], /function renderPressPreview\(\)/);
+  assert.match(inline[1], /page\.scrollHeight/);
+  assert.match(inline[1], /function makePdfBlob\(title,text\)/);
+  assert.match(inline[1], /function savePdf\(title,text,kind\)/);
 });
 
 test("the app remains draft-only and does not publish", () => {
-  assert.match(html, /No auto-publishing/);
+  assert.match(html, /publish manually/);
+  assert.match(inline[1], /approval:"draft - not approved",publishing:"manual only"/);
   assert.match(html, /publishing:"manual only"/);
   assert.match(html, /approval:"draft - not approved"/);
   assert.ok(inline[1].includes("actions/workflows/dahl-dispatch.yml/dispatches"));
@@ -186,7 +195,8 @@ test("DJ intro, press release, one global Neural voice and MP3 export are separa
   assert.ok(inline[1].includes("djIntro:$(\"djIntro\")?.value"));
   assert.ok(inline[1].includes("press:$(\"pressEditor\")?.value"));
   assert.ok(inline[1].includes("addEventListener(\"input\",scheduleSave)"));
-  assert.ok(inline[1].includes('$("audioPreview").play()'));
+  assert.ok(inline[1].includes('previewCampaignText($("voiceTestText").value,"VOICE_TEST")'));
+  assert.match(inline[1], /audio\.play\(\)/);
   assert.ok(inline[1].includes('task:"generate_batch"'));
   assert.ok(inline[1].includes("voice,batch_json"));
 });
