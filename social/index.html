@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <label for="djIntro">DJ Anna / Veg Anna intro - separate editable asset</label><textarea id="djIntro" rows="5" placeholder="The generated DJ intro appears here."></textarea>
 <label for="pressEditor">Press release - separate editable publication asset</label><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea>
 <div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">PRINT / SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div>
-<div id="pressPreviewWrap" class="press-preview-wrap" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div>
+<div id="pressPreviewWrap" class="press-preview-wrap" tabindex="0" role="region" aria-label="Scrollable A4 press release preview" hidden><div id="pressPreview" class="press-sheet" tabindex="0" role="document" aria-label="A4 press release page"></div></div>
 <div class="row"><button id="copyDj" class="secondary">Copy DJ intro</button><button id="djMp3" class="secondary">Save DJ MP3</button><button id="copyPress" class="secondary">Copy press release</button><button id="pressMp3" class="secondary">Save press MP3</button><button id="saveDj" class="secondary">Save DJ TXT</button><button id="savePress" class="secondary">Save press TXT</button></div>
 </section>
 <section class="panel"><h2>4. Seven platform-native starter drafts</h2>
@@ -382,7 +382,7 @@ function renderPressPreview(){
  page.innerHTML='<article class="pr-content"><div class="pr-topline"><span>DVS RADIO | WORLD MEDIA RELEASE</span><span>'+date+'</span></div><div class="pr-kicker">THE DAILY VERY SHOW WITH VEG ANNA · SINGLE OF THE DAY</div><h1 class="pr-headline">'+headline+'</h1>'+deck+'<section class="pr-hero">'+cover+'<div><div class="pr-release-line">TODAY’S SINGLE OF THE DAY</div><div class="pr-artist">MARTIN STRAYD</div><h2 class="pr-songtitle">'+title+'</h2></div></section><div class="pr-body">'+body+'</div>'+(hasFooter?"":'<div class="pr-footer">© Martin Strayd. All rights reserved. See canonical Links and Rights reference for permissions.</div>')+'</article>';
  wrap.hidden=false;page.scrollTop=0;
  requestAnimationFrame(()=>{
-  const total=page.scrollHeight,limit=page.clientHeight,fitText=total<=limit+2?"Editorial preview fits within one A4 page.":"Editorial preview exceeds one A4 page ("+Math.ceil(total/limit)+" pages). Tighten the copy before printing.";
+  const total=page.scrollHeight,limit=page.clientHeight,percent=Math.round(total/Math.max(1,limit)*100),fitText=total<=limit+2?"Editorial preview fits within one A4 page. Measured: "+percent+"% of the A4 page.":"Editorial preview exceeds one A4 page ("+Math.ceil(total/Math.max(1,limit))+" pages). Measured: "+percent+"% of the A4 page. Tighten the copy before printing.";
   fit.textContent=fitText;
  });
 }

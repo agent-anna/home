@@ -100,8 +100,8 @@ test("publishable social copy always receives Bible-limited hashtags", () => {
 });
 
 test("daily press is assembled from Bible anchors and exact artist facts", () => {
-  assert.match(pressStandard, /300-450 words before the destination block/);
-  assert.match(pressStandard, /45-55 words/);
+  assert.match(pressStandard, /180-260 words before the destination block/);
+  assert.match(pressStandard, /60-90 words combined/);
   assert.match(groqWorkflow, /Write only the song-specific editorial story in exactly two substantial paragraphs/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_story_range_match = re\.search/);
