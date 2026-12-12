@@ -130,8 +130,8 @@ test("offline press fallback follows the current standard and contains no owners
     functions + '; buildFallbackPressRelease({id:"test-song",title:"Test Song",description:""})',
     {
       sources: {
-        "bible/references/ARTIST-AND-RADIO-PROFILE.md": fs.readFileSync(path.join(repoRoot, "bible/references/ARTIST-AND-RADIO-PROFILE.md"), "utf8"),
-        "bible/references/STRAYD-LINKS-AND-RIGHTS.md": fs.readFileSync(path.join(repoRoot, "bible/references/STRAYD-LINKS-AND-RIGHTS.md"), "utf8"),
+        "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: fs.readFileSync(path.join(repoRoot, "bible/references/ARTIST-AND-RADIO-PROFILE.md"), "utf8") },
+        "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: fs.readFileSync(path.join(repoRoot, "bible/references/STRAYD-LINKS-AND-RIGHTS.md"), "utf8") },
         "bible/standards/PRESS-RELEASE-STANDARD.md": pressStandard
       },
       catalogue: { artist: "Martin Strayd" },
