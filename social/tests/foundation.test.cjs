@@ -171,7 +171,7 @@ test("GitHub PAT is session-only and never persisted with drafts or cache", () =
   assert.match(html, /id="ghPat" type="password"/);
   assert.match(html, /GITHUB PAT \/ SESSION ONLY/);
   assert.match(inline[1], /const sessionToken=\(\)=>\$\("ghPat"\)\.value\.trim\(\)/);
-  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*(?:ghPat|token|pat)/i);
+  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*(?:ghPat|token|\bpat\b)/i);
   assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*sessionToken/i);
 });
 
