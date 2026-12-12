@@ -575,7 +575,7 @@ jobs:
               _new_story_words = len(re.findall(r"\b[\w’'-]+\b", new_story))
               if not _revision_story_min <= _new_story_words <= _revision_story_max or len([p for p in re.split(r"\n\s*\n", new_story.strip()) if p.strip()]) != 2:
                   raise RuntimeError("A4 revision must preserve the Bible word range of " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words in two paragraphs.")
-              revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + protected_before + [new_story] + protected_after + [signoff] + suffix)
+              revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + bio_blocks + radio_blocks + [new_story, signoff] + [signoff] + suffix)
               if title.casefold() not in subhead.casefold() or "martin strayd" not in subhead.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
               if "more than 10 global radio stations" not in revised_press.casefold():
