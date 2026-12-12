@@ -382,7 +382,7 @@ function renderPressPreview(){
  page.innerHTML='<article class="pr-content"><div class="pr-topline"><span>DVS RADIO | WORLD MEDIA RELEASE</span><span>'+date+'</span></div><div class="pr-kicker">THE DAILY VERY SHOW WITH VEG ANNA · SINGLE OF THE DAY</div><h1 class="pr-headline">'+headline+'</h1>'+deck+'<section class="pr-hero">'+cover+'<div><div class="pr-release-line">TODAY’S SINGLE OF THE DAY</div><div class="pr-artist">MARTIN STRAYD</div><h2 class="pr-songtitle">'+title+'</h2></div></section><div class="pr-body">'+body+'</div>'+(hasFooter?"":'<div class="pr-footer">© Martin Strayd. All rights reserved. See canonical Links and Rights reference for permissions.</div>')+'</article>';
  wrap.hidden=false;page.scrollTop=0;
  requestAnimationFrame(()=>{
-  const total=page.scrollHeight,limit=page.clientHeight,fitText=total<=limit+2?"Editorial preview fits within one A4 page.":"Editorial preview exceeds one A4 page ("+Math.ceil(total/limit)+" pages). Tighten the copy before printing.";
+  const total=page.scrollHeight,limit=page.clientHeight,percent=Math.round(total/Math.max(1,limit)*100),fitText=total<=limit+2?"Editorial preview fits within one A4 page. Measured: "+percent+"% of the A4 page.":"Editorial preview exceeds one A4 page ("+Math.ceil(total/Math.max(1,limit))+" pages). Measured: "+percent+"% of the A4 page. Tighten the copy before printing.";
   fit.textContent=fitText;
  });
 }
