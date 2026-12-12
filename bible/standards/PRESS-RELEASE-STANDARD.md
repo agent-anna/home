@@ -23,7 +23,7 @@ The song and its official CD-cover artwork lead. The international radio story g
 
 Use the artist-confirmed **150+ songs** figure in the recurring headline. Do not recalculate the public figure from operational JSON records.
 
-Approved radio fact: **Martin Strayd's music is currently heard on more than 10 global radio stations.** Use this accurately and prominently. Do not invent station names, country-by-country reach, audience figures, schedules, syndication, premieres or exclusives. Only add named countries or stations when a current verified source explicitly confirms them.
+Approved international radio fact: **11 countries across six continents, with 12 radio spins.** The artist-confirmed countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨. Keep the count precise: 12 radio spins is not 12 stations. Do not invent station names, a station-to-country mapping, audience figures, schedules, syndication, premieres or exclusives.
 
 The written presenter name is **Veg Anna**. **Vegch Anna** is pronunciation guidance for speech only.
 
@@ -65,7 +65,7 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
-Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved global radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
+Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved international radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Use the 11-country, six-continent and 12-spin figures accurately. The full country list may be included when useful, but must not overwhelm the song story. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
 The song-specific story should normally contain approximately 70-100 words in two substantial paragraphs. It is the editorial centre of the release, not a token insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
 
@@ -103,7 +103,7 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved radio fact**
 
-"Martin Strayd's music is currently heard on more than 10 global radio stations."
+"Martin Strayd's music has recorded 12 radio spins across 11 countries on six continents: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador."
 
 **Presenter sign-off**
 
@@ -121,7 +121,7 @@ Use recurring copy sparingly. It establishes identity; it must not substitute fo
 - Do not put dates in social posts, YouTube titles or YouTube descriptions.
 - Do not call an older catalogue song new, latest, premiered, debuted or released today.
 - Use only canonical destinations from the Links and Rights reference. Verify that every displayed link points to the intended destination.
-- Do not invent awards, charts, endorsements, contacts, events, stations, countries or audience figures.
+- Do not invent awards, charts, endorsements, contacts, events, station names, additional countries or audience figures. Use the artist-confirmed 11-country list and 12-spin figure exactly; never convert spins into a station count.
 - Never add rights, masters, publishing, ownership, licensing or permissions language to the release.
 - Use standard ASCII hyphens only. No em-dashes or en-dashes.
 - Do not speak the date, URLs or metadata in voiceover.
