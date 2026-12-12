@@ -1370,7 +1370,7 @@ jobs:
               raise RuntimeError("Campaign rejected: exact approved worldwide radio-reach wording was not reproduced verbatim.")
           if re.search(r"\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\b", final_d["press"], re.I):
               raise RuntimeError("Campaign rejected: press release contains forbidden ownership or rights-management copy.")
-                    _destination_index_for_count = next((i for i, part in enumerate(_press_blocks) if part == press_anchor("Discovery heading")), len(_press_blocks))
+          _destination_index_for_count = next((i for i, part in enumerate(_press_blocks) if part == press_anchor("Discovery heading")), len(_press_blocks))
           _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks[:_destination_index_for_count])))
           if not _release_word_min <= _editorial_words <= _release_word_max:
               raise RuntimeError("Campaign rejected: complete press editorial is outside the Bible publication range (" + str(_editorial_words) + " words; allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ").")
