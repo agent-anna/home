@@ -289,9 +289,10 @@ function renderAssets(values){
  const saved=values||{};
  const legacyYoutube=String(saved.youtube||"");
  const legacyParts=legacyYoutube.split(/\n\s*\n/);
+ const legacyHasSplit=legacyParts.length>1;
  const hasYoutubeTitle=Object.prototype.hasOwnProperty.call(saved,"youtubeTitle");
- const youtubeTitle=hasYoutubeTitle?String(saved.youtubeTitle||""):(legacyParts.length>1?legacyParts.shift():"");
- const youtubeDescription=hasYoutubeTitle?legacyYoutube:(legacyParts.length>1?legacyParts.join("\n\n"):legacyYoutube);
+ const youtubeTitle=hasYoutubeTitle?String(saved.youtubeTitle||""):(legacyHasSplit?legacyParts.shift():"");
+ const youtubeDescription=hasYoutubeTitle?legacyYoutube:(legacyHasSplit?legacyParts.join("\n\n"):legacyYoutube);
  $("assets").innerHTML=platforms.map(p=>{
   const value=p.id==="youtube"?youtubeDescription:(saved&&saved[p.id]!==undefined?saved[p.id]:"");
   const rule=platformRule(p);
