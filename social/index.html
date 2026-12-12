@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <label for="djIntro">DJ Anna / Veg Anna intro - separate editable asset</label><textarea id="djIntro" rows="5" placeholder="The generated DJ intro appears here."></textarea>
 <label for="pressEditor">Press release - separate editable publication asset</label><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea>
 <div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">PRINT / SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div>
-<div id="pressPreviewWrap" class="press-preview-wrap" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div>
+<div id="pressPreviewWrap" class="press-preview-wrap" tabindex="0" role="region" aria-label="Scrollable A4 press release preview" hidden><div id="pressPreview" class="press-sheet" tabindex="0" role="document" aria-label="A4 press release page"></div></div>
 <div class="row"><button id="copyDj" class="secondary">Copy DJ intro</button><button id="djMp3" class="secondary">Save DJ MP3</button><button id="copyPress" class="secondary">Copy press release</button><button id="pressMp3" class="secondary">Save press MP3</button><button id="saveDj" class="secondary">Save DJ TXT</button><button id="savePress" class="secondary">Save press TXT</button></div>
 </section>
 <section class="panel"><h2>4. Seven platform-native starter drafts</h2>
