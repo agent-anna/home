@@ -54,7 +54,7 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   assert.ok(start >= 0 && end > start, "campaignRequest function is present");
   const fn = inline[1].slice(start, end);
   assert.doesNotMatch(fn, /2200|63206|PATTERN INTERRUPT|IDENTITY \/ AESTHETIC|FAST SEARCHABLE DISCOVERY/);
-  const rights = "- STRAYD Radio / Scene: https://radio.strayd.com/";
+  const rights = "- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/";
   const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nMusic is on more than 10 global radio stations.";
   const result = vm.runInNewContext(fn + "; campaignRequest()", {
     selected: { id: "test-song", title: "Test Song", description: "Verified test description" },
@@ -111,9 +111,47 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
   assert.match(groqWorkflow, /forbidden ownership or rights-management copy/);
-  assert.doesNotMatch(groqWorkflow, /approved_ownership|ownership_footer|Approved ownership wording/);
+  assert.doesNotMatch(groqWorkflow, /approved_ownership|ownership_footer|Approved ownership wording|ownership footer|© Martin Strayd/);\n  assert.doesNotMatch(groqWorkflow, /protected_before|protected_after|radio_blocks/);
   assert.doesNotMatch(groqWorkflow, /300-450 words|45-55 words|exact approved ownership wording/);
   assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*/);
+});
+
+test("offline press fallback follows the current standard and contains no ownership footer", () => {
+  const source = inline[1];
+  const helpersStart = source.indexOf("function readProfileSection");
+  const helpersEnd = source.indexOf("function buildFallbackDjIntro", helpersStart);
+  const fallbackStart = source.indexOf("function fallbackPressStory");
+  const fallbackEnd = source.indexOf("function fillStarterExtras", fallbackStart);
+  assert.ok(helpersStart >= 0 && helpersEnd > helpersStart, "current press anchor helpers exist");
+  assert.ok(fallbackStart >= 0 && fallbackEnd > fallbackStart, "offline press builder exists");
+  const functions = source.slice(helpersStart, helpersEnd) + source.slice(fallbackStart, fallbackEnd);
+  const release = vm.runInNewContext(
+    functions + '; buildFallbackPressRelease({id:"test-song",title:"Test Song",description:""})',
+    {
+      sources: {
+        "bible/references/ARTIST-AND-RADIO-PROFILE.md": fs.readFileSync(path.join(repoRoot, "bible/references/ARTIST-AND-RADIO-PROFILE.md"), "utf8"),
+        "bible/references/STRAYD-LINKS-AND-RIGHTS.md": fs.readFileSync(path.join(repoRoot, "bible/references/STRAYD-LINKS-AND-RIGHTS.md"), "utf8"),
+        "bible/standards/PRESS-RELEASE-STANDARD.md": pressStandard
+      },
+      catalogue: { artist: "Martin Strayd" },
+      verifiedVideos: {},
+      $: () => ({ value: "" })
+    }
+  );
+  assert.match(release, /FOR IMMEDIATE RELEASE/);
+  assert.match(release, /ONE ARTIST\. 150\+ SONGS\. A NEW STRAYD DISCOVERY EVERY DAY\./);
+  assert.match(release, /Martin Strayd's Test Song takes the spotlight/);
+  assert.match(release, /more than 10 global radio stations/);
+  assert.match(release, /The Daily Very Show with Veg Anna/);
+  assert.match(release, /DVS RADIO/);
+  assert.match(release, /DISCOVER STRAYD/);
+  assert.doesNotMatch(release, /masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?/i);
+  const editorial = release.split("DISCOVER STRAYD")[0];
+  const words = (editorial.match(/\b[\w’'-]+\b/g) || []).length;
+  assert.ok(words >= 220 && words <= 320, "offline editorial copy has 220-320 words; received " + words);
+  const story = source.slice(fallbackStart, fallbackEnd);
+  assert.match(story, /count<70\|\|count>100/);
+  assert.match(source.slice(helpersStart, helpersEnd), /Approved recurring copy/);
 });
 
 test("offline source cache, per-song drafts and exports are present", () => {
