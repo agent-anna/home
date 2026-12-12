@@ -13,6 +13,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/campaign
 const socialBible = fs.readFileSync(path.join(repoRoot, "bible/SOCIAL-BIBLE.md"), "utf8");
 const pressStandard = fs.readFileSync(path.join(repoRoot, "bible/standards/PRESS-RELEASE-STANDARD.md"), "utf8");
 const groqWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
+const pressContractWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/press-release-contract-check.yml"), "utf8");
 const radioSchedule = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/radio-schedule.json"), "utf8"));
 const inline = html.match(/<script>([\s\S]*?)<\/script>/);
 
@@ -109,6 +110,11 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
   assert.match(groqWorkflow, /song-specific story should normally contain approximately/);
   assert.match(groqWorkflow, /11 countries across six continents, with 12 radio spins/);
   assert.doesNotMatch(groqWorkflow, /more than 10 global radio stations/);
+  assert.match(pressContractWorkflow, /11 countries across six continents, with 12 radio spins/);
+  for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
+    assert.ok(pressContractWorkflow.includes(country), "press contract validates radio country: " + country);
+  }
+  assert.doesNotMatch(pressContractWorkflow, /more than 10 global radio stations/);
   assert.match(groqWorkflow, /Never include masters, publishing, ownership, licensing/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
