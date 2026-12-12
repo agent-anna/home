@@ -91,7 +91,11 @@ For the 121 shared IDs:
 - Spotify has `trackId`, `url`, `popularity`, `streams`.
 - YouTube has `videoId`, `url`, `views`, `likes`.
 - The 122 legacy records currently have null ISRC and ISWC values; the 124 core records use empty strings. Keep the distinction visible in provenance.
-- All 124 core `audio` values are null. This does not prove that no external audio assets exist; inventory actual asset storage before claiming that the master JSON supports CD/audio sales end-to-end.
+- All 124 core `audio` values are null. This does not prove that no external audio assets exist.
+- The repository's `strayd/audio/` folder contains eight MP3s named for campaign voice assets: `djIntro.mp3`, `facebook.mp3`, `instagram.mp3`, `press.mp3`, `tiktok.mp3`, `x.mp3`, `ytDesc.mp3` and `ytTitle.mp3`. These are campaign narration/export files, not the catalogue's song masters.
+- The scraped `strayd/strayd-artist-live.json` inventory contains 76 items: 74 artwork PNGs, one root entry and one QR-code endpoint. It contains no MP3 file entries or song-audio URLs.
+- The scraped live portal's rendered text advertises MP3 + cover-art digital editions for 74 limited editions, but the inventory snapshot does not reveal the actual per-song MP3 storage paths. The sales/download implementation and its audio storage therefore still need a separate source-level audit before any song-level `audio` values can be populated.
+- Do not mistake the eight campaign MP3s for the 74 or 150+ song masters, and do not invent audio paths.
 
 ### Release-date reconciliation
 
@@ -116,6 +120,10 @@ The core `sourceType` counts are:
 The four `youtube_only` IDs are 047, 049, 084 and 085. IDs 047, 049 and 084 have Radio allowlist entries; ID-085 does not currently have one.
 
 Social-only YouTube/social bonus songs are complete songs, not demos by default. The present core schema has no explicit bonus classification. Add a separate artist-reviewed classification in a later schema change; do not infer it from `sourceType`, missing licensing, or video presence.
+
+### Proposed independent bonus classification - design only
+
+A future field such as `catalogueRole` may use explicit values like `main_catalogue`, `social_radio_bonus` and `unclassified`. This is a proposal, not an implemented schema. Keep it independent from `sourceType`, platform availability, demo/recording status and Radio approval. A `social_radio_bonus` song remains a complete song; the label must not silently make it a demo, a licensed release, or an automatically approved Radio track. Populate only after the artist reviews each affected ID.
 
 Keep these dimensions separate:
 1. Work/source classification (`sourceType`).
@@ -144,6 +152,10 @@ These files remain separate operational registers and must reference stable song
 | `radio-schedule.json` | schedule state | DVS RADIO daily Single of the Day and playlist plan. Keep independent and do not alter during catalogue reconciliation. |
 
 The 35 `trackType: "demo"` control entries are currently hidden and disabled. Do not relabel them or social-only bonus songs without artist review. Allowlist approval, content verification, review worksheet selection, test approval and production approval are not interchangeable.
+
+### Legacy sales-page rights copy - discrepancy to review separately
+
+The archived scrape `strayd/strayd-artist-live.json` contains old rendered sales-page language describing personal copying, gifting and sharing within a personal community. That language is not the current approved rights model recorded by the artist in this project. Preserve the scrape as historical evidence, but do not copy its permissive sharing language into the new catalogue, Social, Radio or sales pages. Review the live portal's current sales/download terms separately before migrating or reusing that copy. This audit does not change the external sales page.
 
 ## Reader audit and required code migration
 
