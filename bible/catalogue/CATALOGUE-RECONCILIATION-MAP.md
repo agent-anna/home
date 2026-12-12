@@ -1,0 +1,181 @@
+# Catalogue Reconciliation and Migration Map
+
+Status: **audit baseline and migration design only**. No catalogue JSON or Radio operational JSON has been changed by this work.
+
+## Governing rule
+
+The eventual catalogue has one master JSON source. Reconcile by immutable `song.id`, never by title. Preserve every distinct record, field, source value, approval, alternate video and unresolved conflict. Do not delete or overwrite either source until a reviewed migration and no-loss validation pass. The existing live Radio remains untouched until a replacement is separately tested and an explicit cutover is approved.
+
+## Baseline snapshot
+
+Audited on 2026-12-12 from branch `cleanup/consolidate-social-bible`:
+
+| Source | Records | Purpose |
+|---|---:|---|
+| `strayd/core-catalog.json` | 124 songs | Current primary catalogue reader source |
+| `strayd/songs-db.json` | 122 songs | Legacy/enriched catalogue with platform metadata |
+| Stable-ID intersection | 121 | Same song IDs in both files |
+| Core-only | 3 | `STRAYD-ID-123`, `124`, `125` |
+| Legacy-only | 1 | `STRAYD-ID-121` |
+| Unique-ID union | **125** | Must be represented after reconciliation |
+
+Neither file contains duplicate song IDs. The union is 125 unique IDs, not 124 and not 122. This is still short of the artist-confirmed public 150+ catalogue figure; the 285 YouTube intake candidates are video candidates, not 285 confirmed distinct songs.
+
+### Identity exception - never title-merge
+
+- `STRAYD-ID-121`: “Anti Pop Rock (Invitation Only)” exists only in `songs-db.json` and has its own Apple Music metadata.
+- `STRAYD-ID-114`: “Anti Pop Rocks (Invitation Only)” exists in the core catalogue.
+- Similar titles do not establish the same work. Preserve both IDs as separate records until the artist explicitly confirms otherwise.
+
+### Core-only records
+
+Preserve `STRAYD-ID-123`, `STRAYD-ID-124` and `STRAYD-ID-125` exactly as present in core. They are classified `official-release` and have YouTube URLs. Do not discard them because they are absent from the legacy database.
+
+## Field-by-field mapping
+
+The following is the proposed reconciliation map. It is not permission to overwrite source values. Keep the original source files as immutable migration backups until every row is reconciled.
+
+| Legacy `songs-db.json` field | Current core equivalent | Proposed master treatment |
+|---|---|---|
+| `id` | `id` | Primary stable key. Exact match only. Never derive from title. Preserve legacy-only ID 121. |
+| `title` | `title` | Preserve exact source spelling. ID-001 has capitalization variation; retain the chosen display title plus source variant in audit provenance until approved. |
+| `artist` | top-level `artist` only | Preserve per-record artist field; do not assume top-level artist makes the per-record value redundant. |
+| `art` | no direct equivalent | Preserve relative artwork path as a separate field, e.g. `artwork.localPath`; do not replace with URL. |
+| `artUrl` | `art` | Preserve canonical artwork URL; validate exact equality for the 121 shared IDs before mapping. |
+| `portalUrl` | `portal` | Preserve URL exactly; all 121 shared records currently match. |
+| `promoStatus` | `promoStatus` | Preserve exact status; all 121 shared records currently match. |
+| `bibleDoc` | `doc` | Preserve document path; all 74 populated shared paths currently match. |
+| `codes.catalogCode` | `catalogCode` | Preserve exact code; all 121 shared records currently match. |
+| `codes.isrc` | `isrc` | Preserve source representation and value. Legacy uses null for missing values; core uses empty strings. Do not invent identifiers or silently normalize away provenance. |
+| `codes.iswc` | `iswc` | Same null/empty handling as ISRC. |
+| `platforms.appleMusic.trackId` | none | Preserve under `platforms.appleMusic.trackId`. |
+| `platforms.appleMusic.collectionId` | none | Preserve under `platforms.appleMusic.collectionId`. |
+| `platforms.appleMusic.url` | none | Preserve exact URL under Apple Music. |
+| `platforms.appleMusic.previewUrl` | none | Preserve exact preview URL. |
+| `platforms.appleMusic.artworkUrl` | none | Preserve exact artwork URL. |
+| `platforms.appleMusic.artworkUrlHighRes` | none | Preserve exact high-resolution artwork URL. |
+| `platforms.appleMusic.releaseDate` | `releaseDate` | Preserve original timestamp and timezone/precision; compare date portions only for reconciliation, but never discard the full source value. |
+| `platforms.appleMusic.genre` | none | Preserve exact genre value. |
+| `platforms.spotify.trackId` | none | Preserve the full object even when its values are null. |
+| `platforms.spotify.url` | none | Preserve. |
+| `platforms.spotify.popularity` | none | Preserve. |
+| `platforms.spotify.streams` | none | Preserve. |
+| `platforms.youtube.videoId` | `youtube` may be a separate core field | Preserve platform object and distinguish platform metadata from Radio-approved video rows. |
+| `platforms.youtube.url` | `youtube` may be a separate core field | Preserve exact URL; do not infer playback approval. |
+| `platforms.youtube.views` | none | Preserve. |
+| `platforms.youtube.likes` | none | Preserve. |
+
+Core-only fields must also remain:
+
+| Core field | Treatment |
+|---|---|
+| `sourceType` | Preserve as its own classification. It is not the same as Radio track type or social/radio bonus status. |
+| `releaseDate` | Preserve original core value; flag disagreements rather than choosing automatically. |
+| `audio` | Preserve as null until a verified audio asset/path exists. Do not invent MP3 paths. |
+| `liveAlbum` | Preserve separately from YouTube platform metadata and Radio allowlist entries. |
+| `youtube` | Preserve separately; inspect meaning and consumers before mapping into platform metadata. |
+| `minSeconds` | Preserve as catalogue-level configuration, not a song field. |
+| `total` | Recompute only after a validated merge; do not treat the stale count as the source of truth. |
+| `updatedAt` | Preserve source timestamp in migration provenance; do not pretend the two source timestamps are the same event. |
+
+Legacy top-level fields `moniker`, `salesPortal`, `totalSongs`, `appleMatchedCount`, `appleAddedCount` and `updatedAt` are source metadata. Preserve them in the migration audit/archive. Do not turn ingestion counters into per-song facts or silently discard them.
+
+## Verified field comparison
+
+For the 121 shared IDs:
+
+- `catalogCode`, `artUrl` vs core `art`, `portalUrl` vs core `portal`, and `promoStatus` match for all 121.
+- All 74 populated `bibleDoc` paths match core `doc`.
+- Legacy contains three platform objects for each of its 122 records: Apple Music, Spotify and YouTube.
+- Apple Music has eight known fields: `trackId`, `collectionId`, `url`, `previewUrl`, `artworkUrl`, `artworkUrlHighRes`, `releaseDate`, `genre`.
+- Spotify has `trackId`, `url`, `popularity`, `streams`.
+- YouTube has `videoId`, `url`, `views`, `likes`.
+- The 122 legacy records currently have null ISRC and ISWC values; the 124 core records use empty strings. Keep the distinction visible in provenance.
+- All 124 core `audio` values are null. This does not prove that no external audio assets exist; inventory actual asset storage before claiming that the master JSON supports CD/audio sales end-to-end.
+
+### Release-date reconciliation
+
+Compare date portions while retaining complete source values:
+
+- 95 shared records have matching date portions in core and Apple Music.
+- 21 have a core date and no Apple Music date.
+- 4 have an Apple Music date and no core date.
+- One date conflict needs artist decision: `STRAYD-ID-061`, “Tropical Island (Monkey)”: core `2025-11-28`; Apple Music `2025-12-02T12:00:00Z`.
+- ID-001 also has a title capitalization difference. Do not silently rewrite the source title.
+
+The many values formatted as `YYYY-MM-DD` versus `YYYY-MM-DDT12:00:00Z` are not conflicts when the date portion matches. Preserve timestamp precision in the platform field.
+
+## Classification model - keep independent dimensions
+
+The core `sourceType` counts are:
+
+- `licensed`: 117
+- `youtube_only`: 4
+- `official-release`: 3
+
+The four `youtube_only` IDs are 047, 049, 084 and 085. IDs 047, 049 and 084 have Radio allowlist entries; ID-085 does not currently have one.
+
+Social-only YouTube/social bonus songs are complete songs, not demos by default. The present core schema has no explicit bonus classification. Add a separate artist-reviewed classification in a later schema change; do not infer it from `sourceType`, missing licensing, or video presence.
+
+Keep these dimensions separate:
+1. Work/source classification (`sourceType`).
+2. Bonus/distribution classification (future explicit field, artist-reviewed).
+3. Recording/video version identity.
+4. Discovery status.
+5. Artist selection/review status.
+6. Content verification.
+7. Test approval.
+8. Production approval.
+9. Current Radio enable/hidden/hold controls.
+
+No state should be inferred from another state.
+
+## Radio operational data is not a song catalogue
+
+These files remain separate operational registers and must reference stable song IDs plus exact video IDs:
+
+| File | Baseline | Meaning |
+|---|---:|---|
+| `radio-allowlist.json` | 121 video rows / 105 unique song IDs | Exact approved video versions; includes 16 additional video-version rows. Preserve every video ID and its approval fields. |
+| `radio-selection-review.json` | 107 video rows / 85 unique song IDs | Artist review worksheet; all pending at audit time; 38 alternate versions. Not playback authority. |
+| `radio-test-pool.json` | 87 rows | Test-approved only; zero production-approved and zero content-verified. Never promote automatically. |
+| `radio-youtube-intake.json` | 285 unique video candidates | Discovery queue, not 285 confirmed songs. At audit time 37 user-approved, 35 content-verified, 33 both; 283 lack `contentType`. |
+| `radio-controls.json` | 124 song settings | 85 enabled, 36 hidden, 1 held; 35 marked demo. Operational controls, not catalogue source classification. |
+| `radio-schedule.json` | schedule state | DVS RADIO daily Single of the Day and playlist plan. Keep independent and do not alter during catalogue reconciliation. |
+
+The 35 `trackType: "demo"` control entries are currently hidden and disabled. Do not relabel them or social-only bonus songs without artist review. Allowlist approval, content verification, review worksheet selection, test approval and production approval are not interchangeable.
+
+## Reader audit and required code migration
+
+Current reader findings:
+
+- Social Maker `social/index.html` reads `core-catalog.json`.
+- Current Radio `strayd/radio.html` reads `core-catalog.json`.
+- `strayd/catalog-filter.html` reads both catalogue files and merges by title.
+- `strayd/radio-stream.html` reads both and merges by title.
+- Legacy `strayd/social.html` also merges by title and stores a PAT in localStorage; do not reuse blindly.
+
+Title joins are unsafe. Refactor all catalogue joins to stable ID before switching data sources. Keep video-version joins keyed by exact YouTube video ID, with `songId` as the parent work reference. Never collapse alternate video versions into one allowlist row.
+
+## Acceptance gates before any source merge
+
+1. Freeze and record source SHAs; retain both original JSON files unchanged as rollback backups.
+2. Approve the field map and all unresolved title/date/ID conflicts.
+3. Decide the explicit social/radio bonus classification vocabulary with the artist; do not infer classifications.
+4. Inventory real audio assets and verify their relationship to song IDs before populating `audio`.
+5. Implement a deterministic, repeatable, non-destructive merge by stable ID.
+6. Assert the resulting song-ID set equals the union of both source ID sets; assert every source field has an explicit destination or a documented archive-only disposition.
+7. Assert every Apple Music, Spotify and YouTube metadata field is preserved byte-for-value where applicable.
+8. Assert all Radio video IDs, alternate versions, approval states, content-verification states and control states remain unchanged.
+9. Refactor all title-based joins and run consumer tests for Social, catalogue UI and Radio.
+10. Verify adding one new song to the master JSON makes it appear in catalogue and Social without another song list; Radio remains governed by its separate exact-video approval/control registers.
+11. Only after all checks pass, request approval for a separate Radio migration and later cutover. Do not alter the live Radio during this work.
+
+## Source baseline SHAs
+
+- `strayd/core-catalog.json`: `d1391c0d85a6c6d3afe049ada6a94e11356fa9c8`
+- `strayd/songs-db.json`: `c3a431babb61d88ba8e9c0402ac92deea95152b5`
+- `strayd/radio-allowlist.json`: `e81783cc083ce07d7a8b51d1ed1526c99e6351e5`
+- `strayd/radio-controls.json`: `3764ad2dc66634c48d17235ff6b01ebd9d95f509`
+
+These SHAs identify the audited baseline, not a claim that the files have been migrated.
