@@ -119,7 +119,7 @@ test("daily press is assembled from Bible anchors and exact artist facts", () =>
   assert.match(groqWorkflow, /exact approved artist biography was not reproduced verbatim/);
   assert.match(groqWorkflow, /exact approved ownership wording was not reproduced verbatim/);
   assert.match(groqWorkflow, /FOR IMMEDIATE RELEASE/);
-  assert.match(groqWorkflow, /_press_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
+  assert.match(groqWorkflow, /_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
   assert.doesNotMatch(groqWorkflow, /destination_lines = \["SUPPORT & EXPLORE STRAYD"\]/);
   assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*\. The spoken pronunciation is \*\*Vegch Anna\*\*/);
 });
