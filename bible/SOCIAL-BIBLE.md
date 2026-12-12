@@ -25,14 +25,14 @@ The presenter voice is the **shared personality layer**, not a reason to make ev
 
 ### The daily launch umbrella
 
-Each day's Single of the Day is the lead story and the entry point into the continuing STRAYD scene. The Daily Very Show gives the campaign a recognisable daily identity; the selected song supplies that day's unique story. The five required platform outputs must feel like five different editorial doors into the same event, not five disconnected adverts or five copies of one announcement.
+Each day's Single of the Day is the lead story and the entry point into the continuing STRAYD scene. The Daily Very Show gives the campaign a recognisable daily identity; the selected song supplies that day's unique story. The five core written platform outputs must feel like five different editorial doors into the same event, not five disconnected adverts or five copies of one announcement. Reels and Shorts add two distinct visual promotional adaptations; they do not add playable catalogue items.
 
 Build each post around a clear sequence suited to its platform: **attention → intrigue → emotional or intellectual payoff → one useful next action**. The action may be to listen, watch, reply, save, share, revisit or explore the STRAYD scene. Choose one primary action per post. The wider STRAYD world is the destination; today's song is the invitation.
 
 
 The campaign has two stages:
 1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
-2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read seven captions one after another.
+2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another.
 
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
@@ -91,6 +91,18 @@ Not every platform needs every step. Each platform owns a different job in the s
 - Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
 
+
+## 4B. Reels and Shorts - promotional video, not playback selection
+
+Create both Instagram Reels and YouTube Shorts as promotional content for the song selected for that day's campaign. They are separate visual deliverables alongside the five core written platform outputs. Give each its own opening visual beat, hook, edit structure, on-screen text and call to action; tailor each to its platform rather than blindly duplicating one export.
+
+- The artist selects the song or adds it to the master JSON. The campaign must not select a song merely because a clip, Reel or Short exists.
+- Use only verified, approved song media and artist-approved excerpts. Do not invent lyrics, audio, footage or recording details.
+- A Reel or Short is not a song record, a new version, a Radio playback item or permission to add its source to the playable catalogue.
+- A promotional cut may be shorter than 1:10 without changing the underlying full song's catalogue status. The 1:10-8:00 rule applies to the full song candidate, not the promotional excerpt.
+- Keep source song ID and the exact source asset/version attached to each promotional export so it can be traced back to the selected song.
+- No automatic publication. Keep both deliverables editable and subject to artist approval.
+
 ## 4A. Hashtag requirement - mandatory for publishable social copy
 
 Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
@@ -118,7 +130,7 @@ A different hashtag, emoji, line break or rearranged sentence does **not** make 
 Shared factual anchors are allowed where necessary: the exact song title, artist name, verified links and a short factual campaign reference. Exclude these shared anchors when checking similarity. The remaining editorial copy must be meaningfully different.
 
 The generator must:
-1. Generate all five required platforms in one campaign context.
+1. Generate all five core written platforms in one campaign context, then create the two short-form promotional video adaptations (Instagram Reels and YouTube Shorts) from the same approved song and campaign brief.
 2. Receive each platform's objective and its full platform law, not only a generic list of names and character limits.
 3. Review the complete set as a group before returning it.
 4. Reject missing platform outputs, repeated openings, repeated calls to action and near-duplicate bodies.
@@ -131,9 +143,9 @@ If meaningful distinctness cannot be achieved, fail visibly and request a fresh 
 
 ## 5A. Daily originality across campaign dates - mandatory
 
-"Always new" applies across days as well as across the five required platforms within one day.
+"Always new" applies across days, across the five core written platforms and across the two short-form promotional video adaptations within one day.
 
-- Every day's five required social assets must be newly conceived and written for that day's selected song, confirmed context and campaign objective.
+- Every day's five core written social assets must be newly conceived and written for that day's selected song, confirmed context and campaign objective. Reels and Shorts must each have their own visual hook, edit plan, excerpt and on-screen text; do not merely crop or repost the same asset.
 - Do not carry yesterday's hooks, opening sentences, metaphors, questions, punchlines, story angles, sentence structures, calls to action or sign-offs into today's campaign with only the title changed.
 - Do not rotate a small bank of reusable caption templates and present the result as original. The platform laws are permanent editorial principles, not copy templates.
 - Re-read the complete selected song title and its verified context each day. Build a fresh psychological route into the song: a different truthful tension, human recognition, cultural clue, point of view, curiosity gap or listener action where the available facts allow it.
@@ -189,7 +201,7 @@ Social posts are written first for their platform, but the copy itself should al
 
 ## 9. Platform limits
 
-Required campaign outputs are TikTok, Instagram feed, X, Facebook and YouTube Video. Instagram Reels and YouTube Shorts are not required outputs and must not be generated. These are maximums enforced by Social Maker. Stay within them after final editing:
+The five core written campaign outputs are TikTok, Instagram feed, X, Facebook and YouTube Video. In addition, create promotional video deliverables for Instagram Reels and YouTube Shorts. These are not playback choices or catalogue records. Each must promote the artist-selected/released song, use only approved source media and excerpt material, and include a clear route to the full song. Keep each format's current platform specifications and duration limits separate from the song's catalogue-duration classification. Stay within the written-platform limits after final editing:
 - X: maximum 280 characters; maximum 2 hashtags.
 - TikTok: maximum 2,200 characters; maximum 5 hashtags.
 - Instagram: maximum 2,200 characters; maximum 5 hashtags.
