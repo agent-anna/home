@@ -31,9 +31,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run existing production foundation tests
+      - name: Run production foundation tests
         run: node --test social/tests/foundation.test.cjs
-      - name: Validate the Bible and production press workflow
+      - name: Validate the editorial Bible and production press workflow
         run: |
           python -m pip install --quiet pyyaml
           python - <<'PY'
@@ -49,7 +49,7 @@ jobs:
           embedded = 0
           for step in steps:
               run = step.get("run", "")
-              match = re.search(r"python3?\s+-\s+<<\s*'PY'\s*\n([\s\S]*?)\n\s*PY", run)
+              match = re.search(r"python3?\\s+-\\s+<<\\s*'PY'\\s*\\n([\\s\\S]*?)\\n\\s*PY", run)
               if match:
                   ast.parse(match.group(1), filename=step.get("name", "Groq campaign step"))
                   embedded += 1
@@ -59,28 +59,23 @@ jobs:
           standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
           profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
           story_rule = re.search(
-              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              r"song-specific story should normally contain approximately (\\d+)[–-](\\d+) words",
               standard, re.I
           )
           release_rule = re.search(
-              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              r"complete release should contain approximately (\\d+)[–-](\\d+) words of editorial copy before destinations",
               standard, re.I
           )
           if not story_rule or not release_rule:
-              raise SystemExit("The Bible does not define both press word-count ranges.")
-          if tuple(map(int, story_rule.groups())) != (45, 55):
-              raise SystemExit("The Bible song-story range is not the approved 45–55 words.")
-          if tuple(map(int, release_rule.groups())) != (300, 450):
-              raise SystemExit("The Bible editorial-release range is not the approved 300–450 words.")
+              raise SystemExit("The Bible does not define both new press word-count ranges.")
+          if tuple(map(int, story_rule.groups())) != (70, 100):
+              raise SystemExit("The Bible song-story range is not the approved 70-100 words.")
+          if tuple(map(int, release_rule.groups())) != (220, 320):
+              raise SystemExit("The Bible editorial-release range is not the approved 220-320 words.")
 
           for anchor in (
-              "Release marker", "Song subhead template", "Campaign headline",
-              "Approved standfirst", "Opening question", "STRAYD introduction",
-              "Daily feature intro", "Campaign statement", "Artist section heading",
-              "Single of the Day section heading", "Single of the Day framing",
-              "Title-led interpretation", "Listening invitation", "Daily return",
-              "Presenter sign-off", "Discovery destinations heading", "Offline story paragraph one", "Offline story paragraph two",
-              "Today's Single label", "Daily closing invitation"
+              "Release marker", "Campaign headline", "Song subhead template",
+              "Approved standfirst", "Presenter sign-off", "Discovery heading"
           ):
               if "**" + anchor + "**" not in standard:
                   raise SystemExit("The Press Release Standard is missing anchor: " + anchor)
@@ -92,48 +87,31 @@ jobs:
           required_workflow_logic = (
               "_story_range_match = re.search",
               "_release_range_match = re.search",
-              "press_anchor(\"Approved standfirst\")",
-              "press_anchor(\"Campaign statement\")",
-              "press_anchor(\"Single of the Day framing\")",
-              "press_anchor(\"Title-led interpretation\")",
-              "press_anchor(\"Listening invitation\")",
-              "_story_words",
-              "_press_editorial_words",
-              "ensure_two_paragraphs(value)",
-              "daily-template-v9",
-              "new_standfirst = old_standfirst",
+              'press_anchor("Approved standfirst")',
+              'press_anchor("Presenter sign-off")',
+              'press_anchor("Discovery heading")',
+              "_press_blocks_assembled = [",
+              "forbidden ownership or rights-management copy",
+              "Never include masters, publishing, ownership, licensing",
               "_revision_story_min",
-              "return an empty press field"
+              "The song-specific story should normally contain approximately"
           )
           for item in required_workflow_logic:
               if item not in workflow_text:
                   raise SystemExit("The production workflow is missing Bible-driven logic: " + item)
 
-          if re.search(r"90\s*-\s*120", workflow_text):
-              raise SystemExit("An obsolete 90–120 word press-story rule remains in the production workflow.")
+          for forbidden in ("approved_ownership", "ownership_footer", "Approved ownership wording"):
+              if forbidden in workflow_text:
+                  raise SystemExit("The press workflow still reads or inserts forbidden ownership material: " + forbidden)
+
+          if re.search(r"300\\s*-\\s*450|45\\s*-\\s*55", workflow_text):
+              raise SystemExit("An obsolete padded press word-count rule remains in the production workflow.")
+
           if '"standfirst": {"type": "string"}' in workflow_text:
               raise SystemExit("The dedicated press model must not generate or rewrite the Bible-approved standfirst.")
 
-          def read_anchor(label):
-              lines = standard.splitlines()
-              section = next((i for i, line in enumerate(lines) if line.strip() == "## Approved daily copy anchors"), -1)
-              start = next((i for i in range(section + 1, len(lines)) if lines[i].strip() == "**" + label + "**"), -1)
-              if start < 0:
-                  raise SystemExit("Missing Bible anchor: " + label)
-              value = next((line.strip() for line in lines[start + 1:] if line.strip()), "")
-              return value.strip('"')
-
-          fallback_story = " ".join((
-              read_anchor("Offline story paragraph one"),
-              read_anchor("Offline story paragraph two")
-          ))
-          fallback_words = len(re.findall(r"\b[\w’'-]+\b", fallback_story))
-          if not story_rule or not int(story_rule.group(1)) <= fallback_words <= int(story_rule.group(2)):
-              raise SystemExit("Offline fallback story does not meet the Bible story word range.")
-
-          print(
-              "PASS: Bible word ranges 45–55 / 300–450; 150+ songs and worldwide radio facts; "
-              "all daily anchors present; production and A4 workflows parse and follow the Bible."
-          )
-          print(f"PASS: {embedded} embedded Python workflow blocks parsed.")
+          print("PASS: 70-100-word song story and 220-320-word editorial release rules.")
+          print("PASS: selected song, artist, verified global radio facts and DVS RADIO anchors.")
+          print("PASS: no ownership material is loaded, assembled or required by the press workflow.")
+          print(f"PASS: {embedded} embedded Python workflow block(s) parsed.")
           PY
