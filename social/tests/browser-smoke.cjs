@@ -62,7 +62,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     await page.locator("#pressPreview").waitFor({ state: "visible" });
     const previewText = await page.locator("#pressPreview").innerText();
     if (!previewText.includes("STRAYD browser test press release")) throw new Error("A4 preview did not display the editable press text.");
-    await page.waitForFunction(() => document.querySelector("#pressFit")?.textContent.includes("Measured:"));
+    await page.waitForFunction(() => document.querySelector("#pressFit")?.textContent.includes("Editorial preview") && document.querySelector("#pressFit")?.textContent.includes("A4 page"));
     const fit = await page.locator("#pressFit").innerText();
     if (!fit.includes("Measured:")) throw new Error("A4 preview did not report a measured page fit.");
     await page.emulateMedia({ media: "print" });
