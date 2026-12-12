@@ -46,7 +46,7 @@ jobs:
           stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
           generated = f"_Generated: {stamp}. This is an orientation map, not a policy or source of authority._"
           text, updated = re.subn(
-              r"^_Generated: .*? This is an orientation map, not a policy or source of authority\\._$",
+              r"^_Generated: .*? This is an orientation map, not a policy or source of authority\._$",
               generated,
               text,
               count=1,
@@ -54,7 +54,7 @@ jobs:
           )
           if not updated:
               text, updated = re.subn(
-                  r"^_Generated from the repository's documented architecture\\. This is an orientation map, not a policy or source of authority\\._$",
+                  r"^_Generated from the repository's documented architecture\\. This is an orientation map, not a policy or source of authority\._$",
                   generated,
                   text,
                   count=1,
