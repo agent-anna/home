@@ -157,6 +157,20 @@ The 35 `trackType: "demo"` control entries are currently hidden and disabled. Do
 
 The archived scrape `strayd/strayd-artist-live.json` contains old rendered sales-page language describing personal copying, gifting and sharing within a personal community. That language is not the current approved rights model recorded by the artist in this project. Preserve the scrape as historical evidence, but do not copy its permissive sharing language into the new catalogue, Social, Radio or sales pages. Review the live portal's current sales/download terms separately before migrating or reusing that copy. This audit does not change the external sales page.
 
+## Cross-repository Radio staging audit - read-only
+
+The connected GitHub account currently exposes three repositories under `agent-anna`: `home`, `radio` and `social`.
+
+- `agent-anna/radio` already exists on `main`. It contains the staged public player, four Radio management pages, `radio-safety.js`, safety tests, and a Social route that redirects to the canonical Social Maker in `agent-anna/home`.
+- Its README identifies `https://agent-anna.github.io/radio/` as the staging URL and says the custom domain is not connected yet.
+- The target repository root contains a `CNAME` file with `radio.strayd.com`. The source repository also contains `strayd/CNAME` with the same value. A CNAME file alone does not prove which GitHub Pages site currently owns the domain. GitHub Pages custom-domain settings and DNS/HTTPS could not be independently verified through the available read-only repository endpoints. **Do not edit either CNAME or change DNS without a verified cutover plan and explicit owner approval.**
+- The target repository's latest inspected Actions records show its Radio playback-safety workflow passed and its GitHub Pages build/deployment workflow completed successfully. This verifies the workflow result, not public-domain serving or real-device playback.
+- The target's safety module explicitly blocks held, hidden, unverified, unapproved, live/upcoming and demo recordings and has no direct MP3 fallback. Its test suite does not currently test the preference rule that official releases must win over additional artist-selected uploads.
+- The same selection-priority mismatch exists in the staged `radio-safety.js`: it sorts artist-selected uploads before official releases and then deduplicates by song ID, keeping the first. The allowlist rule says to prefer the official release. Defer correction to a separately reviewed Radio change; do not modify the staged or source Radio runtime during Social/catalogue foundation work.
+- `agent-anna/home/strayd/radio-migration/README.md` and its manifest still describe the target repository as not yet created and prescribe copying sponsor artwork. The staged target instead exists and references the four sponsor artworks remotely. Those source migration notes need a status correction; this audit does not change the target player or domain.
+
+The staged Radio repository remains a separate runtime, not a second catalogue. All canonical catalogue, dispatch, controls, allowlist, schedule, intake and voice data must continue to come from `agent-anna/home`.
+
 ## Reader audit and required code migration
 
 Current reader findings:
