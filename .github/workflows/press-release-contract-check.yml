@@ -94,7 +94,7 @@ jobs:
               "forbidden ownership or rights-management copy",
               "Never include masters, publishing, ownership, licensing",
               "_revision_story_min",
-              "The song-specific story should normally contain approximately"
+              "song-specific story should normally contain approximately"
           )
           for item in required_workflow_logic:
               if item not in workflow_text:
