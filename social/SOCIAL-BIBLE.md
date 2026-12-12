@@ -53,8 +53,11 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - [ANNA Master Bible](../bible/MASTER-BIBLE.md) controls shared identity, mission and the 19 laws.
 - [Press Release Standard](../bible/standards/PRESS-RELEASE-STANDARD.md) controls press copy.
 - [Verified Links and Rights](../bible/references/STRAYD-LINKS-AND-RIGHTS.md) controls destinations, payments, ownership and permissions.
-- [Master Catalogue](../strayd/core-catalog.json) controls song metadata and artwork references.
-- The campaign manifest in `strayd/campaign-manifest.json` tells applications which sources to load.
+- [Master Catalogue](../strayd/core-catalog.json) is the only song list and controls exact song identity, artwork and structured catalogue/product facts.
+- [Song Bible Standard](../bible/SONG-BIBLE-STANDARD.md) governs one permanent evidence/editorial page per song under `song-bible/{songId}.md`.
+- The selected song's Song Bible supplies sourced history, achievements, dated statistics and editorial use cases. Social Maker loads only the selected song's page by stable catalogue ID, never the whole folder.
+- The campaign manifest in `strayd/campaign-manifest.json` tells applications which rules and selected-song source to load.
+- Radio controls and the approved recording allowlist are permissions, not song catalogues.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
 ## 3. The campaign's psychological sequence
