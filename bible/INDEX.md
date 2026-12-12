@@ -1,35 +1,29 @@
 # ANNA BIBLE
 
-Welcome. This is the single starting point for ANNA's shared rules and operating references.
+This is the single starting point for ANNA's shared rules and operating references.
 
-## ANNA's foundation
+## Governing Bibles
+- [ANNA Master Bible](MASTER-BIBLE.md) - shared identity, mission and laws.
+- [STRAYD Song Bible Standard](SONG-BIBLE-STANDARD.md) - one permanent evidence/editorial page per song, sourced from the master catalogue.
+- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules.
 
-- [ANNA Master Bible](MASTER-BIBLE.md) - shared identity, mission and the 19 laws
-- [Operating Protocol](OPERATING-PROTOCOL.md) - how the system is run and protected
-- [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) - presenter identity and spoken content
+## Operating and specialist standards
+- [Operating Protocol](OPERATING-PROTOCOL.md) - source-of-truth, change control and application boundaries.
+- [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) - presenter identity and spoken content.
+- [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) - publication-ready Single of the Day releases.
 
-## Specialist standards
+## Shared artist references
+- [Artist and Radio Profile](references/ARTIST-AND-RADIO-PROFILE.md) - approved artist biography and radio context.
+- [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) - canonical destinations, ownership and permissions.
+- [Daily Singles Ledger Schema](references/DAILY-SINGLES-LEDGER-SCHEMA.md) - optional campaign history; not a song catalogue.
 
-- [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) - publication-ready Single of the Day releases
-
-## Shared references
-
-- [Artist and Radio Profile](references/ARTIST-AND-RADIO-PROFILE.md) - approved artist biography, radio reach and programme context
-- [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) - canonical destinations, contacts, ownership and permissions
-- [Daily Singles Ledger Schema](references/DAILY-SINGLES-LEDGER-SCHEMA.md) - optional campaign-history record; not a song catalogue
-
-## Separate Social Media area
-
-- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
-
-## System and data
-
-- [System Map](system/SYSTEM-MAP.md) - generated technical overview; informative, not an authority
-- Song facts and artwork: [Master Catalogue](../strayd/core-catalog.json)
-- Social Maker source selection: [Campaign Manifest](../strayd/campaign-manifest.json)
+## One data source
+- **Master catalogue:** [`strayd/core-catalog.json`](../strayd/core-catalog.json) - only authoritative song list, IDs, titles, artwork and structured product references.
+- **Song Bible pages:** [`song-bible/`](../song-bible/README.md) - one stable-ID editorial/evidence page per song; not another catalogue.
+- **Campaign manifest:** [`strayd/campaign-manifest.json`](../strayd/campaign-manifest.json) - tells Social Maker which rules and selected-song source to load.
+- **Radio permissions:** `strayd/radio-controls.json` and `strayd/radio-allowlist.json` - permissions only, never another song catalogue.
 
 ## Authority
+The Master Bible governs shared identity and laws. The Song Bible Standard governs song-specific evidence and editorial records. The Social Bible governs platform campaign writing. Specialist standards govern their named subjects. The master JSON controls song identity and structured catalogue facts.
 
-The Master Bible governs ANNA's shared identity, mission and laws. The Social Media Bible governs social campaign writing. Specialist standards govern only their named subject. The catalogue JSON is the source of song facts. The campaign manifest tells Social Maker and its workflow which editorial sources to load.
-
-Applications must load only the sources they need. No application should ingest the entire Bible folder by default.
+Applications load only the sources they need. Social Maker loads only the selected song's Song Bible page, not every song page. Never ingest the entire Bible folder by default.
