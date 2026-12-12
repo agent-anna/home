@@ -392,3 +392,42 @@ This pass traces what each remaining old page reads, writes, and preserves. The 
 5. Keep the active production chain simple: **one master catalogue JSON → canonical Bibles and reference files → Social Maker → artist-approved campaign outputs**. Radio approval, schedule and playback registers stay separate operational data.
 6. Run the existing Social, catalogue and Bible contract checks after each migration step. Do not change the live Radio runtime or its operational JSON as part of this work.
 
+
+
+## Social Maker loading and knowledge audit - 2026-12-12
+
+### Verified current behaviour
+
+- `social/index.html` loads `strayd/campaign-manifest.json` first, then loads the master catalogue, every path in `requiredFiles`, and the verified-video register using `Promise.all`. It separately attempts to load the daily Radio schedule.
+- The current manifest lists six required Markdown files: the Social Bible, Master Bible, Voice and Broadcast Standard, Press Release Standard, Artist and Radio Profile, and Links and Rights reference.
+- The application then reads the loaded Markdown sources directly for fallback copy, platform rules, profile facts, links, rights and campaign-generation constraints.
+- The catalogue is read from `strayd/core-catalog.json`; the verified-video register remains a separate approval/source register and is not a second song catalogue.
+- Source requests currently use `cache: "no-store"`. Successful responses are copied into localStorage; failed requests fall back to those saved copies. This is a custom offline fallback, not a version-aware cache.
+- Voice data is loaded separately from `social/voice-data/edge-tts-voices.json`.
+- Campaign drafts, selected voice and output preferences are saved separately in localStorage.
+
+### Findings requiring correction or design
+
+1. **Over-fetching risk:** all six required Markdown files are fetched on every startup, although some are only needed for particular output types. Define task-specific source bundles so the app loads the minimum authoritative sections needed for the selected workflow, without weakening required rules.
+2. **Cache efficiency:** replace unconditional no-store loading with a version-aware strategy (for example, manifest revision plus ETag/Last-Modified where available), retain an explicit offline fallback, and show source freshness clearly. Do not silently use stale rules as if they were current.
+3. **Manifest contract:** validate every required path, declared section, platform rule and limit before enabling generation. Missing, renamed or duplicated rule definitions must fail clearly and be covered by tests.
+4. **Hard-coded factual copy:** the fallback YouTube copy currently contains the literal claim "150+ song STRAYD catalogue". This is not a safe source of truth while the approved public count is unresolved. Replace only after the artist approves the authoritative wording/count; do not infer a count from incomplete catalogue records.
+5. **Rule parsing duplication:** platform rules and character/hashtag limits are parsed in more than one place from Markdown text. Consolidate this parsing into one tested loader/parser so the UI and generation request cannot disagree.
+6. **Startup status and accessibility:** report which sources loaded online versus offline, identify stale or missing sources, and keep a clear keyboard/screen-reader status. Do not block basic catalogue selection on optional sources that are not needed for that action.
+7. **No duplicated song facts:** keep song titles, IDs, artwork and other song metadata in the master JSON only. The manifest should reference rule sources and workflow configuration, not copy song facts or platform content.
+
+### Acceptance gates for the clean knowledge workflow
+
+- One obvious Bible entry point: `bible/INDEX.md`.
+- One governing shared law source: `bible/MASTER-BIBLE.md`.
+- One Social campaign authority: `bible/SOCIAL-BIBLE.md`.
+- Specialist standards remain linked, scoped and non-contradictory.
+- One manifest declares the minimum source bundle and expected sections for each task.
+- The app loads only the required bundle, validates it, and reports freshness/source status.
+- One parser supplies platform objectives, character limits and hashtag limits to both display and generation.
+- A clean new browser session can load the workflow without relying on undocumented localStorage state.
+- Offline mode can recover saved drafts and source snapshots while visibly identifying their age/version.
+- Automated tests cover broken Bible links, missing/duplicate rules, invalid manifest paths, source-loading failure, stale offline fallback and the hard-coded catalogue-count regression.
+- No change to the master catalogue, Radio allowlist, controls, schedule or live Radio runtime is authorized by this audit.
+
+These are audit findings and acceptance requirements, not a completed loader refactor.
