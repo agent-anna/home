@@ -310,3 +310,19 @@ Crosswalk rules:
 6. This scan inventories filenames and public metadata; it has not unpacked the buyer ZIPs or listened to/compared audio. ZIP contents and MP3 identity therefore remain unverified.
 
 No source catalogue JSON, Radio allowlist, Radio controls, schedule, live Radio runtime, legacy store, CNAME or DNS was changed.
+
+
+### Artist-approved song-duration and social-format rules
+
+The artist has clarified the composition eligibility rules for this reconciliation and for future catalogue intake:
+
+- **Under 1 minute 10 seconds (under 70 seconds):** not a song for the master music catalogue. Treat as a short-form/social clip or other non-song asset, not a composition record.
+- **From 1:10 through 8:00 inclusive:** eligible for song review, subject to normal identity, rights, release and quality checks.
+- **Over 8 minutes (over 480 seconds):** classify as a live concert/performance item, not a required song-catalogue entry. Keep it visible if discovered so the artist can tick it off, but do not count it as a song.
+- **Shorts and Reels:** not required outputs or catalogue targets. Do not create Shorts/Reels variants as part of the Social Maker or catalogue workflow.
+
+The thresholds apply to actual audio/video duration, not title, filename, artwork, social-platform label or inferred format. Duration must come from a verified media asset or reliable platform metadata. Do not estimate it. Exact boundary values 1:10 and 8:00 remain inside the song-review window.
+
+The crosswalk now includes `duration_seconds`, `duration_source`, `song_eligibility` and `artist_review_tickoff` columns. Durations are deliberately blank until verified. Existing entries are marked pending, version-review, or catalogue-record-duration-review as appropriate; no item is silently deleted. The artist can mark the review column after inspecting any unusual or borderline entry.
+
+This rule separates **song vs social/concert asset** from release status, platform availability, Radio approval and master-download availability. A YouTube/social-only release lasting 1:10-8:00 can still be a real song and a catalogue candidate; it must not be dismissed as a demo merely because it is social-only.
