@@ -23,6 +23,7 @@ This is the governing architecture rule for the entire STRAYD / DVS RADIO projec
 - Preserve separate states for discovery, review, user approval, content verification, test approval, production approval and radio selection. One state must never be silently treated as another.
 - Video is optional. Missing video must not remove a song from the catalogue or block its visual display; use its artwork where video is unavailable. A recording may be selected for radio only when its actual playback source is verified.
 - The catalogue must support multiple platform references and multiple recordings or versions without creating duplicate song lists.
+- Follow the [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) for stable-ID reconciliation, source-field preservation, conflict handling and no-loss acceptance gates. Do not merge source JSON until those gates pass.
 
 ### Required workflow and migration order
 
