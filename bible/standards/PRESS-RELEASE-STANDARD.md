@@ -65,7 +65,7 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
-Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
+Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved global radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
 The song-specific story should normally contain approximately 70-100 words in two substantial paragraphs. It is the editorial centre of the release, not a token insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
 
@@ -95,7 +95,7 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved standfirst**
 
-"Australian artist Martin Strayd's music is currently heard on more than 10 global radio stations. Today's SINGLE OF THE DAY brings one selection from his 150+ song catalogue into focus."
+"Today's SINGLE OF THE DAY brings one selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
 
 **Song subhead template**
 
