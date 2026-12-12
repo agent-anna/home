@@ -97,11 +97,9 @@ For the 121 shared IDs:
 - Spotify has `trackId`, `url`, `popularity`, `streams`.
 - YouTube has `videoId`, `url`, `views`, `likes`.
 - The 122 legacy records currently have null ISRC and ISWC values; the 124 core records use empty strings. Keep the distinction visible in provenance.
-- All 124 core `audio` values are null. This does not prove that no external audio assets exist.
-- The repository's `strayd/audio/` folder contains eight MP3s named for campaign voice assets: `djIntro.mp3`, `facebook.mp3`, `instagram.mp3`, `press.mp3`, `tiktok.mp3`, `x.mp3`, `ytDesc.mp3` and `ytTitle.mp3`. These are campaign narration/export files, not the catalogue's song masters.
-- The scraped `strayd/strayd-artist-live.json` inventory contains 76 items: 74 artwork PNGs, one root entry and one QR-code endpoint. It contains no MP3 file entries or song-audio URLs.
-- The scraped live portal's rendered text advertises MP3 + cover-art digital editions for 74 limited editions, but the inventory snapshot does not reveal the actual per-song MP3 storage paths. The sales/download implementation and its audio storage therefore still need a separate source-level audit before any song-level `audio` values can be populated.
-- Do not mistake the eight campaign MP3s for the 74 or 150+ song masters, and do not invent audio paths.
+- All 124 core `audio` values are null. Local song-master/download paths are not required for the Social Maker or the current YouTube-based Radio reader. Do not populate this field from the legacy sales/download system.
+- The repository's `strayd/audio/` folder contains eight MP3s named for campaign voice assets: `djIntro.mp3`, `facebook.mp3`, `instagram.mp3`, `press.mp3`, `tiktok.mp3`, `x.mp3`, `ytDesc.mp3` and `ytTitle.mp3`. These are campaign narration/export files, not song masters.
+- Keep song-master storage and sales/download links outside this Social/Radio catalogue build unless a separate, explicitly approved requirement is raised. Do not infer song audio paths.
 
 ### Release-date reconciliation
 
@@ -159,9 +157,43 @@ These files remain separate operational registers and must reference stable song
 
 The 35 `trackType: "demo"` control entries are currently hidden and disabled. Do not relabel them or social-only bonus songs without artist review. Allowlist approval, content verification, review worksheet selection, test approval and production approval are not interchangeable.
 
-### Legacy sales-page rights copy - discrepancy to review separately
+### Duration evidence requiring artist review - no automatic changes
 
-The archived scrape `strayd/strayd-artist-live.json` contains old rendered sales-page language describing personal copying, gifting and sharing within a personal community. That language is not the current approved rights model recorded by the artist in this project. Preserve the scrape as historical evidence, but do not copy its permissive sharing language into the new catalogue, Social, Radio or sales pages. Review the live portal's current sales/download terms separately before migrating or reusing that copy. This audit does not change the external sales page.
+The 121 rows in `radio-allowlist.json` each contain a verified video `durationSeconds` value. They cover 105 unique song IDs. This is useful duration evidence, but it is video/version metadata, not permission to copy Radio approvals into the master catalogue. Multiple official videos can have different lengths for the same song.
+
+- 99 unique IDs have one consistent duration across their allowlist video rows.
+- 6 IDs have conflicting video durations between versions.
+- 7 IDs have an out-of-range video duration: six are under 70 seconds and one is over 480 seconds. All seven rows are currently enabled and not held in the Radio allowlist. This conflicts with the artist's song-duration rule and needs review, but **do not change the live allowlist or Radio controls as part of this work**.
+- 92 IDs have a consistent, in-range video duration. The other 13 IDs below need artist review before any duration is copied into the master JSON.
+
+**Out-of-range review list**
+
+| Artist review | Stable ID | Catalogue title | Observed video duration | Reason |
+|---|---|---|---:|---|
+| [ ] | STRAYD-ID-064 | Two Best Friends | 1:02 | Under 1:10 |
+| [ ] | STRAYD-ID-084 | Hit Song Mini (Wet & Ready) [Outake] | 1:06 | Under 1:10 |
+| [ ] | STRAYD-ID-089 | Aussie Oz Born | 9:23 | Over 8:00 |
+| [ ] | STRAYD-ID-092 | If You See Kay | 1:04 | Under 1:10 |
+| [ ] | STRAYD-ID-094 | Maybe Im Wronge | 1:03 | Under 1:10 |
+| [ ] | STRAYD-ID-118 | We Just Had Contact (Ufo Invasion) | 1:05 | Under 1:10 |
+| [ ] | STRAYD-ID-119 | We Just Had Ufo Contact (Uap Arrival Angels) | 1:00 | Under 1:10 |
+
+**Conflicting video-version durations**
+
+| Artist review | Stable ID | Observed video durations | Required decision |
+|---|---|---|---|
+| [ ] | STRAYD-ID-016 | 5:54, 2:12 | Identify the canonical full-song version |
+| [ ] | STRAYD-ID-024 | 3:56, 2:43 | Identify the canonical full-song version |
+| [ ] | STRAYD-ID-043 | 4:38, 2:48 | Identify the canonical full-song version |
+| [ ] | STRAYD-ID-060 | 3:08, 2:13 | Identify the canonical full-song version |
+| [ ] | STRAYD-ID-068 | 2:24, 3:55 | Identify the canonical full-song version |
+| [ ] | STRAYD-ID-075 | 1:55, 3:33, 2:01, 2:20 | Identify the canonical full-song version |
+
+Do not remove or relabel these records based only on a video duration. The artist's decision and exact source/version identity must be recorded first.
+
+### Archived sales-page rights copy - legacy sales system only
+
+The archived scrape `strayd/strayd-artist-live.json` contains old rendered sales-page language describing personal copying, gifting and sharing within a personal community. That language is not the current approved rights model recorded by the artist in this project. Preserve the scrape as historical evidence, but do not copy its permissive sharing language into the new catalogue, Social, Radio or sales pages. This sales-system question is outside the current catalogue, Social and Radio build. This audit does not change the external sales page.
 
 ## Cross-repository Radio staging audit - read-only
 
