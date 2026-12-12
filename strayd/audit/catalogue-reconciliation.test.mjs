@@ -29,6 +29,16 @@ const uniqueMap = (rows, label) => {
 const coreById = uniqueMap(core.songs, 'core');
 const legacyById = uniqueMap(legacy.songs, 'legacy');
 const datePart = (value) => value == null || value === '' ? null : String(value).slice(0, 10);
+const socialHtml = await readFile(resolve(root, '../social/index.html'), 'utf8');
+const liveRadioHtml = await readFile(resolve(root, 'radio.html'), 'utf8');
+
+test('production Social and Radio readers use the one master catalogue by stable ID', () => {
+  assert.match(socialHtml, /CATALOG_PATH="strayd\\/core-catalog\\.json"/);
+  assert.doesNotMatch(socialHtml, /songs-db\\.json/);
+  assert.doesNotMatch(liveRadioHtml, /songs-db\\.json/);
+  assert.match(liveRadioHtml, /new Map\\(\\(catalog\\.songs\\|\\|\\[\\]\\)\\.map\\(\\(s,i\\)=>\\[s\\.id/);
+  assert.match(liveRadioHtml, /controls\\.tracks\\?\\.\\[e\\.songId\\]/);
+});
 
 test('baseline source counts and stable-ID union are accounted for', () => {
   assert.equal(core.songs.length, 124);
