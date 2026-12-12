@@ -5,6 +5,7 @@ on:
     paths:
       - "strayd/core-catalog.json"
       - ".github/workflows/song-bible-sync.yml"
+      - ".github/workflows/song-bible-sync.yml"
 permissions:
   contents: write
 concurrency:
