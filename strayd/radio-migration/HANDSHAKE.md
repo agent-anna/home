@@ -1,6 +1,10 @@
-# DVS Radio 2/10 — migration handshake and sign-off
+# DVS Radio 2/10 — original source-side migration handshake
 
-**No domain cutover and no source deletion until every required check is complete.**
+**Status correction - 2026-12-12:** This is the original source-side preparation checklist. The target repository [agent-anna/radio](https://github.com/agent-anna/radio) already exists and has its own [current handshake and sign-off record](https://github.com/agent-anna/radio/blob/main/HANDSHAKE.md). Use the target-side record for current acceptance status; retain this file as historical migration evidence.
+
+The target root CNAME is present, and the source `strayd/CNAME` also contains `radio.strayd.com`. This does not establish which GitHub Pages site owns the custom domain. The target README says custom-domain connection is still pending. Verify Pages settings, DNS and HTTPS separately. Do not edit either CNAME or perform a domain cutover without Martin's explicit approval.
+
+**No source deletion, live Radio replacement or domain cutover until the current target handshake is complete and approved.**
 
 ## A. Package integrity
 
