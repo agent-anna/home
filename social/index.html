@@ -254,7 +254,7 @@ function buildFallbackPressRelease(song){
  const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
  const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
  const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,artistRadioContext,destinations,story];
- if(required.some(value=>!String(value||"").trim()))throw Error("The current Press Release Standard, approved artist facts or canonical destinations are incomplete. The offline release was not replaced.");
+ const missing=required.map((value,index)=>({index,value:String(value||"").trim()})).filter(item=>!item.value);\n if(missing.length)throw Error("The current Press Release Standard, approved artist facts or canonical destinations are incomplete. Missing required press fields: "+missing.map(item=>item.index).join(", ")+". The offline release was not replaced.");
  const paragraphs=[releaseMarker,date,campaignHeadline,subhead,standfirst,story,artistRadioContext,programmeContext,signoff,discovery,destinations,closing];
  return paragraphs.filter(Boolean).join("\n\n");
 }
