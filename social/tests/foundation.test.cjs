@@ -44,7 +44,7 @@ test("all seven platform laws and limits are read from the Social Bible", () => 
     assert.ok(socialBible.includes("- " + name + ": maximum "), "missing platform limit: " + name);
   }
   assert.match(html, /function platformRule\(p\)/);
-  assert.match(html, /sources\["social\/SOCIAL-BIBLE\.md"\]/);
+  assert.match(html, /sources\["bible\/SOCIAL-BIBLE\.md"\]/);
   assert.doesNotMatch(inline[1], /law:"(?:PATTERN INTERRUPT|IDENTITY|IDEA|BELONGING|VISUAL STORY|FAST SEARCHABLE|CONTEXT)/);
 });
 
