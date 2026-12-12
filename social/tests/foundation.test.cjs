@@ -111,7 +111,8 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
   assert.match(groqWorkflow, /forbidden ownership or rights-management copy/);
-  assert.doesNotMatch(groqWorkflow, /approved_ownership|ownership_footer|Approved ownership wording|ownership footer|© Martin Strayd/);\n  assert.doesNotMatch(groqWorkflow, /protected_before|protected_after|radio_blocks/);
+  assert.doesNotMatch(groqWorkflow, /approved_ownership|ownership_footer|Approved ownership wording|ownership footer|© Martin Strayd/);
+  assert.doesNotMatch(groqWorkflow, /protected_before|protected_after|radio_blocks/);
   assert.doesNotMatch(groqWorkflow, /300-450 words|45-55 words|exact approved ownership wording/);
   assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*/);
 });
