@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { Script } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,20 @@ const coreById = uniqueMap(core.songs, 'core');
 const legacyById = uniqueMap(legacy.songs, 'legacy');
 const datePart = (value) => value == null || value === '' ? null : String(value).slice(0, 10);
 const socialHtml = await readFile(resolve(root, '../social/index.html'), 'utf8');
+const viewerHtml = await readFile(resolve(root, 'viewer.html'), 'utf8');
 const liveRadioHtml = await readFile(resolve(root, 'radio.html'), 'utf8');
+
+test('catalogue viewer reads the master JSON instead of embedding a duplicate song list', () => {
+  assert.match(viewerHtml, /fetch\('\.\/core-catalog\.json'/);
+  assert.doesNotMatch(viewerHtml, /<script id=['"]j['"] type=['"]application\/json['"]/);
+  assert.doesNotMatch(viewerHtml, /songs-db\.json/);
+  assert.match(viewerHtml, /Duplicate stable ID in master catalogue/);
+  assert.match(viewerHtml, /STRAYD-LINKS-AND-RIGHTS\.md/);
+  assert.match(viewerHtml, /official-release/);
+  const scripts = [...viewerHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1, 'viewer has one application script and no embedded data script');
+  assert.doesNotThrow(() => new Script(scripts[0][1]), 'viewer application script parses');
+});
 
 test('production Social and Radio readers use the one master catalogue by stable ID', () => {
   assert.ok(socialHtml.includes('CATALOG_PATH="strayd/core-catalog.json"'));
