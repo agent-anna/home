@@ -7,7 +7,8 @@
     "bible/VOICE-AND-BROADCAST-STANDARD.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
-    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+    "bible/SONG-BIBLE-STANDARD.md"
   ],
   "platformPsychologyFile": "social/SOCIAL-BIBLE.md",
   "verifiedSongVideoSource": "strayd/radio-allowlist.json",
@@ -56,5 +57,11 @@
         "The 10-part operating sequence"
       ]
     }
-  }
+  },
+  "songBibleRoot": "song-bible",
+  "songBibleStandard": "bible/SONG-BIBLE-STANDARD.md",
+  "masterCatalogue": "strayd/core-catalog.json",
+  "songBiblePathPattern": "song-bible/{songId}.md",
+  "selectedSongContextRule": "Load exactly the selected song's Song Bible page by stable catalogue ID. Never load the entire song-bible directory.",
+  "sourceOfTruthRule": "All catalogue consumers resolve song identity, exact title, artwork and structured product/audio references from strayd/core-catalog.json only."
 }
