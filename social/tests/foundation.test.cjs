@@ -102,31 +102,18 @@ test("publishable social copy always receives Bible-limited hashtags", () => {
   assert.match(groqWorkflow, /_song_tag = "#"/);
 });
 
-test("daily press is assembled from Bible anchors and exact artist facts", () => {
-  assert.match(pressStandard, /300-450 words before the destination block/);
-  assert.match(pressStandard, /45-55 words/);
-  assert.match(groqWorkflow, /Write only the song-specific editorial story in exactly two substantial paragraphs/);
+test("daily press is song-first and excludes ownership boilerplate", () => {
+  assert.match(pressStandard, /song-specific story should normally contain approximately 70-100 words/);
+  assert.match(pressStandard, /approximately 220-320 words of editorial copy before destinations/);
+  assert.match(pressStandard, /ownership or rights-management language/);
+  assert.match(groqWorkflow, /song-specific story should normally contain approximately/);
+  assert.match(groqWorkflow, /Never include masters, publishing, ownership, licensing/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
-  assert.match(groqWorkflow, /song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately/);
-  assert.match(groqWorkflow, /complete release should normally contain/);
-  assert.match(groqWorkflow, /_story_range_match = re\.search/);
-  assert.match(groqWorkflow, /_release_range_match = re\.search/);
-  assert.match(groqWorkflow, /_press_editorial_words/);
-  assert.match(groqWorkflow, /def ensure_two_paragraphs\(value\):/);
-  assert.match(groqWorkflow, /_press_story = ensure_two_paragraphs/);
-  assert.match(groqWorkflow, /new_story = ensure_two_paragraphs/);
-  assert.doesNotMatch(groqWorkflow, /_title_interpretation,\\s*_listening_invitation/);
-  assert.match(groqWorkflow, /new_standfirst = old_standfirst/);
-  assert.doesNotMatch(groqWorkflow, /90-120 words/);
-  assert.match(groqWorkflow, /approved_artist_bio = dash_clean/);
-  assert.match(groqWorkflow, /approved_ownership = dash_clean/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
-  assert.match(groqWorkflow, /exact approved artist biography was not reproduced verbatim/);
-  assert.match(groqWorkflow, /exact approved ownership wording was not reproduced verbatim/);
-  assert.match(groqWorkflow, /FOR IMMEDIATE RELEASE/);
-  assert.match(groqWorkflow, /_discovery_heading = press_anchor\("Discovery destinations heading"\)/);
-  assert.doesNotMatch(groqWorkflow, /destination_lines = \["SUPPORT & EXPLORE STRAYD"\]/);
-  assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*\. The spoken pronunciation is \*\*Vegch Anna\*\*/);
+  assert.match(groqWorkflow, /forbidden ownership or rights-management copy/);
+  assert.doesNotMatch(groqWorkflow, /approved_ownership|ownership_footer|Approved ownership wording/);
+  assert.doesNotMatch(groqWorkflow, /300-450 words|45-55 words|exact approved ownership wording/);
+  assert.match(pressStandard, /The written presenter name is \*\*Veg Anna\*\*/);
 });
 
 test("offline source cache, per-song drafts and exports are present", () => {
@@ -222,13 +209,11 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
   assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
   assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
-  assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
-  assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
+  assert.ok(groq.includes('_canonical_signoff = press_anchor("Presenter sign-off")'));
   assert.ok(groq.includes("approved_artist_bio = dash_clean"));
-  assert.ok(groq.includes("approved_ownership = dash_clean"));
   assert.ok(groq.includes("daily-template-v9"));
 
-  assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
+  assert.ok(groq.includes("_press_blocks[_signoff_index] = _canonical_signoff"));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
   assert.ok(groq.includes('"editorial_fact_guard": "sound-claims-v2"'));
   assert.ok(groq.includes("Editorial fact guard removed unsupported sound/recording claims."));
