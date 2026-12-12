@@ -55,7 +55,7 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   const fn = inline[1].slice(start, end);
   assert.doesNotMatch(fn, /2200|63206|PATTERN INTERRUPT|IDENTITY \/ AESTHETIC|FAST SEARCHABLE DISCOVERY/);
   const rights = "- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/";
-  const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nMusic is on more than 10 global radio stations.";
+  const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nArtist-confirmed international radio activity: 11 countries across six continents, with 12 radio spins. Countries: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador.";
   const result = vm.runInNewContext(fn + "; campaignRequest()", {
     selected: { id: "test-song", title: "Test Song", description: "Verified test description" },
     campaignSong: { id: "test-song", title: "Test Song", description: "Verified test description" },
