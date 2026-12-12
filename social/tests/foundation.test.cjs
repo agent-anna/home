@@ -209,12 +209,12 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('git push origin "HEAD:$GITHUB_REF_NAME"'));
   assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
   assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
-  assert.ok(groq.includes("if _signoff != _canonical_signoff:"));
+  assert.ok(groq.includes('_canonical_signoff = press_anchor("Presenter sign-off")'));
   assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
   assert.ok(groq.includes("approved_artist_bio = dash_clean"));
   assert.ok(groq.includes("daily-template-v9"));
 
-  assert.ok(groq.includes("_press_blocks[-1] = _canonical_signoff"));
+  assert.ok(groq.includes("_press_blocks[_signoff_index] = _canonical_signoff"));
   assert.ok(groq.includes("def sanitize_unverified_sound_claims(value, safe_replacement):"));
   assert.ok(groq.includes('"editorial_fact_guard": "sound-claims-v2"'));
   assert.ok(groq.includes("Editorial fact guard removed unsupported sound/recording claims."));
