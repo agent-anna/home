@@ -16,7 +16,7 @@ The catalogue's existing per-song values remain source records. When a value beg
 ## Official artist and streaming destinations
 
 - Official website: https://strayd.com
-- STRAYD Radio / Scene: https://radio.strayd.com/
+- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/
 - Official YouTube channel: https://www.youtube.com/@martinstrayd
 - Apple Music: https://music.apple.com/us/artist/martin-strayd/1714956004
 - YouTube Music: https://music.youtube.com/@martinstrayd
@@ -32,7 +32,7 @@ The catalogue's existing per-song values remain source records. When a value beg
 
 These are the only destinations appended to the Single of the Day press release. The workflow reads this section; do not duplicate these URLs in application code.
 
-- STRAYD Radio / Scene: https://radio.strayd.com/
+- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/
 - MP3 + cover art bundle: https://tinyurl.com/martinstrayd
 - Official website: https://strayd.com
 - YouTube: https://www.youtube.com/@martinstrayd

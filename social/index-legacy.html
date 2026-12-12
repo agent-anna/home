@@ -190,7 +190,7 @@ async function loadSources(){
   LINKS_RIGHTS_FILE=manifest.linksAndRightsFile;
   const docs=await Promise.all(BIBLE_FILES.map(async p=>{try{const r=await fetch('https://raw.githubusercontent.com/agent-anna/home/main/'+p,{cache:'no-store'});return r.ok?[p,await r.text()]:[p,''];}catch{return[p,''];}}));
   bible=Object.fromEntries(docs);
-  const canonicalHub=canonicalMapping('STRAYD Radio / Scene');
+  const canonicalHub=canonicalMapping('DVS RADIO / STRAYD SCENE');
   if(canonicalHub)$('hub').value=canonicalHub;
   const profileText=bible[ARTIST_PROFILE_FILE]||'';
   const readProfileSection=(heading)=>{

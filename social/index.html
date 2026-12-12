@@ -134,7 +134,7 @@ const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
 if(scheduleSource){sources[DAILY_SCHEDULE_PATH]=scheduleSource;try{const schedule=JSON.parse(scheduleSource.text);const localDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const current=schedule.current||{},dayPlan=(schedule.days||{})[localDate]||{};dailySongId=(current.campaignDateISO===localDate&&current.singleOfTheDaySongId)?current.singleOfTheDaySongId:(dayPlan.singleOfTheDaySongId||"");if(!catalogue.songs.some(song=>(song.id||song.catalogCode)===dailySongId))dailySongId="";}catch(e){dailySongId="";}}
 $("dailyStatus").textContent=dailySongId?"Scheduled single found for Thailand date.":"No verified scheduled single - choose manually.";dailyStatus=dailySongId?"Scheduled single found.":"Schedule unavailable or no valid entry.";
 const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
-const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- STRAYD Radio / Scene:"));
+const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
 if(radioLine)radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
 renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
 const offline=loaded.some(x=>x.source==="saved offline")||m.source==="saved offline";
@@ -187,7 +187,7 @@ function readProfileSection(text,heading){
 }
 function readPressAnchor(standard,label){
  const lines=String(standard||"").split("\n");
- const section=lines.findIndex(line=>line.trim()==="## Approved daily copy anchors");
+ const section=lines.findIndex(line=>line.trim()==="## Approved recurring copy");
  if(section<0)return "";
  const start=lines.findIndex((line,index)=>index>section&&line.trim()==="**"+label+"**");
  if(start<0)return "";
@@ -200,7 +200,7 @@ function pressDestinations(rights){
  if(start<0)return "";
  const end=text.indexOf("\n## ",start+4),section=text.slice(start,end<0?undefined:end);
  const links=section.split("\n").map(line=>line.match(/^\s*-\s*([^:]+):\s*(https?:\/\/\S+)\s*$/)).filter(Boolean);
- return links.length?"SUPPORT & EXPLORE STRAYD\n"+links.map(m=>m[1]+": "+m[2]).join("\n"):"";
+ return links.length?"DISCOVER STRAYD\n"+links.map(m=>m[1]+": "+m[2]).join("\n"):"";
 }
 function buildFallbackDjIntro(song){
  const title=song.title,artist=catalogue.artist||"Martin Strayd";
@@ -219,18 +219,17 @@ function fallbackHashtags(platformId,song){
 function withFallbackHashtags(platformId,text,song){
  const tags=fallbackHashtags(platformId,song);return tags?String(text||"").trim()+"\n\n"+tags:String(text||"").trim();
 }
-function fallbackPressStory(title,songContext,standard){
- const first=readPressAnchor(standard,"Offline story paragraph one").replace("[exact complete title]","“"+title+"”");
- const second=readPressAnchor(standard,"Offline story paragraph two");
- const range=String(standard||"").match(/song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words/i);
- const context=String(songContext||"").trim(),contextWords=(context.match(/\b[\w’'-]+\b/g)||[]).length;
- const secondWords=(second.match(/\b[\w’'-]+\b/g)||[]).length;
- if(range&&context&&!/[\r\n]/.test(context)){
-  const min=Number(range[1]),max=Number(range[2]);
-  if(contextWords>=min-secondWords&&contextWords<=max-secondWords)return context+"\n\n"+second;
- }
- if(!first||!second)throw Error("The Bible's offline press-story fallback anchors are missing.");
- return first+"\n\n"+second;
+function fallbackPressStory(title,songContext){
+ const context=String(songContext||"").trim();
+ const words=(context.match(/\b[\w’'-]+\b/g)||[]).length;
+ const first=context&&words>=10&&words<=28
+  ? "Today's selection, “"+title+"”, is placed in the spotlight as a complete work from Martin Strayd's 150+ song catalogue. The supplied campaign note offers this additional point of entry: "+context.replace(/[.!?]+$/,"")+"."
+  : "Today's selection, “"+title+"”, is placed in the spotlight as a complete work from Martin Strayd's 150+ song catalogue. The feature invites listeners to encounter this particular entry on its own terms, without an invented backstory or a prescribed interpretation.";
+ const second="That is the purpose of the SINGLE OF THE DAY: one selected title is brought forward, its official recording is offered for discovery, and listeners are invited to form their own response. Where documented history is not available, the release leaves that space open rather than manufacturing details about lyrics, sound or recording.";
+ const story=first+"\n\n"+second;
+ const count=(story.match(/\b[\w’'-]+\b/g)||[]).length;
+ if(count<70||count>100)throw Error("The offline press story failed the 70-100-word editorial rule.");
+ return story;
 }
 function buildFallbackPressRelease(song){
  const title=String(song.title||"").trim(),artist=catalogue.artist||"Martin Strayd";
@@ -240,38 +239,24 @@ function buildFallbackPressRelease(song){
  const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";
  const anchor=label=>readPressAnchor(standard,label);
  const releaseMarker=anchor("Release marker"),campaignHeadline=anchor("Campaign headline");
- const songSubhead=anchor("Song subhead template").replace("[exact complete song title]","“"+title+"”");
- const opening=anchor("Opening question"),introduction=anchor("STRAYD introduction");
- const standfirst=anchor("Approved standfirst");
- const campaignStatement=anchor("Campaign statement");
- const singleDayFraming=anchor("Single of the Day framing");
- const dailyClosing=anchor("Daily closing invitation");
- const framing=anchor("Daily feature intro").replace("[exact complete title]","“"+title+"”");
- const dailyReturn=anchor("Daily return"),artistHeading=anchor("Artist section heading");
- const singleHeading=anchor("Single of the Day section heading");
- const presenterSignoff=anchor("Presenter sign-off"),discoveryHeading=anchor("Discovery destinations heading");
- const singleLabel=anchor("Today's Single label");
+ const subhead=anchor("Song subhead template").replace("[exact complete song title]",title);
+ const standfirst=anchor("Approved standfirst"),signoff=anchor("Presenter sign-off");
+ const discovery=anchor("Discovery heading");
  const bio=readProfileSection(profile,"Artist biography");
  const reach=readProfileSection(profile,"Verified world radio reach");
- const ownership=readProfileSection(profile,"Approved ownership wording");
- const ownershipFooter=readProfileSection(rights,"Ownership footer");
- const confirmed=String($("aiAngle")?.value||$("angle")?.value||"").trim();
- const genericAngle=/title-led editorial exploration grounded only/i.test(confirmed);
- const songContext=(!genericAngle&&confirmed)||String(song.description||"").trim();
- const story=fallbackPressStory(title,songContext,standard);
- const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
+ const artistRadioContext=[bio,reach].filter(Boolean).join(" ");
+ const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim();
+ const description=String(song.description||"").trim();
+ const story=fallbackPressStory(title,angle||description);
+ const destinationBlock=pressDestinations(rights).replace(/^DISCOVER STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
- const required=[releaseMarker,campaignHeadline,songSubhead,opening,introduction,standfirst,framing,campaignStatement,dailyReturn,artistHeading,singleHeading,singleDayFraming,dailyClosing,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter,readPressAnchor(standard,"Offline story paragraph one"),readPressAnchor(standard,"Offline story paragraph two")];
- if(required.some(value=>!String(value||"").trim()))throw Error("The Bible's daily press-release standard or artist profile is incomplete. The offline release was not replaced.");
- const paragraphs=[
-  releaseMarker,date,campaignHeadline,songSubhead,standfirst,
-  opening,introduction,framing,campaignStatement,
-  artistHeading,bio,reach,ownership,
-  singleHeading,singleDayFraming,story,dailyReturn,presenterSignoff,
-  discoveryHeading,singleLabel,"“"+title+"” - "+artist,
-  destinations,dailyClosing,ownershipFooter
- ];
+ const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
+ const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
+ const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,artistRadioContext,destinations,story];
+ const missing=required.map((value,index)=>({index,value:String(value||"").trim()})).filter(item=>!item.value);
+ if(missing.length)throw Error("The current Press Release Standard, approved artist facts or canonical destinations are incomplete. Missing required press fields: "+missing.map(item=>item.index).join(", ")+". The offline release was not replaced.");
+ const paragraphs=[releaseMarker,date,campaignHeadline,subhead,standfirst,story,artistRadioContext,programmeContext,signoff,discovery,destinations,closing];
  return paragraphs.filter(Boolean).join("\n\n");
 }
 function fillStarterExtras(){
@@ -499,7 +484,7 @@ function campaignRequest(){
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
- const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- STRAYD Radio / Scene:"));
+ const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
  const socialBible=sources["social/SOCIAL-BIBLE.md"]?.text||"";
  const laws={};
  for(const line of socialBible.split("\n")){
