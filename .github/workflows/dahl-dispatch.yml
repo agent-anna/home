@@ -1045,6 +1045,7 @@ jobs:
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
               approved_artist_bio + " " + approved_radio_reach, _press_story,
               "The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.",
+              _presenter_signoff,
               _discovery_heading,
               *([_verified_video_line] if _verified_video_line else []),
               *[label.upper() + ": " + url for label, url in press_destinations.items()],
