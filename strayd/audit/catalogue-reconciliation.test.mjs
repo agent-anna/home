@@ -119,7 +119,9 @@ test('Radio control classifications are not inferred from catalogue sourceType',
   const rows = Object.values(controls.tracks);
   assert.equal(rows.length, 124);
   assert.equal(rows.filter(t => t.trackType === 'demo').length, 35);
-  assert.equal(rows.filter(t => t.hidden && !t.enabled).length, 35);
+  assert.equal(rows.filter(t => t.hidden).length, 36);
+  assert.equal(rows.filter(t => t.enabled).length, 85);
+  assert.equal(rows.filter(t => t.hold).length, 1);
 });
 
 test('YouTube intake candidates remain discovery candidates, not songs', () => {
