@@ -149,13 +149,18 @@ The 35 `trackType: "demo"` control entries are currently hidden and disabled. Do
 
 Current reader findings:
 
-- Social Maker `social/index.html` reads `core-catalog.json`.
-- Current Radio `strayd/radio.html` reads `core-catalog.json`.
-- `strayd/catalog-filter.html` reads both catalogue files and merges by title.
-- `strayd/radio-stream.html` reads both and merges by title.
-- Legacy `strayd/social.html` also merges by title and stores a PAT in localStorage; do not reuse blindly.
+- Social Maker `social/index.html` reads `strayd/core-catalog.json` as its only song list. Its verified-video register is separate and selected by stable `songId`.
+- Current DVS Radio `strayd/radio.html` reads `core-catalog.json` and joins approved Radio video rows and controls by stable song ID. This is the live Radio page; leave it undisturbed during the Social-first migration.
+- `strayd/catalog-filter.html` reads both catalogue files and merges by normalized title. Its browser preferences are keyed by title and it also writes a title list. Similar or duplicate titles can collide.
+- `strayd/radio-stream.html` reads both catalogue files and merges by normalized title. Its saved allow/deny preferences are title-keyed. It is a legacy/alternate page, not the live Radio page.
+- Legacy `strayd/social.html` merges several sources by title and stores a GitHub PAT in localStorage. Do not reuse blindly; inspect and preserve its useful functions and settings before any retirement.
+- The old pages may contain useful filter, preview or playback behaviour. Preserve and inventory that behaviour before refactoring or archiving; do not delete them as part of this audit.
 
-Title joins are unsafe. Refactor all catalogue joins to stable ID before switching data sources. Keep video-version joins keyed by exact YouTube video ID, with `songId` as the parent work reference. Never collapse alternate video versions into one allowlist row.
+Title joins are unsafe. Refactor any retained catalogue joins to stable ID before switching data sources. Keep video-version joins keyed by exact YouTube video ID, with `songId` as the parent work reference. Never collapse alternate video versions into one allowlist row.
+
+### Legacy browser preference migration
+
+The old filter/stream pages store choices under normalized titles, not stable IDs. Do not translate those preferences automatically where a title is ambiguous or duplicated. Preserve the original localStorage keys and values; build a reviewed one-time mapping to stable IDs, and keep unresolved preferences in a recoverable export. A title-based preference must never be allowed to enable or disable a different song that happens to share its title.
 
 ## Acceptance gates before any source merge
 
