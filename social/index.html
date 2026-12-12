@@ -313,8 +313,15 @@ function renderAssets(values){
  document.querySelectorAll("[data-mp3]").forEach(btn=>btn.addEventListener("click",async()=>{try{await saveCampaignMp3($("asset_"+btn.dataset.mp3).value,btn.dataset.mp3.toUpperCase())}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}}));
  updateOutputVisibility();refreshSingleMp3AssetOptions();
 }
-function updateCount(el){const p=platforms.find(x=>x.id===el.dataset.asset),rule=platformRule(p);$("count_"+p.id).textContent=el.value.length+" characters"+(rule.limit?" · max "+rule.limit:"")}
-function currentValues(){const values={};platforms.forEach(p=>{const el=$("asset_"+p.id);values[p.id]=el?el.value:""});return values}
+function updateCount(el){
+ if(el.dataset.asset==="youtubeTitle"){$("count_youtubeTitle").textContent=el.value.length+" characters · max 100"+(el.value.length>100?" · over limit":"");return;}
+ const p=platforms.find(x=>x.id===el.dataset.asset);if(!p)return;const rule=platformRule(p);$("count_"+p.id).textContent=el.value.length+" characters"+(rule.limit?" · max "+rule.limit:"");
+}
+function currentValues(){
+ const values={};platforms.forEach(p=>{const el=$("asset_"+p.id);values[p.id]=el?el.value:""});
+ const title=$("asset_youtubeTitle");if(title)values.youtubeTitle=title.value;
+ return values;
+}
 let saveTimer=null;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,350)}
 function draftPayload(){return{schemaVersion:1,pressTemplateVersion:6,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
 function saveDraft(){if(!selected)return;try{localStorage.setItem(DRAFT_KEY+"_"+selected.id,JSON.stringify(draftPayload()));localStorage.setItem(DRAFT_KEY+"_last",selected.id);$("saveStatus").textContent="Saved on this device at "+new Date().toLocaleTimeString()+". No online upload.";$("cacheState").textContent="Local save: active"}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}}
