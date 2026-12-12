@@ -181,7 +181,7 @@ Social posts are written first for their platform, but the copy itself should al
 - Keep written brand spelling as **Veg Anna**. In spoken-only TTS, pronounce it **Vegch Anna**. The visible post must never be respelled phonetically.
 - Natural conversational sentences; no keyword stuffing or awkward SEO lists.
 - No URLs or hashtags in spoken copy. Links and tags remain visible metadata for the written post.
-- Avoid visual-only instructions in spoken narration. Do not create Reels or Shorts production variants.
+- Avoid visual-only instructions in spoken narration. Reels and Shorts are visual promotional deliverables: create them as separate, editable promotional adaptations for Instagram Reels and YouTube Shorts. They promote an artist-selected/released song; they are not catalogue records, playback selections or additional songs.
 - The presenter may introduce the show or today's Single of the Day when that adds context, but must not mechanically announce the show name in every card.
 - Radio must not read every post verbatim in sequence. It should transform the campaign's distinct psychological ideas into a dialogue: a host can pose a question, introduce a new angle, react to a previous idea, invite listener imagination, reveal the song and guide listeners into the wider STRAYD scene.
 - The radio dialogue must preserve each post's distinct idea while avoiding repeated wording. It must not invent listener messages, live callers, audience reactions or events.
