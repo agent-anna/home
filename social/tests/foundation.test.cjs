@@ -230,7 +230,7 @@ test("Reels and Shorts produce separate editable video-production briefs", () =>
   assert.match(inline[1], /REELS VIDEO EDIT BRIEF \+ CAPTION/);
   assert.match(inline[1], /SHORTS VIDEO EDIT BRIEF \+ TITLE \+ DESCRIPTION/);
   assert.match(socialBible, /Required video-production brief structure/);
-  assert.match(socialBible, /Catalogue ID/);
+  assert.match(socialBible, /stable catalogue ID and title/);
   assert.match(socialBible, /Do not invent excerpt timestamps/);
 });
 
