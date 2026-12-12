@@ -49,7 +49,11 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     const songCount = await page.locator("#songSelect option").count();
     if (songCount < 100) throw new Error("Catalogue did not load: only " + songCount + " song options.");
     const platformCount = await page.locator("[data-asset]").count();
-    if (platformCount !== 7) throw new Error("Expected seven platform editors; found " + platformCount + ".");
+    if (platformCount !== 8) throw new Error("Expected seven platform posts plus a separate YouTube title field; found " + platformCount + " editable fields.");
+    const selectedTitle = await page.locator("#songSelect option:checked").innerText();
+    const youtubeTitle = await page.locator("#asset_youtubeTitle").inputValue();
+    const youtubeDescription = await page.locator("#asset_youtube").inputValue();
+    if (!youtubeTitle.includes(selectedTitle) || youtubeTitle.includes("#") || !youtubeDescription.includes(selectedTitle)) throw new Error("YouTube title and description are not separate, song-specific publishing assets.");
     const voices = await page.locator("#voiceSelect option").count();
     if (voices < 100) throw new Error("International Neural voice catalogue did not load; found " + voices + ".");
     await page.locator("#tabButtonProduce").click();

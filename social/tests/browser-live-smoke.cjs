@@ -125,6 +125,12 @@ const cors = {
       const value = await page.locator("#asset_" + id).inputValue();
       if (!value.trim()) throw new Error("The Groq result did not populate the " + id + " editor.");
     }
+    const selectedTitle = await page.locator("#songSelect option:checked").innerText();
+    const youtubeTitle = await page.locator("#asset_youtubeTitle").inputValue();
+    const youtubeDescription = await page.locator("#asset_youtube").inputValue();
+    if (!youtubeTitle.includes(selectedTitle) || youtubeTitle.length > 100 || youtubeTitle.includes("#") || !youtubeDescription.includes(selectedTitle)) {
+      throw new Error("Groq YouTube title and description were not returned as separate, correctly optimized publishing fields.");
+    }
     if (!(await page.locator("#djIntro").inputValue()).trim()) throw new Error("The DJ intro was not loaded as its own asset.");
     if (!(await page.locator("#pressEditor").inputValue()).trim()) throw new Error("The press release was not loaded as its own asset.");
     await page.locator("#previewPress").click();
