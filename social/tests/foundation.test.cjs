@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const catalogue = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/core-catalog.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/campaign-manifest.json"), "utf8"));
-const socialBible = fs.readFileSync(path.join(repoRoot, "social/SOCIAL-BIBLE.md"), "utf8");
+const socialBible = fs.readFileSync(path.join(repoRoot, "bible/SOCIAL-BIBLE.md"), "utf8");
 const pressStandard = fs.readFileSync(path.join(repoRoot, "bible/standards/PRESS-RELEASE-STANDARD.md"), "utf8");
 const groqWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
 const radioSchedule = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/radio-schedule.json"), "utf8"));
@@ -30,7 +30,7 @@ test("the live master catalogue is the app's song source", () => {
 });
 
 test("campaign references are driven by the manifest", () => {
-  assert.ok(manifest.requiredFiles.includes("social/SOCIAL-BIBLE.md"));
+  assert.ok(manifest.requiredFiles.includes("bible/SOCIAL-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/MASTER-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/VOICE-AND-BROADCAST-STANDARD.md"));
   assert.ok(manifest.requiredFiles.includes("bible/standards/PRESS-RELEASE-STANDARD.md"));
@@ -62,7 +62,7 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
     campaignVoice: "en-US-AriaNeural",
     verifiedVideos: {},
     sources: {
-      "social/SOCIAL-BIBLE.md": { text: socialBible },
+      "bible/SOCIAL-BIBLE.md": { text: socialBible },
       "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: rights },
       "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: profile }
     },
