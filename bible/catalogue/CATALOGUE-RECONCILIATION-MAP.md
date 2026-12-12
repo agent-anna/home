@@ -244,6 +244,13 @@ Current reader findings:
 - Legacy `strayd/social.html` merges several sources by title and stores a GitHub PAT in localStorage. Do not reuse blindly; inspect and preserve its useful functions and settings before any retirement.
 - The old pages may contain useful filter, preview or playback behaviour. Preserve and inventory that behaviour before refactoring or archiving; do not delete them as part of this audit.
 
+- The legacy/manual Promo Gate is a separate, currently inconsistent workflow: `.github/workflows/daily-song-promo.yml` stages and commits `strayd/songs-db.json`; `promo-gate/build-daily-promo.js` reads and writes that second JSON's `promoStatus`. It does not read the master catalogue.
+- That workflow currently invokes `node A1/promo-gate/build-daily-promo.js`, but the checked-in builder is at `promo-gate/build-daily-promo.js`; the path does not match. The companion `promo-gate/promo-gate-bot.js` also defaults to repository `anna-v2` and displays an `A1/promo-gate/` package path, not this repository's current layout. Treat this as dormant/legacy until its owner and intended use are confirmed. Do not trigger or repair it as part of Social Maker work.
+- The legacy Promo Gate embeds a separate five-rule `PROMO_BIBLE` in JavaScript and contains older promotional wording and sales references. It is not an authority for the current campaign. If that workflow is ever reactivated, it must be migrated to the canonical Bible and master JSON first, with explicit no-loss tests; it must not remain a second catalogue writer.
+- The two-record `strayd/promo-queue.json` contains IDs STRAYD-ID-001 and STRAYD-ID-003; both IDs exist in the master catalogue. Queue state is campaign workflow state, not a second song record. Keep it separate from song metadata.
+- The current `core-catalog.json` contains 124 unique IDs and no repeated titles. `songs-db.json` contains 122 unique IDs: 121 overlap with core, and STRAYD-ID-121 is the only legacy-only record. This is an unresolved source merge, not permission to leave two live catalogues indefinitely.
+- Core's `liveAlbum` field repeats the same YouTube URL on 121 records and is null on the three newest records. No inspected production reader uses this field. Its intended scope (per-song versus shared album reference) is unverified; preserve it unchanged until its meaning is confirmed and a schema destination is agreed.
+
 Title joins are unsafe. Refactor any retained catalogue joins to stable ID before switching data sources. Keep video-version joins keyed by exact YouTube video ID, with `songId` as the parent work reference. Never collapse alternate video versions into one allowlist row.
 
 ### Legacy browser preference migration
