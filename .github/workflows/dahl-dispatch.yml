@@ -471,9 +471,9 @@ jobs:
                   raise RuntimeError("The press release does not match the current song-first 10-block editorial structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
               signoff = editorial[9]
-              original_story = "\\n\\n".join(editorial[7:9]).strip()
+              original_story = "\\n\\n".join(editorial[6:8]).strip()
               bio_blocks = [editorial[5]]
-              radio_blocks = [editorial[6]]
+              dvs_blocks = [editorial[8]]
               if old_standfirst != _revision_anchor("Approved standfirst"):
                   raise RuntimeError("The current press standfirst differs from the Bible-approved wording; regenerate the release before A4 revision.")
               if not original_story:
@@ -484,11 +484,11 @@ jobs:
                   str(round(abs(delta_mm), 1)) + " mm below the half-page minimum."
               )
               revision_system = (
-                  "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst, artist biography and verified radio fact are protected and must not be changed. "
+                  "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst, combined artist-and-radio context and DVS context are protected and must not be changed. "
                   "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
                   "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
                   "Bring the complete release into the required one-half to three-quarters A4 range without changing the design. "
-                  "The date, exact headline, artist biography paragraph, verified radio-reach paragraph, presenter sign-off and canonical destinations are protected and will be restored unchanged by the workflow. "
+                  "The date, exact headline, combined artist-and-radio context paragraph, DVS context paragraph, presenter sign-off and canonical destinations are protected and will be restored unchanged by the workflow. "
                   "Do not repeat those protected paragraphs in your returned story. "
                   "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
                   "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the confirmed human/cultural/editorial angle using only supplied material; do not invent meaning by splitting or comparing the song title and any subtitle or parenthetical wording. "
@@ -503,7 +503,7 @@ jobs:
                   "headline_protected": headline,
                   "approved_standfirst_protected": old_standfirst,
                   "original_editable_story": original_story,
-                  "protected_artist_biography": bio_blocks,
+                  "protected_artist_and_radio_context": bio_blocks,
                   "protected_verified_radio_reach": radio_blocks,
                   "presenter_signoff_protected": signoff,
                   "measured_page_fit": fit_state,
@@ -575,7 +575,7 @@ jobs:
               _new_story_words = len(re.findall(r"\b[\w’'-]+\b", new_story))
               if not _revision_story_min <= _new_story_words <= _revision_story_max or len([p for p in re.split(r"\n\s*\n", new_story.strip()) if p.strip()]) != 2:
                   raise RuntimeError("A4 revision must preserve the Bible word range of " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words in two paragraphs.")
-              revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + bio_blocks + radio_blocks + [new_story, signoff] + suffix)
+              revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + bio_blocks + [new_story] + dvs_blocks + [signoff] + suffix)
               if title.casefold() not in subhead.casefold() or "martin strayd" not in subhead.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
               if "more than 10 global radio stations" not in revised_press.casefold():
@@ -1043,10 +1043,12 @@ jobs:
           _verified_video_line = ("OFFICIAL SINGLE VIDEO: " + official_song_source["url"]) if official_song_source and official_song_source.get("url") else ""
           _press_blocks_assembled = [
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
-              approved_artist_bio, approved_radio_reach, _press_story, _presenter_signoff,
+              approved_artist_bio + " " + approved_radio_reach, _press_story,
+              "The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.",
               _discovery_heading,
               *([_verified_video_line] if _verified_video_line else []),
-              *[label.upper() + ": " + url for label, url in press_destinations.items()]
+              *[label.upper() + ": " + url for label, url in press_destinations.items()],
+              "Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery."
           ]
           if any(not str(item or "").strip() for item in _press_blocks_assembled):
               raise RuntimeError("Bible-assembled press release is missing a required publication anchor or verified fact.")
