@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "purpose": "Single source list for Social Maker and the campaign workflow. The Master Bible governs shared laws; the Social Bible governs the ten-part campaign sequence and platform psychology; specialist standards govern their named subjects. Song facts and approved video IDs remain in their canonical catalogue and Radio records.",
   "requiredFiles": [
-    "social/SOCIAL-BIBLE.md",
+    "bible/SOCIAL-BIBLE.md",
     "bible/MASTER-BIBLE.md",
     "bible/VOICE-AND-BROADCAST-STANDARD.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
-  "platformPsychologyFile": "social/SOCIAL-BIBLE.md",
+  "platformPsychologyFile": "bible/SOCIAL-BIBLE.md",
   "verifiedSongVideoSource": "strayd/radio-allowlist.json",
   "campaignSections": {
     "bible/MASTER-BIBLE.md": [
@@ -33,7 +33,7 @@
       "LAW #18 - ANNA NEVER SLEEPS",
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
     ],
-    "social/SOCIAL-BIBLE.md": [
+    "bible/SOCIAL-BIBLE.md": [
       "1. Purpose: one song, a coordinated media campaign",
       "2. Authority and source of truth",
       "3. The campaign's psychological sequence",
@@ -51,7 +51,7 @@
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
   "campaignSubsections": {
-    "social/SOCIAL-BIBLE.md": {
+    "bible/SOCIAL-BIBLE.md": {
       "1. Purpose: one song, a coordinated media campaign": [
         "The 10-part operating sequence"
       ]
