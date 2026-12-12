@@ -101,6 +101,27 @@ For the 121 shared IDs:
 - The repository's `strayd/audio/` folder contains eight MP3s named for campaign voice assets: `djIntro.mp3`, `facebook.mp3`, `instagram.mp3`, `press.mp3`, `tiktok.mp3`, `x.mp3`, `ytDesc.mp3` and `ytTitle.mp3`. These are campaign narration/export files, not song masters.
 - Keep song-master storage and sales/download links outside this Social/Radio catalogue build unless a separate, explicitly approved requirement is raised. Do not infer song audio paths.
 
+### Current core JSON field coverage - read-only
+
+The current `core-catalog.json` contains 124 records, but several fields required for complete catalogue governance are not yet populated:
+
+| Field | Populated | Treatment |
+|---|---:|---|
+| Stable ID, title, catalogue code | 124 / 124 | Present for every record |
+| Artwork URL | 124 / 124 | Present for every record |
+| Portal URL, source type, promo status | 124 / 124 | Present for every record |
+| Release date | 117 / 124 | Seven records need source-backed date review |
+| Bible document path | 74 / 124 | Preserve existing paths; do not fabricate missing documents |
+| ISRC and ISWC | 0 / 124 | Keep blank until authoritative identifiers are supplied |
+| Song duration | 0 / 124 | Add only from verified full-recording/platform metadata |
+| Song description / verified campaign facts | 0 / 124 | Social Maker currently has no per-song factual description in this JSON; do not invent song stories |
+| Direct YouTube URL in the core record | 3 / 124 | Radio's approved video versions remain in their separate register |
+| Local audio/download path | 0 / 124 | Not required for the current Social/YouTube Radio architecture; do not import legacy sales assets |
+
+The catalogue-level `minSeconds: 70` setting exists, but no song record currently carries a `durationSeconds` field. This means the 1:10-8:00 classification cannot yet be checked from the master JSON alone. Verified Radio video durations provide useful evidence for the review list below, but the exact canonical full-song version must be selected before a duration is copied into the master catalogue.
+
+**Social production consequence:** the Social Maker can display each song's title and artwork, but the current JSON contains no song-specific description or verified narrative facts. Keep generated copy grounded in the selected title and approved artist facts until song-specific facts are added to the master JSON. A blank description must never be filled with invented lyrics, genre, recording history or meaning.
+
 ### Release-date reconciliation
 
 Compare date portions while retaining complete source values:
