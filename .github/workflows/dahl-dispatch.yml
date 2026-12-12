@@ -927,7 +927,7 @@ jobs:
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8")
+              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
