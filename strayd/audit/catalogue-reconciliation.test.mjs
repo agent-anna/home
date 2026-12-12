@@ -33,11 +33,11 @@ const socialHtml = await readFile(resolve(root, '../social/index.html'), 'utf8')
 const liveRadioHtml = await readFile(resolve(root, 'radio.html'), 'utf8');
 
 test('production Social and Radio readers use the one master catalogue by stable ID', () => {
-  assert.match(socialHtml, /CATALOG_PATH="strayd\\/core-catalog\\.json"/);
-  assert.doesNotMatch(socialHtml, /songs-db\\.json/);
-  assert.doesNotMatch(liveRadioHtml, /songs-db\\.json/);
-  assert.match(liveRadioHtml, /new Map\\(\\(catalog\\.songs\\|\\|\\[\\]\\)\\.map\\(\\(s,i\\)=>\\[s\\.id/);
-  assert.match(liveRadioHtml, /controls\\.tracks\\?\\.\\[e\\.songId\\]/);
+  assert.ok(socialHtml.includes('CATALOG_PATH="strayd/core-catalog.json"'));
+  assert.ok(!socialHtml.includes('songs-db.json'));
+  assert.ok(!liveRadioHtml.includes('songs-db.json'));
+  assert.ok(liveRadioHtml.includes('new Map((catalog.songs||[]).map((s,i)=>[s.id'));
+  assert.ok(liveRadioHtml.includes('controls.tracks?.[e.songId]'));
 });
 
 test('baseline source counts and stable-ID union are accounted for', () => {
