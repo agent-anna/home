@@ -905,11 +905,11 @@ jobs:
           press_standard_path = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md")
           press_standard_text = press_standard_path.read_text(encoding="utf-8")
           _story_range_match = re.search(
-              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              r"song-specific story should normally contain approximately (\\d+)[–-](\\d+) words",
               press_standard_text, re.I
           )
           _release_range_match = re.search(
-              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              r"approximately (\\d+)[–-](\\d+) words of editorial copy before destinations",
               press_standard_text, re.I
           )
           if not _story_range_match or not _release_range_match:
@@ -927,36 +927,32 @@ jobs:
               raise RuntimeError("The Press Release Standard is missing its approved anchor: " + label)
           press_only_system = (
               "You are Agent Anna, the senior international press editor for Martin Strayd / STRAYD. "
-              "Follow the complete Press Release Standard supplied below. The workflow, not the language model, owns the recurring campaign headline, artist biography, worldwide radio wording, ownership wording, destinations, and footer. "
+              "Follow the complete Press Release Standard supplied below. The workflow owns the recurring campaign headline, verified artist biography, international radio fact, destinations and presenter sign-off. "
+              "Never include masters, publishing, ownership, licensing, royalty, permissions or rights-management statements in the press release. "
               "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words, separated by one blank line. "
-              "The workflow inserts the exact approved standfirst from the Bible; do not generate or rewrite a standfirst. "
+              "The workflow inserts the approved standfirst; do not generate or rewrite it. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
-              "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST PROFILE:\n" + profile_path.read_text(encoding="utf-8")
+              "\\n\\nPRESS RELEASE STANDARD:\\n" + press_standard_text +
+              "\\n\\nVERIFIED ARTIST PROFILE:\\n" + profile_path.read_text(encoding="utf-8")
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
-          approved_ownership = dash_clean(read_markdown_section(profile_path, "Approved ownership wording"))
           press_brief = {
               "campaign": campaign_brief,
               "approved_artist_biography_verbatim": approved_artist_bio,
               "approved_radio_reach_verbatim": approved_radio_reach,
-              "approved_ownership_wording_verbatim": approved_ownership,
               "editorial_anchors": {
-                  "opening_question": press_anchor("Opening question"),
-                  "strayd_introduction": press_anchor("STRAYD introduction"),
-                  "approved_standfirst_reference": press_anchor("Approved standfirst"),
-                  "daily_feature_intro": press_anchor("Daily feature intro").replace("[exact complete title]", "“" + title + "”"),
-                  "daily_return": press_anchor("Daily return")
+                  "approved_standfirst": press_anchor("Approved standfirst")
               },
-              "song_story_instruction": str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. The story must be specific to this song but may only make claims supported by confirmed song facts or clearly labelled open-ended editorial interpretation."
+              "song_story_instruction": str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. Make this selected song the editorial centre. Use confirmed song facts or clearly labelled interpretation only."
           }
           press_only_user = (
-              "Write the song_story field only. The standfirst and all recurring campaign wording are fixed Bible copy and will be inserted verbatim. Use the verified facts and profile text below. "
+              "Write the song_story field only. The workflow inserts the standfirst, verified artist biography, verified international radio fact, campaign headline, destinations and sign-off. "
+              "Do not write about masters, publishing, ownership, licensing, royalties, permissions or rights. "
               "The song is an existing catalogue work featured today, not a new release. Do not mention its original releaseDate or imply a premiere, debut or release today. "
-              "Do not paraphrase the approved biography or radio facts; they will be inserted verbatim by the workflow. "
-              "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
+              "Do not invent song history, lyrics, sound, recording details, achievements, countries, stations or listener reactions. "
+              "Return JSON only.\\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
               "model": "openai/gpt-oss-20b",
@@ -1032,10 +1028,13 @@ jobs:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
           if not _story_word_min <= _story_words <= _story_word_max:
               print("Groq press story failed the Bible word-count check:", _story_words, "words; using the Bible-approved offline story fallback.")
-              _press_story = (
-                  press_anchor("Offline story paragraph one").replace("[exact complete song title]", "“" + title + "”")
-                  + "\n\n" +
-                  press_anchor("Offline story paragraph two")
+                  _press_story = (
+                  "“" + title + "” is today's selected STRAYD work, drawn from Martin Strayd's catalogue of more than 150 songs. "
+                  "Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. "
+                  "Listeners can bring their own experience to the work and decide what stays with them."
+                  + "\\n\\n" +
+                  "The SINGLE OF THE DAY gives one catalogue selection focused attention while opening a path into the wider STRAYD collection. "
+                  "Presented through The Daily Very Show on DVS RADIO, the daily feature makes room for another discovery and another listener's point of view."
               )
               _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
               if not _story_word_min <= _story_words <= _story_word_max:
@@ -1048,37 +1047,21 @@ jobs:
           _release_marker = press_anchor("Release marker")
           _campaign_headline = press_anchor("Campaign headline")
           _song_subhead = press_anchor("Song subhead template").replace("[exact complete song title]", "“" + title + "”")
-          _opening = press_anchor("Opening question")
-          _introduction = press_anchor("STRAYD introduction")
-          _daily_intro = press_anchor("Daily feature intro").replace("[exact complete title]", "“" + title + "”")
-          _campaign_statement = press_anchor("Campaign statement")
-          _single_day_framing = press_anchor("Single of the Day framing")
-          _title_interpretation = press_anchor("Title-led interpretation")
-          _listening_invitation = press_anchor("Listening invitation")
-          _daily_closing = press_anchor("Daily closing invitation")
-          _artist_heading = press_anchor("Artist section heading")
-          _single_heading = press_anchor("Single of the Day section heading")
-          _daily_return = press_anchor("Daily return")
           _presenter_signoff = press_anchor("Presenter sign-off")
-          _discovery_heading = press_anchor("Discovery destinations heading")
-          _single_label = press_anchor("Today's Single label")
-          _ownership_footer = read_markdown_section(rights_path, "Ownership footer")
+          _discovery_heading = press_anchor("Discovery heading")
           _verified_video_line = ("OFFICIAL SINGLE VIDEO: " + official_song_source["url"]) if official_song_source and official_song_source.get("url") else ""
           _press_blocks_assembled = [
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
-              _opening, _introduction, _daily_intro, _campaign_statement,
-              _artist_heading, approved_artist_bio, approved_radio_reach, approved_ownership,
-              _single_heading, _single_day_framing, _press_story, _daily_return, _presenter_signoff,
-              _discovery_heading, _single_label, "“" + title + "” - " + artist,
+              approved_artist_bio, approved_radio_reach, _press_story, _presenter_signoff,
+              _discovery_heading,
               *([_verified_video_line] if _verified_video_line else []),
-              *[label.upper() + ": " + url for label, url in press_destinations.items()],
-              _daily_closing, _ownership_footer
+              *[label.upper() + ": " + url for label, url in press_destinations.items()]
           ]
           if any(not str(item or "").strip() for item in _press_blocks_assembled):
               raise RuntimeError("Bible-assembled press release is missing a required publication anchor or verified fact.")
-          norm["press"] = "\n\n".join(_press_blocks_assembled)
-          _press_editorial = "\n\n".join(_press_blocks_assembled[:_press_blocks_assembled.index(_discovery_heading)])
-          _press_editorial_words = len(re.findall(r"\b[\w’'-]+\b", _press_editorial))
+          norm["press"] = "\\n\\n".join(_press_blocks_assembled)
+          _press_editorial = "\\n\\n".join(_press_blocks_assembled[:_press_blocks_assembled.index(_discovery_heading)])
+          _press_editorial_words = len(re.findall(r"\\b[\\w’'-]+\\b", _press_editorial))
           if not _release_word_min <= _press_editorial_words <= _release_word_max:
               raise RuntimeError("Bible-assembled press release is outside the Bible word range: " + str(_press_editorial_words) + ", allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ".")
           _press_usage_record = {
@@ -1384,11 +1367,9 @@ jobs:
               raise RuntimeError("Campaign rejected: exact approved artist biography was not reproduced verbatim.")
           if approved_radio_reach not in final_d["press"]:
               raise RuntimeError("Campaign rejected: exact approved worldwide radio-reach wording was not reproduced verbatim.")
-          if approved_ownership not in final_d["press"]:
-              raise RuntimeError("Campaign rejected: exact approved ownership wording was not reproduced verbatim.")
-          if _artist_heading not in final_d["press"] or _single_heading not in final_d["press"]:
-              raise RuntimeError("Campaign rejected: required artist or Single of the Day section heading is missing.")
-          _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks)))
+          if re.search(r"\\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\\b", final_d["press"], re.I):
+              raise RuntimeError("Campaign rejected: press release contains forbidden ownership or rights-management copy.")
+                    _editorial_words = len(re.findall(r"\b[\w’'-]+\b", "\n\n".join(_press_blocks)))
           if not _release_word_min <= _editorial_words <= _release_word_max:
               raise RuntimeError("Campaign rejected: complete press editorial is outside the Bible publication range (" + str(_editorial_words) + " words; allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ").")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
@@ -1402,20 +1383,9 @@ jobs:
               raise RuntimeError("Campaign rejected: an older catalogue song is incorrectly described as a new or current release.")
           if not press_destinations:
               raise RuntimeError("Campaign rejected: canonical press-release destinations are missing from STRAYD Links and Rights.")
-          ownership_footer = read_markdown_section(rights_path, "Ownership footer")
-          if not ownership_footer:
-              raise RuntimeError("Campaign rejected: canonical ownership footer is missing from STRAYD Links and Rights.")
-          _press_discovery_heading = press_anchor("Discovery destinations heading")
-          if not _press_discovery_heading:
-              raise RuntimeError("Campaign rejected: canonical discovery heading is missing from the Press Release Standard.");
-          destination_lines = [_press_discovery_heading]
-          if official_song_source and official_song_source.get("url"):
-              destination_lines.append("OFFICIAL SINGLE VIDEO: " + official_song_source["url"])
-          destination_lines.extend(label.upper() + ": " + url for label, url in press_destinations.items())
-          final_d["press"] = (final_d["press"].rstrip() +
-              "\n\n" + "\n".join(destination_lines) +
-              "\n\n" + ownership_footer
-          )
+          _press_discovery_heading = press_anchor("Discovery heading")
+          if _press_discovery_heading not in final_d["press"]:
+              raise RuntimeError("Campaign rejected: canonical discovery heading is missing from the press release.")
 
           # Editorial originality gate: repair only the later member of a failed pair,
           # then revalidate the complete campaign before allowing export.
