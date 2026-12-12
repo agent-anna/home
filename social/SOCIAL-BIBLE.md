@@ -1,4 +1,4 @@
-<!-- ARCHIVED MIGRATION COPY: Historical source retained for rollback and audit only. The active authority is bible/SOCIAL-BIBLE.md. Do not edit this copy or load it in applications. -->
+> **ARCHIVED MIGRATION COPY - NOT ACTIVE.** Retained only for audit and rollback. The sole authoritative Social Bible is [bible/SOCIAL-BIBLE.md](../bible/SOCIAL-BIBLE.md). Do not edit this copy or load it in applications.
 
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
