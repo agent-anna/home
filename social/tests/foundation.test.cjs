@@ -167,6 +167,14 @@ test("offline press fallback follows the current standard and contains no owners
   assert.match(source.slice(helpersStart, helpersEnd), /Approved recurring copy/);
 });
 
+test("GitHub PAT is session-only and never persisted with drafts or cache", () => {
+  assert.match(html, /id="ghPat" type="password"/);
+  assert.match(html, /GITHUB PAT \/ SESSION ONLY/);
+  assert.match(inline[1], /const sessionToken=\(\)=>\$\("ghPat"\)\.value\.trim\(\)/);
+  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*(?:ghPat|token|pat)/i);
+  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*sessionToken/i);
+});
+
 test("offline source cache, per-song drafts and exports are present", () => {
   assert.match(html, /localStorage\.setItem\(CACHE_PREFIX\+path,value\)/);
   assert.ok(html.includes("localStorage.setItem(DRAFT_KEY+\"_\"+selected.id"));
