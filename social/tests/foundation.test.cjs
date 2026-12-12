@@ -199,6 +199,12 @@ test("seven separate editable platform assets are defined", () => {
   const ids = [...inline[1].slice(start, end).matchAll(/id:"([^"]+)"/g)].map(x => x[1]);
   assert.deepEqual(ids, ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "youtube"]);
   for (const id of ids) assert.ok(html.includes('data-asset='));
+  assert.match(inline[1], /youtubeTitle:title\+/);
+  assert.match(inline[1], /data-asset='youtubeTitle'/);
+  assert.match(inline[1], /YOUTUBE VIDEO TITLE - 100-CHARACTER LIMIT/);
+  assert.match(inline[1], /next\.youtubeTitle=dispatch\.ytTitle/);
+  assert.match(inline[1], /values\.youtubeTitle/);
+  assert.doesNotMatch(inline[1], /next\.youtube=\[dispatch\.ytTitle,dispatch\.ytDesc\]/);
 });
 
 
