@@ -400,6 +400,14 @@ jobs:
 
           # Load the canonical manifest before any profile/link paths are read.
           manifest = json.loads(pathlib.Path("strayd/campaign-manifest.json").read_text(encoding="utf-8"))
+          song_id = str(track.get("id") or track.get("catalogCode") or "").strip()
+          song_bible_root = pathlib.Path(manifest.get("songBibleRoot") or "song-bible")
+          song_bible_path = song_bible_root / (song_id + ".md")
+          if not song_id or not song_bible_path.is_file():
+              raise RuntimeError("The selected song has no generated Song Bible page yet: " + (song_id or "missing catalogue ID") + ". Run STRAYD Song Bible Sync before generating this campaign.")
+          song_bible_context = song_bible_path.read_text(encoding="utf-8", errors="ignore")
+          if len(song_bible_context.strip()) < 100:
+              raise RuntimeError("The selected song's Song Bible page is empty or incomplete: " + song_id)
 
           profile_path = pathlib.Path(manifest.get("artistProfileFile") or "")
           rights_path = pathlib.Path(manifest.get("linksAndRightsFile") or "")
@@ -745,6 +753,8 @@ jobs:
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
+              "selected_song_bible_id": song_id, "selected_song_bible": song_bible_context,
+              "song_bible_instruction": "Use this selected song's permanent Song Bible as the source of song-specific history, verified achievements, dated statistics and editorial use cases. Distinguish verified facts from artist-supplied/unverified notes and editorial ideas. Never invent missing evidence. Do not use other songs' Song Bible pages.",
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "official_song_source": official_song_source,
               "title_integrity_rule": "The complete catalogue title is one song identity. Preserve it exactly. Never split, contrast or compare title and subtitle/parenthetical segments, and never call a segment a second thought. Punctuation does not establish meaning. Use confirmed context for a specific angle; otherwise leave interpretation open.",
