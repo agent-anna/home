@@ -99,7 +99,7 @@ if not songs:
     raise SystemExit("Master catalogue has no songs.")
 song = next((item for item in songs if str(item.get("description") or "").strip()), songs[0])
 
-social_bible = Path("social/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
+social_bible = Path("bible/SOCIAL-BIBLE.md").read_text(encoding="utf-8")
 labels = [
     ("tiktok", "TikTok"),
     ("instagram", "Instagram"),
