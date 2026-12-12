@@ -2,6 +2,12 @@
 
 Status: **audit baseline and migration design only**. No catalogue JSON or Radio operational JSON has been changed by this work.
 
+## Scope boundary - master catalogue, Bible and Social production
+
+This work builds from the authoritative catalogue JSON, reconciled release/platform metadata, the Bibles and the Social Maker. The legacy buyer ZIP bundles, MP3 download bundles and old store download implementation belong to a separate sales system. They are **out of scope** for this catalogue/Social build and must not be inspected, imported, used to infer song duration, or treated as Radio playback sources. Leave that legacy sales system intact and separate. Social promotional media must come from artist-selected/released songs and approved platform assets; Radio continues to use its own verified video and playback-approval records.
+
+The crosswalk retains historical `artwork_file`, `buyer_zip_file` and `mp3_file` columns for traceability only. Those columns are not inputs to the master JSON, Social Maker or Radio.
+
 ## Governing rule
 
 The eventual catalogue has one master JSON source. Reconcile by immutable `song.id`, never by title. Preserve every distinct record, field, source value, approval, alternate video and unresolved conflict. Do not delete or overwrite either source until a reviewed migration and no-loss validation pass. The existing live Radio remains untouched until a replacement is separately tested and an explicit cutover is approved.
@@ -232,55 +238,19 @@ File: https://github.com/martinstrayd/strayd-ai-brain/blob/main/songarchive.md
 - The archive's stated source priority is artist-confirmed information and actual master archive first, then official streaming metadata, official site/release documentation, and other discography sources.
 - This is a valuable title-discovery and relationship source, not a replacement master JSON and not proof that every listed title is a separately released composition.
 
-### Legacy MP3 + artwork collector store
+### Legacy sales system - excluded from this build
 
-Repository: https://github.com/martinstrayd/artist
-
-Store page: https://github.com/martinstrayd/artist/blob/main/index.html
-
-Read-only tree inventory at the time of inspection:
-
-- 74 artwork PNG files under store-art/.
-- 74 title entries in the page's rawTrackTitles array.
-- All 74 normalized title strings match a current core-catalog record exactly, one-to-one, and those records are STRAYD-ID-001 through STRAYD-ID-074. This confirms that the old store is a historical 74-record subset of the current master list; it does not add 74 new songs.
-- The page's own generated IDs happen to be sequential 001-074, but they are position-derived display IDs. Keep stable STRAYD-ID values from core-catalog.json as the actual join key; do not depend on array order.
-- 70 ZIP files under buyer-zips/.
-- Four separate root-level MP3 files named track1.mp3 through track4.mp3.
-- The page constructs a buyer ZIP path from each title and labels the unlocked download as MP3 + ART. The repository therefore contains a real historic per-title download-bundle mechanism; it is not merely an artwork gallery.
-- Of the 74 page titles, 69 have a ZIP filename that matches after conservative normalization. Five page titles have no exact matching ZIP filename in the current tree:
-  - Sex with Everyone (Crazy Bitch)
-  - Sex with Everyone (Sex Sex Sex)
-  - Smile High Club Mix (Free Ride)
-  - The End (Addiction)
-  - Vegan Millionaire (Cool Hot Sauce)
-- One ZIP, Vegan Millionaire.zip, does not exactly match a title in the page's 74-title list. It must remain an unresolved asset rather than being silently assigned to a similarly named song.
-- The four root MP3 files are separate from the 70 buyer ZIPs. Their filenames suggest candidate relationships to current records, but they are not yet content-verified:
-  - Devils-Gone-Public-Beelzebub.mp3 -> candidate STRAYD-ID-013, Devils Goin Public (Beelzebub).
-  - Down-Under-Song-Australian-Anthem-3m00s.mp3 -> candidate STRAYD-ID-014, Down Under (Australian Land).
-  - Fall-into-the-circle-Coomoora-3m49s.mp3 -> candidate STRAYD-ID-018, Fall into the Circle (High School).
-  - Tuk-Tuk-Secret-Spice-Muay-Thai-Thailand-ตุ๊กตุ๊ก-Martin-Strayd-5m00s.mp3 -> candidate STRAYD-ID-063, Tuk Tuk Secret Spice (Muay Thailand).
-  These are filename-based candidates only. Confirm audio identity, version and file metadata before mapping.
-- The store page generates its own sequential IDs from title-array position (001-074). Those are not the stable IDs in core-catalog.json. Never join the store's generated IDs to current catalogue IDs by number or order.
-- The page's historical sharing/rights copy conflicts with the current artist-approved rights model. Preserve it as historical evidence only; do not copy that language into current sales, Social, Radio or licensing copy.
-
-### Canonical STRAYD website repository audio objects
-
-Repository: https://github.com/martinstrayd/strayd
-
-- The current repository tree contains four root-level MP3 objects, the same four filenames listed above.
-- The current repository's public catalog pages route listeners to SongShare and streaming platforms; they do not expose a complete per-song MP3 download map in the inspected files.
-- The repository's content/songs directory currently contains only a placeholder file, not an enumerated master-audio library.
-- These four MP3s are evidence of individual audio assets, but not evidence of a complete master archive.
+The former `martinstrayd/artist` buyer/download store is a separate legacy sales product. Its ZIP bundles, MP3 download assets, sales artwork paths and historical sales-page rights language are not catalogue, Social or Radio source data. No further inspection or reconciliation of those files is required for this project. Keep the repository and its sales workflow separate; do not migrate its download logic or infer playable assets from it.
 
 ### Required reconciliation treatment
 
-1. Add the 141-entry working title index as a discovery source, not as 141 new songs.
-2. Reconcile each candidate title against stable IDs, known alternate versions, the existing 70 ZIP names, artwork and verified streaming listings.
-3. Preserve original filename and exact asset path for every located ZIP/MP3; keep unmatched and orphan assets in an unresolved-assets register.
-4. Inspect archive contents and audio metadata before declaring a ZIP to contain a particular master/version or populating a catalogue audio/download field.
-5. Keep streaming preview URLs, YouTube listening URLs, direct MP3 master files and buyer ZIP bundles as distinct asset types.
+1. Use the 141-entry working title index as a discovery source, not as 141 new songs.
+2. Reconcile candidate titles against stable IDs, known alternate versions, artist-confirmed releases and verified platform listings.
+3. Preserve exact source titles, stable IDs, platform references and provenance. Keep unresolved or ambiguous candidates visible for artist review.
+4. Use verified media/platform metadata for duration classification. Never infer duration from a title, filename or artwork.
+5. Keep platform metadata, Social promotional excerpts and Radio-approved playback video records as separate data dimensions.
 6. Do not infer that the 25-record gap between the current JSON union (125 stable IDs) and the artist-stated 150+ catalogue represents 25 missing compositions. The working title archive includes aliases, versions and narrative entries, so composition-level reconciliation is still required.
-7. Do not change either source JSON, Radio allowlist, controls, schedule, live Radio runtime or legacy store during this discovery phase.
+7. Do not change either source JSON, Radio allowlist, controls, schedule or live Radio runtime during this discovery phase.
 
 
 ### Title-by-title crosswalk (read-only reconciliation)
@@ -295,21 +265,18 @@ Current scan results:
 - 45 archive entries have an exact normalized full-title match to a stable catalogue title. Exact match is the only automatic ID assignment in the crosswalk.
 - 123 archive title/version rows remain unresolved or candidate-only; token-overlap suggestions are explicitly not assignments.
 - 80 current stable records do not have an exact title match in those archive sections. This is not proof that they are missing from the broader archive; it marks them for reconciliation.
-- 74 artwork files have exact normalized matches to catalogue titles in the legacy store artwork directory.
-- 69 of 70 buyer ZIP filenames have exact normalized matches to catalogue titles. One ZIP, `Martin Strayd - Vegan Millionaire.zip`, remains unmatched and must not be assigned by guess.
-- Four root-level MP3s are recorded as filename-based candidates against STRAYD-ID-013, -014, -018 and -063. They are not confirmed master/version matches.
 - 101 records in songs-db contain Apple Music track URLs. These are catalogue metadata matches; the crosswalk does not claim region-independent live availability without checking the individual release pages.
 
 Crosswalk rules:
 
-1. The CSV preserves archive wording, section provenance, stable IDs, catalogue title, artwork, ZIP, MP3 and Apple Music evidence in separate columns.
+1. The CSV preserves archive wording, source-section provenance, stable IDs, catalogue title and platform metadata. Its legacy sales-system artwork/ZIP/MP3 columns are retained for historical traceability only; they are excluded from master-catalogue, Social and Radio ingestion.
 2. Exact normalized title matches may be linked; candidate IDs and candidate assets are review suggestions only.
 3. No title-only fuzzy match is allowed to merge records. In particular, near-identical titles and versions remain separate until audio or authoritative release metadata confirms their relationship.
-4. Apple Music preview URLs are not master-download URLs. Buyer ZIP bundles, direct MP3s, streaming links and Radio YouTube versions remain distinct asset types.
+4. Apple Music preview URLs are platform metadata, not master-download URLs. Keep platform references separate from Radio-approved YouTube video records and Social promotional excerpts.
 5. The 143 title index and 25 version entries are discovery inputs, not additional-song counts. Narrative chapters, aliases, mixes and stems must be classified before counting compositions.
-6. This scan inventories filenames and public metadata; it has not unpacked the buyer ZIPs or listened to/compared audio. ZIP contents and MP3 identity therefore remain unverified.
+6. This crosswalk is title and metadata evidence only. It does not verify audio identity or duration; use artist-approved release information and verified platform/media metadata for those fields.
 
-No source catalogue JSON, Radio allowlist, Radio controls, schedule, live Radio runtime, legacy store, CNAME or DNS was changed.
+No source catalogue JSON, Radio allowlist, Radio controls, schedule, live Radio runtime, legacy sales system, CNAME or DNS was changed.
 
 
 ### Artist-approved song-duration and social-format rules
