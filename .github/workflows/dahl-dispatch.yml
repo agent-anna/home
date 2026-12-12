@@ -905,11 +905,11 @@ jobs:
           press_standard_path = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md")
           press_standard_text = press_standard_path.read_text(encoding="utf-8")
           _story_range_match = re.search(
-              r"song-specific story should normally contain approximately (\\d+)[–-](\\d+) words",
+              r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
               press_standard_text, re.I
           )
           _release_range_match = re.search(
-              r"approximately (\\d+)[–-](\\d+) words of editorial copy before destinations",
+              r"approximately (\d+)[–-](\d+) words of editorial copy before destinations",
               press_standard_text, re.I
           )
           if not _story_range_match or not _release_range_match:
@@ -1028,11 +1028,11 @@ jobs:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
           if not _story_word_min <= _story_words <= _story_word_max:
               print("Groq press story failed the Bible word-count check:", _story_words, "words; using the Bible-approved offline story fallback.")
-                  _press_story = (
+              _press_story = (
                   "“" + title + "” is today's selected STRAYD work, drawn from Martin Strayd's catalogue of more than 150 songs. "
                   "Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. "
                   "Listeners can bring their own experience to the work and decide what stays with them."
-                  + "\\n\\n" +
+                  + "\n\n" +
                   "The SINGLE OF THE DAY gives one catalogue selection focused attention while opening a path into the wider STRAYD collection. "
                   "Presented through The Daily Very Show on DVS RADIO, the daily feature makes room for another discovery and another listener's point of view."
               )
