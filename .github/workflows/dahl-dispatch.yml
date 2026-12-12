@@ -419,7 +419,7 @@ jobs:
           if run_mode == "press_fit_revision":
               _revision_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
               _revision_story_range = re.search(
-                  r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+                  r"song-specific story is the centre of the release; it should normally be two strong paragraphs of approximately (\d+)[–-](\d+) words combined",
                   _revision_standard, re.I
               )
               if not _revision_story_range:
@@ -905,11 +905,11 @@ jobs:
           press_standard_path = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md")
           press_standard_text = press_standard_path.read_text(encoding="utf-8")
           _story_range_match = re.search(
-              r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+              r"song-specific story is the centre of the release; it should normally be two strong paragraphs of approximately (\d+)[–-](\d+) words combined",
               press_standard_text, re.I
           )
           _release_range_match = re.search(
-              r"complete release should normally contain (\d+)[–-](\d+) words before the destination block",
+              r"Target \*\*(\d+)[–-](\d+) words before the destination block\*\*",
               press_standard_text, re.I
           )
           if not _story_range_match or not _release_range_match:
