@@ -63,7 +63,7 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 ## Length and writing discipline
 
-Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. Aim for a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
+Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
 Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
