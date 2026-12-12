@@ -242,6 +242,8 @@ Read-only tree inventory at the time of inspection:
 
 - 74 artwork PNG files under store-art/.
 - 74 title entries in the page's rawTrackTitles array.
+- All 74 normalized title strings match a current core-catalog record exactly, one-to-one, and those records are STRAYD-ID-001 through STRAYD-ID-074. This confirms that the old store is a historical 74-record subset of the current master list; it does not add 74 new songs.
+- The page's own generated IDs happen to be sequential 001-074, but they are position-derived display IDs. Keep stable STRAYD-ID values from core-catalog.json as the actual join key; do not depend on array order.
 - 70 ZIP files under buyer-zips/.
 - Four separate root-level MP3 files named track1.mp3 through track4.mp3.
 - The page constructs a buyer ZIP path from each title and labels the unlocked download as MP3 + ART. The repository therefore contains a real historic per-title download-bundle mechanism; it is not merely an artwork gallery.
