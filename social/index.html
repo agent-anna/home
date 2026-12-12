@@ -244,6 +244,7 @@ function buildFallbackPressRelease(song){
  const discovery=anchor("Discovery heading");
  const bio=readProfileSection(profile,"Artist biography");
  const reach=readProfileSection(profile,"Verified world radio reach");
+ const artistRadioContext=[bio,reach].filter(Boolean).join(" ");
  const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim();
  const description=String(song.description||"").trim();
  const story=fallbackPressStory(title,angle||description);
@@ -252,9 +253,9 @@ function buildFallbackPressRelease(song){
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
  const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
  const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
- const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,bio,reach,destinations,story];
+ const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,artistRadioContext,destinations,story];
  if(required.some(value=>!String(value||"").trim()))throw Error("The current Press Release Standard, approved artist facts or canonical destinations are incomplete. The offline release was not replaced.");
- const paragraphs=[releaseMarker,date,campaignHeadline,subhead,standfirst,story,bio,reach,programmeContext,signoff,discovery,destinations,closing];
+ const paragraphs=[releaseMarker,date,campaignHeadline,subhead,standfirst,story,artistRadioContext,programmeContext,signoff,discovery,destinations,closing];
  return paragraphs.filter(Boolean).join("\n\n");
 }
 function fillStarterExtras(){
