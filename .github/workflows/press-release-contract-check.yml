@@ -59,11 +59,11 @@ jobs:
           standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
           profile = pathlib.Path("bible/references/ARTIST-AND-RADIO-PROFILE.md").read_text(encoding="utf-8")
           story_rule = re.search(
-              r"song-specific story should normally contain approximately (\\d+)[–-](\\d+) words",
+              r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
               standard, re.I
           )
           release_rule = re.search(
-              r"complete release should contain approximately (\\d+)[–-](\\d+) words of editorial copy before destinations",
+              r"complete release should contain approximately (\d+)[–-](\d+) words of editorial copy before destinations",
               standard, re.I
           )
           if not story_rule or not release_rule:
