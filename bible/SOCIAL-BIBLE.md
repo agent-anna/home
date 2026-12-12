@@ -90,6 +90,8 @@ Not every platform needs every step. Each platform owns a different job in the s
 - X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
 - Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
+- Instagram Reels: **VISUAL STORY / INSTANT HOOK / REWATCH / SHARE.** Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook.
+- YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
 
 
 ## 4B. Reels and Shorts - promotional video, not playback selection
@@ -207,6 +209,9 @@ The five core written campaign outputs are TikTok, Instagram feed, X, Facebook a
 - Instagram: maximum 2,200 characters; maximum 5 hashtags.
 - Facebook: maximum 63,206 characters; maximum 5 hashtags.
 - YouTube Video: maximum 5,000 characters; maximum 5 hashtags.
+- Instagram Reels: maximum 2,200 caption characters; maximum 5 hashtags.
+- YouTube Shorts: maximum 5,000 description characters; maximum 5 hashtags.
+- YouTube Shorts title: maximum 100 characters; no hashtags.
 - YouTube title: maximum 100 characters; no hashtags.
 
 Never exceed a platform limit to preserve a slogan or link. Do not add dates to social posts, YouTube titles or descriptions. Dates belong in press releases and internal scheduling data.
