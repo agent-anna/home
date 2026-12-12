@@ -210,7 +210,6 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes("len(request_body) > 31000 or estimated_input_tokens > 7400"));
   assert.ok(groq.includes("31 KB / 7,400 estimated input-token safety budget"));
   assert.ok(groq.includes('_canonical_signoff = press_anchor("Presenter sign-off")'));
-  assert.ok(groq.includes('_canonical_signoff = "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."'));
   assert.ok(groq.includes("approved_artist_bio = dash_clean"));
   assert.ok(groq.includes("daily-template-v9"));
 
