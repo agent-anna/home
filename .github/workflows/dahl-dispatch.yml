@@ -471,7 +471,7 @@ jobs:
                   raise RuntimeError("The press release does not match the current song-first 10-block editorial structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
               signoff = editorial[9]
-              original_story = "\\n\\n".join(editorial[6:8]).strip()
+              original_story = "\n\n".join(editorial[6:8]).strip()
               bio_blocks = [editorial[5]]
               dvs_blocks = [editorial[8]]
               if old_standfirst != _revision_anchor("Approved standfirst"):
@@ -504,7 +504,7 @@ jobs:
                   "approved_standfirst_protected": old_standfirst,
                   "original_editable_story": original_story,
                   "protected_artist_and_radio_context": bio_blocks,
-                  "protected_verified_radio_reach": radio_blocks,
+                  "protected_dvs_context": dvs_blocks,
                   "presenter_signoff_protected": signoff,
                   "measured_page_fit": fit_state,
                   "measured_difference_mm": round(delta_mm, 1),
