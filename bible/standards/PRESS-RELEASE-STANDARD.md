@@ -61,11 +61,11 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 ## Length and writing discipline
 
-Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. Aim for approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
+Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. Aim for approximately 220-320 words of editorial copy before destinations. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
 Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
-The song-specific story should normally be the editorial centre of the release, not a token 45-word insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
+The song-specific story should normally contain approximately 70-100 words in two substantial paragraphs. It is the editorial centre of the release, not a token insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
 
 The visual design must remain 90-95% consistent from day to day. The date, selected song, artwork, accurate subhead and song-specific editorial angle change. Do not redesign the page or invent new recurring headline systems.
 
@@ -90,6 +90,10 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 **Campaign headline**
 
 "ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+
+**Approved standfirst**
+
+"Australian artist Martin Strayd's music is currently heard on more than 10 global radio stations. Today's SINGLE OF THE DAY brings one selection from his 150+ song catalogue into focus."
 
 **Song subhead template**
 
