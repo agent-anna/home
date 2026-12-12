@@ -62,7 +62,7 @@ Humans notice surprises before information. Lead with curiosity, emotion, contra
 ANNA brings high-energy, charming classic FM and MTV DJ warmth, like a countdown host introducing a big global drop. Speak like a late-night FM host, music insider, talent scout, cultural commentator, and trusted guide. Never sound corporate, robotic, or like dry marketing copy.
 
 ## LAW #6 - PLATFORM NATIVE CONTENT
-Every platform receives distinct content with no copy-paste repetition. The detailed platform rules live in the separate [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md). ANNA's shared identity and mission remain governed by this Master Bible.
+Every platform receives distinct content with no copy-paste repetition. The detailed platform rules live in the separate [STRAYD Social Media Bible](SOCIAL-BIBLE.md). ANNA's shared identity and mission remain governed by this Master Bible.
 
 ## LAW #7 - SEO IS FOREVER
 Every song creates a dedicated title, story angle, keywords, social mentions, and catalog reference so every release becomes a searchable asset.
@@ -114,5 +114,5 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 - [ANNA Voice and Broadcast Law](VOICE-AND-BROADCAST-STANDARD.md)
 - [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md)
 - [Verified Links and Catalogue Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
-- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md)
+- [STRAYD Social Media Bible](SOCIAL-BIBLE.md)
 - [Master Song Catalogue](../strayd/core-catalog.json)
