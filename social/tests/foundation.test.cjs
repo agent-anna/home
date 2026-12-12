@@ -204,6 +204,8 @@ test("seven separate editable platform assets are defined", () => {
   assert.match(inline[1], /YOUTUBE VIDEO TITLE - 100-CHARACTER LIMIT/);
   assert.match(inline[1], /next\.youtubeTitle=dispatch\.ytTitle/);
   assert.match(inline[1], /values\.youtubeTitle/);
+  assert.match(inline[1], /platforms\.forEach\(platform=>\{drafts\[platform\.id\]=withFallbackHashtags/);
+  assert.doesNotMatch(inline[1], /withFallbackHashtags\("youtubeTitle"/);
   assert.doesNotMatch(inline[1], /next\.youtube=\[dispatch\.ytTitle,dispatch\.ytDesc\]/);
 });
 
