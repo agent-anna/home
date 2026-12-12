@@ -79,7 +79,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     const serious = accessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical");
     if (serious.length) throw new Error("Serious accessibility violations: " + serious.map(v => v.id + ": " + v.help).join(" | "));
     if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, printIsolation: printState, mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
+    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, pdfFilename: pdfDownload.suggestedFilename(), mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
