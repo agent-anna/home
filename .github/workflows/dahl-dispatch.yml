@@ -419,7 +419,7 @@ jobs:
           if run_mode == "press_fit_revision":
               _revision_standard = pathlib.Path("bible/standards/PRESS-RELEASE-STANDARD.md").read_text(encoding="utf-8")
               _revision_story_range = re.search(
-                  r"song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words",
+                  r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
                   _revision_standard, re.I
               )
               if not _revision_story_range:
