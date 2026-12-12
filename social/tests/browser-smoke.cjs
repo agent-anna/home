@@ -66,6 +66,10 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     await page.waitForFunction(() => document.querySelector("#pressFit")?.textContent.includes("Editorial preview") && document.querySelector("#pressFit")?.textContent.includes("A4 page"));
     const fit = await page.locator("#pressFit").innerText();
     if (!fit.includes("A4 page")) throw new Error("A4 preview did not report its page-fit result.");
+    const [htmlDownload] = await Promise.all([page.waitForEvent("download"), page.locator("#htmlPress").click()]);
+    const htmlPath = await htmlDownload.path();
+    const htmlExport = fs.readFileSync(htmlPath, "utf8");
+    if (!htmlExport.includes("pr-songtitle") || !htmlExport.includes("DVS RADIO") || !htmlExport.includes("press-sheet")) throw new Error("Standalone press HTML did not preserve the world-media design.");
     const [pdfDownload] = await Promise.all([page.waitForEvent("download"), page.locator("#printPress").click()]);
     const pdfPath = await pdfDownload.path();
     const pdf = fs.readFileSync(pdfPath);
@@ -79,7 +83,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     const serious = accessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical");
     if (serious.length) throw new Error("Serious accessibility violations: " + serious.map(v => v.id + ": " + v.help).join(" | "));
     if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, pdfFilename: pdfDownload.suggestedFilename(), mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
+    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, styledHtml: "PASS", a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, pdfFilename: pdfDownload.suggestedFilename(), mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
