@@ -49,7 +49,7 @@ jobs:
           embedded = 0
           for step in steps:
               run = step.get("run", "")
-              match = re.search(r"python3?\\s+-\\s+<<\\s*'PY'\\s*\\n([\\s\\S]*?)\\n\\s*PY", run)
+              match = re.search(r"python3?\s+-\s+<<\s*'PY'\s*\n([\s\S]*?)\n\s*PY", run)
               if match:
                   ast.parse(match.group(1), filename=step.get("name", "Groq campaign step"))
                   embedded += 1
@@ -104,7 +104,7 @@ jobs:
               if forbidden in workflow_text:
                   raise SystemExit("The press workflow still reads or inserts forbidden ownership material: " + forbidden)
 
-          if re.search(r"300\\s*-\\s*450|45\\s*-\\s*55", workflow_text):
+          if re.search(r"300\s*-\s*450|45\s*-\s*55", workflow_text):
               raise SystemExit("An obsolete padded press word-count rule remains in the production workflow.")
 
           if '"standfirst": {"type": "string"}' in workflow_text:
