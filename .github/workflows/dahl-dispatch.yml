@@ -467,22 +467,15 @@ jobs:
                   raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
-              if len(editorial) < 19:
-                  raise RuntimeError("The press release does not contain the complete Bible v8 header, biography, song story and sign-off structure.")
+              if len(editorial) != 10:
+                  raise RuntimeError("The press release does not match the current song-first 10-block editorial structure.")
               release_marker, date_line, headline, subhead, old_standfirst = editorial[:5]
-              signoff = editorial[-1]
-              story_blocks = editorial[5:-1]
-              if len(story_blocks) != 13:
-                  raise RuntimeError("The press release has an unexpected Bible v8 editorial section count; A4 revision stopped without changing the copy.")
+              signoff = editorial[9]
+              original_story = "\\n\\n".join(editorial[7:9]).strip()
+              bio_blocks = [editorial[5]]
+              radio_blocks = [editorial[6]]
               if old_standfirst != _revision_anchor("Approved standfirst"):
                   raise RuntimeError("The current press standfirst differs from the Bible-approved wording; regenerate the release before A4 revision.")
-              protected_before = story_blocks[:10]
-              original_story = "\n\n".join(story_blocks[10:12]).strip()
-              protected_after = story_blocks[12:]
-              bio_blocks = [p for p in protected_before if re.search(r"Australian singer-songwriter", p, re.I)]
-              radio_blocks = [p for p in protected_before if re.search(r"more than 10 global radio stations", p, re.I)]
-              if not radio_blocks or not bio_blocks:
-                  raise RuntimeError("The exact artist biography or verified radio-reach paragraph could not be identified and protected.")
               if not original_story:
                   raise RuntimeError("There is no song-specific editorial story to revise.")
               target_instruction = (
@@ -491,7 +484,7 @@ jobs:
                   str(round(abs(delta_mm), 1)) + " mm below the half-page minimum."
               )
               revision_system = (
-                  "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst is protected and must not be changed. "
+                  "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst, artist biography and verified radio fact are protected and must not be changed. "
                   "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
                   "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
                   "Bring the complete release into the required one-half to three-quarters A4 range without changing the design. "
