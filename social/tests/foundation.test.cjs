@@ -157,9 +157,9 @@ test("offline press fallback follows the current standard and contains no owners
   assert.doesNotMatch(release, /more than 10 global radio stations/);
   assert.match(release, /The Daily Very Show with Veg Anna/);
   assert.match(release, /DVS RADIO/);
-  assert.match(release, /DISCOVER STRAYD/);
+  assert.match(release, /DISCOVER DVS RADIO/);
   assert.doesNotMatch(release, /\\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\\b/i);
-  const editorial = release.split("DISCOVER STRAYD")[0];
+  const editorial = release.split("DISCOVER DVS RADIO")[0];
   const words = (editorial.match(/\b[\w’'-]+\b/g) || []).length;
   assert.ok(words >= 220 && words <= 320, "offline editorial copy has 220-320 words; received " + words);
   const story = source.slice(fallbackStart, fallbackEnd);
