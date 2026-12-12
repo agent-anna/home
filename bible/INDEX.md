@@ -18,9 +18,13 @@ Welcome. This is the single starting point for ANNA's shared rules and operating
 - [STRAYD Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) - canonical destinations, contacts, ownership and permissions
 - [Daily Singles Ledger Schema](references/DAILY-SINGLES-LEDGER-SCHEMA.md) - optional campaign-history record; not a song catalogue
 
-## Separate Social Media area
+## Social Media standard
 
-- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
+- [STRAYD Social Media Bible](SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
+
+## Catalogue governance
+
+- [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) - stable-ID field map, source preservation, conflicts and no-loss acceptance gates. Audit/design only until an approved migration is implemented.
 
 ## System and data
 

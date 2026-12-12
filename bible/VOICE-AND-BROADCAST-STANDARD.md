@@ -1,6 +1,6 @@
 # ANNA Voice and Broadcast Standard
 
-[ANNA Master Bible](MASTER-BIBLE.md) · [Social Media Bible](../social/SOCIAL-BIBLE.md) · [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
+[ANNA Master Bible](MASTER-BIBLE.md) · [Social Media Bible](SOCIAL-BIBLE.md) · [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
 
 ## Presenter identity
 - The programme is **The Daily Very Show with Veg Anna**.
@@ -16,7 +16,7 @@
 - Written brand spelling remains STRAYD; spoken pronunciation may use "Strayed".
 
 ## Broadcast workflow
-- Social Maker creates the platform-native written campaign first. Each post has a distinct psychological purpose and editorial angle under the [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md).
+- Social Maker creates the platform-native written campaign first. Each post has a distinct psychological purpose and editorial angle under the [STRAYD Social Media Bible](SOCIAL-BIBLE.md).
 - Radio uses the approved campaign as source material for a later dialogue-led broadcast sequence. It connects the distinct ideas with natural presenter questions, transitions, reveals and listener invitations; it does not simply read the social captions one after another.
 - Preserve the truth and distinct purpose of each post when adapting it for speech. Never invent live callers, listener messages, audience reactions or events.
 - Remove URLs, hashtags and visual-only production directions from spoken text. Keep visual instructions separate from narration.

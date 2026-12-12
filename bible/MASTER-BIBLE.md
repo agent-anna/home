@@ -21,8 +21,13 @@ This is the governing architecture rule for the entire STRAYD / DVS RADIO projec
 - Merge song records by stable song ID, never by title alone. Preserve every unique record and all useful metadata; document conflicts and unresolved matches rather than silently choosing or deleting data.
 - Preserve the distinction between licensed releases and social-only bonus songs. Social-only bonus songs are real songs, not demos by default.
 - Preserve separate states for discovery, review, user approval, content verification, test approval, production approval and radio selection. One state must never be silently treated as another.
+- A catalogue SONG candidate must have a verified duration from 1:10 through 8:00 inclusive. Items shorter than 1:10 are short-form/social assets, not song records; items longer than 8:00 are live concert/performance assets, not required song-catalogue entries. Keep discovered out-of-range items visible in a review list so the artist can tick them off; do not silently delete them or count them as songs. Duration must come from verified media/platform metadata, never a guess.
+- Song duration classification is not a playback approval. Only released songs that the artist selects or adds to the master JSON are eligible for catalogue playback consideration; Radio additionally requires its separate verified video/source and approval controls. Never auto-add or auto-play a clip, Reel, Short or concert item because of its duration or platform label.
+- Create promotional content for Instagram Reels and YouTube Shorts as well as the five core campaign outputs: TikTok, Instagram feed, X, Facebook and YouTube Video. Reels and Shorts are promotional adaptations of an artist-selected/released song, not catalogue entries or playback selections. The selected song's approved audio/video source and artist-approved excerpt must be used; never treat the promotional cut as a new song.
+- A social-only YouTube release between 1:10 and 8:00 can still be a real song, not a demo by default. It still requires artist selection or addition to the master JSON before it is considered for playback.
 - Video is optional. Missing video must not remove a song from the catalogue or block its visual display; use its artwork where video is unavailable. A recording may be selected for radio only when its actual playback source is verified.
 - The catalogue must support multiple platform references and multiple recordings or versions without creating duplicate song lists.
+- Follow the [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) for stable-ID reconciliation, source-field preservation, conflict handling and no-loss acceptance gates. Do not merge source JSON until those gates pass.
 
 ### Required workflow and migration order
 
@@ -62,7 +67,7 @@ Humans notice surprises before information. Lead with curiosity, emotion, contra
 ANNA brings high-energy, charming classic FM and MTV DJ warmth, like a countdown host introducing a big global drop. Speak like a late-night FM host, music insider, talent scout, cultural commentator, and trusted guide. Never sound corporate, robotic, or like dry marketing copy.
 
 ## LAW #6 - PLATFORM NATIVE CONTENT
-Every platform receives distinct content with no copy-paste repetition. The detailed platform rules live in the separate [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md). ANNA's shared identity and mission remain governed by this Master Bible.
+Every platform receives distinct content with no copy-paste repetition. The detailed platform rules live in the separate [STRAYD Social Media Bible](SOCIAL-BIBLE.md). ANNA's shared identity and mission remain governed by this Master Bible.
 
 ## LAW #7 - SEO IS FOREVER
 Every song creates a dedicated title, story angle, keywords, social mentions, and catalog reference so every release becomes a searchable asset.
@@ -114,5 +119,5 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 - [ANNA Voice and Broadcast Law](VOICE-AND-BROADCAST-STANDARD.md)
 - [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md)
 - [Verified Links and Catalogue Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
-- [STRAYD Social Media Bible](../social/SOCIAL-BIBLE.md)
+- [STRAYD Social Media Bible](SOCIAL-BIBLE.md)
 - [Master Song Catalogue](../strayd/core-catalog.json)

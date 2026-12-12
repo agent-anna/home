@@ -578,8 +578,8 @@ jobs:
               revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + bio_blocks + [new_story] + dvs_blocks + [signoff] + suffix)
               if title.casefold() not in subhead.casefold() or "martin strayd" not in subhead.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
-              if "more than 10 global radio stations" not in revised_press.casefold():
-                  raise RuntimeError("The protected verified radio-reach wording was not preserved.")
+              if "11 countries across six continents, with 12 radio spins" not in revised_press.casefold():
+                  raise RuntimeError("The protected artist-confirmed international radio-reach wording was not preserved.")
               if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "Stay tuned" not in signoff:
                   raise RuntimeError("A required programme or presenter detail was lost during A4 revision.")
               dispatch_data["press"] = revised_press

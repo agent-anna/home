@@ -10,9 +10,10 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const catalogue = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/core-catalog.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/campaign-manifest.json"), "utf8"));
-const socialBible = fs.readFileSync(path.join(repoRoot, "social/SOCIAL-BIBLE.md"), "utf8");
+const socialBible = fs.readFileSync(path.join(repoRoot, "bible/SOCIAL-BIBLE.md"), "utf8");
 const pressStandard = fs.readFileSync(path.join(repoRoot, "bible/standards/PRESS-RELEASE-STANDARD.md"), "utf8");
 const groqWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/dahl-dispatch.yml"), "utf8");
+const pressContractWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/press-release-contract-check.yml"), "utf8");
 const radioSchedule = JSON.parse(fs.readFileSync(path.join(repoRoot, "strayd/radio-schedule.json"), "utf8"));
 const inline = html.match(/<script>([\s\S]*?)<\/script>/);
 
@@ -30,7 +31,7 @@ test("the live master catalogue is the app's song source", () => {
 });
 
 test("campaign references are driven by the manifest", () => {
-  assert.ok(manifest.requiredFiles.includes("social/SOCIAL-BIBLE.md"));
+  assert.ok(manifest.requiredFiles.includes("bible/SOCIAL-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/MASTER-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/VOICE-AND-BROADCAST-STANDARD.md"));
   assert.ok(manifest.requiredFiles.includes("bible/standards/PRESS-RELEASE-STANDARD.md"));
@@ -44,7 +45,7 @@ test("all seven platform laws and limits are read from the Social Bible", () => 
     assert.ok(socialBible.includes("- " + name + ": maximum "), "missing platform limit: " + name);
   }
   assert.match(html, /function platformRule\(p\)/);
-  assert.match(html, /sources\["social\/SOCIAL-BIBLE\.md"\]/);
+  assert.match(html, /sources\["bible\/SOCIAL-BIBLE\.md"\]/);
   assert.doesNotMatch(inline[1], /law:"(?:PATTERN INTERRUPT|IDENTITY|IDEA|BELONGING|VISUAL STORY|FAST SEARCHABLE|CONTEXT)/);
 });
 
@@ -55,14 +56,14 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   const fn = inline[1].slice(start, end);
   assert.doesNotMatch(fn, /2200|63206|PATTERN INTERRUPT|IDENTITY \/ AESTHETIC|FAST SEARCHABLE DISCOVERY/);
   const rights = "- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/";
-  const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nMusic is on more than 10 global radio stations.";
+  const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nArtist-confirmed international radio activity: 11 countries across six continents, with 12 radio spins. Countries: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador.";
   const result = vm.runInNewContext(fn + "; campaignRequest()", {
     selected: { id: "test-song", title: "Test Song", description: "Verified test description" },
     campaignSong: { id: "test-song", title: "Test Song", description: "Verified test description" },
     campaignVoice: "en-US-AriaNeural",
     verifiedVideos: {},
     sources: {
-      "social/SOCIAL-BIBLE.md": { text: socialBible },
+      "bible/SOCIAL-BIBLE.md": { text: socialBible },
       "bible/references/STRAYD-LINKS-AND-RIGHTS.md": { text: rights },
       "bible/references/ARTIST-AND-RADIO-PROFILE.md": { text: profile }
     },
@@ -107,6 +108,13 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
   assert.match(pressStandard, /approximately 220-320 words of editorial copy before destinations/);
   assert.match(pressStandard, /ownership or rights-management language/);
   assert.match(groqWorkflow, /song-specific story should normally contain approximately/);
+  assert.match(groqWorkflow, /11 countries across six continents, with 12 radio spins/);
+  assert.doesNotMatch(groqWorkflow, /more than 10 global radio stations/);
+  assert.match(pressContractWorkflow, /11 countries across six continents, with 12 radio spins/);
+  for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
+    assert.ok(pressContractWorkflow.includes(country), "press contract validates radio country: " + country);
+  }
+  assert.doesNotMatch(pressContractWorkflow, /more than 10 global radio stations/);
   assert.match(groqWorkflow, /Never include masters, publishing, ownership, licensing/);
   assert.match(groqWorkflow, /press_anchor\("Approved standfirst"\)/);
   assert.match(groqWorkflow, /_press_blocks_assembled = \[/);
@@ -142,17 +150,29 @@ test("offline press fallback follows the current standard and contains no owners
   assert.match(release, /FOR IMMEDIATE RELEASE/);
   assert.match(release, /ONE ARTIST\. 150\+ SONGS\. A NEW STRAYD DISCOVERY EVERY DAY\./);
   assert.match(release, /Martin Strayd's Test Song takes the spotlight/);
-  assert.match(release, /more than 10 global radio stations/);
+  assert.match(release, /11 countries across six continents, with 12 radio spins/);
+  for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
+    assert.ok(release.includes(country), "press release includes confirmed radio country: " + country);
+  }
+  assert.doesNotMatch(release, /more than 10 global radio stations/);
   assert.match(release, /The Daily Very Show with Veg Anna/);
   assert.match(release, /DVS RADIO/);
-  assert.match(release, /DISCOVER STRAYD/);
+  assert.match(release, /DISCOVER DVS RADIO/);
   assert.doesNotMatch(release, /\\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\\b/i);
-  const editorial = release.split("DISCOVER STRAYD")[0];
+  const editorial = release.split("DISCOVER DVS RADIO")[0];
   const words = (editorial.match(/\b[\w’'-]+\b/g) || []).length;
   assert.ok(words >= 220 && words <= 320, "offline editorial copy has 220-320 words; received " + words);
   const story = source.slice(fallbackStart, fallbackEnd);
   assert.match(story, /count<70\|\|count>100/);
   assert.match(source.slice(helpersStart, helpersEnd), /Approved recurring copy/);
+});
+
+test("GitHub PAT is session-only and never persisted with drafts or cache", () => {
+  assert.match(html, /id="ghPat" type="password"/);
+  assert.match(html, /GITHUB PAT \/ SESSION ONLY/);
+  assert.match(inline[1], /const sessionToken=\(\)=>\$\("ghPat"\)\.value\.trim\(\)/);
+  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*(?:ghPat|token|\bpat\b)/i);
+  assert.doesNotMatch(inline[1], /localStorage\.(?:getItem|setItem)\([^)]*sessionToken/i);
 });
 
 test("offline source cache, per-song drafts and exports are present", () => {
@@ -207,6 +227,19 @@ test("seven separate editable platform assets are defined", () => {
   assert.match(inline[1], /platforms\.forEach\(platform=>\{drafts\[platform\.id\]=withFallbackHashtags/);
   assert.doesNotMatch(inline[1], /withFallbackHashtags\("youtubeTitle"/);
   assert.doesNotMatch(inline[1], /next\.youtube=\[dispatch\.ytTitle,dispatch\.ytDesc\]/);
+});
+
+test("Reels and Shorts produce separate editable video-production briefs", () => {
+  assert.match(inline[1], /INSTAGRAM REELS \/ EDITABLE PRODUCTION BRIEF/);
+  assert.match(inline[1], /YOUTUBE SHORTS \/ EDITABLE PRODUCTION BRIEF/);
+  for (const marker of ["SHOT SEQUENCE:", "ON-SCREEN TEXT:", "APPROVED SONG EXCERPT:", "END CARD:"]) {
+    assert.ok(inline[1].includes(marker), "missing short-form video brief element: " + marker);
+  }
+  assert.match(inline[1], /REELS VIDEO EDIT BRIEF \+ CAPTION/);
+  assert.match(inline[1], /SHORTS VIDEO EDIT BRIEF \+ TITLE \+ DESCRIPTION/);
+  assert.match(socialBible, /Required video-production brief structure/);
+  assert.match(socialBible, /stable catalogue ID and title/);
+  assert.match(socialBible, /Do not invent excerpt timestamps/);
 });
 
 

@@ -1,6 +1,6 @@
 # STRAYD / ANNA System Map
 
-_Generated: 2026-12-05 10:58 UTC. This is an orientation map, not a policy or source of authority._
+_Generated: 2026-12-12 14:01 UTC. This is an orientation map, not a policy or source of authority._
 
 ## Governing documents
 
@@ -16,7 +16,7 @@ _Generated: 2026-12-05 10:58 UTC. This is an orientation map, not a policy or so
 `strayd/core-catalog.json`
   -> selected song facts and artwork
   -> `strayd/campaign-manifest.json`
-  -> `social/SOCIAL-BIBLE.md` + press standard + links and rights
+  -> `bible/SOCIAL-BIBLE.md` + press standard + links and rights
   -> Social Maker campaign drafts
   -> human review and approval
   -> approved campaign material for later Radio dialogue adaptation

@@ -1,6 +1,12 @@
 # DVS Radio — 2/10 standalone extraction
 
-**Status: preparation only. The live radio has not been moved.**
+**Status correction - 2026-12-12:** The target repository [agent-anna/radio](https://github.com/agent-anna/radio) already exists and contains a staged player, management pages, playback-safety module and tests. Its [current migration manifest](https://github.com/agent-anna/radio/blob/main/MIGRATION-MANIFEST.json) and [current handshake](https://github.com/agent-anna/radio/blob/main/HANDSHAKE.md) are the current target-side records. This file and the local `manifest.json` below are retained as the original source-side preparation plan, not as instructions to create or copy into the target again.
+
+The target README identifies `https://agent-anna.github.io/radio/` as its staging URL and says the custom domain is not connected. The target repository contains a root `CNAME` with `radio.strayd.com`; the source `strayd/CNAME` also contains `radio.strayd.com`. The existence of either file does not establish the active GitHub Pages custom-domain assignment. DNS/HTTPS ownership has not been independently verified. Do not change either CNAME, DNS or the live route without a verified cutover plan and Martin's explicit approval.
+
+The target references sponsor artwork remotely from `agent-anna/home`; the original copy plan below that says to copy four artwork files is superseded. The shared JSON data remains in `agent-anna/home`.
+
+**The live Radio must remain undisturbed until the later, separately approved cutover.**
 
 ## Purpose
 
