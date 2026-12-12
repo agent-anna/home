@@ -280,7 +280,7 @@ function buildDrafts(song){
   youtubeTitle:title+" - "+artist+" | SINGLE OF THE DAY",
   youtube:"Today's SINGLE OF THE DAY: "+identity+" by "+artist+".\n\nThe Daily Very Show on DVS RADIO brings one selection from the 150+ song STRAYD catalogue into focus. Hear the complete official recording, form your own view, and explore the wider catalogue: "+radio
  };
- Object.keys(drafts).forEach(id=>{drafts[id]=withFallbackHashtags(id,drafts[id],song)});
+ platforms.forEach(platform=>{drafts[platform.id]=withFallbackHashtags(platform.id,drafts[platform.id],song)});
  return drafts;
 }
 function platformRule(p){const bible=sources["social/SOCIAL-BIBLE.md"]?.text||"";const line=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": **"));if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null};const a=line.indexOf("**"),b=line.indexOf("**",a+2);const limitLine=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": maximum "));const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null}}
