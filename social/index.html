@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <div class="progress-console" aria-live="polite"><div class="progress-top"><strong id="progressLabel">STANDING BY</strong><span id="progressTime">00:00</span></div><div class="progress-track"><span id="progressFill"></span></div><div class="progress-steps"><span id="phaseBrief">01 · BRIEF</span><span id="phaseSocial">02 · SOCIAL COPY</span><span id="phasePress">03 · PRESS RELEASE</span><span id="phaseValidate">04 · VALIDATION</span><span id="phaseReady">05 · READY</span></div><p id="aiStatus" class="small" role="status" aria-live="polite">Offline starter drafts are ready. Select NEXT to begin the requested production workflow.</p></div>
 <div class="row production-tools"><button id="generateAi">RETRY / GENERATE WITH GROQ</button><button id="loadStarter" class="secondary">RESET ALL STARTER COPY</button><label class="small" for="singleMp3Asset">VOICEOVER ASSET TO SAVE</label><select id="singleMp3Asset"><option value="">Choose a campaign asset…</option></select><button id="singleMp3" class="secondary">MAKE + DOWNLOAD SELECTED MP3</button><button id="batchMp3" class="secondary">MAKE + DOWNLOAD ALL MP3s (ZIP)</button><button id="saveNow" class="secondary">SAVE CAMPAIGN</button><button id="exportText" class="secondary">EXPORT SELECTED TXT</button><button id="exportJson" class="secondary">EXPORT CAMPAIGN JSON</button><button id="restore" class="secondary">RESTORE LAST SAVE</button></div><p id="ttsDownloadStatus" class="small" role="status" aria-live="polite">Voiceover generation and downloads will appear here.</p><p id="pdfStatus" class="small" role="status" aria-live="polite">PDF: SAVE PDF creates a real downloadable A4 file directly. Check your browser Downloads.</p><a id="ttsDownloadLink" class="secondary" hidden>DOWNLOAD MP3 NOW</a>
 <div id="djAssetPanel"><div class="editor-heading"><div><div class="section-kicker">RADIO ASSET</div><h3>Veg Anna / DJ introduction</h3></div><span class="pill">GLOBAL VOICE</span></div><textarea id="djIntro" rows="5" placeholder="The generated DJ introduction appears here."></textarea><div class="row asset-actions"><button id="copyDj" class="secondary">COPY</button><button id="previewDj" class="secondary">NEURAL PREVIEW</button><button id="openDj" class="secondary">OPEN ↗</button><button id="copyOpenDj" class="secondary">COPY + OPEN ↗</button><button id="readDj" class="secondary">READ</button><button id="saveDj" class="secondary">SAVE TXT</button><button id="pdfDj" class="secondary">SAVE PDF</button><button id="djMp3" class="secondary">SAVE MP3</button><button id="resetDj" class="secondary">RESET</button></div></div>
-<div id="pressAssetPanel"><div class="editor-heading"><div><div class="section-kicker">PUBLICATION ASSET</div><h3>Press release</h3></div><span class="pill">A4 / EDITABLE</span></div><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea><div class="row asset-actions"><button id="copyPress" class="secondary">COPY</button><button id="openPress" class="secondary">OPEN ↗</button><button id="copyOpenPress" class="secondary">COPY + OPEN ↗</button><button id="readPress" class="secondary">READ</button><button id="savePress" class="secondary">SAVE TXT</button><button id="pdfPress" class="secondary">SAVE PDF</button><button id="pressMp3" class="secondary">SAVE MP3</button><button id="resetPress" class="secondary">RESET TO DAILY STANDARD</button><button id="restoreLegacyPress" class="secondary" hidden>VIEW PREVIOUS PRESS COPY</button></div><div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div><div id="pressPreviewWrap" class="press-preview-wrap" role="region" aria-label="Scrollable A4 press release preview" tabindex="0" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div></div>
+<div id="pressAssetPanel"><div class="editor-heading"><div><div class="section-kicker">PUBLICATION ASSET</div><h3>Press release</h3></div><span class="pill">A4 / EDITABLE</span></div><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea><div class="row asset-actions"><button id="copyPress" class="secondary">COPY</button><button id="openPress" class="secondary">OPEN ↗</button><button id="copyOpenPress" class="secondary">COPY + OPEN ↗</button><button id="readPress" class="secondary">READ</button><button id="savePress" class="secondary">SAVE TXT</button><button id="pdfPress" class="secondary">SAVE PDF</button><button id="htmlPress" class="secondary">SAVE HTML</button><button id="pressMp3" class="secondary">SAVE MP3</button><button id="resetPress" class="secondary">RESET TO DAILY STANDARD</button><button id="restoreLegacyPress" class="secondary" hidden>VIEW PREVIOUS PRESS COPY</button></div><div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div><div id="pressPreviewWrap" class="press-preview-wrap" role="region" aria-label="Scrollable A4 press release preview" tabindex="0" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div></div>
 <div class="editor-heading"><div><div class="section-kicker">PLATFORM ASSETS</div><h3>Selected social outputs</h3></div><span class="pill">BIBLE-DRIVEN / EDITABLE</span></div><div id="assets" class="cards"></div>
 <div class="row"><span id="saveStatus" class="small" role="status" aria-live="polite">Your work is saved locally on this device.</span></div><div class="tab-footer"><button type="button" class="secondary" data-go-tab="configure">← BACK TO CONFIGURATION</button><span class="small">03 / 03 · Review, edit, approve and publish manually.</span><button id="backToTop" type="button" class="secondary">BACK TO TOP ↑</button></div><div id="referenceStatus" class="small" hidden>Checking source references…</div>
 </section><div id="printOnly" aria-hidden="true"></div>
@@ -340,18 +340,44 @@ function pdfTextWrap(ctx,text,maxWidth){
  }
  if(line)lines.push(line);return lines;
 }
-function makePdfBlob(title,text){
+function makePdfBlob(title,text,kind){
+ const pressMode=String(kind||"").toUpperCase()==="PRESS-RELEASE";
  const pageW=1240,pageH=1754,margin=116,bottom=160,bodyWidth=pageW-margin*2,lineHeight=43;
  const pages=[];let canvas=null,ctx=null,y=0,pageNo=0;
  function newPage(continued=false){
   canvas=document.createElement("canvas");canvas.width=pageW;canvas.height=pageH;ctx=canvas.getContext("2d",{alpha:false});
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,pageW,pageH);
-  ctx.fillStyle="#FF1E9C";ctx.font="bold 48px Arial, sans-serif";ctx.fillText("STRAYD",margin,105);
-  ctx.fillStyle="#111111";ctx.font="bold 20px Arial, sans-serif";ctx.fillText("MARTIN STRAYD  /  CAMPAIGN STUDIO",margin,151);
-  ctx.strokeStyle="#FF1E9C";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(margin,184);ctx.lineTo(pageW-margin,184);ctx.stroke();
-  ctx.fillStyle="#777777";ctx.font="bold 17px Arial, sans-serif";ctx.fillText(continued?"CAMPAIGN DOCUMENT  /  CONTINUED":"CAMPAIGN DOCUMENT",margin,235);
-  if(!continued){ctx.fillStyle="#111111";ctx.font="bold 38px Arial, sans-serif";const titleLines=pdfTextWrap(ctx,title,bodyWidth);let ty=300;for(const line of titleLines.slice(0,2)){ctx.fillText(line,margin,ty);ty+=48}y=Math.max(ty+42,385)}
-  else y=300;
+  if(pressMode){
+   ctx.fillStyle="#f5f2eb";ctx.fillRect(0,0,pageW,pageH);
+   ctx.fillStyle="#353535";ctx.font="bold 18px Arial, sans-serif";ctx.fillText("DVS RADIO  |  WORLD MEDIA RELEASE",margin,78);
+   const dateLine=String(text||"").split(/\r?\n/).find(v=>/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/i.test(v.trim()))||"DAILY EDITION";
+   ctx.textAlign="right";ctx.fillText(dateLine,pageW-margin,78);ctx.textAlign="left";
+   ctx.strokeStyle="#171717";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(margin,102);ctx.lineTo(pageW-margin,102);ctx.stroke();
+   ctx.fillStyle="#94165c";ctx.font="bold 18px Arial, sans-serif";ctx.fillText("THE DAILY VERY SHOW WITH VEG ANNA  |  SINGLE OF THE DAY",margin,145);
+   ctx.fillStyle="#101010";ctx.font="bold 48px Arial, sans-serif";
+   const headlineLines=pdfTextWrap(ctx,"ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.",bodyWidth);
+   let hy=205;for(const line of headlineLines.slice(0,2)){ctx.fillText(line,margin,hy);hy+=56}
+   const subhead=String(text||"").split(/\r?\n/).find(v=>/^Martin Strayd['’]s\s+["“].+["”].*(spotlight|discovery)/i.test(v.trim()))||"";
+   ctx.fillStyle="#4a4545";ctx.font="24px Arial, sans-serif";
+   const deckLines=pdfTextWrap(ctx,subhead,bodyWidth);let dy=hy+4;for(const line of deckLines.slice(0,2)){ctx.fillText(line,margin,dy);dy+=32}
+   const heroY=Math.max(dy+18,320),artSize=340,artNode=document.querySelector("#pressPreview .pr-art");
+   if(artNode&&artNode.complete&&artNode.naturalWidth){try{ctx.drawImage(artNode,margin,heroY,artSize,artSize)}catch(e){ctx.fillStyle="#e7e2da";ctx.fillRect(margin,heroY,artSize,artSize)}}
+   else{ctx.fillStyle="#e7e2da";ctx.fillRect(margin,heroY,artSize,artSize);ctx.fillStyle="#6d6268";ctx.font="bold 18px Arial";ctx.fillText("OFFICIAL CD ARTWORK",margin+22,heroY+artSize/2)}
+   ctx.strokeStyle="#c8c2b8";ctx.lineWidth=2;ctx.strokeRect(margin,heroY,artSize,artSize);
+   ctx.fillStyle="#70666a";ctx.font="bold 17px Arial";ctx.fillText("TODAY'S SINGLE OF THE DAY",margin+artSize+36,heroY+45);
+   ctx.fillStyle="#94165c";ctx.font="bold 18px Arial";ctx.fillText("MARTIN STRAYD",margin+artSize+36,heroY+86);
+   ctx.fillStyle="#111111";ctx.font="bold 38px Arial";let titleY=heroY+145;
+   for(const line of pdfTextWrap(ctx,String(selected?.title||title||""),pageW-margin-(margin+artSize+36)).slice(0,4)){ctx.fillText(line,margin+artSize+36,titleY);titleY+=45}
+   ctx.strokeStyle="#c8c2b8";ctx.beginPath();ctx.moveTo(margin,heroY+artSize+26);ctx.lineTo(pageW-margin,heroY+artSize+26);ctx.stroke();
+   y=heroY+artSize+70;
+  }else{
+   ctx.fillStyle="#FF1E9C";ctx.font="bold 48px Arial, sans-serif";ctx.fillText("STRAYD",margin,105);
+   ctx.fillStyle="#111111";ctx.font="bold 20px Arial, sans-serif";ctx.fillText("MARTIN STRAYD  /  CAMPAIGN STUDIO",margin,151);
+   ctx.strokeStyle="#FF1E9C";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(margin,184);ctx.lineTo(pageW-margin,184);ctx.stroke();
+   ctx.fillStyle="#777777";ctx.font="bold 17px Arial, sans-serif";ctx.fillText(continued?"CAMPAIGN DOCUMENT  /  CONTINUED":"CAMPAIGN DOCUMENT",margin,235);
+   if(!continued){ctx.fillStyle="#111111";ctx.font="bold 38px Arial, sans-serif";const titleLines=pdfTextWrap(ctx,title,bodyWidth);let ty=300;for(const line of titleLines.slice(0,2)){ctx.fillText(line,margin,ty);ty+=48}y=Math.max(ty+42,385)}
+   else y=300;
+  }
   pageNo++;
  }
  function finishPage(){
@@ -366,9 +392,12 @@ function makePdfBlob(title,text){
  ctx.fillStyle="#171717";ctx.font="26px Arial, sans-serif";
  for(const paragraph of paragraphs){
   if(!paragraph.trim()){y+=24;continue}
-  const lines=pdfTextWrap(ctx,paragraph,bodyWidth);
-  for(const line of lines){if(y>pageH-bottom){finishPage();newPage(true);ctx.fillStyle="#171717";ctx.font="26px Arial, sans-serif"}ctx.fillText(line,margin,y);y+=lineHeight}
-  y+=15;
+  if(pressMode&&(/^(FOR IMMEDIATE RELEASE|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(paragraph.trim())||paragraph.trim()==="ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."||paragraph.trim()===String(selected?.title||"")))continue;
+  const isPressSection=pressMode&&/^(FOUR DECADES OF MUSIC|THE SINGLE OF THE DAY|DISCOVER STRAYD|SUPPORT & EXPLORE STRAYD)/i.test(paragraph.trim());
+  if(pressMode){if(isPressSection){y+=7;ctx.fillStyle="#8c1555";ctx.font="bold 18px Arial, sans-serif";}else{ctx.fillStyle="#242020";ctx.font="18px Georgia, 'Times New Roman', serif";}}
+  const lines=pdfTextWrap(ctx,paragraph.replace(/^#{1,3}\s*/, ""),bodyWidth);
+  for(const line of lines){if(y>pageH-bottom){finishPage();newPage(true);ctx.fillStyle=pressMode?"#242020":"#171717";ctx.font=pressMode?"18px Georgia, 'Times New Roman', serif":"26px Arial, sans-serif"}ctx.fillText(line,margin,y);y+=pressMode?27:lineHeight}
+  y+=pressMode?10:15;
  }
  finishPage();
  const enc=new TextEncoder(),chunks=[],offsets=[0];let total=0;
@@ -395,7 +424,7 @@ function savePdf(title,text,kind){
  try{
   const song=campaignSong||selected,slug=value=>String(value||"STRAYD").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70);
   const filename="STRAYD_"+slug(song?.id||"CAMPAIGN")+"_"+slug(song?.title||"Campaign")+"_"+slug(kind||title)+".pdf";
-  const blob=makePdfBlob(title,text),url=URL.createObjectURL(blob),link=document.createElement("a");
+  const blob=makePdfBlob(title,text,kind),url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download=filename;link.style.display="none";document.body.appendChild(link);link.click();link.remove();
   $("pdfStatus").textContent="PDF CREATED: "+filename+" · "+blob.size.toLocaleString()+" bytes. Check your browser Downloads.";
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -835,7 +864,7 @@ function renderPressPreview(){
 
 let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
-$("printPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
+$("printPress").addEventListener("click",()=>{renderPressPreview();savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE")});
 $("previewDj").addEventListener("click",async()=>{const b=$("previewDj");b.disabled=true;try{await previewCampaignText($("djIntro").value||currentValues().tiktok,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}finally{b.disabled=false}});
 $("djMp3").addEventListener("click",async()=>{const b=$("djMp3");b.disabled=true;try{await saveCampaignMp3($("djIntro").value,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="DJ MP3 ERROR: "+e.message}finally{b.disabled=false}});
 $("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disabled=true;try{await saveCampaignMp3($("pressEditor").value,"PRESS_RELEASE")}catch(e){$("ttsStatus").textContent="PRESS MP3 ERROR: "+e.message}finally{b.disabled=false}});
@@ -864,7 +893,8 @@ $("resetDj").addEventListener("click",()=>{if(selected){$("djIntro").value=build
 $("openPress").addEventListener("click",()=>window.open(radioUrl,"_blank","noopener,noreferrer"));
 $("copyOpenPress").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("pressEditor").value)});
 $("readPress").addEventListener("click",()=>readAsset($("pressEditor").value));
-$("pdfPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
+$("pdfPress").addEventListener("click",()=>{renderPressPreview();savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE")});
+$("htmlPress").addEventListener("click",()=>{renderPressPreview();const sheet=$("pressPreview").outerHTML,styles=document.querySelector("style").textContent;const standalone="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>STRAYD - Single of the Day Press Release</title><style>"+styles+"\nbody{background:#fff!important;color:#111!important;padding:20px!important}.press-preview-wrap{background:#fff!important;border:0!important;padding:0!important;overflow:visible!important}.press-sheet{margin:0 auto!important;box-shadow:none!important}</style></head><body><div class=\"press-preview-wrap\">"+sheet+"</div></body></html>";download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone,"text/html;charset=utf-8")});
 $("resetPress").addEventListener("click",()=>{if(selected){$("pressEditor").value=buildFallbackPressRelease(selected);scheduleSave()}});$("restoreLegacyPress").addEventListener("click",()=>{if(!selected)return;const previous=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);if(!previous){$("restoreLegacyPress").hidden=true;$("saveStatus").textContent="No previous press copy is stored for this song.";return;}$("pressEditor").value=previous;$("saveStatus").textContent="Previous press copy is displayed for recovery. The upgraded daily-standard copy remains saved until you choose to save this version.";});
 $("copyDj").addEventListener("click",()=>navigator.clipboard?.writeText($("djIntro").value).then(()=>$("aiStatus").textContent="DJ intro copied."));
 $("copyPress").addEventListener("click",()=>navigator.clipboard?.writeText($("pressEditor").value).then(()=>$("aiStatus").textContent="Press release copied."));
