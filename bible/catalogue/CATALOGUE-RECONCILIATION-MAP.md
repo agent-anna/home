@@ -213,3 +213,69 @@ The old filter/stream pages store choices under normalized titles, not stable ID
 - `strayd/radio-controls.json`: `3764ad2dc66634c48d17235ff6b01ebd9d95f509`
 
 These SHAs identify the audited baseline, not a claim that the files have been migrated.
+
+
+## Additional catalogue and downloadable-audio source trace (read-only, 2026-12-12)
+
+This section records newly located source repositories and downloadable assets. It is an evidence inventory only. No catalogue JSON, Radio operational file, live Radio page, CNAME, DNS record, or external sales page was changed.
+
+### Working title archive
+
+Repository: https://github.com/martinstrayd/strayd-ai-brain
+
+File: https://github.com/martinstrayd/strayd-ai-brain/blob/main/songarchive.md
+
+- The file contains 141 bullet entries in its working title index and additional narrative, album, release-specific, version-family and production-asset sections.
+- Normalizing punctuation, case and accents yields 139 distinct title strings in those index sections. This is not a count of unique compositions: the file explicitly warns that some entries are aliases, versions, narrative chapters, subtitles or working titles.
+- The archive contains candidate names not represented as exact titles in the two current JSON files. Exact-string differences must not be treated as missing unique songs without version/alias review.
+- It documents the existence of WAV/MP3 finished-track files, production stems, CD1/CD2/CD3 folders and album/compilation folders, but does not provide a verified per-song path inventory in this file.
+- The archive's stated source priority is artist-confirmed information and actual master archive first, then official streaming metadata, official site/release documentation, and other discography sources.
+- This is a valuable title-discovery and relationship source, not a replacement master JSON and not proof that every listed title is a separately released composition.
+
+### Legacy MP3 + artwork collector store
+
+Repository: https://github.com/martinstrayd/artist
+
+Store page: https://github.com/martinstrayd/artist/blob/main/index.html
+
+Read-only tree inventory at the time of inspection:
+
+- 74 artwork PNG files under store-art/.
+- 74 title entries in the page's rawTrackTitles array.
+- 70 ZIP files under buyer-zips/.
+- Four separate root-level MP3 files named track1.mp3 through track4.mp3.
+- The page constructs a buyer ZIP path from each title and labels the unlocked download as MP3 + ART. The repository therefore contains a real historic per-title download-bundle mechanism; it is not merely an artwork gallery.
+- Of the 74 page titles, 69 have a ZIP filename that matches after conservative normalization. Five page titles have no exact matching ZIP filename in the current tree:
+  - Sex with Everyone (Crazy Bitch)
+  - Sex with Everyone (Sex Sex Sex)
+  - Smile High Club Mix (Free Ride)
+  - The End (Addiction)
+  - Vegan Millionaire (Cool Hot Sauce)
+- One ZIP, Vegan Millionaire.zip, does not exactly match a title in the page's 74-title list. It must remain an unresolved asset rather than being silently assigned to a similarly named song.
+- The four root MP3 files are separate from the 70 buyer ZIPs. Their filenames suggest candidate relationships to current records, but they are not yet content-verified:
+  - Devils-Gone-Public-Beelzebub.mp3 -> candidate STRAYD-ID-013, Devils Goin Public (Beelzebub).
+  - Down-Under-Song-Australian-Anthem-3m00s.mp3 -> candidate STRAYD-ID-014, Down Under (Australian Land).
+  - Fall-into-the-circle-Coomoora-3m49s.mp3 -> candidate STRAYD-ID-018, Fall into the Circle (High School).
+  - Tuk-Tuk-Secret-Spice-Muay-Thai-Thailand-ตุ๊กตุ๊ก-Martin-Strayd-5m00s.mp3 -> candidate STRAYD-ID-063, Tuk Tuk Secret Spice (Muay Thailand).
+  These are filename-based candidates only. Confirm audio identity, version and file metadata before mapping.
+- The store page generates its own sequential IDs from title-array position (001-074). Those are not the stable IDs in core-catalog.json. Never join the store's generated IDs to current catalogue IDs by number or order.
+- The page's historical sharing/rights copy conflicts with the current artist-approved rights model. Preserve it as historical evidence only; do not copy that language into current sales, Social, Radio or licensing copy.
+
+### Canonical STRAYD website repository audio objects
+
+Repository: https://github.com/martinstrayd/strayd
+
+- The current repository tree contains four root-level MP3 objects, the same four filenames listed above.
+- The current repository's public catalog pages route listeners to SongShare and streaming platforms; they do not expose a complete per-song MP3 download map in the inspected files.
+- The repository's content/songs directory currently contains only a placeholder file, not an enumerated master-audio library.
+- These four MP3s are evidence of individual audio assets, but not evidence of a complete master archive.
+
+### Required reconciliation treatment
+
+1. Add the 141-entry working title index as a discovery source, not as 141 new songs.
+2. Reconcile each candidate title against stable IDs, known alternate versions, the existing 70 ZIP names, artwork and verified streaming listings.
+3. Preserve original filename and exact asset path for every located ZIP/MP3; keep unmatched and orphan assets in an unresolved-assets register.
+4. Inspect archive contents and audio metadata before declaring a ZIP to contain a particular master/version or populating a catalogue audio/download field.
+5. Keep streaming preview URLs, YouTube listening URLs, direct MP3 master files and buyer ZIP bundles as distinct asset types.
+6. Do not infer that the 25-record gap between the current JSON union (125 stable IDs) and the artist-stated 150+ catalogue represents 25 missing compositions. The working title archive includes aliases, versions and narrative entries, so composition-level reconciliation is still required.
+7. Do not change either source JSON, Radio allowlist, controls, schedule, live Radio runtime or legacy store during this discovery phase.
