@@ -281,3 +281,32 @@ Repository: https://github.com/martinstrayd/strayd
 5. Keep streaming preview URLs, YouTube listening URLs, direct MP3 master files and buyer ZIP bundles as distinct asset types.
 6. Do not infer that the 25-record gap between the current JSON union (125 stable IDs) and the artist-stated 150+ catalogue represents 25 missing compositions. The working title archive includes aliases, versions and narrative entries, so composition-level reconciliation is still required.
 7. Do not change either source JSON, Radio allowlist, controls, schedule, live Radio runtime or legacy store during this discovery phase.
+
+
+### Title-by-title crosswalk (read-only reconciliation)
+
+The first evidence crosswalk is stored in [RECONCILIATION-CROSSWALK.csv](./RECONCILIATION-CROSSWALK.csv). It is a review artifact only; it does not modify either source catalogue JSON or any Radio data.
+
+Current scan results:
+
+- 124 stable records in the current core catalogue.
+- 143 distinct working title-index entries extracted from archive sections 3 and 4.
+- 25 additional version/mix entries extracted from archive section 5.
+- 45 archive entries have an exact normalized full-title match to a stable catalogue title. Exact match is the only automatic ID assignment in the crosswalk.
+- 123 archive title/version rows remain unresolved or candidate-only; token-overlap suggestions are explicitly not assignments.
+- 80 current stable records do not have an exact title match in those archive sections. This is not proof that they are missing from the broader archive; it marks them for reconciliation.
+- 74 artwork files have exact normalized matches to catalogue titles in the legacy store artwork directory.
+- 69 of 70 buyer ZIP filenames have exact normalized matches to catalogue titles. One ZIP, `Martin Strayd - Vegan Millionaire.zip`, remains unmatched and must not be assigned by guess.
+- Four root-level MP3s are recorded as filename-based candidates against STRAYD-ID-013, -014, -018 and -063. They are not confirmed master/version matches.
+- 101 records in songs-db contain Apple Music track URLs. These are catalogue metadata matches; the crosswalk does not claim region-independent live availability without checking the individual release pages.
+
+Crosswalk rules:
+
+1. The CSV preserves archive wording, section provenance, stable IDs, catalogue title, artwork, ZIP, MP3 and Apple Music evidence in separate columns.
+2. Exact normalized title matches may be linked; candidate IDs and candidate assets are review suggestions only.
+3. No title-only fuzzy match is allowed to merge records. In particular, near-identical titles and versions remain separate until audio or authoritative release metadata confirms their relationship.
+4. Apple Music preview URLs are not master-download URLs. Buyer ZIP bundles, direct MP3s, streaming links and Radio YouTube versions remain distinct asset types.
+5. The 143 title index and 25 version entries are discovery inputs, not additional-song counts. Narrative chapters, aliases, mixes and stems must be classified before counting compositions.
+6. This scan inventories filenames and public metadata; it has not unpacked the buyer ZIPs or listened to/compared audio. ZIP contents and MP3 identity therefore remain unverified.
+
+No source catalogue JSON, Radio allowlist, Radio controls, schedule, live Radio runtime, legacy store, CNAME or DNS was changed.
