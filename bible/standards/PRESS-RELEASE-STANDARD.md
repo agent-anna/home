@@ -49,10 +49,10 @@ If a generator, template, offline fallback or human-edited draft inserts any of 
 Keep this order in every edition:
 
 1. `FOR IMMEDIATE RELEASE` and the campaign date.
-2. The exact recurring headline: **ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.**
+2. The exact recurring headline: **ONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.**
 3. A search-friendly subhead naming Martin Strayd and the exact complete song title.
 4. A short, news-led standfirst.
-5. A prominent hero using the selected song's official square CD artwork, the label **TODAY'S SINGLE OF THE DAY**, Martin Strayd and the exact complete song title.
+5. A prominent hero using the selected song's official square CD artwork, the label **SINGLE OF THE DAY**, Martin Strayd and the exact complete song title.
 6. The song story: a specific, interesting editorial angle that explains what makes this selection worth a listener's attention. Use verified song context where available. If the song's backstory is not documented, build a thoughtful interpretation from confirmed information without pretending it is the artist's stated intention.
 7. The artist and international radio context: a compact, factual paragraph using relevant biography facts and the approved global radio reach statement. Make the scale clear without padding.
 8. A brief DVS RADIO / The Daily Very Show context paragraph explaining the daily discovery format only where it adds news value.
@@ -95,7 +95,7 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved standfirst**
 
-"Today's SINGLE OF THE DAY brings one selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
+"Ok. Family . . SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
 
 **Song subhead template**
 
@@ -103,15 +103,15 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved radio fact**
 
-"Martin Strayd's music has recorded 12 radio spins across 11 countries on six continents: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador."
+"Martin Strayd's music has recorded real world radio spins across 11 countries on six continents: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador. Ask your DJ to play Martin Strayd,  and make sure you let Veg Anna know"
 
 **Presenter sign-off**
 
-"Presented by Veg Anna on DVS RADIO. The Daily Very Show. Stay tuned for the next discovery."
+"Presented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned."
 
 **Discovery heading**
 
-"DISCOVER STRAYD"
+"DISCOVER DVS RADIO"
 
 Use recurring copy sparingly. It establishes identity; it must not substitute for the actual news or song story. Do not append a bank of generic approved paragraphs to every release.
 
