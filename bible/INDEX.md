@@ -28,6 +28,10 @@ Welcome. This is the single starting point for ANNA's shared rules and operating
 - Song facts and artwork: [Master Catalogue](../strayd/core-catalog.json)
 - Social Maker source selection: [Campaign Manifest](../strayd/campaign-manifest.json)
 
+## Project operations
+
+- [Project Upgrade and Change-Control Workflow](UPGRADE-WORKFLOW.md) - safe, repeatable upgrades, validation, release gates and rollback.
+
 ## Authority
 
 The Master Bible governs ANNA's shared identity, mission and laws. The Social Media Bible governs social campaign writing. Specialist standards govern only their named subject. The catalogue JSON is the source of song facts. The campaign manifest tells Social Maker and its workflow which editorial sources to load.
