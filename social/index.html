@@ -576,8 +576,8 @@ async function runGroqCampaign(){
  if(String(result.catalog_id||"")!==expectedSongId||String(result.track||"")!==expectedSongTitle)throw Error("Groq returned a different song than the locked selection. Expected "+expectedSongTitle+" ["+expectedSongId+"], received "+String(result.track||"unknown")+" ["+String(result.catalog_id||"unknown")+"]. The result was rejected and your existing drafts were preserved.");
  const map={x:"x",tiktok:"tiktok",instagram:"instagram",facebook:"facebook",reels:"reels",shorts:"shorts"};
  const next={};for(const p of platforms)next[p.id]=dispatch[map[p.id]]||"";
- if(dispatch.ytTitle||dispatch.ytDesc)next.youtube=[dispatch.ytTitle,dispatch.ytDesc].filter(Boolean).join("\n\n");
- if(platforms.some(p=>!next[p.id].trim())||!dispatch.djIntro?.trim()||!dispatch.press?.trim())throw Error("The AI result is missing one or more required campaign assets. Existing starter drafts have been preserved.");
+ if(dispatch.ytTitle||dispatch.ytDesc){next.youtubeTitle=dispatch.ytTitle||"";next.youtube=dispatch.ytDesc||"";}
+ if(platforms.some(p=>!next[p.id].trim())||!next.youtubeTitle.trim()||!dispatch.djIntro?.trim()||!dispatch.press?.trim())throw Error("The AI result is missing one or more required campaign assets. Existing starter drafts have been preserved.");
  renderAssets(next);
  $("djIntro").value=dispatch.djIntro||"";
  $("pressEditor").value=dispatch.press||"";
