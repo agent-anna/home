@@ -221,6 +221,19 @@ test("seven separate editable platform assets are defined", () => {
   assert.doesNotMatch(inline[1], /next\.youtube=\[dispatch\.ytTitle,dispatch\.ytDesc\]/);
 });
 
+test("Reels and Shorts produce separate editable video-production briefs", () => {
+  assert.match(inline[1], /INSTAGRAM REELS \/ EDITABLE PRODUCTION BRIEF/);
+  assert.match(inline[1], /YOUTUBE SHORTS \/ EDITABLE PRODUCTION BRIEF/);
+  for (const marker of ["SHOT SEQUENCE:", "ON-SCREEN TEXT:", "APPROVED SONG EXCERPT:", "END CARD:"]) {
+    assert.ok(inline[1].includes(marker), "missing short-form video brief element: " + marker);
+  }
+  assert.match(inline[1], /REELS VIDEO EDIT BRIEF \+ CAPTION/);
+  assert.match(inline[1], /SHORTS VIDEO EDIT BRIEF \+ TITLE \+ DESCRIPTION/);
+  assert.match(socialBible, /Required video-production brief structure/);
+  assert.match(socialBible, /Catalogue ID/);
+  assert.match(socialBible, /Do not invent excerpt timestamps/);
+});
+
 
 test("Today's Single is read from the Radio schedule, not guessed", () => {
   assert.ok(radioSchedule.current);
