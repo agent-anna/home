@@ -56,5 +56,11 @@
         "The 10-part operating sequence"
       ]
     }
-  }
+  },
+  "clientRequiredFiles": [
+    "bible/SOCIAL-BIBLE.md",
+    "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
+  ]
 }
