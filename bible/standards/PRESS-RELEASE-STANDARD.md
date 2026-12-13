@@ -91,11 +91,11 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Campaign headline**
 
-"ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+"ONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY."
 
 **Approved standfirst**
 
-"Ok. Family . . SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
+"The SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
 
 **Song subhead template**
 
@@ -103,7 +103,7 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved radio fact**
 
-"Martin Strayd's music has recorded real world radio spins across 11 countries on six continents: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador. Ask your DJ to play Martin Strayd,  and make sure you let Veg Anna know"
+"Martin Strayd's music has recorded radio activity across 11 countries on six continents, with 12 radio spins: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador. Twelve radio spins are not twelve radio stations."
 
 **Presenter sign-off**
 
