@@ -46,6 +46,10 @@ Welcome. This is the single starting point for DVS's shared strategy, laws and o
 
 ## Authority
 
-The Master Bible governs ANNA's shared identity, mission and laws. The Social Media Bible governs social campaign writing. Specialist standards govern only their named subject. The catalogue JSON is the source of song facts. The campaign manifest tells Social Maker and its workflow which editorial sources to load.
+For the new Social Maker, the two connected Bibles are:
+- **Social Media Bible** - `SOCIAL-BIBLE.md`; campaign psychology, platform rules, originality and social sequence.
+- **Songs Bible** - `song-bible/`; A-Z index generated from the master JSON and additive per-song knowledge records keyed by stable song ID.
+
+The master catalogue JSON remains the only source of song identity and structured metadata. Press and Voice/Broadcast documents are supporting standards, not additional Bibles. The DVS Master Bible remains group-level governance and is not loaded as a third Social campaign rulebook. The campaign manifest tells Social Maker and its workflow which editorial sources to load.
 
 Applications must load only the sources they need. No application should ingest the entire Bible folder by default.
