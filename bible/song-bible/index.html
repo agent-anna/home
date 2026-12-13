@@ -149,9 +149,11 @@ function defaultKnowledge(id){
 }
 function validateKnowledge(record,id){
  if(!record||record.songId!==id)throw Error("Knowledge record ID does not match the selected master song.");
- const forbidden=["title","artist","art","artwork","releaseDate","portal","catalogueTotal"];
+ const forbidden=["id","catalogCode","title","artist","art","artwork","isrc","iswc","sourceType","promoStatus","releaseDate","doc","audio","portal","youtube","liveAlbum","total","catalogueTotal"];
  for(const key of forbidden)if(Object.prototype.hasOwnProperty.call(record,key))throw Error("Knowledge record duplicates master catalogue field: "+key);
- return {...defaultKnowledge(id),...record,lyrics:{...defaultKnowledge(id).lyrics,...(record.lyrics||{})},discovery:{...defaultKnowledge(id).discovery,...(record.discovery||{})}};
+ const merged={...defaultKnowledge(id),...record,lyrics:{...defaultKnowledge(id).lyrics,...(record.lyrics||{})},discovery:{...defaultKnowledge(id).discovery,...(record.discovery||{})}};
+ if(merged.lyrics.status==="verified"&&merged.lyrics.verificationStatus!=="verified")throw Error("Lyrics cannot be marked verified without verified provenance.");
+ return merged;
 }
 async function loadKnowledge(song){
  const id=songId(song);
