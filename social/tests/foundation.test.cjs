@@ -308,3 +308,26 @@ test("AI and audio jobs target the production main branch", () => {
   assert.ok(groq.includes('"id", "name", "objective"'));
   assert.ok(!groq.includes("git push origin HEAD:main"));
 });
+
+
+test("DVS three Core Laws govern the retained 19 operating laws", () => {
+  const master = fs.readFileSync(path.join(repoRoot, "bible/MASTER-BIBLE.md"), "utf8");
+  const index = fs.readFileSync(path.join(repoRoot, "bible/INDEX.md"), "utf8");
+  for (const law of [
+    "CORE LAW 1 - MEDIA COMPANY FIRST: ALWAYS-ON AMPLIFICATION",
+    "CORE LAW 2 - CURIOSITY BEFORE INFORMATION: STORY AND ATTENTION",
+    "CORE LAW 3 - CATALOGUE, SEO AND NETWORK FOREVER: EVERY CHANNEL ADDS A PIECE"
+  ]) {
+    assert.ok(master.includes(law), "missing DVS strategic law: " + law);
+  }
+  assert.match(master, /DVS BROADCAST RADIO & ENTERTAINMENT GROUP/);
+  assert.match(master, /DVS RADIO is its broadcast identity/);
+  assert.match(master, /Martin Strayd is the first featured artist/);
+  assert.match(master, /We amplify the signal, not merely the song/);
+  assert.match(master, /Future multilingual campaigns should preserve each platform's psychology/);
+  assert.match(master, /Platform psychology is not confined to written posts/);
+  assert.match(master, /The \\*\\*19 operating laws\\*\\* below are the practical behaviours/);
+  const operatingLaws = master.match(/^## LAW #\\d+ - /gm) || [];
+  assert.equal(operatingLaws.length, 19, "all 19 detailed operating laws remain beneath the Core Laws");
+  assert.match(index, /three Core Laws and 19 supporting operating laws/);
+});
