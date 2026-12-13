@@ -31,8 +31,8 @@ Build each post around a clear sequence suited to its platform: **attention → 
 
 
 The campaign has two stages:
-1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
-2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another.
+1. **Stage A - Social editorial:** create only the operator-selected platform-native outputs (up to seven), each with a distinct psychological purpose, audience relationship, narrative angle and action. Stage A must also produce one publication-ready press release and one short, natural DJ spoken intro. The press release and DJ intro are mandatory even when some or all social platforms are unselected.
+2. **Stage B - Radio adaptation:** later, the Radio workflow may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another. Social Maker does not generate or replace the full connected Radio dialogue.
 
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
