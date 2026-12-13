@@ -171,3 +171,14 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 - [Verified Links and Catalogue Rights](references/STRAYD-LINKS-AND-RIGHTS.md)
 - [STRAYD Social Media Bible](SOCIAL-BIBLE.md)
 - [Master Song Catalogue](../strayd/core-catalog.json)
+
+
+## SONG BIBLE LAW - ONE MASTER CATALOGUE, GROWING KNOWLEDGE
+
+The Song Bible is a live knowledge layer joined to the master catalogue, never a second catalogue. The exact title, artwork, artist identity and catalogue facts must always come from `strayd/core-catalog.json`. Song knowledge is additive and keyed only by stable song ID.
+
+The Song Bible interface must generate its A-Z table of contents and title search from the current master JSON. It must show every master song automatically, including an empty placeholder when no research exists. The operator searches by title; IDs remain internal join keys. Adding a song to the master JSON must make it appear without a second entry or manually maintained index.
+
+Per-song knowledge records may add lyrics and their provenance, song story, recording history, touring cities and venues, dated radio plays, chart entries, press coverage and discovery keywords. Each factual update requires a source and verification state. These records must not duplicate title, artist, artwork, release date or other master-catalogue fields. Radio-play history is evidence only and never grants playback approval.
+
+Follow [Song Bible Architecture](catalogue/SONG-BIBLE-ARCHITECTURE.md) for the data model, A-Z interface, agent evidence rules and completeness tests. Follow [Catalogue Reader Audit](catalogue/CATALOGUE-READER-AUDIT.md) for the current inventory of maintained and legacy readers. Do not redirect or retire legacy Radio pages until their status is confirmed and a no-loss migration is approved.
