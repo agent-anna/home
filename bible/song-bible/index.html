@@ -100,12 +100,18 @@ const collator=new Intl.Collator("en",{sensitivity:"base",numeric:true});
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(message,warning=false){$("sourceStatus").textContent=message;$("sourceStatus").className="status"+(warning?" warn":"");}
 function sourceValue(text,label){const line=String(text||"").split("\n").find(row=>row.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():"";}
-function resolveArtwork(value){
+function resolveCatalogueUrl(value,legacyLabel,canonicalLabel){
  let url=String(value||"").trim();
- const legacy=sourceValue(rightsText,"Legacy artwork prefix");
- const canonical=sourceValue(rightsText,"Canonical artwork base");
+ const legacy=sourceValue(rightsText,legacyLabel);
+ const canonical=sourceValue(rightsText,canonicalLabel);
  if(legacy&&canonical&&url.startsWith(legacy))url=canonical+url.slice(legacy.length);
  return /^https:\/\//i.test(url)?url:"";
+}
+function resolveArtwork(value){return resolveCatalogueUrl(value,"Legacy artwork prefix","Canonical artwork base");}
+function renderMasterMeta(song){
+ const details=[["Artist",catalogue.artist],["Catalogue type",song.sourceType],["Release date",song.releaseDate],["Status",song.promoStatus],["ISRC",song.isrc],["ISWC",song.iswc]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=="");
+ const links=[["Artist portal",resolveCatalogueUrl(song.portal,"Legacy artist portal prefix","Canonical artist portal base")],["YouTube",song.youtube],["Live album",song.liveAlbum],["Audio",song.audio]].filter(([,v])=>/^https:\/\//i.test(String(v||"")));
+ return '<dl>'+details.map(([label,value])=>'<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join("")+'</dl>'+(links.length?'<p>'+links.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join(" · ")+'</p>':"");
 }
 function artworkPlaceholder(title){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#171017"/><text x="300" y="280" text-anchor="middle" fill="#ff1e9c" font-family="Arial" font-size="28" font-weight="700">SONG BIBLE</text><text x="300" y="335" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">'+esc(title).slice(0,45)+'</text></svg>';
@@ -158,7 +164,7 @@ function renderText(value){
  if(value===null||value===undefined||value==="")return '<p class="empty">No information collected yet.</p>';
  if(Array.isArray(value)){
   if(!value.length)return '<p class="empty">No information collected yet.</p>';
-  return '<ul>'+value.map(item=>'<li>'+esc(typeof item==="string"?item:JSON.stringify(item))+'</li>').join("")+'</ul>';
+  return '<ul>'+value.map(item=>'<li>'+esc(typeof item==="string"?item:(item.text||item.title||JSON.stringify(item)))+'</li>').join("")+'</ul>';
  }
  if(typeof value==="object")return '<dl>'+Object.entries(value).filter(([k,v])=>v!==""&&v!==null&&v!==undefined&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>'<dt><strong>'+esc(k.replace(/([A-Z])/g," $1"))+'</strong></dt><dd>'+esc(Array.isArray(v)?v.join(", "):typeof v==="object"?JSON.stringify(v):v)+'</dd>').join("")+'</dl>';
  return '<p>'+esc(value)+'</p>';
@@ -197,7 +203,7 @@ async function selectSong(id){
  if(!song)return;
  selectedSong=song;renderToc();
  $("selectedTitle").textContent=song.title;
- $("catalogueMeta").textContent="Artist: "+catalogue.artist+" · Catalogue details loaded from the master JSON.";
+ $("catalogueMeta").innerHTML=renderMasterMeta(song);
  const art=resolveArtwork(song.art);
  $("cover").src=art||artworkPlaceholder(song.title);
  $("cover").alt="Artwork for "+song.title;
