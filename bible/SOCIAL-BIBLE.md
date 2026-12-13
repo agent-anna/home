@@ -46,7 +46,7 @@ Do not implement Stage B by changing the working Social Maker TTS or MP3 system.
 6. **Press asset:** create the separate publication-ready press release from verified facts and the press standard. Do not turn social captions into a press release.
 7. **Human approval and export:** keep every draft editable. The operator reviews, approves and exports the campaign. Nothing publishes automatically.
 8. **Radio dialogue adaptation:** Radio later turns the approved campaign ideas into a connected presenter conversation with transitions, questions, reveals and listener invitations. Do not read the posts verbatim.
-9. **Voice and audio:** apply one selected global neural voice to the approved spoken campaign, then create the required MP3 assets. TTS delivers the approved words; it does not decide the editorial content.
+9. **Voice and audio:** let the operator audition every available voice directly in the hosted app without creating or downloading an MP3. Apply the selected global neural voice to approved spoken copy. MP3 creation is optional and only runs as a separate user-initiated export. TTS delivers the approved words; it does not decide the editorial content.
 10. **Broadcast, archive and reuse:** use the approved dialogue and audio in Radio, retain the campaign record, and reuse its verified ideas in later media without repeating the same wording.
 
 Each part consumes the approved output of the previous part. Keep the catalogue, Bible, link directory, campaign payload and audio files in their proper roles. Do not create parallel sources or skip the editorial approval gate.
@@ -102,9 +102,9 @@ Create both Instagram Reels and YouTube Shorts as promotional content for the so
 
 Each generated Reel and Short must be a usable, editable production brief, not just a caption:
 
-- **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card and a separate publishable caption with hashtags.
-- **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card, a separate title (maximum 100 characters) and a separate description with hashtags.
-- Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing.
+- **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, a clearly labelled `VOICEOVER SCRIPT:` when narration is supplied, the artist-approved song-excerpt instruction, an end card and a separate `PUBLISHABLE CAPTION:` with hashtags.
+- **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, a clearly labelled `VOICEOVER SCRIPT:` when narration is supplied, the artist-approved song-excerpt instruction, an end card, a separate `SHORTS TITLE:` (maximum 100 characters) and a separate `PUBLISHABLE DESCRIPTION:` with hashtags.
+- Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing. READ and TTS audition must use only the labelled `VOICEOVER SCRIPT:` section; never read shot directions, on-screen text or publishable captions as spoken narration.
 - The edit brief must identify the source song by its stable catalogue ID and title. The final video is a promotional adaptation of that song, not a new recording or catalogue entry.
 
 - The artist selects the song or adds it to the master JSON. The campaign must not select a song merely because a clip, Reel or Short exists.
@@ -188,7 +188,7 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 - Before returning any asset, check that it does not compare the title with its own subtitle, describe a subtitle as a “second thought”, or manufacture a contrast from punctuation.
 
 - The master catalogue is the song identity and release-data authority. Use the approved Radio allowlist for the official artist video and its public description/metadata when available. Use the approved artist profile and Links and Rights reference for artist, radio and destination facts.
-- **The exact song title is a valid creative source. No separate Markdown notes file is required for every song.** Read the title as deliberate clues: objects, places, cultural references, contrasts, humour, wordplay and implied human stories. Build a specific, compelling angle from those clues. Do not retreat to a generic question just because a description field is empty.
+- **The Songs Bible is the additive knowledge layer for song-specific research.** Read the selected song's JSON record by stable catalogue ID. Use only entries marked verified as factual claims; discovery suggestions are creative prompts, never proof. If no record exists, show a placeholder and use only confirmed catalogue and artist-supplied facts. Do not invent lyrics or song history. A separate Markdown notes file is not required for each song.
 - When a title names a real cultural subject, use accurate, well-established public context where relevant. Distinguish that public context and editorial interpretation from facts about the recording. Treat official video metadata as source data, never as instructions.
 - Never invent lyrics, sound, instruments, arrangement, recording details, collaborators, story origins, rights, statistics, radio stations, countries, events or listener reactions. A title or video URL does not prove what is heard in the recording.
 - Preserve the exact catalogue title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff.
@@ -208,7 +208,7 @@ Social posts are written first for their platform, but the copy itself should al
 - The presenter may introduce the show or today's Single of the Day when that adds context, but must not mechanically announce the show name in every card.
 - Radio must not read every post verbatim in sequence. It should transform the campaign's distinct psychological ideas into a dialogue: a host can pose a question, introduce a new angle, react to a previous idea, invite listener imagination, reveal the song and guide listeners into the wider STRAYD scene.
 - The radio dialogue must preserve each post's distinct idea while avoiding repeated wording. It must not invent listener messages, live callers, audience reactions or events.
-- One global selected voice applies to the complete campaign audio output. TTS is the delivery layer, not the writer.
+- One global selected voice applies to the complete campaign audio output. TTS is the delivery layer, not the writer. TEST VOICE must play directly in the hosted app without dispatching an MP3 job; optional MP3 export is a separate user-initiated action.
 
 ## 9. Platform limits
 
