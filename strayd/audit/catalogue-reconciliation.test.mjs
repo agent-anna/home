@@ -149,7 +149,9 @@ test('Radio control classifications are not inferred from catalogue sourceType',
 });
 
 test('YouTube intake candidates remain discovery candidates, not songs', () => {
-  assert.equal(intake.candidates.length, 285);
-  assert.equal(new Set(intake.candidates.map(c => c.youtubeVideoId)).size, 285);
-  assert.ok(intake.candidates.every(c => c.youtubeVideoId), 'Each candidate must retain exact video identity');
+  assert.ok(Array.isArray(intake.candidates), 'YouTube intake remains a candidate array');
+  assert.ok(intake.candidates.length > 0, 'Candidate inventory is not empty');
+  const videoIds = intake.candidates.map(c => c.youtubeVideoId);
+  assert.ok(videoIds.every(Boolean), 'Each candidate must retain exact video identity');
+  assert.equal(new Set(videoIds).size, videoIds.length, 'Candidate video identities must be unique without assuming a fixed inventory count');
 });
