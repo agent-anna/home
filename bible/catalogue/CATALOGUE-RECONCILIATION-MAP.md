@@ -444,3 +444,18 @@ A direct source trace found additional concrete mismatches:
 - The loader has two `cache: "no-store"` source-fetch sites in the application (the shared source loader and voice catalogue loader). Any cache improvement must preserve deliberate voice refresh and current source freshness.
 
 **Implementation order recommended:** first build a test-only manifest validator that verifies every required path exists, declared headings exist exactly once, and each app-consumed source is declared. Then use that validator to simplify the runtime loader. Do not remove Master Bible or Voice Standard from the manifest until their purpose has been resolved and the artist-approved source contract is updated.
+
+
+## DVS strategic umbrella - three Core Laws
+
+The Master Bible now establishes DVS BROADCAST RADIO & ENTERTAINMENT GROUP as the media and entertainment umbrella; DVS RADIO as its broadcast identity; The Daily Very Show as its daily presenter-led programme; ANNA as its voice; and Martin Strayd as its first featured artist and current launch focus.
+
+The three Core Laws are now the top-level strategic authority:
+
+1. **Media Company First - Always-On Amplification:** coordinate broadcast, presenter dialogue, press, podcast-style storytelling and platform-native social around the daily SINGLE OF THE DAY. The product is amplification of the signal, not merely the song.
+2. **Curiosity Before Information - Story and Attention:** use ethical platform-aware storytelling to earn attention, then provide verified context and a useful action. No invented facts or inflated claims.
+3. **Catalogue, SEO and Network Forever:** build durable search assets and make each channel a distinct piece of one connected campaign. Carry platform psychology into broadcast dialogue through natural adaptation, not caption-reading. Future multilingual work must adapt cultural and platform use cases, not merely translate generic copy.
+
+The existing 19 operating laws are retained as implementation laws beneath the three Core Laws, not discarded or treated as a competing umbrella. The Social Bible, Voice and Broadcast Standard, Press Release Standard, artist profile and master catalogue keep their specialist authority.
+
+Important factual guardrail: the approved artist profile verifies radio activity across 11 countries and six continents, with 12 radio spins. It does not currently verify chart positions. Campaign copy must not upgrade radio activity into chart claims without a separate verified source.
