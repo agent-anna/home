@@ -1,6 +1,6 @@
 # STRAYD / ANNA System Map
 
-_Generated: 2026-12-13 00:07 UTC. This is an orientation map, not a policy or source of authority._
+_Generated: 2026-12-13 00:08 UTC. This is an orientation map, not a policy or source of authority._
 
 ## Governing documents
 
