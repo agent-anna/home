@@ -23,6 +23,20 @@ test("application JavaScript and service worker parse", () => {
   assert.doesNotThrow(() => new vm.Script(sw));
 });
 
+test("campaign facts and canonical destinations are read from approved sources, not hard-coded in the app", () => {
+  assert.doesNotMatch(html, /150\+/);
+  assert.doesNotMatch(html, /radio\.strayd\.com/);
+  assert.doesNotMatch(html, /DISCOVER STRAYD/);
+  assert.match(html, /function approvedCampaignHeadline\(\)/);
+  assert.match(html, /function approvedDiscoveryHeading\(\)/);
+  assert.match(html, /function catalogueArtist\(\)/);
+  assert.match(html, /function validateMasterCatalogue\(data\)/);
+  assert.match(html, /The canonical DVS RADIO destination is missing from Links and Rights/);
+  assert.doesNotMatch(groqWorkflow, /catalogue of more than 150 songs/);
+  assert.doesNotMatch(groqWorkflow, /track\.get\("artist"\) or "Martin Strayd"/);
+  assert.match(groqWorkflow, /Bible-approved discovery heading and destinations/);
+});
+
 test("the live master catalogue is the app's song source", () => {
   assert.equal(catalogue.songs.length, catalogue.total);
   assert.ok(catalogue.songs.length > 100);
@@ -148,7 +162,9 @@ test("offline press fallback follows the current standard and contains no owners
     }
   );
   assert.match(release, /FOR IMMEDIATE RELEASE/);
-  assert.match(release, /ONE ARTIST\. 150\+ SONGS\. A NEW STRAYD DISCOVERY EVERY DAY\./);
+  const approvedHeadline = pressStandard.match(/^\*\*Campaign headline\*\*\s*\n\s*"([^"]+)"/m)?.[1];
+  assert.ok(approvedHeadline, "the Press Release Standard supplies the campaign headline");
+  assert.ok(release.includes(approvedHeadline), "the fallback release uses the Bible-approved headline");
   assert.match(release, /Martin Strayd's Test Song takes the spotlight/);
   assert.match(release, /11 countries across six continents, with 12 radio spins/);
   for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
