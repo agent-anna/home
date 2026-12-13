@@ -326,8 +326,8 @@ test("DVS three Core Laws govern the retained 19 operating laws", () => {
   assert.match(master, /We amplify the signal, not merely the song/);
   assert.match(master, /Future multilingual campaigns should preserve each platform's psychology/);
   assert.match(master, /Platform psychology is not confined to written posts/);
-  assert.match(master, /The \\*\\*19 operating laws\\*\\* below are the practical behaviours/);
-  const operatingLaws = master.match(/^## LAW #\\d+ - /gm) || [];
+  assert.match(master, /The \*\*19 operating laws\*\* below are the practical behaviours/);
+  const operatingLaws = master.match(/^## LAW #\d+ - /gm) || [];
   assert.equal(operatingLaws.length, 19, "all 19 detailed operating laws remain beneath the Core Laws");
   assert.match(index, /three Core Laws and 19 supporting operating laws/);
 });
