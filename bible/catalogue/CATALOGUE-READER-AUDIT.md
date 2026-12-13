@@ -23,7 +23,7 @@ These pages still read `songs-db.json` alongside `core-catalog.json` or another 
 | `strayd/radio-stream.html` | Loads both JSON files and merges records by cleaned title. | Radio-adjacent legacy page; do not change until its live/legacy status is confirmed and a no-loss cutover is approved. |
 | `strayd/social.html` | Merges `songs-db.json`, `core-catalog.json` and `strayd-artist-live.json` by normalized title; contains a hard-coded ADHD fallback if loading produces no songs. | Legacy Social implementation with a competing song source and hard-coded fallback. The maintained Social Maker is `social/index.html`; do not treat this page as authoritative. |
 
-`body/index.html` contains a command prompt that still tells ANNA to review `strayd/songs-db.json`. It is not itself a catalogue reader, but the instruction is stale and should be redirected to the master JSON after the relevant command flow is checked.
+`body/index.html` contained stale ANNA dashboard prompts for `strayd/songs-db.json` and `04-song-catalog.md`. Those prompts have now been redirected to `strayd/core-catalog.json` and the current Bible index/master rules.
 
 ## Confirmed catalogue discrepancy
 
