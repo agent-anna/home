@@ -126,7 +126,9 @@ function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.strin
 async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
 async function loadSources(){try{
 const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
-const paths=[CATALOG_PATH,...manifest.requiredFiles,manifest.verifiedSongVideoSource].filter(Boolean);
+const clientFiles=manifest.clientRequiredFiles||manifest.requiredFiles;
+if(!Array.isArray(clientFiles)||clientFiles.some(path=>!manifest.requiredFiles.includes(path)))throw Error("The campaign manifest clientRequiredFiles must be a subset of requiredFiles.");
+const paths=[CATALOG_PATH,...clientFiles,manifest.verifiedSongVideoSource].filter(Boolean);
 const loaded=await Promise.all(paths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
 catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
 const videoPath=manifest.verifiedSongVideoSource;const videoRegister=videoPath&&sources[videoPath]?JSON.parse(sources[videoPath].text):{entries:[]};verifiedVideos={};(videoRegister.entries||[]).filter(v=>v.approved===true&&v.enabled===true&&v.hold!==true&&v.contentVerified===true&&v.youtubeVideoId).forEach(v=>{const existing=verifiedVideos[v.songId];if(!existing||(v.trackType==="official-release"&&existing.trackType!=="official-release"))verifiedVideos[v.songId]=v;});
