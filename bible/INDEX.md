@@ -25,6 +25,8 @@ Welcome. This is the single starting point for DVS's shared strategy, laws and o
 ## Catalogue governance
 
 - [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) - stable-ID field map, source preservation, conflicts and no-loss acceptance gates. Audit/design only until an approved migration is implemented.
+- [Song Bible Architecture](catalogue/SONG-BIBLE-ARCHITECTURE.md) - generated A-Z knowledge layer joined to the master JSON; additive facts only, with source and verification status.
+- [Catalogue Reader Audit](catalogue/CATALOGUE-READER-AUDIT.md) - maintained and legacy readers, duplicate catalogue risks and controlled migration plan.
 
 ## System and data
 
