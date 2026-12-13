@@ -107,7 +107,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 "use strict";
 const BRANCH="main",RAW="https://raw.githubusercontent.com/agent-anna/home/"+BRANCH+"/";
 const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json",DAILY_SCHEDULE_PATH="strayd/radio-schedule.json";
-const CACHE_PREFIX="strayd_stage1_source_",DRAFT_KEY="strayd_stage1_campaign_v1";
+const CACHE_PREFIX="strayd_stage1_source_v2_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
 {id:"tiktok",name:"TikTok",ruleName:"TikTok"},
 {id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
@@ -121,9 +121,9 @@ let sources={},catalogue=null,manifest=null,selected=null,dailySongId="",dailySt
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
-function cached(path){try{return localStorage.getItem(CACHE_PREFIX+path)}catch(e){return null}}
-function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,value)}catch(e){}}
-async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old,source:"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
+function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
+async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
 async function loadSources(){try{
 const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
 const paths=[CATALOG_PATH,...manifest.requiredFiles,manifest.verifiedSongVideoSource].filter(Boolean);
@@ -139,8 +139,9 @@ if(!radioLine)throw Error("The canonical DVS RADIO destination is missing from L
 radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
 if(!/^https:\/\//i.test(radioUrl))throw Error("The canonical DVS RADIO destination is not a valid HTTPS URL.");
 renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
-const offline=loaded.some(x=>x.source==="saved offline")||m.source==="saved offline";
-setStatus("Catalogue and required campaign references loaded. "+(offline?"Saved local source copies are being used where needed.":"Fresh source copies saved for offline use after this visit."),"good");
+const offline=loaded.some(x=>x.source.startsWith("saved offline"))||m.source.startsWith("saved offline");
+const stale=loaded.some(x=>x.source.includes("older than 7 days"))||m.source.includes("older than 7 days");
+setStatus("Catalogue and required campaign references loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved local source copies are being used where needed.":"Fresh source copies saved for offline use after this visit."),stale?"warn":"good");
 $("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
 const restored=restoreDraft();if(!restored&&catalogue.songs.length){const initialId=dailySongId||catalogue.songs[0].id;selectSong(initialId);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
 }catch(error){setStatus("Source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The app will not invent catalogue facts. Connect to the repository once so it can save the source files for offline use."}} 
