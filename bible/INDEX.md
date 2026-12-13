@@ -1,10 +1,10 @@
-# ANNA BIBLE
+# DVS BROADCAST RADIO & ENTERTAINMENT GROUP - BIBLE
 
-Welcome. This is the single starting point for ANNA's shared rules and operating references.
+Welcome. This is the single starting point for DVS's shared strategy, laws and operating references. The three Core Laws are the strategic umbrella; the 19 operating laws and specialist standards put them into practice.
 
 ## ANNA's foundation
 
-- [ANNA Master Bible](MASTER-BIBLE.md) - shared identity, mission and the 19 laws
+- [DVS Master Bible](MASTER-BIBLE.md) - group identity, the three Core Laws and 19 supporting operating laws
 - [Operating Protocol](OPERATING-PROTOCOL.md) - how the system is run and protected
 - [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) - presenter identity and spoken content
 
