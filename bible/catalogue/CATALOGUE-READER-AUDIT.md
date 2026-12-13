@@ -49,6 +49,8 @@ Do not merge by title. The legacy-only ID 121 must be reviewed against the maste
 - Maintained Social Maker no longer contains a hard-coded catalogue-count claim or default DVS RADIO URL.
 - Social Maker's runtime Bible source list is separated from the full campaign workflow source list, avoiding unnecessary browser downloads.
 - Offline source cache is versioned, timestamped and visibly warns when fallback data is older than seven days.
+- Added the Song Bible A-Z interface. It loads title and artwork from the master JSON and automatically renders empty knowledge placeholders when a per-song research record does not yet exist.
+- Added the additive knowledge-record schema and agent update instructions.
 - Main Radio and protected catalogue/Radio JSON files were not changed in this work.
 
 ## Remaining controlled work
@@ -56,4 +58,4 @@ Do not merge by title. The legacy-only ID 121 must be reviewed against the maste
 1. Confirm whether `strayd/radio-stream.html`, `strayd/catalog-filter.html` and `strayd/social.html` are still linked or deployed before redirecting or retiring them.
 2. Reconcile `songs-db.json` against the master by stable ID and field-level evidence; do not delete or merge away ID 121.
 3. Redirect stale prompts and legacy pages to the maintained master-catalogue readers only after the user approves the cutover.
-4. Implement the Song Bible as a generated knowledge layer following [Song Bible Architecture](SONG-BIBLE-ARCHITECTURE.md).
+4. Add per-song knowledge records only as researched material is collected. Do not create empty record files; the interface supplies placeholders automatically.
