@@ -3,6 +3,7 @@
   "purpose": "Two connected authorities: the Social Media Bible governs campaigns and platform psychology; the Songs Bible provides additive, sourced knowledge by stable song ID. The master catalogue JSON remains the only song list and the source of song identity and structured metadata. Press and voice standards support execution; approved video IDs remain in canonical Radio records.",
   "requiredFiles": [
     "bible/SOCIAL-BIBLE.md",
+    "bible/song-bible/record.schema.json",
     "bible/MASTER-BIBLE.md",
     "bible/VOICE-AND-BROADCAST-STANDARD.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
@@ -67,6 +68,12 @@
     "bible/SOCIAL-BIBLE.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
-    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
-  ]
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+    "bible/song-bible/record.schema.json"
+  ],
+  "songsBible": {
+    "indexFile": "bible/song-bible/index.html",
+    "recordsPath": "bible/song-bible/records/",
+    "schemaFile": "bible/song-bible/record.schema.json"
+  }
 }
