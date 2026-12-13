@@ -53,12 +53,14 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 
 ## 2. Authority and source of truth
 
-- This Bible is the authority for social psychology, platform-native writing, originality and campaign sequencing.
-- [ANNA Master Bible](MASTER-BIBLE.md) controls shared identity, mission and the 19 laws.
+- This Social Media Bible is the authority for social psychology, platform-native writing, originality and campaign sequencing.
+- The separate [Songs Bible](song-bible/index.html) is the additive knowledge layer for the selected song. It is joined by stable catalogue ID and never duplicates master catalogue fields.
 - [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) controls press copy.
+- [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) controls presenter identity, spoken copy and voice audition.
 - [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) controls destinations, payments, ownership and permissions.
-- [Master Catalogue](../strayd/core-catalog.json) controls song metadata and artwork references.
+- [Master Catalogue](../strayd/core-catalog.json) controls song identity, titles, artwork and structured catalogue metadata.
 - The campaign manifest in `strayd/campaign-manifest.json` tells applications which sources to load.
+- The DVS Master Bible remains group-level governance; the new Social Maker reads the Social Media Bible and the selected song's Songs Bible record, not a third campaign rulebook.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
 ## 2A. Verified international radio reach
