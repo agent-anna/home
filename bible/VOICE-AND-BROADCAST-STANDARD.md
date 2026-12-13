@@ -9,6 +9,15 @@
 - The delivery is warm, confident, charismatic, quick-witted and musically authoritative - classic FM / MTV countdown energy with the intimacy of a great radio host. It must sound human, not synthetic, corporate or generic.
 - Vary introductions and transitions. Do not use the same call-sign or sign-off mechanically.
 
+## Voice audition and optional MP3 export
+
+- Every voice in the loaded voice catalogue must be auditionable directly from the hosted Social Maker voice-selection screen.
+- The control label is **TEST VOICE**. Audition plays the selected voice directly; it must not create, download or dispatch an MP3.
+- MP3 creation is optional and separate. It occurs only after an explicit user action through the GitHub Actions export workflow.
+- Voice audition and optional MP3 export run through the hosted GitHub repository workflow. Do not require a local service, local installation or manual computer setup.
+- Keep provider/engine labels such as Microsoft out of the public voice display. Show the voice's human-readable name, country and gender where available.
+- Changing voice selection must persist the exact selected voice and the generated speech must use that same voice.
+
 ## Spoken audio
 - Remove URLs, hashtags, raw symbols and visual-only labels before speech.
 - Do not read dates, copyright footers or metadata unless the format explicitly requires them.
