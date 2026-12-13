@@ -80,7 +80,10 @@ jobs:
               if "**" + anchor + "**" not in standard:
                   raise SystemExit("The Press Release Standard is missing anchor: " + anchor)
 
-          for fact in ("150+ songs", "11 countries across six continents, with 12 radio spins", "Vegch Anna is pronunciation guidance for speech only."):
+          if "150+ songs" not in standard.casefold():
+              raise SystemExit("The Press Release Standard is missing the single approved public catalogue-scale claim.")
+
+          for fact in ("11 countries across six continents, with 12 radio spins", "Vegch Anna is pronunciation guidance for speech only."):
               if fact.casefold() not in profile.casefold():
                   raise SystemExit("The artist profile is missing the approved fact: " + fact)
 
