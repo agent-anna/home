@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Song Bible - Master Catalogue Knowledge</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#151515;--panel2:#1d1d1d;--pink:#ff1e9c;--text:#f7f7f7;--muted:#b8b8b8;--line:#3b3b3b;--warn:#ffd27a}
+*{box-sizing:border-box}
+html{font-size:18px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 Arial,Helvetica,sans-serif}
+a{color:#ff8ac9}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#000;padding:10px;z-index:5}
+.skip:focus{left:8px}
+header{padding:24px clamp(16px,4vw,44px);border-bottom:2px solid var(--pink);background:#050505}
+.brand{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;letter-spacing:.07em}
+.brand span{color:var(--pink)}
+.sub{color:var(--muted);margin-top:4px}
+main{max-width:1440px;margin:auto;padding:22px clamp(14px,3vw,36px) 60px}
+.status{padding:12px 16px;border-left:5px solid var(--pink);background:#171017;border-radius:8px;margin:14px 0}
+.status.warn{border-color:var(--warn)}
+.layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.5fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+h1{font-size:1.7rem;margin:0 0 6px}
+h2{font-size:1.35rem;margin:0 0 10px}
+h3{font-size:1.05rem;margin:20px 0 8px}
+p{margin:8px 0}
+label{display:block;font-weight:800;margin:0 0 7px}
+input{width:100%;padding:13px;background:#080808;color:#fff;border:2px solid #555;border-radius:8px}
+.help{font-size:.86rem;color:var(--muted)}
+.count{color:var(--muted);font-size:.84rem;margin:10px 0}
+.toc{max-height:72vh;overflow:auto;padding-right:6px}
+.letter{margin:18px 0 6px;color:var(--pink);font-size:.9rem;letter-spacing:.12em}
+.song-link{display:block;width:100%;text-align:left;background:#101010;color:var(--text);border:1px solid #444;border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;overflow-wrap:anywhere}
+.song-link:hover{border-color:var(--pink)}
+.song-link[aria-current=true]{border:2px solid var(--pink);background:#241321}
+.song-view{display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr);gap:20px;align-items:start}
+.cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#222;border:1px solid #555}
+.song-title{font-size:clamp(1.35rem,3vw,2rem);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.9rem}
+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.section h3{margin:0 0 8px;color:#ff8ac9}
+.empty{color:var(--muted);background:#101010;border:1px dashed #555;padding:12px;border-radius:8px}
+ul{padding-left:22px}
+li{margin:6px 0}
+.event{border-left:3px solid #74405f;padding:8px 12px;margin:8px 0;background:#101010;border-radius:0 8px 8px 0}
+.event-title{font-weight:800}
+.event-meta{font-size:.86rem;color:var(--muted)}
+.lyrics{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c0c0c;padding:14px;border-radius:8px}
+footer{padding:20px;border-top:1px solid var(--line);color:var(--muted);text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.toc{max-height:440px}.song-view{grid-template-columns:150px minmax(0,1fr)}}
+@media(max-width:520px){.song-view{grid-template-columns:1fr}.cover{max-width:260px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#songContent">Skip to selected song</a>
+<header>
+ <div class="brand">SONG <span>//</span> BIBLE</div>
+ <div class="sub">One master catalogue. One growing knowledge record. No duplicate song list.</div>
+</header>
+<main>
+ <h1>Song Bible</h1>
+ <p>Find any song by its title. The title, cover artwork and catalogue information are read live from the master catalogue. Research and history are joined separately by the song's internal record ID.</p>
+ <div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the master catalogue…</div>
+ <div class="layout">
+  <aside class="panel" aria-label="A to Z song contents">
+   <h2>A-Z song titles</h2>
+   <label for="songSearch">Search by song title</label>
+   <input id="songSearch" type="search" placeholder="Type a song title…" autocomplete="off">
+   <div class="count" id="songCount" aria-live="polite">Loading titles…</div>
+   <nav class="toc" id="songToc" aria-label="Songs in alphabetical order"><p class="help">The song index will appear here.</p></nav>
+  </aside>
+  <section class="panel" id="songContent" aria-label="Selected song knowledge" tabindex="-1">
+   <div class="song-view">
+    <img id="cover" class="cover" alt="No song selected" hidden>
+    <div>
+     <div class="meta">MASTER CATALOGUE RECORD</div>
+     <div class="song-title" id="selectedTitle" aria-live="polite">Select a song from the A-Z list</div>
+     <div class="meta" id="catalogueMeta"></div>
+    </div>
+   </div>
+   <div id="knowledgeStatus" class="status" role="status" aria-live="polite">Song knowledge will appear here.</div>
+   <div id="knowledgeSections"></div>
+  </section>
+ </div>
+</main>
+<footer>Song identity and artwork always come from the master catalogue.</footer>
+<script>
+"use strict";
+const DATA_ROOT="../../";
+const CATALOG_PATH=DATA_ROOT+"strayd/core-catalog.json";
+const RIGHTS_PATH=DATA_ROOT+"bible/references/STRAYD-LINKS-AND-RIGHTS.md";
+const RECORD_ROOT="records/";
+const $=id=>document.getElementById(id);
+let catalogue=null,rightsText="",selectedSong=null,visibleSongs=[];
+const collator=new Intl.Collator("en",{sensitivity:"base",numeric:true});
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(message,warning=false){$("sourceStatus").textContent=message;$("sourceStatus").className="status"+(warning?" warn":"");}
+function sourceValue(text,label){const line=String(text||"").split("\n").find(row=>row.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():"";}
+function resolveCatalogueUrl(value,legacyLabel,canonicalLabel){
+ let url=String(value||"").trim();
+ const legacy=sourceValue(rightsText,legacyLabel);
+ const canonical=sourceValue(rightsText,canonicalLabel);
+ if(legacy&&canonical&&url.startsWith(legacy))url=canonical+url.slice(legacy.length);
+ return /^https:\/\//i.test(url)?url:"";
+}
+function resolveArtwork(value){return resolveCatalogueUrl(value,"Legacy artwork prefix","Canonical artwork base");}
+function renderMasterMeta(song){
+ const details=[["Artist",catalogue.artist],["Catalogue type",song.sourceType],["Release date",song.releaseDate],["Status",song.promoStatus],["ISRC",song.isrc],["ISWC",song.iswc]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=="");
+ const links=[["Artist portal",resolveCatalogueUrl(song.portal,"Legacy artist portal prefix","Canonical artist portal base")],["YouTube",song.youtube],["Live album",song.liveAlbum],["Audio",song.audio]].filter(([,v])=>/^https:\/\//i.test(String(v||"")));
+ return '<dl>'+details.map(([label,value])=>'<dt><strong>'+esc(label)+'</strong></dt><dd>'+esc(value)+'</dd>').join("")+'</dl>'+(links.length?'<p>'+links.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join(" · ")+'</p>':"");
+}
+function artworkPlaceholder(title){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="#171017"/><text x="300" y="280" text-anchor="middle" fill="#ff1e9c" font-family="Arial" font-size="28" font-weight="700">SONG BIBLE</text><text x="300" y="335" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22">'+esc(title).slice(0,45)+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function validateCatalogue(data){
+ if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue has no artist or song records.");
+ if(Number(data.total)!==data.songs.length)throw Error("The master catalogue total does not match its song records.");
+ const ids=new Set();
+ for(const song of data.songs){
+  const id=String(song.id||song.catalogCode||"").trim();
+  if(!id||ids.has(id))throw Error("The master catalogue contains a missing or duplicate stable ID.");
+  ids.add(id);
+  if(!String(song.title||"").trim())throw Error("A master catalogue record has no song title.");
+ }
+ return data;
+}
+function songId(song){return String(song.id||song.catalogCode||"").trim();}
+function sortedSongs(){return [...catalogue.songs].sort((a,b)=>collator.compare(a.title,b.title)||collator.compare(songId(a),songId(b)));}
+function renderToc(){
+ const q=$("songSearch").value.trim().toLocaleLowerCase();
+ visibleSongs=sortedSongs().filter(song=>String(song.title||"").toLocaleLowerCase().includes(q));
+ $("songCount").textContent=visibleSongs.length+" of "+catalogue.songs.length+" songs";
+ if(!visibleSongs.length){$("songToc").innerHTML='<p class="empty">No song title matches that search.</p>';return;}
+ let lastLetter="",html="";
+ for(const song of visibleSongs){
+  const letter=(String(song.title||"").trim()[0]||"#").toLocaleUpperCase();
+  if(letter!==lastLetter){html+='<h3 class="letter" id="letter-'+esc(letter)+'">'+esc(letter)+'</h3>';lastLetter=letter;}
+  html+='<button class="song-link" type="button" data-song-id="'+esc(songId(song))+'" aria-current="'+String(!!selectedSong&&songId(selectedSong)===songId(song))+'">'+esc(song.title)+'</button>';
+ }
+ $("songToc").innerHTML=html;
+}
+function defaultKnowledge(id){
+ return {songId:id,lyrics:{status:"not_collected",text:"",source:"",collectedAt:"",verificationStatus:"pending",verificationNote:""},story:[],recording:[],radioPlays:[],touring:[],charts:[],pressAndMedia:[],discovery:{themes:[],moods:[],genres:[],keywords:[],editorialAngles:[]},updatedAt:"",changeNote:""};
+}
+function validateKnowledge(record,id){
+ if(!record||record.songId!==id)throw Error("Knowledge record ID does not match the selected master song.");
+ const forbidden=["id","catalogCode","title","artist","art","artwork","isrc","iswc","sourceType","promoStatus","releaseDate","doc","audio","portal","youtube","liveAlbum","total","catalogueTotal"];
+ for(const key of forbidden)if(Object.prototype.hasOwnProperty.call(record,key))throw Error("Knowledge record duplicates master catalogue field: "+key);
+ const merged={...defaultKnowledge(id),...record,lyrics:{...defaultKnowledge(id).lyrics,...(record.lyrics||{})},discovery:{...defaultKnowledge(id).discovery,...(record.discovery||{})}};
+ if(merged.lyrics.status==="verified"&&merged.lyrics.verificationStatus!=="verified")throw Error("Lyrics cannot be marked verified without verified provenance.");
+ return merged;
+}
+async function loadKnowledge(song){
+ const id=songId(song);
+ const response=await fetch(RECORD_ROOT+encodeURIComponent(id)+".json",{cache:"no-store"});
+ if(response.status===404)return {record:defaultKnowledge(id),source:"No research record yet - empty placeholder shown."};
+ if(!response.ok)throw Error("Knowledge record request failed ("+response.status+").");
+ return {record:validateKnowledge(await response.json(),id),source:"Knowledge record loaded."};
+}
+function renderText(value){
+ if(value===null||value===undefined||value==="")return '<p class="empty">No information collected yet.</p>';
+ if(Array.isArray(value)){
+  if(!value.length)return '<p class="empty">No information collected yet.</p>';
+  return '<ul>'+value.map(item=>'<li>'+esc(typeof item==="string"?item:(item.text||item.title||JSON.stringify(item)))+'</li>').join("")+'</ul>';
+ }
+ if(typeof value==="object")return '<dl>'+Object.entries(value).filter(([k,v])=>v!==""&&v!==null&&v!==undefined&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>'<dt><strong>'+esc(k.replace(/([A-Z])/g," $1"))+'</strong></dt><dd>'+esc(Array.isArray(v)?v.join(", "):typeof v==="object"?JSON.stringify(v):v)+'</dd>').join("")+'</dl>';
+ return '<p>'+esc(value)+'</p>';
+}
+function renderNotes(items,kind){
+ if(!Array.isArray(items)||!items.length)return '<p class="empty">No '+esc(kind)+' collected yet.</p>';
+ return items.map(item=>{
+  if(typeof item==="string")return '<article class="event"><div class="event-title">'+esc(item)+'</div><div class="event-meta">Source and verification details not yet supplied.</div></article>';
+  const text=item.text||item.title||kind;
+  const url=item.sourceUrl||item.evidenceUrl;
+  const meta=[item.source,item.recordedAt,item.verificationStatus].filter(Boolean).map(esc);
+  return '<article class="event"><div class="event-title">'+esc(text)+'</div><div class="event-meta">'+meta.join(" · ")+'</div>'+(url&&/^https:\/\//i.test(url)?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open evidence source</a></p>': '<p class="event-meta">Evidence link not supplied.</p>')+'</article>';
+ }).join("");
+}
+function renderEvents(items,kind){
+ if(!Array.isArray(items)||!items.length)return '<p class="empty">No '+esc(kind)+' recorded yet.</p>';
+ return items.map(item=>{
+  const heading=item.station||item.publication||item.venue||item.chart||item.title||kind;
+  const detail=Object.entries(item).filter(([k,v])=>!["station","publication","venue","chart","title","evidenceUrl","sourceUrl"].includes(k)&&v!==""&&v!==null&&v!==undefined).map(([k,v])=>'<span>'+esc(k.replace(/([A-Z])/g," $1"))+': '+esc(v)+'</span>');
+  const url=item.evidenceUrl||item.sourceUrl;
+  return '<article class="event"><div class="event-title">'+esc(heading)+'</div><div class="event-meta">'+detail.join(" · ")+'</div>'+(url&&/^https:\/\//i.test(url)?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open evidence source</a></p>': '<p class="event-meta">Evidence link not supplied.</p>')+'</article>';
+ }).join("");
+}
+function section(title,content){return '<section class="section"><h3>'+esc(title)+'</h3>'+content+'</section>';}
+function renderKnowledge(record,source){
+ const lyrics=record.lyrics||defaultKnowledge(record.songId).lyrics;
+ const lyricsBlock='<p><strong>Status:</strong> '+esc(lyrics.status||"not_collected")+' · <strong>Verification:</strong> '+esc(lyrics.verificationStatus||"pending")+'</p>'+
+  (lyrics.source?'<p><strong>Source:</strong> '+esc(lyrics.source)+'</p>':'')+
+  (lyrics.collectedAt?'<p><strong>Collected:</strong> '+esc(lyrics.collectedAt)+'</p>':'')+
+  (lyrics.sourceUrl&&/^https:\/\//i.test(lyrics.sourceUrl)?'<p><a href="'+esc(lyrics.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Open lyrics source</a></p>':'')+
+  (lyrics.rightsBasis?'<p><strong>Source basis:</strong> '+esc(lyrics.rightsBasis)+'</p>':'')+
+  (lyrics.text?'<pre class="lyrics">'+esc(lyrics.text)+'</pre>':'<p class="empty">Lyrics have not been collected yet.</p>')+
+  (lyrics.verificationNote?'<p>'+esc(lyrics.verificationNote)+'</p>':'');
+ const html=[
+  section("Lyrics",lyricsBlock),
+  section("Song story and meaning",renderNotes(record.story,"song story")),
+  section("Recording and versions",renderNotes(record.recording,"recording notes")),
+  section("Radio plays",renderEvents(record.radioPlays,"radio plays")),
+  section("Touring and live history",renderEvents(record.touring,"touring history")),
+  section("Charts",renderEvents(record.charts,"chart entries")),
+  section("Press and media",renderEvents(record.pressAndMedia,"press and media coverage")),
+  section("Discovery: themes, moods and keywords",renderText(record.discovery))
+ ].join("");
+ $("knowledgeSections").innerHTML=html+(record.updatedAt?section("Knowledge record updated",'<p>'+esc(record.updatedAt)+(record.changeNote?' · '+esc(record.changeNote):'')+'</p>'):"");
+ $("knowledgeStatus").textContent=source+" All updates remain separate from catalogue identity and Radio playback approval.";
+}
+async function selectSong(id){
+ const song=catalogue.songs.find(item=>songId(item)===id);
+ if(!song)return;
+ selectedSong=song;renderToc();
+ $("selectedTitle").textContent=song.title;
+ $("catalogueMeta").innerHTML=renderMasterMeta(song);
+ const art=resolveArtwork(song.art);
+ $("cover").src=art||artworkPlaceholder(song.title);
+ $("cover").alt="Artwork for "+song.title;
+ $("cover").hidden=false;
+ $("knowledgeStatus").textContent="Loading song knowledge…";
+ $("knowledgeSections").innerHTML='<p class="empty">Loading lyrics and history sections…</p>';
+ try{const result=await loadKnowledge(song);renderKnowledge(result.record,result.source);}
+ catch(error){$("knowledgeStatus").textContent="Knowledge record needs attention: "+error.message;$("knowledgeSections").innerHTML='<p class="empty">The master song remains available. Its knowledge record could not be read.</p>';}
+}
+async function start(){
+ try{
+  const [catalogueResponse,rightsResponse]=await Promise.all([fetch(CATALOG_PATH,{cache:"no-store"}),fetch(RIGHTS_PATH,{cache:"no-store"})]);
+  if(!catalogueResponse.ok)throw Error("Master catalogue request failed ("+catalogueResponse.status+").");
+  if(!rightsResponse.ok)throw Error("Canonical artwork URL rules could not be loaded ("+rightsResponse.status+").");
+  catalogue=validateCatalogue(await catalogueResponse.json());
+  rightsText=await rightsResponse.text();
+  $("sourceStatus").textContent="Master catalogue loaded: "+catalogue.songs.length+" song records. Titles and artwork are read directly from the master JSON.";
+  $("sourceStatus").className="status";
+  renderToc();
+  if(visibleSongs.length)await selectSong(songId(visibleSongs[0]));
+ }catch(error){setStatus("Song Bible could not load its authoritative sources: "+error.message,true);}
+}
+$("songSearch").addEventListener("input",()=>renderToc());
+$("songToc").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-song-id]");
+ if(button)selectSong(button.dataset.songId);
+});
+start();
+</script>
+</body>
+</html>

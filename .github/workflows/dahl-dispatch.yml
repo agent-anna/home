@@ -370,7 +370,9 @@ jobs:
               idx = 0
           track = campaign.get("song") if isinstance(campaign.get("song"), dict) else (songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {}))
           title = dash_clean(track.get("title") or track.get("name") or "")
-          artist = dash_clean(campaign.get("artist") or track.get("artist") or "Martin Strayd")
+          artist = dash_clean(campaign.get("artist") or track.get("artist") or "")
+          if not artist:
+              raise RuntimeError("Campaign artist is missing from the master-catalogue payload; no artist name will be invented.")
           topic = dash_clean(campaign.get("angle") or angle or track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or "")
           objective = dash_clean(campaign.get("objective") or "catalogue_discovery")
           audience = dash_clean(campaign.get("audience") or "Music listeners discovering independent rock and anti-pop songwriting")
@@ -462,9 +464,10 @@ jobs:
               except (TypeError, ValueError):
                   raise RuntimeError("A4 revision is missing its measured millimetre difference.")
               blocks = [part.strip() for part in re.split(r"\n\s*\n", current_press.strip()) if part.strip()]
-              support_index = next((i for i, part in enumerate(blocks) if part.upper().startswith("DISCOVER STRAYD")), None)
+              _revision_discovery_heading = _revision_anchor("Discovery heading")
+              support_index = next((i for i, part in enumerate(blocks) if part.upper().startswith(_revision_discovery_heading.upper())), None)
               if support_index is None:
-                  raise RuntimeError("The canonical DISCOVER STRAYD destinations are missing; the A4 revision was stopped.")
+                  raise RuntimeError("The Bible-approved discovery heading and destinations are missing; the A4 revision was stopped.")
               editorial = blocks[:support_index]
               suffix = blocks[support_index:]
               if len(editorial) != 10:
@@ -578,8 +581,8 @@ jobs:
               revised_press = "\n\n".join([release_marker, date_line, headline, subhead, new_standfirst] + bio_blocks + [new_story] + dvs_blocks + [signoff] + suffix)
               if title.casefold() not in subhead.casefold() or "martin strayd" not in subhead.casefold():
                   raise RuntimeError("The protected song subhead lost the exact song title or artist.")
-              if "more than 10 global radio stations" not in revised_press.casefold():
-                  raise RuntimeError("The protected verified radio-reach wording was not preserved.")
+              if "11 countries across six continents, with 12 radio spins" not in revised_press.casefold():
+                  raise RuntimeError("The protected artist-confirmed international radio-reach wording was not preserved.")
               if "The Daily Very Show" not in revised_press or "Veg Anna" not in signoff or "Stay tuned" not in signoff:
                   raise RuntimeError("A required programme or presenter detail was lost during A4 revision.")
               dispatch_data["press"] = revised_press
@@ -1020,7 +1023,7 @@ jobs:
           if not _story_word_min <= _story_words <= _story_word_max:
               print("Groq press story failed the Bible word-count check:", _story_words, "words; using the Bible-approved offline story fallback.")
               _press_story = (
-                  "“" + title + "” is today's selected STRAYD work, drawn from Martin Strayd's catalogue of more than 150 songs. "
+                  "“" + title + "” is today's selected STRAYD work, drawn from " + artist + "'s wider catalogue. "
                   "Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. "
                   "Listeners can bring their own experience to the work and decide what stays with them."
                   + "\n\n" +

@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "project": "DVS Radio",
-  "stage": "PRE-MIGRATION PLAN — NOT A LIVE REPOSITORY MOVE",
+  "stage": "HISTORICAL SOURCE-SIDE EXTRACTION PLAN — target agent-anna/radio now exists and is staged; see target MIGRATION-MANIFEST.json for current state. No domain cutover is confirmed.",
   "sourceRepository": "agent-anna/home",
   "sourceBranch": "main",
   "proposedTargetRepository": "agent-anna/radio",
@@ -163,5 +163,10 @@
   ],
   "cutoverRule": "Do not remove or change the existing strayd/CNAME or live route until the new repository passes every handshake item and Martin explicitly approves the domain cutover. Keep all shared JSON and the workflows that read/write them in agent-anna/home.",
   "currentSourcePage": "https://radio.strayd.com/strayd/radio.html",
-  "targetPageAfterApprovedCutover": "https://radio.strayd.com/"
+  "targetPageAfterApprovedCutover": "https://radio.strayd.com/",
+  "currentTargetRepository": "agent-anna/radio",
+  "currentTargetManifest": "https://github.com/agent-anna/radio/blob/main/MIGRATION-MANIFEST.json",
+  "currentTargetHandshake": "https://github.com/agent-anna/radio/blob/main/HANDSHAKE.md",
+  "domainStatusNote": "Target root CNAME and source strayd/CNAME both contain radio.strayd.com. The target README says custom-domain connection is pending. Repository contents do not verify the active GitHub Pages custom-domain setting or DNS/HTTPS. Do not change either CNAME without explicit owner approval.",
+  "artworkStatusNote": "The staged target references sponsor artwork from canonical raw URLs in agent-anna/home; the original copyIntoTarget artwork entries are historical and are not current target requirements."
 }

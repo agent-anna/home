@@ -1,6 +1,6 @@
 # Daily Singles Campaign Ledger - Reference Schema
 
-[ANNA Master Bible](../MASTER-BIBLE.md) · [Social Media Bible](../../social/SOCIAL-BIBLE.md) · [Master Catalogue](../../strayd/core-catalog.json)
+[ANNA Master Bible](../MASTER-BIBLE.md) · [Social Media Bible](../SOCIAL-BIBLE.md) · [Master Catalogue](../../strayd/core-catalog.json)
 
 This page is an optional historical campaign-log schema. It is not a second song catalogue. The JSON master catalogue remains the source of truth for song metadata and artwork.
 

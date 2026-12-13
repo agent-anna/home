@@ -111,6 +111,8 @@ Run the checks relevant to the changed area:
 
 ## 4. Catalogue migration protocol
 
+The current source inventory, field-level mapping, known conflicts, reader audit and no-loss acceptance gates are maintained in the [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md). Update that map as evidence changes; do not treat it as approval to write or merge source JSON.
+
 The catalogue is the highest-risk shared dependency. Its migration must be staged:
 
 1. Inventory every current catalogue-like JSON and every reader that consumes it.

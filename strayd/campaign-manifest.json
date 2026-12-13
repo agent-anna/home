@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "purpose": "Single source list for Social Maker and the campaign workflow. The Master Bible governs shared laws; the Social Bible governs the ten-part campaign sequence and platform psychology; specialist standards govern their named subjects. Song facts and approved video IDs remain in their canonical catalogue and Radio records.",
+  "purpose": "Two connected authorities: the Social Media Bible governs campaigns and platform psychology; the Songs Bible provides additive, sourced knowledge by stable song ID. The master catalogue JSON remains the only song list and the source of song identity and structured metadata. Press and voice standards support execution; approved video IDs remain in canonical Radio records.",
   "requiredFiles": [
-    "social/SOCIAL-BIBLE.md",
+    "bible/SOCIAL-BIBLE.md",
+    "bible/song-bible/record.schema.json",
     "bible/MASTER-BIBLE.md",
     "bible/VOICE-AND-BROADCAST-STANDARD.md",
     "bible/standards/PRESS-RELEASE-STANDARD.md",
     "bible/references/ARTIST-AND-RADIO-PROFILE.md",
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
-  "platformPsychologyFile": "social/SOCIAL-BIBLE.md",
+  "platformPsychologyFile": "bible/SOCIAL-BIBLE.md",
   "verifiedSongVideoSource": "strayd/radio-allowlist.json",
   "campaignSections": {
     "bible/MASTER-BIBLE.md": [
@@ -33,15 +34,21 @@
       "LAW #18 - ANNA NEVER SLEEPS",
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
     ],
-    "social/SOCIAL-BIBLE.md": [
+    "bible/SOCIAL-BIBLE.md": [
       "1. Purpose: one song, a coordinated media campaign",
-      "2. Authority and source of truth",
+      "2A. Verified international radio reach",
       "3. The campaign's psychological sequence",
+      "4. Seven required platform laws - distinct audience psychology",
+      "4B. Reels and Shorts - promotional video, not playback selection",
+      "4A. Hashtag requirement - mandatory for publishable social copy",
       "5. Originality law - mandatory, measurable",
+      "5A. Daily originality across campaign dates - mandatory",
       "6. Ethical promotional click psychology",
       "7. Song facts, artist facts and discovery",
-      "11. Rights, publishing and final approval",
-      "5A. Daily originality across campaign dates - mandatory"
+      "8. Spoken-readiness and later radio dialogue",
+      "9. Platform limits",
+      "10. Visual identity",
+      "11. Rights, publishing and final approval"
     ]
   },
   "artistProfileFile": "bible/references/ARTIST-AND-RADIO-PROFILE.md",
@@ -51,10 +58,23 @@
     "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
   ],
   "campaignSubsections": {
-    "social/SOCIAL-BIBLE.md": {
+    "bible/SOCIAL-BIBLE.md": {
       "1. Purpose: one song, a coordinated media campaign": [
         "The 10-part operating sequence"
       ]
     }
-  }
+  },
+  "clientRequiredFiles": [
+    "bible/SOCIAL-BIBLE.md",
+    "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md",
+    "bible/song-bible/record.schema.json"
+  ],
+  "songsBible": {
+    "indexFile": "bible/song-bible/index.html",
+    "recordsPath": "bible/song-bible/records/",
+    "schemaFile": "bible/song-bible/record.schema.json"
+  },
+  "masterCatalogueFile": "strayd/core-catalog.json"
 }

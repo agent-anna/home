@@ -4,7 +4,12 @@ on:
   push:
     paths:
       - "bible/**"
-      - "social/**"
+      - "social/index.html"
+      - "strayd/viewer.html"
+      - "strayd/core-catalog.json"
+      - "strayd/campaign-manifest.json"
+      - ".github/workflows/dahl-dispatch.yml"
+      - ".github/workflows/book-tree-sync.yml"
   workflow_dispatch:
     inputs:
       run_intel_after:
@@ -32,16 +37,31 @@ jobs:
       - name: Generate the system map
         run: |
           python3 - <<'PY'
+          import re
           from datetime import datetime, timezone
           from pathlib import Path
 
           path = Path("bible/system/SYSTEM-MAP.md")
           text = path.read_text(encoding="utf-8")
           stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-          text = text.replace(
-              "_Generated from the repository's documented architecture. This is an orientation map, not a policy or source of authority._",
-              f"_Generated: {stamp}. This is an orientation map, not a policy or source of authority._"
+          generated = f"_Generated: {stamp}. This is an orientation map, not a policy or source of authority._"
+          text, updated = re.subn(
+              r"^_Generated: .*? This is an orientation map, not a policy or source of authority\._$",
+              generated,
+              text,
+              count=1,
+              flags=re.MULTILINE,
           )
+          if not updated:
+              text, updated = re.subn(
+                  r"^_Generated from the repository's documented architecture\. This is an orientation map, not a policy or source of authority\._$",
+                  generated,
+                  text,
+                  count=1,
+                  flags=re.MULTILINE,
+              )
+          if not updated:
+              raise SystemExit("System map generated-date marker was not found; refusing to write an unrefreshed map.")
           path.parent.mkdir(parents=True, exist_ok=True)
           path.write_text(text, encoding="utf-8")
           PY

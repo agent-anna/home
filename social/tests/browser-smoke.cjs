@@ -5,14 +5,14 @@ const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
 
 const repoRoot = path.resolve(__dirname, "../..");
-const appRoot = path.join(repoRoot, "social");
+const serverRoot = repoRoot;
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
 (async () => {
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, "http://localhost").pathname;
-    const file = path.resolve(appRoot, "." + pathname);
-    if (!file.startsWith(appRoot + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const file = path.resolve(serverRoot, "." + pathname);
+    if (!file.startsWith(serverRoot + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); res.end("Not found"); return;
     }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream" });
@@ -39,7 +39,7 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
   });
 
   try {
-    await page.goto("http://127.0.0.1:" + address.port + "/index.html", { waitUntil: "domcontentloaded" });
+    await page.goto("http://127.0.0.1:" + address.port + "/social/index.html", { waitUntil: "domcontentloaded" });
     await page.locator("#sourceStatus").waitFor({ state: "visible" });
     await page.waitForFunction(() => document.querySelector("#catalogueCount")?.textContent.includes("songs"), null, { timeout: 20000 });
     await page.locator("#todayBtn").focus();
@@ -86,8 +86,42 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
     const accessibility = await new AxeBuilder({ page }).analyze();
     const serious = accessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical");
     if (serious.length) throw new Error("Serious accessibility violations: " + serious.map(v => v.id + ": " + v.help).join(" | "));
+    const songBiblePage = await context.newPage();
+    songBiblePage.on("pageerror", error => pageErrors.push("Song Bible: " + error.message));
+    await songBiblePage.goto("http://127.0.0.1:" + address.port + "/bible/song-bible/index.html", { waitUntil: "domcontentloaded" });
+    await songBiblePage.waitForFunction(() => document.querySelector("#sourceStatus")?.textContent.includes("Master catalogue loaded"), null, { timeout: 20000 });
+    const songBibleButtons = songBiblePage.locator(".song-link");
+    const songBibleCount = await songBibleButtons.count();
+    if (songBibleCount !== songCount) throw new Error("Song Bible did not show every master catalogue song. Social: " + songCount + ", Song Bible: " + songBibleCount);
+    const sorted = await songBiblePage.evaluate(() => {
+      const titles = [...document.querySelectorAll(".song-link")].map(node => node.textContent.trim());
+      const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+      return titles.every((title, index) => index === 0 || collator.compare(titles[index - 1], title) <= 0);
+    });
+    if (!sorted) throw new Error("Song Bible A-Z table of contents is not sorted by song title.");
+    await songBiblePage.locator("#songSearch").fill("Andaman Escape");
+    await songBiblePage.waitForFunction(() => document.querySelectorAll(".song-link").length > 0);
+    const searchedTitle = await songBibleButtons.first().innerText();
+    if (!searchedTitle.includes("Andaman Escape")) throw new Error("Song Bible title search did not find the requested song.");
+    await songBiblePage.locator("#songSearch").fill("");
+    await songBibleButtons.first().click();
+    await songBiblePage.waitForFunction(() => document.querySelector("#knowledgeStatus")?.textContent.includes("empty placeholder shown") || document.querySelector("#knowledgeStatus")?.textContent.includes("Knowledge record loaded."));
+    const selectedBibleTitle = await songBiblePage.locator("#selectedTitle").innerText();
+    const bibleArt = await songBiblePage.locator("#cover").getAttribute("src");
+    if (!selectedBibleTitle || !bibleArt || !bibleArt.startsWith("https://")) throw new Error("Song Bible did not reuse the master title and artwork URL.");
+    const bibleSections = await songBiblePage.locator("#knowledgeSections h3").allTextContents();
+    for (const section of ["Lyrics", "Song story and meaning", "Recording and versions", "Radio plays", "Touring and live history", "Charts", "Press and media"]) {
+      if (!bibleSections.includes(section)) throw new Error("Song Bible is missing its " + section + " research section.");
+    }
+    await songBiblePage.setViewportSize({ width: 390, height: 844 });
+    const bibleMobile = await songBiblePage.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    if (bibleMobile.scroll > bibleMobile.width + 2) throw new Error("Song Bible mobile layout has horizontal overflow: " + JSON.stringify(bibleMobile));
+    const bibleAccessibility = await new AxeBuilder({ page: songBiblePage }).analyze();
+    const bibleSerious = bibleAccessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical");
+    if (bibleSerious.length) throw new Error("Song Bible serious accessibility violations: " + bibleSerious.map(v => v.id + ": " + v.help).join(" | "));
+
     if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, styledHtml: "PASS", a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, pdfFilename: pdfDownload.suggestedFilename(), mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
+    console.log(JSON.stringify({ result: "PASS", catalogueSongs: songCount, songBibleSongs: songBibleCount, songBibleAtoZ: "PASS", songBibleTitleSearch: "PASS", songBibleEmptyPlaceholder: "PASS", songBibleMasterArtwork: "PASS", songBibleResearchSections: bibleSections, songBibleMobile: "PASS", songBibleSeriousAccessibilityViolations: bibleSerious.length, neuralVoices: voices, platformEditors: platformCount, localDraftSave: "PASS", a4Preview: "PASS", a4FitMeasurement: fit, styledHtml: "PASS", a4Pdf: "PASS", a4PdfPageObjects: pdfPageMarkers, pdfFilename: pdfDownload.suggestedFilename(), mobileViewport: "PASS", keyboardNavigation: "PASS", seriousAccessibilityViolations: serious.length, allAccessibilityFindings: accessibility.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help })), pageErrors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
