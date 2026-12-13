@@ -5,111 +5,325 @@
   "description": "Additive song knowledge keyed by the master catalogue ID. Do not duplicate title, artist, artwork or release metadata.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["songId"],
+  "required": [
+    "songId"
+  ],
   "properties": {
-    "songId": {"type": "string", "pattern": "^STRAYD-ID-[0-9]{3,}$"},
+    "songId": {
+      "type": "string",
+      "pattern": "^STRAYD-ID-[0-9]{3,}$"
+    },
     "lyrics": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "status": {"enum": ["not_collected", "collected_unverified", "verified", "disputed"]},
-        "text": {"type": "string"},
-        "source": {"type": "string"},
-        "collectedAt": {"type": "string"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]},
-        "verificationNote": {"type": "string"}
+        "status": {
+          "enum": [
+            "not_collected",
+            "collected_unverified",
+            "verified",
+            "disputed"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "collectedAt": {
+          "type": "string"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        },
+        "verificationNote": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "rightsBasis": {
+          "enum": [
+            "artist_supplied",
+            "artist_controlled_source",
+            "other_source",
+            "unknown"
+          ]
+        }
       }
     },
-    "story": {"type": "array", "items": {"$ref": "#/$defs/researchNote"}},
-    "recording": {"type": "array", "items": {"$ref": "#/$defs/researchNote"}},
-    "radioPlays": {"type": "array", "items": {"$ref": "#/$defs/radioPlay"}},
-    "touring": {"type": "array", "items": {"$ref": "#/$defs/tourEvent"}},
-    "charts": {"type": "array", "items": {"$ref": "#/$defs/chartEntry"}},
-    "pressAndMedia": {"type": "array", "items": {"$ref": "#/$defs/mediaEntry"}},
+    "story": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/researchNote"
+      }
+    },
+    "recording": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/researchNote"
+      }
+    },
+    "radioPlays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/radioPlay"
+      }
+    },
+    "touring": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tourEvent"
+      }
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/chartEntry"
+      }
+    },
+    "pressAndMedia": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mediaEntry"
+      }
+    },
     "discovery": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "themes": {"type": "array", "items": {"type": "string"}},
-        "moods": {"type": "array", "items": {"type": "string"}},
-        "genres": {"type": "array", "items": {"type": "string"}},
-        "keywords": {"type": "array", "items": {"type": "string"}},
-        "editorialAngles": {"type": "array", "items": {"type": "string"}}
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "moods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "editorialAngles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-    "updatedAt": {"type": "string"},
-    "changeNote": {"type": "string"}
+    "updatedAt": {
+      "type": "string"
+    },
+    "changeNote": {
+      "type": "string"
+    }
   },
   "$defs": {
     "researchNote": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "text": {"type": "string"},
-        "source": {"type": "string"},
-        "sourceUrl": {"type": "string", "format": "uri"},
-        "recordedAt": {"type": "string"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]}
+        "text": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "recordedAt": {
+          "type": "string"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        }
       },
-      "required": ["text", "verificationStatus"]
+      "required": [
+        "text",
+        "verificationStatus"
+      ]
     },
     "radioPlay": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "station": {"type": "string"},
-        "programme": {"type": "string"},
-        "city": {"type": "string"},
-        "country": {"type": "string"},
-        "playedAt": {"type": "string"},
-        "source": {"type": "string"},
-        "sourceUrl": {"type": "string", "format": "uri"},
-        "evidenceUrl": {"type": "string", "format": "uri"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]}
+        "station": {
+          "type": "string"
+        },
+        "programme": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "playedAt": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "evidenceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        }
       },
-      "required": ["station", "country", "verificationStatus"]
+      "required": [
+        "station",
+        "country",
+        "verificationStatus"
+      ]
     },
     "tourEvent": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "city": {"type": "string"},
-        "country": {"type": "string"},
-        "venue": {"type": "string"},
-        "eventDate": {"type": "string"},
-        "source": {"type": "string"},
-        "evidenceUrl": {"type": "string", "format": "uri"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]}
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "eventDate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "evidenceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        }
       },
-      "required": ["city", "country", "verificationStatus"]
+      "required": [
+        "city",
+        "country",
+        "verificationStatus"
+      ]
     },
     "chartEntry": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "chart": {"type": "string"},
-        "territory": {"type": "string"},
-        "position": {"type": ["integer", "string"]},
-        "chartDate": {"type": "string"},
-        "source": {"type": "string"},
-        "evidenceUrl": {"type": "string", "format": "uri"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]}
+        "chart": {
+          "type": "string"
+        },
+        "territory": {
+          "type": "string"
+        },
+        "position": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "chartDate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "evidenceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        }
       },
-      "required": ["chart", "territory", "verificationStatus"]
+      "required": [
+        "chart",
+        "territory",
+        "verificationStatus"
+      ]
     },
     "mediaEntry": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "publication": {"type": "string"},
-        "headline": {"type": "string"},
-        "mediaType": {"type": "string"},
-        "coverageDate": {"type": "string"},
-        "source": {"type": "string"},
-        "evidenceUrl": {"type": "string", "format": "uri"},
-        "verificationStatus": {"enum": ["pending", "verified", "disputed"]}
+        "publication": {
+          "type": "string"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "coverageDate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "evidenceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verificationStatus": {
+          "enum": [
+            "pending",
+            "verified",
+            "disputed"
+          ]
+        }
       },
-      "required": ["publication", "verificationStatus"]
+      "required": [
+        "publication",
+        "verificationStatus"
+      ]
     }
   }
 }
