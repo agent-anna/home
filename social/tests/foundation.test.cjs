@@ -80,7 +80,12 @@ test("Song Bible A-Z interface is generated from the master catalogue", () => {
   assert.match(songBibleHtml, /sortedSongs/);
   assert.match(songBibleHtml, /No research record yet - empty placeholder shown/);
   assert.match(songBibleHtml, /resolveArtwork\(song\.art\)/);
+  assert.match(songBibleHtml, /function renderMasterMeta\(song\)/);
+  assert.match(songBibleHtml, /lyrics\.rightsBasis/);
+  assert.match(songBibleHtml, /aria-live="polite"/);
   assert.doesNotMatch(songBibleHtml, /STRAYD-ID-001|150\+/);
+  assert.equal(schema.properties.lyrics.properties.sourceUrl.type, "string");
+  assert.ok(schema.properties.lyrics.properties.rightsBasis.enum.includes("artist_supplied"));
   assert.equal(schema.properties.title, undefined);
   assert.equal(schema.properties.artist, undefined);
   assert.equal(schema.properties.art, undefined);
