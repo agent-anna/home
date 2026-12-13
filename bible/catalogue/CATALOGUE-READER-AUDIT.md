@@ -62,7 +62,7 @@ At commit `ed75b312efca717eb323f14c99c721cd6d587be5`, the Stage 1 browser and fo
 - Song Bible mobile layout passed with zero serious or critical accessibility violations.
 - Social Maker keyboard navigation, mobile layout, local draft saving, A4 preview, styled HTML export and PDF generation passed.
 - Foundation tests passed.
-- Catalogue reconciliation baseline and Press Release Bible Contract passed on the subsequent validation commit `10be2e812854e8734d30fbf65eadee3fa6e4899b`.
+- Catalogue reconciliation baseline and Press Release Bible Contract passed on the subsequent validation run.
 
 The later branch update only refreshed the generated system map. The PR remains draft and unmerged.
 
