@@ -116,10 +116,14 @@ test("Groq campaign objectives and limits are derived from the live Social Bible
   const end = inline[1].indexOf("\nasync function runGroqCampaign", start);
   assert.ok(start >= 0 && end > start, "campaignRequest function is present");
   const fn = inline[1].slice(start, end);
+  const artistHelperStart = inline[1].indexOf("function catalogueArtist(){");
+  const artistHelperEnd = inline[1].indexOf("\nfunction approvedCampaignHeadline", artistHelperStart);
+  assert.ok(artistHelperStart >= 0 && artistHelperEnd > artistHelperStart, "master-catalogue artist helper is present");
+  const artistHelper = inline[1].slice(artistHelperStart, artistHelperEnd);
   assert.doesNotMatch(fn, /2200|63206|PATTERN INTERRUPT|IDENTITY \/ AESTHETIC|FAST SEARCHABLE DISCOVERY/);
   const rights = "- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/";
   const profile = "## Artist biography\nMartin Strayd is an Australian artist.\n## Verified world radio reach\nArtist-confirmed international radio activity: 11 countries across six continents, with 12 radio spins. Countries: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador.";
-  const result = vm.runInNewContext(fn + "; campaignRequest()", {
+  const result = vm.runInNewContext(artistHelper + "\n" + fn + "; campaignRequest()", {
     selected: { id: "test-song", title: "Test Song", description: "Verified test description" },
     campaignSong: { id: "test-song", title: "Test Song", description: "Verified test description" },
     campaignVoice: "en-US-AriaNeural",
@@ -189,7 +193,7 @@ test("daily press is song-first and excludes ownership boilerplate", () => {
 
 test("offline press fallback follows the current standard and contains no ownership footer", () => {
   const source = inline[1];
-  const helpersStart = source.indexOf("function readProfileSection");
+  const helpersStart = source.indexOf("function catalogueArtist(){");
   const helpersEnd = source.indexOf("function buildFallbackDjIntro", helpersStart);
   const fallbackStart = source.indexOf("function fallbackPressStory");
   const fallbackEnd = source.indexOf("function fillStarterExtras", fallbackStart);
@@ -240,7 +244,9 @@ test("GitHub PAT is session-only and never persisted with drafts or cache", () =
 });
 
 test("offline source cache, per-song drafts and exports are present", () => {
-  assert.match(html, /localStorage\.setItem\(CACHE_PREFIX\+path,value\)/);
+  assert.match(html, /CACHE_MAX_AGE_MS=7\*24\*60\*60\*1000/);
+  assert.match(html, /savedAt:Date\.now\(\),text:value/);
+  assert.match(html, /older than 7 days/);
   assert.ok(html.includes("localStorage.setItem(DRAFT_KEY+\"_\"+selected.id"));
   assert.ok(html.includes("localStorage.getItem(DRAFT_KEY+\"_\"+targetId"));
   assert.ok(html.includes('id="exportText"'));
