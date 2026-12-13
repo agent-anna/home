@@ -183,6 +183,8 @@ function renderKnowledge(record,source){
  const lyrics=record.lyrics||defaultKnowledge(record.songId).lyrics;
  const lyricsBlock='<p><strong>Status:</strong> '+esc(lyrics.status||"not_collected")+' · <strong>Verification:</strong> '+esc(lyrics.verificationStatus||"pending")+'</p>'+
   (lyrics.source?'<p><strong>Source:</strong> '+esc(lyrics.source)+'</p>':'')+
+  (lyrics.sourceUrl&&/^https:\/\//i.test(lyrics.sourceUrl)?'<p><a href="'+esc(lyrics.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Open lyrics source</a></p>':'')+
+  (lyrics.rightsBasis?'<p><strong>Source basis:</strong> '+esc(lyrics.rightsBasis)+'</p>':'')+
   (lyrics.text?'<pre class="lyrics">'+esc(lyrics.text)+'</pre>':'<p class="empty">Lyrics have not been collected yet.</p>')+
   (lyrics.verificationNote?'<p>'+esc(lyrics.verificationNote)+'</p>':'');
  const html=[
