@@ -22,6 +22,12 @@ Welcome. This is the single starting point for DVS's shared strategy, laws and o
 
 - [STRAYD Social Media Bible](SOCIAL-BIBLE.md) - platform psychology, originality, campaign sequence and social-writing rules
 
+## Song Bible
+
+- [Open the Song Bible](song-bible/index.html) - live A-Z title search, with titles and artwork read directly from the master JSON.
+- [Song Bible Agent Update Rules](song-bible/README.md) - how agents add lyrics, radio plays, touring, chart and media evidence without duplicating catalogue facts.
+- [Song Bible Record Schema](song-bible/record.schema.json) - structured additive knowledge record.
+
 ## Catalogue governance
 
 - [Catalogue Reconciliation and Migration Map](catalogue/CATALOGUE-RECONCILIATION-MAP.md) - stable-ID field map, source preservation, conflicts and no-loss acceptance gates. Audit/design only until an approved migration is implemented.
