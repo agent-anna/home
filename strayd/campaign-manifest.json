@@ -75,5 +75,6 @@
     "indexFile": "bible/song-bible/index.html",
     "recordsPath": "bible/song-bible/records/",
     "schemaFile": "bible/song-bible/record.schema.json"
-  }
+  },
+  "masterCatalogueFile": "strayd/core-catalog.json"
 }
