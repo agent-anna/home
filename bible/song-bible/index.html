@@ -171,6 +171,16 @@ function renderText(value){
  if(typeof value==="object")return '<dl>'+Object.entries(value).filter(([k,v])=>v!==""&&v!==null&&v!==undefined&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>'<dt><strong>'+esc(k.replace(/([A-Z])/g," $1"))+'</strong></dt><dd>'+esc(Array.isArray(v)?v.join(", "):typeof v==="object"?JSON.stringify(v):v)+'</dd>').join("")+'</dl>';
  return '<p>'+esc(value)+'</p>';
 }
+function renderNotes(items,kind){
+ if(!Array.isArray(items)||!items.length)return '<p class="empty">No '+esc(kind)+' collected yet.</p>';
+ return items.map(item=>{
+  if(typeof item==="string")return '<article class="event"><div class="event-title">'+esc(item)+'</div><div class="event-meta">Source and verification details not yet supplied.</div></article>';
+  const text=item.text||item.title||kind;
+  const url=item.sourceUrl||item.evidenceUrl;
+  const meta=[item.source,item.recordedAt,item.verificationStatus].filter(Boolean).map(esc);
+  return '<article class="event"><div class="event-title">'+esc(text)+'</div><div class="event-meta">'+meta.join(" · ")+'</div>'+(url&&/^https:\/\//i.test(url)?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open evidence source</a></p>': '<p class="event-meta">Evidence link not supplied.</p>')+'</article>';
+ }).join("");
+}
 function renderEvents(items,kind){
  if(!Array.isArray(items)||!items.length)return '<p class="empty">No '+esc(kind)+' recorded yet.</p>';
  return items.map(item=>{
@@ -185,21 +195,22 @@ function renderKnowledge(record,source){
  const lyrics=record.lyrics||defaultKnowledge(record.songId).lyrics;
  const lyricsBlock='<p><strong>Status:</strong> '+esc(lyrics.status||"not_collected")+' · <strong>Verification:</strong> '+esc(lyrics.verificationStatus||"pending")+'</p>'+
   (lyrics.source?'<p><strong>Source:</strong> '+esc(lyrics.source)+'</p>':'')+
+  (lyrics.collectedAt?'<p><strong>Collected:</strong> '+esc(lyrics.collectedAt)+'</p>':'')+
   (lyrics.sourceUrl&&/^https:\/\//i.test(lyrics.sourceUrl)?'<p><a href="'+esc(lyrics.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Open lyrics source</a></p>':'')+
   (lyrics.rightsBasis?'<p><strong>Source basis:</strong> '+esc(lyrics.rightsBasis)+'</p>':'')+
   (lyrics.text?'<pre class="lyrics">'+esc(lyrics.text)+'</pre>':'<p class="empty">Lyrics have not been collected yet.</p>')+
   (lyrics.verificationNote?'<p>'+esc(lyrics.verificationNote)+'</p>':'');
  const html=[
   section("Lyrics",lyricsBlock),
-  section("Song story and meaning",renderText(record.story)),
-  section("Recording and versions",renderText(record.recording)),
+  section("Song story and meaning",renderNotes(record.story,"song story")),
+  section("Recording and versions",renderNotes(record.recording,"recording notes")),
   section("Radio plays",renderEvents(record.radioPlays,"radio plays")),
   section("Touring and live history",renderEvents(record.touring,"touring history")),
   section("Charts",renderEvents(record.charts,"chart entries")),
   section("Press and media",renderEvents(record.pressAndMedia,"press and media coverage")),
   section("Discovery: themes, moods and keywords",renderText(record.discovery))
  ].join("");
- $("knowledgeSections").innerHTML=html;
+ $("knowledgeSections").innerHTML=html+(record.updatedAt?section("Knowledge record updated",'<p>'+esc(record.updatedAt)+(record.changeNote?' · '+esc(record.changeNote):'')+'</p>'):"");
  $("knowledgeStatus").textContent=source+" All updates remain separate from catalogue identity and Radio playback approval.";
 }
 async function selectSong(id){
