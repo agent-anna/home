@@ -53,6 +53,19 @@ Do not merge by title. The legacy-only ID 121 must be reviewed against the maste
 - Added the additive knowledge-record schema and agent update instructions.
 - Main Radio and protected catalogue/Radio JSON files were not changed in this work.
 
+## Verified test results
+
+At commit `ed75b312efca717eb323f14c99c721cd6d587be5`, the Stage 1 browser and foundation checks passed:
+
+- Social Maker and Song Bible each loaded all 124 current master records.
+- Song Bible A-Z sorting, title search, automatic empty placeholders, master artwork and all research sections passed.
+- Song Bible mobile layout passed with zero serious or critical accessibility violations.
+- Social Maker keyboard navigation, mobile layout, local draft saving, A4 preview, styled HTML export and PDF generation passed.
+- Foundation tests passed.
+- Catalogue reconciliation baseline and Press Release Bible Contract passed on the subsequent validation commit `10be2e812854e8734d30fbf65eadee3fa6e4899b`.
+
+The later branch update only refreshed the generated system map. The PR remains draft and unmerged.
+
 ## Remaining controlled work
 
 1. Confirm whether `strayd/radio-stream.html`, `strayd/catalog-filter.html` and `strayd/social.html` are still linked or deployed before redirecting or retiring them.
