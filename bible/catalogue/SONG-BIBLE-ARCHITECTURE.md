@@ -13,6 +13,8 @@ The Song Bible is the living research, lyrics and history layer for the master c
 
 ## Human interface
 
+Implemented interface: [Song Bible A-Z index](../song-bible/index.html). Record structure: [record schema](../song-bible/record.schema.json). Agent procedure: [Song Bible README](../song-bible/README.md).
+
 - The table of contents is generated directly from the current master JSON and sorted A to Z by exact song title.
 - Search is by song title. Catalogue IDs are internal join keys and must not be required from the operator or displayed as the primary way to find a song.
 - Every displayed title, artwork image and catalogue fact comes from the current master JSON record.
