@@ -69,6 +69,24 @@ test("the maintained Social Maker and main Radio use the same master catalogue, 
   assert.doesNotMatch(radioHtml, /songs-db\.json/);
 });
 
+test("Song Bible A-Z interface is generated from the master catalogue", () => {
+  const songBibleHtml = fs.readFileSync(path.join(repoRoot, "bible/song-bible/index.html"), "utf8");
+  const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "bible/song-bible/record.schema.json"), "utf8"));
+  const inline = songBibleHtml.match(/<script>([\\s\\S]*?)<\\/script>/);
+  assert.ok(inline, "Song Bible interface has an application script");
+  assert.doesNotThrow(() => new vm.Script(inline[1]));
+  assert.match(songBibleHtml, /strayd\\/core-catalog\\.json/);
+  assert.match(songBibleHtml, /Search by song title/);
+  assert.match(songBibleHtml, /sortedSongs/);
+  assert.match(songBibleHtml, /No research record yet - empty placeholder shown/);
+  assert.match(songBibleHtml, /resolveArtwork\\(song\\.art\\)/);
+  assert.doesNotMatch(songBibleHtml, /STRAYD-ID-001|150\\+/);
+  assert.equal(schema.properties.title, undefined);
+  assert.equal(schema.properties.artist, undefined);
+  assert.equal(schema.properties.art, undefined);
+  assert.equal(schema.properties.songId.type, "string");
+});
+
 test("campaign references are driven by the manifest", () => {
   assert.ok(manifest.requiredFiles.includes("bible/SOCIAL-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/MASTER-BIBLE.md"));
