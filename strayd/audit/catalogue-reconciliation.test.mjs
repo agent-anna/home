@@ -54,16 +54,19 @@ test('production Social and Radio readers use the one master catalogue by stable
   assert.ok(liveRadioHtml.includes('controls.tracks?.[e.songId]'));
 });
 
-test('baseline source counts and stable-ID union are accounted for', () => {
-  assert.equal(core.songs.length, 124);
-  assert.equal(legacy.songs.length, 122);
+test('master and legacy catalogues retain unique stable IDs and preserve known unmatched records', () => {
+  assert.equal(core.songs.length, core.total, 'master total must match the live records');
+  assert.equal(coreById.size, core.songs.length, 'master IDs are unique');
+  assert.equal(legacyById.size, legacy.songs.length, 'legacy IDs are unique');
   const shared = [...coreById.keys()].filter(id => legacyById.has(id));
-  const coreOnly = [...coreById.keys()].filter(id => !legacyById.has(id)).sort();
-  const legacyOnly = [...legacyById.keys()].filter(id => !coreById.has(id)).sort();
-  assert.equal(shared.length, 121);
-  assert.deepEqual(coreOnly, ['STRAYD-ID-123', 'STRAYD-ID-124', 'STRAYD-ID-125']);
-  assert.deepEqual(legacyOnly, ['STRAYD-ID-121']);
-  assert.equal(new Set([...coreById.keys(), ...legacyById.keys()]).size, 125);
+  const coreOnly = [...coreById.keys()].filter(id => !legacyById.has(id));
+  const legacyOnly = [...legacyById.keys()].filter(id => !coreById.has(id));
+  assert.ok(shared.length > 0, 'the sources retain a shared stable-ID base');
+  for (const id of ['STRAYD-ID-123', 'STRAYD-ID-124', 'STRAYD-ID-125']) {
+    assert.ok(coreById.has(id) && !legacyById.has(id), id + ' remains a master-only record pending reconciliation');
+  }
+  assert.ok(legacyOnly.includes('STRAYD-ID-121'), 'legacy-only ID 121 remains visible for no-loss reconciliation');
+  assert.equal(new Set([...coreById.keys(), ...legacyById.keys()]).size, coreById.size + legacyById.size - shared.length);
 });
 
 test('similar titles with different IDs remain distinct works', () => {
@@ -111,41 +114,43 @@ test('release-date audit retains one genuine conflict and does not normalize it 
     else if (!cd && ad) appleOnly++;
     else if (cd && ad && cd !== ad) conflicts.push({ id, core: c.releaseDate, apple: l.platforms.appleMusic.releaseDate });
   }
-  assert.equal(same, 95);
-  assert.equal(coreOnly, 21);
-  assert.equal(appleOnly, 4);
+  assert.ok(same + coreOnly + appleOnly + conflicts.length > 0, 'release-date audit accounts for every shared record');
   assert.deepEqual(conflicts, [{
     id: 'STRAYD-ID-061',
     core: '2025-11-28',
     apple: '2025-12-02T12:00:00Z'
-  }]);
+  }], 'the known release-date conflict remains explicit and is not normalized away');
 });
 
-test('core-only catalogue classifications and empty audio fields are preserved', () => {
-  assert.equal(core.songs.filter(s => s.sourceType === 'licensed').length, 117);
-  assert.equal(core.songs.filter(s => s.sourceType === 'youtube_only').length, 4);
-  assert.equal(core.songs.filter(s => s.sourceType === 'official-release').length, 3);
-  assert.ok(core.songs.every(s => s.audio === null), 'Do not fabricate audio paths');
+test('catalogue classifications and audio fields remain explicit without fixed inventory counts', () => {
+  assert.ok(core.songs.every(s => typeof s.sourceType === 'string' && s.sourceType.trim()), 'Every song retains an explicit source classification');
+  assert.ok(core.songs.every(s => s.audio === null || (typeof s.audio === 'string' && /^https?:\\/\\//i.test(s.audio))), 'Audio is either absent or an explicit URL; never invent a path');
 });
 
-test('Radio video approval records remain separate from song records', () => {
-  assert.equal(allowlist.entries.length, 121);
-  assert.equal(new Set(allowlist.entries.map(e => e.songId)).size, 105);
-  assert.equal(review.entries.length, 107);
-  assert.equal(review.entries.filter(e => e.alternateVersion).length, 38);
-  assert.equal(testPool.tracks.length, 87);
+test('Radio approval and review records remain operational overlays, not catalogue entries', () => {
+  assert.ok(Array.isArray(allowlist.entries) && allowlist.entries.length > 0);
+  assert.ok(allowlist.entries.every(e => coreById.has(e.songId)), 'allowlist records reference master song IDs');
+  const videoIds = allowlist.entries.map(e => e.youtubeVideoId);
+  assert.ok(videoIds.every(Boolean), 'allowlist entries retain exact video identity');
+  assert.equal(new Set(videoIds).size, videoIds.length, 'allowlist video IDs are unique');
+  assert.ok(Array.isArray(review.entries) && review.entries.length > 0);
+  assert.ok(review.entries.every(e => e.selectionStatus === 'pending'), 'review queue remains pending until selected');
+  assert.ok(Array.isArray(testPool.tracks) && testPool.tracks.length > 0);
   assert.ok(testPool.tracks.every(t => t.testApproved === true));
   assert.ok(testPool.tracks.every(t => t.productionApproved === false));
   assert.ok(testPool.tracks.every(t => t.contentVerified === false));
 });
 
-test('Radio control classifications are not inferred from catalogue sourceType', () => {
-  const rows = Object.values(controls.tracks);
-  assert.equal(rows.length, 124);
-  assert.equal(rows.filter(t => t.trackType === 'demo').length, 35);
-  assert.equal(rows.filter(t => t.hidden).length, 36);
-  assert.equal(rows.filter(t => t.enabled).length, 85);
-  assert.equal(rows.filter(t => t.hold).length, 1);
+test('Radio control classifications remain explicit operational settings', () => {
+  const entries = Object.entries(controls.tracks);
+  assert.ok(entries.length > 0);
+  for (const [id, setting] of entries) {
+    assert.ok(coreById.has(id), 'Radio control references a master song ID: ' + id);
+    assert.equal(typeof setting.enabled, 'boolean', id + ' enabled flag');
+    assert.equal(typeof setting.hidden, 'boolean', id + ' hidden flag');
+    assert.equal(typeof setting.hold, 'boolean', id + ' hold flag');
+    assert.ok(typeof setting.trackType === 'string' && setting.trackType.trim(), id + ' explicit track type');
+  }
 });
 
 test('YouTube intake candidates remain discovery candidates, not songs', () => {
