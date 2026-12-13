@@ -44,6 +44,31 @@ test("the live master catalogue is the app's song source", () => {
   assert.match(html, /catalogue\.songs/);
 });
 
+test("the Social Maker loads only the Bible sources it consumes", () => {
+  assert.deepEqual(manifest.clientRequiredFiles, [
+    "bible/SOCIAL-BIBLE.md",
+    "bible/standards/PRESS-RELEASE-STANDARD.md",
+    "bible/references/ARTIST-AND-RADIO-PROFILE.md",
+    "bible/references/STRAYD-LINKS-AND-RIGHTS.md"
+  ]);
+  assert.match(html, /manifest\.clientRequiredFiles/);
+  assert.match(html, /clientFiles\.some\(path=>!manifest\.requiredFiles\.includes\(path\)\)/);
+});
+
+test("offline source cache is versioned and stale data is visibly flagged", () => {
+  assert.match(html, /CACHE_MAX_AGE_MS=7\*24\*60\*60\*1000/);
+  assert.match(html, /savedAt:Date\.now\(\)/);
+  assert.match(html, /older than 7 days/);
+});
+
+test("the maintained Social Maker and main Radio use the same master catalogue, not songs-db", () => {
+  const radioHtml = fs.readFileSync(path.join(repoRoot, "strayd/radio.html"), "utf8");
+  assert.match(html, /strayd\/core-catalog\.json/);
+  assert.doesNotMatch(html, /songs-db\.json/);
+  assert.match(radioHtml, /core-catalog\.json/);
+  assert.doesNotMatch(radioHtml, /songs-db\.json/);
+});
+
 test("campaign references are driven by the manifest", () => {
   assert.ok(manifest.requiredFiles.includes("bible/SOCIAL-BIBLE.md"));
   assert.ok(manifest.requiredFiles.includes("bible/MASTER-BIBLE.md"));
