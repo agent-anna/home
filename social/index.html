@@ -101,7 +101,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <div class="editor-heading"><div><div class="section-kicker">PLATFORM ASSETS</div><h3>Selected social outputs</h3></div><span class="pill">BIBLE-DRIVEN / EDITABLE</span></div><div id="assets" class="cards"></div>
 <div class="row"><span id="saveStatus" class="small" role="status" aria-live="polite">Your work is saved locally on this device.</span></div><div class="tab-footer"><button type="button" class="secondary" data-go-tab="configure">← BACK TO CONFIGURATION</button><span class="small">03 / 03 · Review, edit, approve and publish manually.</span><button id="backToTop" type="button" class="secondary">BACK TO TOP ↑</button></div><div id="referenceStatus" class="small" hidden>Checking source references…</div>
 </section><div id="printOnly" aria-hidden="true"></div>
-</main><footer>© Martin Strayd - All music written and owned by the artist.</footer>
+</main><footer id="artistFooter">Artist rights reference loading…</footer>
 <script>
 (function(){
 "use strict";
@@ -140,6 +140,7 @@ const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADI
 if(!radioLine)throw Error("The canonical DVS RADIO destination is missing from Links and Rights.");
 radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
 if(!/^https:\/\//i.test(radioUrl))throw Error("The canonical DVS RADIO destination is not a valid HTTPS URL.");
+$("artistFooter").textContent=approvedOwnershipFooter();
 renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
 const offline=loaded.some(x=>x.source.startsWith("saved offline"))||m.source.startsWith("saved offline");
 const stale=loaded.some(x=>x.source.includes("older than 7 days"))||m.source.includes("older than 7 days");
@@ -187,6 +188,7 @@ function titlePrompt(title){
 function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
 function approvedCampaignHeadline(){const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
 function approvedDiscoveryHeading(){const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
+function approvedOwnershipFooter(){const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The canonical ownership footer is missing from Links and Rights.");return value;}
 function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
 function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(!String(song.title||"").trim())throw Error("Master catalogue record "+id+" has no title.");}return data;}
 function readProfileSection(text,heading){
@@ -394,7 +396,7 @@ function makePdfBlob(title,text,kind){
    y=heroY+artSize+70;
   }else{
    ctx.fillStyle="#FF1E9C";ctx.font="bold 48px Arial, sans-serif";ctx.fillText("STRAYD",margin,105);
-   ctx.fillStyle="#111111";ctx.font="bold 20px Arial, sans-serif";ctx.fillText("MARTIN STRAYD  /  CAMPAIGN STUDIO",margin,151);
+   ctx.fillStyle="#111111";ctx.font="bold 20px Arial, sans-serif";ctx.fillText(catalogueArtist().toUpperCase()+"  /  CAMPAIGN STUDIO",margin,151);
    ctx.strokeStyle="#FF1E9C";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(margin,184);ctx.lineTo(pageW-margin,184);ctx.stroke();
    ctx.fillStyle="#777777";ctx.font="bold 17px Arial, sans-serif";ctx.fillText(continued?"CAMPAIGN DOCUMENT  /  CONTINUED":"CAMPAIGN DOCUMENT",margin,235);
    if(!continued){ctx.fillStyle="#111111";ctx.font="bold 38px Arial, sans-serif";const titleLines=pdfTextWrap(ctx,title,bodyWidth);let ty=300;for(const line of titleLines.slice(0,2)){ctx.fillText(line,margin,ty);ty+=48}y=Math.max(ty+42,385)}
@@ -404,7 +406,7 @@ function makePdfBlob(title,text,kind){
  }
  function finishPage(){
   ctx.strokeStyle="#dddddd";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,pageH-112);ctx.lineTo(pageW-margin,pageH-112);ctx.stroke();
-  ctx.fillStyle="#777777";ctx.font="16px Arial, sans-serif";ctx.fillText(pressMode?"© Martin Strayd - All music written and owned by the artist.":"© Martin Strayd - All music written and owned by the artist.",margin,pageH-76);
+  ctx.fillStyle="#777777";ctx.font="16px Arial, sans-serif";ctx.fillText(approvedOwnershipFooter(),margin,pageH-76);
   ctx.textAlign="right";ctx.fillText("STRAYD  /  "+pageNo,pageW-margin,pageH-76);ctx.textAlign="left";
   const url=canvas.toDataURL("image/jpeg",0.9),raw=atob(url.split(",")[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   pages.push({bytes,width:pageW,height:pageH});
@@ -414,8 +416,8 @@ function makePdfBlob(title,text,kind){
  ctx.fillStyle="#171717";ctx.font="26px Arial, sans-serif";
  for(const paragraph of paragraphs){
   if(!paragraph.trim()){y+=24;continue}
-  if(pressMode&&(/^(FOR IMMEDIATE RELEASE|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(paragraph.trim())||paragraph.trim()==="ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."||paragraph.trim()===String(selected?.title||"")||/^Martin Strayd['’]s\s+["“].+["”].*(spotlight|discovery)/i.test(paragraph.trim())))continue;
-  const isPressSection=pressMode&&/^(FOUR DECADES OF MUSIC|THE SINGLE OF THE DAY|DISCOVER DVS RADIO|SUPPORT & EXPLORE STRAYD)/i.test(paragraph.trim());
+  if(pressMode&&(/^(FOR IMMEDIATE RELEASE|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(paragraph.trim())||paragraph.trim()===approvedCampaignHeadline()||paragraph.trim()===String(selected?.title||"")||isArtistSubhead(paragraph.trim())))continue;
+  const isPressSection=pressMode&&(/^(FOUR DECADES OF MUSIC|THE SINGLE OF THE DAY|SUPPORT & EXPLORE STRAYD)/i.test(paragraph.trim())||paragraph.trim().toUpperCase()===approvedDiscoveryHeading().toUpperCase());
   if(pressMode){if(isPressSection){y+=7;ctx.fillStyle="#8c1555";ctx.font="bold 18px Arial, sans-serif";}else{ctx.fillStyle="#242020";ctx.font="18px Georgia, 'Times New Roman', serif";}}
   const lines=pdfTextWrap(ctx,paragraph.replace(/^#{1,3}\s*/, ""),bodyWidth);
   for(const line of lines){if(y>pageH-bottom){finishPage();newPage(true);ctx.fillStyle=pressMode?"#242020":"#171717";ctx.font=pressMode?"18px Georgia, 'Times New Roman', serif":"26px Arial, sans-serif"}ctx.fillText(line,margin,y);y+=pressMode?27:lineHeight}
@@ -605,7 +607,7 @@ async function runGroqCampaign(){
  $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
 }
 function speechText(text){
- return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\r?\n(?:\s*\r?\n)?(?:[A-Za-z]+\s+\d{1,2},\s+\d{4}\r?\n?)?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^(?:DISCOVER DVS RADIO|SUPPORT & EXPLORE STRAYD)[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
+ return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\r?\n(?:\s*\r?\n)?(?:[A-Za-z]+\s+\d{1,2},\s+\d{4}\r?\n?)?/gim,"").replace(/^© [^\n]*$/gim,"").replace(/^(?:DISCOVER DVS RADIO|SUPPORT & EXPLORE STRAYD)[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
 }
 function zipFind(bytes,accept){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;
@@ -857,7 +859,7 @@ function renderPressPreview(){
  const bodyLines=lines.filter(x=>!excluded.has(x));
  const paragraphs=[];let current=[];
  for(const line of bodyLines){
-  if(/^#{1,3}\s/.test(line)||/^(FOUR DECADES OF MUSIC|THE SINGLE OF THE DAY|DISCOVER DVS RADIO|SUPPORT & EXPLORE STRAYD)/i.test(line)){
+  if(/^#{1,3}\s/.test(line)||(/^(FOUR DECADES OF MUSIC|THE SINGLE OF THE DAY|SUPPORT & EXPLORE STRAYD)/i.test(line)||line.toUpperCase()===approvedDiscoveryHeading().toUpperCase())){
    if(current.length){paragraphs.push(current.join(" "));current=[];}
    paragraphs.push(line.replace(/^#{1,3}\s*/,""));
   }else if(/^https?:\/\//i.test(line)||/^[^:]{2,48}:\s*https?:\/\//i.test(line)){
@@ -883,7 +885,7 @@ function renderPressPreview(){
  const date=escHtml(dateLine||"DAILY EDITION");
  const deck=subhead?'<p class="pr-deck">'+escHtml(subhead)+'</p>':'';
  const hasFooter=text.toLowerCase().includes(("© "+catalogueArtist()).toLowerCase());
- page.innerHTML='<article class="pr-content"><div class="pr-topline"><span>DVS RADIO | WORLD MEDIA RELEASE</span><span>'+date+'</span></div><div class="pr-kicker">THE DAILY VERY SHOW WITH VEG ANNA · SINGLE OF THE DAY</div><h1 class="pr-headline">'+headline+'</h1>'+deck+'<section class="pr-hero">'+cover+'<div><div class="pr-release-line">TODAY’S SINGLE OF THE DAY</div><div class="pr-artist">'+escHtml(catalogueArtist().toUpperCase())+'</div><h2 class="pr-songtitle">'+title+'</h2></div></section><div class="pr-body">'+body+'</div>'+(hasFooter?"":'<div class="pr-footer">© '+escHtml(catalogueArtist())+'. All rights reserved. See canonical Links and Rights reference for permissions.</div>')+'</article>';
+ page.innerHTML='<article class="pr-content"><div class="pr-topline"><span>DVS RADIO | WORLD MEDIA RELEASE</span><span>'+date+'</span></div><div class="pr-kicker">THE DAILY VERY SHOW WITH VEG ANNA · SINGLE OF THE DAY</div><h1 class="pr-headline">'+headline+'</h1>'+deck+'<section class="pr-hero">'+cover+'<div><div class="pr-release-line">TODAY’S SINGLE OF THE DAY</div><div class="pr-artist">'+escHtml(catalogueArtist().toUpperCase())+'</div><h2 class="pr-songtitle">'+title+'</h2></div></section><div class="pr-body">'+body+'</div>'+(hasFooter?"":'<div class="pr-footer">'+escHtml(approvedOwnershipFooter())+'</div>')+'</article>';
  wrap.hidden=false;page.scrollTop=0;
  requestAnimationFrame(()=>{
   const total=page.scrollHeight,limit=page.clientHeight,fitText=total<=limit+2?"Editorial preview fits within one A4 page.":"Editorial preview exceeds one A4 page ("+Math.ceil(total/limit)+" pages). Tighten the copy before printing.";
