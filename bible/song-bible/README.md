@@ -7,7 +7,7 @@ The Song Bible index is generated from `../../strayd/core-catalog.json`. It sort
 1. Find the song by its title in the Song Bible.
 2. Use its internal stable ID only for the filename under `records/`.
 3. If the record does not exist, create it using `record.schema.json`.
-4. Add only researched knowledge. Do not copy title, artist, artwork URL, release date or catalogue metadata from the master JSON.
+4. Add only researched knowledge. Do not copy title, artist, artwork URL, release date or catalogue metadata from the master JSON. For lyrics, record the source URL and rights basis (`artist_supplied`, `artist_controlled_source`, `other_source` or `unknown`).
 5. Add source/provenance and a verification status to every factual entry.
 6. Preserve the distinction between pending, verified and disputed information.
 7. Never use a radio-play history entry as permission to add a song to the Radio allowlist.
