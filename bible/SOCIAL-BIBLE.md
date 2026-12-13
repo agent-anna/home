@@ -83,7 +83,7 @@ The set must work together as a sequence, not five versions of one advertisement
 
 Not every platform needs every step. Each platform owns a different job in the sequence.
 
-## 4. Five required platform laws - distinct audience psychology
+## 4. Seven required platform laws - distinct audience psychology
 
 - TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
 - Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the artwork and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
