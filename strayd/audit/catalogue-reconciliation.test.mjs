@@ -102,19 +102,20 @@ test('every legacy platform object and field remains available in the source', (
 });
 
 test('release-date audit retains one genuine conflict and does not normalize it away', () => {
-  let same = 0, coreOnly = 0, appleOnly = 0;
+  let same = 0, coreOnly = 0, appleOnly = 0, dateReviewed = 0;
   const conflicts = [];
   for (const [id, c] of coreById) {
     const l = legacyById.get(id);
     if (!l) continue;
     const cd = datePart(c.releaseDate);
     const ad = datePart(l.platforms?.appleMusic?.releaseDate);
+    if (cd || ad) dateReviewed++;
     if (cd && ad && cd === ad) same++;
     else if (cd && !ad) coreOnly++;
     else if (!cd && ad) appleOnly++;
     else if (cd && ad && cd !== ad) conflicts.push({ id, core: c.releaseDate, apple: l.platforms.appleMusic.releaseDate });
   }
-  assert.ok(same + coreOnly + appleOnly + conflicts.length > 0, 'release-date audit accounts for every shared record');
+  assert.equal(same + coreOnly + appleOnly + conflicts.length, dateReviewed, 'release-date audit accounts for every shared record with a date');
   assert.deepEqual(conflicts, [{
     id: 'STRAYD-ID-061',
     core: '2025-11-28',
@@ -124,7 +125,7 @@ test('release-date audit retains one genuine conflict and does not normalize it 
 
 test('catalogue classifications and audio fields remain explicit without fixed inventory counts', () => {
   assert.ok(core.songs.every(s => typeof s.sourceType === 'string' && s.sourceType.trim()), 'Every song retains an explicit source classification');
-  assert.ok(core.songs.every(s => s.audio === null || (typeof s.audio === 'string' && /^https?:\\/\\//i.test(s.audio))), 'Audio is either absent or an explicit URL; never invent a path');
+  assert.ok(core.songs.every(s => s.audio === null || (typeof s.audio === 'string' && (s.audio.startsWith('https://') || s.audio.startsWith('http://')))), 'Audio is either absent or an explicit URL; never invent a path');
 });
 
 test('Radio approval and review records remain operational overlays, not catalogue entries', () => {
