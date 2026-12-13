@@ -4,7 +4,7 @@ This is the authoritative Social Media Bible. The previous `social/SOCIAL-BIBLE.
 
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
-[ANNA Master Bible](MASTER-BIBLE.md) · [Operating Instructions](OPERATING-PROTOCOL.md) · [Voice and Broadcast Law](VOICE-AND-BROADCAST-STANDARD.md) · [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) · [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) · [Master Catalogue](../strayd/core-catalog.json)
+[Songs Bible](song-bible/index.html) · [Voice and Broadcast Standard](VOICE-AND-BROADCAST-STANDARD.md) · [Press Release Standard](standards/PRESS-RELEASE-STANDARD.md) · [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md) · [Master Catalogue](../strayd/core-catalog.json)
 
 ## 1. Purpose: one song, a coordinated media campaign
 
