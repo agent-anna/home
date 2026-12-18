@@ -1,48 +1,56 @@
 {
-  "schemaVersion": 2,
-  "purpose": "Manager-controlled DVS Radio daily Single of the Day calendar and supporting playlist plans. Dates are Asia/Bangkok local dates; song references use core-catalog.json IDs.",
-  "updatedAt": "2026-12-12T12:43:00+07:00",
-  "timeZone": "Asia/Bangkok",
-  "dailyBoundaryLocalTime": "12:00",
-  "rotation": {
-    "mode": "shuffled-no-repeat",
-    "nextSingleIndex": 1,
-    "avoidSingleOfTheDayInSupportingTracks": true,
-    "supportingTracksPerCycle": 6
-  },
-  "current": {
-    "singleOfTheDaySongId": "STRAYD-ID-010",
-    "activatedAt": "2026-12-12T12:43:00+07:00",
-    "nextActivationAt": "2026-12-13T12:00:00+07:00",
-    "campaignDate": "December 12, 2026",
-    "campaignDateISO": "2026-12-12",
-    "campaignSource": "manager-schedule"
-  },
-  "status": "campaign-linked",
-  "days": {
-    "2026-12-03": {
-      "singleOfTheDaySongId": "STRAYD-ID-001",
-      "supportingTrackIds": [],
-      "selectionMode": "manual",
-      "status": "planned"
-    },
-    "2026-12-04": {
-      "singleOfTheDaySongId": "STRAYD-ID-001",
-      "supportingTrackIds": [],
-      "selectionMode": "manual",
-      "status": "planned"
-    },
-    "2026-12-05": {
-      "singleOfTheDaySongId": "STRAYD-ID-001",
-      "supportingTrackIds": [],
-      "selectionMode": "manual",
-      "status": "planned"
-    },
-    "2026-12-12": {
-      "singleOfTheDaySongId": "STRAYD-ID-010",
-      "supportingTrackIds": [],
-      "selectionMode": "manual",
-      "status": "planned"
-    }
-  }
+    "schemaVersion":  2,
+    "purpose":  "Manager-controlled DVS Radio daily Single of the Day calendar and supporting playlist plans. Dates are Asia/Bangkok local dates; song references use core-catalog.json IDs.",
+    "updatedAt":  "2026-12-18T08:13:00+07:00",
+    "timeZone":  "Asia/Bangkok",
+    "dailyBoundaryLocalTime":  "12:00",
+    "rotation":  {
+                     "mode":  "shuffled-no-repeat",
+                     "nextSingleIndex":  1,
+                     "avoidSingleOfTheDayInSupportingTracks":  true,
+                     "supportingTracksPerCycle":  6
+                 },
+    "current":  {
+                    "singleOfTheDaySongId":  "STRAYD-ID-010",
+                    "activatedAt":  "2026-12-18T08:13:00+07:00",
+                    "nextActivationAt":  "2026-12-19T12:00:00+07:00",
+                    "campaignDate":  "December 18, 2026",
+                    "campaignDateISO":  "2026-12-18",
+                    "campaignSource":  "manager-schedule"
+                },
+    "status":  "campaign-linked",
+    "days":  {
+                 "2026-12-03":  {
+                                    "singleOfTheDaySongId":  "STRAYD-ID-001",
+                                    "supportingTrackIds":  [
+
+                                                           ],
+                                    "selectionMode":  "manual",
+                                    "status":  "planned"
+                                },
+                 "2026-12-04":  {
+                                    "singleOfTheDaySongId":  "STRAYD-ID-001",
+                                    "supportingTrackIds":  [
+
+                                                           ],
+                                    "selectionMode":  "manual",
+                                    "status":  "planned"
+                                },
+                 "2026-12-05":  {
+                                    "singleOfTheDaySongId":  "STRAYD-ID-001",
+                                    "supportingTrackIds":  [
+
+                                                           ],
+                                    "selectionMode":  "manual",
+                                    "status":  "planned"
+                                },
+                 "2026-12-12":  {
+                                    "singleOfTheDaySongId":  "STRAYD-ID-010",
+                                    "supportingTrackIds":  [
+
+                                                           ],
+                                    "selectionMode":  "manual",
+                                    "status":  "planned"
+                                }
+             }
 }
