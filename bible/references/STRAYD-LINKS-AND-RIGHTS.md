@@ -7,7 +7,7 @@ This is the single authoritative directory for STRAYD destinations used by ANNA,
 Applications must resolve legacy catalogue URL prefixes through these mappings rather than editing individual song records or embedding replacement hosts in application code.
 
 - Legacy artist portal prefix: https://martinstrayd.github.io/artist/
-- Canonical artist portal base: https://strayd.com/
+- Canonical artist portal base: https://artist.strayd.com/
 - Legacy artwork prefix: https://martinstrayd.github.io/artist/store-art/
 - Canonical artwork base: https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/
 
